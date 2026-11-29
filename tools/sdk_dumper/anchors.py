@@ -343,14 +343,9 @@ def databases_by_folder(im, linux):
     return out
 
 
-def game_state_refs(im, linux, known):
-    """TPdxRef<X>::_pDatabase by aligning Windows' inlined CGameStateDatabase constructor stores
-    with the Linux constructor order. known: {symbol: rva} already located."""
-    order = linux.get("game_state_ref_order", [])
-    by_rva = {v: k for k, v in known.items()}
-    colony = known.get("TPdxRef<CColony>::_pDatabase")
-    if not order or colony is None:
-        raise Fail("no Linux CGameStateDatabase order or no TPdxRef<CColony>")
+def game_state_stores(im, colony):
+    """The .data globals the inlined CGameStateDatabase constructor stores, in order: the function that stores
+    TPdxRef<CColony> with the most of them."""
     d0, d1 = data_range(im)
     best = []
     for p in stores_to(im, colony):
@@ -362,6 +357,74 @@ def game_state_refs(im, linux, known):
                     seq.append(g)
         if len(seq) > len(best):
             best = seq
+    return best
+
+
+def loaders_of(im, targets):
+    """{global: {function}} for the rip-relative loads (`mov r64, [rip + G]`) of each global in targets."""
+    text = im.img[im.text0:im.text1]
+    out = {g: set() for g in targets}
+    for m in re.finditer(rb"[\x48\x4C]\x8B[\x05\x0D\x15\x1D\x25\x2D\x35\x3D]", text):
+        p = im.text0 + m.start()
+        g = p + 7 + struct.unpack_from("<i", im.img, p + 3)[0]
+        if g in out:
+            f = im.fn_of(p)
+            if f is not None:
+                out[g].add(f)
+    return out
+
+
+def zone_slot_layout(im, known):
+    """4.6.0's district zone slots (CDistrict::zone_slots lists CDistrictZoneSlot ids, each slot {zone_slot type, zone}).
+    The database is one of the CGameStateDatabase stores the Linux order cannot name (its stretch has more members
+    than Windows stores there): the one whose loaders mostly look a zone up as well (TPdxRef<CZone>), by far. From
+    those loaders, the slot's id (the `cmp dword ptr [slot + ID], r32` right after the database's load) and its zone
+    (the `mov r32, dword ptr [slot + Z]` right before the zone database's load). Checked against a 4.6 save in a running
+    game: 235 slots, the zone at +0x20 equal to the save's in all of them, 0xFFFFFFFF for an empty slot."""
+    colony, zone = known.get("TPdxRef<CColony>::_pDatabase"), known.get("TPdxRef<CZone>::_pDatabase")
+    if colony is None or zone is None:
+        raise Fail("CDistrictZoneSlot: no TPdxRef<CColony> or TPdxRef<CZone>")
+    named = set(known.values())
+    unnamed = [g for g in game_state_stores(im, colony) if g not in named]
+    loads = loaders_of(im, unnamed + [zone])
+    share = sorted(((len(loads[g] & loads[zone]), len(loads[g]), g) for g in unnamed), reverse=True)
+    if not share or share[0][0] < 20 or share[0][0] * 2 < share[0][1] or (len(share) > 1 and share[0][0] < 10 * max(share[1][0], 1)):
+        raise Fail(f"CDistrictZoneSlot database: no clear candidate {[(hex(g), a, b) for a, b, g in share[:4]]}")
+    slot = share[0][2]
+    ids, zones = collections.Counter(), collections.Counter()
+    for f in loads[slot]:
+        ins = im.disasm_fn(f, 0x2000)
+        for k, i in enumerate(ins):
+            if i.mnemonic != "mov" or "rip + " not in i.op_str:
+                continue
+            g = rip_target(im, i)
+            if g == slot:
+                for j in ins[k + 1:k + 14]:
+                    m = re.fullmatch(r"dword ptr \[(r\w+) \+ (0x[0-9a-f]+)\], (e\w\w|r\d+d)", j.op_str)
+                    if j.mnemonic == "cmp" and m and int(m.group(2), 16) < 0x40:
+                        ids[int(m.group(2), 16)] += 1
+                        break
+            elif g == zone and f in loads[zone]:
+                for j in ins[max(0, k - 10):k]:
+                    m = re.fullmatch(r"(e\w\w|r\d+d), dword ptr \[(r\w+) \+ (0x[0-9a-f]+)\]", j.op_str)
+                    if j.mnemonic == "mov" and m and int(m.group(3), 16) < 0x80:
+                        zones[int(m.group(3), 16)] += 1
+    (id_off, n_id), = ids.most_common(1) or [(None, 0)]
+    (zone_off, n_zone), = zones.most_common(1) or [(None, 0)]
+    if id_off is None or n_id < 0.8 * sum(ids.values()) or zone_off is None or n_zone < 3 or n_zone < 0.8 * sum(zones.values()) or zone_off <= id_off:
+        raise Fail(f"CDistrictZoneSlot layout: id {dict(ids)} zone {dict(zones)}")
+    return slot, id_off, zone_off
+
+
+def game_state_refs(im, linux, known):
+    """TPdxRef<X>::_pDatabase by aligning Windows' inlined CGameStateDatabase constructor stores
+    with the Linux constructor order. known: {symbol: rva} already located."""
+    order = linux.get("game_state_ref_order", [])
+    by_rva = {v: k for k, v in known.items()}
+    colony = known.get("TPdxRef<CColony>::_pDatabase")
+    if not order or colony is None:
+        raise Fail("no Linux CGameStateDatabase order or no TPdxRef<CColony>")
+    best = game_state_stores(im, colony)
     lin = [f"TPdxRef<{x}>::_pDatabase" for x in order]
     # MSVC emits the members in a rotated order: start the Linux list at the first Windows anchor
     first = next((by_rva[g] for g in best if by_rva.get(g) in lin), None)
@@ -1736,6 +1799,17 @@ def main():
         print(f"CGameStateDatabase ref databases: {len(refs)}")
     except Fail as e:
         failures.append(str(e))
+    if "CDistrictZoneSlot" in linux.get("game_state_ref_order", []):  # 4.6.0 on
+        try:
+            known = {k: v["rva"] for k, v in globs.items()}
+            known.update(result["globals"])
+            slot, id_off, zone_off = zone_slot_layout(im, known)
+            result["globals"].setdefault("TPdxRef<CDistrictZoneSlot>::_pDatabase", slot)
+            result["fields"]["CDistrictZoneSlot_id"] = id_off
+            result["fields"]["CDistrictZoneSlot_zone"] = zone_off
+            print(f"TPdxRef<CDistrictZoneSlot>: 0x{slot:X}, id +0x{id_off:X}, zone +0x{zone_off:X}")
+        except Fail as e:
+            failures.append(str(e))
 
     # TPdxRef<X> databases and X's id offset from command ref fields: a command's IsValid resolves
     # its `ref<CX>` field with `mov rA, [rip + G]; ... mov rV, dword ptr [this' + field]; ...

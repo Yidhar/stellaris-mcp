@@ -255,7 +255,7 @@ namespace glob {
     inline constexpr uintptr_t TPdxRef_CBypass_pDatabase = 0x3340FC0;  // TPdxRef<CBypass>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_CColony_pDatabase = 0x33410F0;  // TPdxRef<CColony>::_pDatabase  score=0.87 live=ok
     inline constexpr uintptr_t TPdxRef_CConstructionQueue_pDatabase = 0x3340E90;  // TPdxRef<CConstructionQueue>::_pDatabase  score=1.0 live=ok
-    inline constexpr uintptr_t TPdxRef_CConstructionQueueItem_pDatabase = 0x3340EA0;  // TPdxRef<CConstructionQueueItem>::_pDatabase  score=0.833 live=ok
+    inline constexpr uintptr_t TPdxRef_CConstructionQueueItem_pDatabase = 0x3340EA0;  // TPdxRef<CConstructionQueueItem>::_pDatabase  score=0.833 live=unverified
     inline constexpr uintptr_t TPdxRef_CCosmicStorm_pDatabase = 0x33410A8;  // TPdxRef<CCosmicStorm>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_CCosmicStormInfluenceField_pDatabase = 0x3340E78;  // TPdxRef<CCosmicStormInfluenceField>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_CCouncilPosition_pDatabase = 0x3340E88;  // TPdxRef<CCouncilPosition>::_pDatabase  score=1.0 live=ok
@@ -264,6 +264,7 @@ namespace glob {
     inline constexpr uintptr_t TPdxRef_CDebris_pDatabase = 0x3340F88;  // TPdxRef<CDebris>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_CDeposit_pDatabase = 0x3340FA0;  // TPdxRef<CDeposit>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_CDistrict_pDatabase = 0x3341010;  // TPdxRef<CDistrict>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CDistrictZoneSlot_pDatabase = 0x3340EB0;  // TPdxRef<CDistrictZoneSlot>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_CEspionageAsset_pDatabase = 0x3340F78;  // TPdxRef<CEspionageAsset>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_CEspionageOperation_pDatabase = 0x3340E68;  // TPdxRef<CEspionageOperation>::_pDatabase  score=1.0 live=unverified
     inline constexpr uintptr_t TPdxRef_CExhibit_pDatabase = 0x3340FC8;  // TPdxRef<CExhibit>::_pDatabase  score=1.0 live=unverified
@@ -333,6 +334,7 @@ namespace db {
     inline constexpr uintptr_t CDebris = 0x3340F88;
     inline constexpr uintptr_t CDeposit = 0x3340FA0;
     inline constexpr uintptr_t CDistrict = 0x3341010;
+    inline constexpr uintptr_t CDistrictZoneSlot = 0x3340EB0;
     inline constexpr uintptr_t CEspionageAsset = 0x3340F78;
     inline constexpr uintptr_t CEspionageOperation = 0x3340E68;
     inline constexpr uintptr_t CExhibit = 0x3340FC8;
@@ -407,6 +409,8 @@ namespace rt {
     inline constexpr std::ptrdiff_t CCountry_species_rights_module = 0x2F30;
     inline constexpr std::ptrdiff_t CDebris_id = 0x20;
     inline constexpr std::ptrdiff_t CDeposit_id = 0x10;
+    inline constexpr std::ptrdiff_t CDistrictZoneSlot_id = 0x10;
+    inline constexpr std::ptrdiff_t CDistrictZoneSlot_zone = 0x20;
     inline constexpr std::ptrdiff_t CDistrict_id = 0x8;
     inline constexpr std::ptrdiff_t CEmpireDesignDatabase_prescripted = 0xD68;
     inline constexpr std::ptrdiff_t CEmpireDesignDatabase_user = 0xD50;
