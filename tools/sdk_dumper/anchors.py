@@ -433,13 +433,25 @@ def game_state_refs(im, linux, known):
     k0 = lin.index(first)
     lin = lin[k0:] + lin[:k0]
     pairs = [(lin.index(by_rva[g]), j) for j, g in enumerate(best) if by_rva.get(g) in lin]
-    if len(pairs) < 10 or any(b[0] <= a[0] or b[1] <= a[1] for a, b in zip(pairs, pairs[1:])):
-        raise Fail(f"CGameStateDatabase store order does not follow Linux ({len(pairs)} anchors)")
+    # A vote can swap two databases that always occur together (4.6.1: CEspionageOperation / CSpyNetwork):
+    # align on the longest run of anchors in Linux order and treat the rest as suspect votes.
+    run = []  # longest increasing subsequence of the Linux indices (pairs are already in store order)
+    for p in pairs:
+        cands = [r for r in run if r[-1][0] < p[0]]
+        run.append(max(cands, key=len, default=[]) + [p])
+    keep = max(run, key=len, default=[])
+    dropped = [p for p in pairs if p not in keep]
+    if len(keep) < 10 or len(dropped) > 3:
+        raise Fail(f"CGameStateDatabase store order does not follow Linux ({len(keep)} of {len(pairs)} anchors)")
     out = {}
-    for (i0, j0), (i1, j1) in zip(pairs, pairs[1:]):
+    for (i0, j0), (i1, j1) in zip(keep, keep[1:]):
         if i1 - i0 == j1 - j0:
             for k in range(1, i1 - i0):
                 out[lin[i0 + k]] = best[j0 + k]
+    for i, j in dropped:
+        print(f"  CGameStateDatabase order: vote {lin[i]} = 0x{best[j]:X} is out of order"
+              + (f", the order names it {next(s for s, g in out.items() if g == best[j])}" if best[j] in out.values() else ""))
+        out.setdefault(lin[i], None)  # None: the vote is wrong and nothing in the order replaces it
     return out
 
 
@@ -1794,7 +1806,8 @@ def main():
         known.update(result["globals"])
         refs = game_state_refs(im, linux, known)
         for sym, g in refs.items():
-            if sym not in known:
+            if g is not None and known.get(sym) != g:
+                # also corrects a vote: emit_sdk.py keeps the anchor and drops a vote that named this address
                 result["globals"][sym] = g
         print(f"CGameStateDatabase ref databases: {len(refs)}")
     except Fail as e:

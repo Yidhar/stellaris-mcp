@@ -6,9 +6,9 @@
 #include <cstdint>
 
 namespace sdk {
-inline constexpr uint32_t kExeTimestamp = 0x6AF6BDEC;  // PE TimeDateStamp this SDK was dumped from
-inline constexpr uintptr_t kRvaEngineAlloc = 0x21DA170;
-inline constexpr uintptr_t kRvaWriteToken = 0x1D61DE0;
+inline constexpr uint32_t kExeTimestamp = 0x6B07CC2B;  // PE TimeDateStamp this SDK was dumped from
+inline constexpr uintptr_t kRvaEngineAlloc = 0x21E2A60;
+inline constexpr uintptr_t kRvaWriteToken = 0x1D694E0;
 
 // Everything CommandBuilder needs to create a command through the engine's own factory.
 struct CmdSpec {
@@ -23,354 +23,354 @@ struct CmdSpec {
 // RVAs of pointer-sized engine globals, resolved by name from the Linux build.
 // live=ok: the database's objects were type-checked in a running game.
 namespace glob {
-    inline constexpr uintptr_t CConsole_pInstance = 0x3381FD8;  // CConsole::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t CEmpireDesignDatabase_pInstance = 0x333E588;  // CEmpireDesignDatabase::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t CModifier_Definitions = 0x2A29CF0;  // CModifier::_Definitions  score=anchor live=anchor
-    inline constexpr uintptr_t CPdxModifierName_EmptyName = 0x2A1C7B0;  // CPdxModifierName::_EmptyName  score=anchor live=anchor
-    inline constexpr uintptr_t CRandom_Forbidden = 0x2A29660;  // CRandom_Forbidden  score=anchor live=anchor
-    inline constexpr uintptr_t CReader_GlobalVariables = 0x2AC3398;  // CReader::_GlobalVariables  score=anchor live=anchor
-    inline constexpr uintptr_t CScriptedRule_TokenByIndex = 0x2A47F70;  // CScriptedRule_TokenByIndex  score=anchor live=anchor
-    inline constexpr uintptr_t CSettings_pInstance = 0x3457B18;  // CSettings::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t CStaticLexer_Instance = 0x3830150;  // CStaticLexer_Instance  score=anchor live=anchor
-    inline constexpr uintptr_t NDefines_DEEPSPACE_CITADEL_INNER_RADIUS_PERCENTAGE = 0x337ECE0;  // NDefines::DEEPSPACE_CITADEL_INNER_RADIUS_PERCENTAGE  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAIAttitudesDatabase_pInstance = 0x333E620;  // TGameDatabase<CAIAttitudesDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAIBudgetEntryDatabase_pInstance = 0x333E618;  // TGameDatabase<CAIBudgetEntryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAIEconomicPlanDatabase_pInstance = 0x333E4C8;  // TGameDatabase<CAIEconomicPlanDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAIEspionageOperationPoliciesDatabase_pInstance = 0x333E4C0;  // TGameDatabase<CAIEspionageOperationPoliciesDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAIEspionageTargetPoliciesDatabase_pInstance = 0x333E4B8;  // TGameDatabase<CAIEspionageTargetPoliciesDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAIPersonalitiesDatabase_pInstance = 0x333E5F8;  // TGameDatabase<CAIPersonalitiesDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAISpyNetworkStrategiesDatabase_pInstance = 0x333E4B0;  // TGameDatabase<CAISpyNetworkStrategiesDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAgreementPresetDatabase_pInstance = 0x333E640;  // TGameDatabase<CAgreementPresetDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAgreementResourceTemplateDatabase_pInstance = 0x333E638;  // TGameDatabase<CAgreementResourceTemplateDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAgreementTermDatabase_pInstance = 0x333E630;  // TGameDatabase<CAgreementTermDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAgreementTermValueDatabase_pInstance = 0x333E628;  // TGameDatabase<CAgreementTermValueDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAmbientObjectDatabase_pInstance = 0x333E4A8;  // TGameDatabase<CAmbientObjectDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAnomalyTypeDatabase_pInstance = 0x333E4A0;  // TGameDatabase<CAnomalyTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CArchaeologicalSiteTypeDatabase_pInstance = 0x333E498;  // TGameDatabase<CArchaeologicalSiteTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CArmyTypeDatabase_pInstance = 0x333E4F8;  // TGameDatabase<CArmyTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CArtifactActionsDatabase_pInstance = 0x333E608;  // TGameDatabase<CArtifactActionsDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAscensionPerkCategoryDatabase_pInstance = 0x333E480;  // TGameDatabase<CAscensionPerkCategoryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAscensionPerkDatabase_pInstance = 0x333E488;  // TGameDatabase<CAscensionPerkDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAsteroidBeltTypeDatabase_pInstance = 0x333E718;  // TGameDatabase<CAsteroidBeltTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAstralActionsDatabase_pInstance = 0x333E478;  // TGameDatabase<CAstralActionsDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CAstralRiftTypeDatabase_pInstance = 0x333E7C0;  // TGameDatabase<CAstralRiftTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CBombardmentStanceDatabase_pInstance = 0x333E470;  // TGameDatabase<CBombardmentStanceDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CBuildingTypeDatabase_pInstance = 0x333E7C8;  // TGameDatabase<CBuildingTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CButtonEffectDatabase_pInstance = 0x333E468;  // TGameDatabase<CButtonEffectDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CBypassTypeDatabase_pInstance = 0x333E610;  // TGameDatabase<CBypassTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CCasusBelliTypeDatabase_pInstance = 0x333E460;  // TGameDatabase<CCasusBelliTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CCitizenshipTypeDatabase_pInstance = 0x333E750;  // TGameDatabase<CCitizenshipTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CCloakingStrengthLevelDatabase_pInstance = 0x333E458;  // TGameDatabase<CCloakingStrengthLevelDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CCollectedEconomyDatabase_pInstance = 0x333E708;  // TGameDatabase<CCollectedEconomyDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CColonizationControlDatabase_pInstance = 0x333E758;  // TGameDatabase<CColonizationControlDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CColonyAutomationCategoryDatabase_pInstance = 0x333E7B0;  // TGameDatabase<CColonyAutomationCategoryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CColonyAutomationDatabase_pInstance = 0x333E798;  // TGameDatabase<CColonyAutomationDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CColonyAutomationExceptionDatabase_pInstance = 0x333E7A0;  // TGameDatabase<CColonyAutomationExceptionDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CColonyTypeDatabase_pInstance = 0x333E790;  // TGameDatabase<CColonyTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CColorsDatabase_pInstance = 0x333E150;  // TGameDatabase<CColorsDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CComponentSlotTemplateDatabase_pInstance = 0x333E450;  // TGameDatabase<CComponentSlotTemplateDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CCouncilAgendaDatabase_pInstance = 0x333E5F0;  // TGameDatabase<CCouncilAgendaDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CCountryCustomizationDatabase_pInstance = 0x333E448;  // TGameDatabase<CCountryCustomizationDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CCountryFocusCardCategoryDatabase_pInstance = 0x333E5E0;  // TGameDatabase<CCountryFocusCardCategoryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CCountryFocusCardDatabase_pInstance = 0x333E5D8;  // TGameDatabase<CCountryFocusCardDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CCountryFocusRewardDatabase_pInstance = 0x333E5D0;  // TGameDatabase<CCountryFocusRewardDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CCountryTypeDatabase_pInstance = 0x333E4E8;  // TGameDatabase<CCountryTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CCrisisLevelTypeDatabase_pInstance = 0x333E5C0;  // TGameDatabase<CCrisisLevelTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CCrisisObjectiveDatabase_pInstance = 0x333E5C8;  // TGameDatabase<CCrisisObjectiveDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CCrisisPathTypeDatabase_pInstance = 0x333E5B8;  // TGameDatabase<CCrisisPathTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CCrisisPerkDatabase_pInstance = 0x333E600;  // TGameDatabase<CCrisisPerkDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CDecisionsDatabase_pInstance = 0x333E440;  // TGameDatabase<CDecisionsDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CDepositCategoriesDatabase_pInstance = 0x333E430;  // TGameDatabase<CDepositCategoriesDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CDepositTypesDatabase_pInstance = 0x333E438;  // TGameDatabase<CDepositTypesDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CDesignerDatabase_pInstance = 0x333E428;  // TGameDatabase<CDesignerDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CDiploPhraseDatabase_pInstance = 0x333E420;  // TGameDatabase<CDiploPhraseDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CDiplomacyEconomyDatabase_pInstance = 0x333E418;  // TGameDatabase<CDiplomacyEconomyDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CDiplomaticActionTypeDatabase_pInstance = 0x333E5B0;  // TGameDatabase<CDiplomaticActionTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CDistrictTypeDatabase_pInstance = 0x333E828;  // TGameDatabase<CDistrictTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CDistrictZoneSlotTypeDatabase_pInstance = 0x333E820;  // TGameDatabase<CDistrictZoneSlotTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CDustCloudTypeDatabase_pInstance = 0x333E408;  // TGameDatabase<CDustCloudTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CDynamicTextDatabase_pInstance = 0x333E400;  // TGameDatabase<CDynamicTextDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CEconomicCategoryDatabase_pInstance = 0x333E850;  // TGameDatabase<CEconomicCategoryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CEdictsDatabase_pInstance = 0x333E3F8;  // TGameDatabase<CEdictsDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CEmpireScriptedFlagsTypeDatabase_pInstance = 0x333E3F0;  // TGameDatabase<CEmpireScriptedFlagsTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CEspionageAssetTypeDatabase_pInstance = 0x333E3E8;  // TGameDatabase<CEspionageAssetTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CEspionageOperationCategoriesDatabase_pInstance = 0x333E3D8;  // TGameDatabase<CEspionageOperationCategoriesDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CEspionageOperationTypeDatabase_pInstance = 0x333E3E0;  // TGameDatabase<CEspionageOperationTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CEthicCategoryDatabase_pInstance = 0x333E860;  // TGameDatabase<CEthicCategoryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CEthicDatabase_pInstance = 0x333E848;  // TGameDatabase<CEthicDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CEventChainDatabase_pInstance = 0x333E668;  // TGameDatabase<CEventChainDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CFallenEmpiresDatabase_pInstance = 0x333E3D0;  // TGameDatabase<CFallenEmpiresDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CFederationLawCategoryDatabase_pInstance = 0x333E4E0;  // TGameDatabase<CFederationLawCategoryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CFederationLawDatabase_pInstance = 0x333E4D8;  // TGameDatabase<CFederationLawDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CFederationPerkDatabase_pInstance = 0x333E3C8;  // TGameDatabase<CFederationPerkDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CFederationTypeDatabase_pInstance = 0x333E3C0;  // TGameDatabase<CFederationTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CFirstContactStageDatabase_pInstance = 0x333E3B8;  // TGameDatabase<CFirstContactStageDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CFrontendBackgroundDatabase_pInstance = 0x333E140;  // TGameDatabase<CFrontendBackgroundDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CGalacticCommunityActionDatabase_pInstance = 0x333E3B0;  // TGameDatabase<CGalacticCommunityActionDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CGalacticFocusDatabase_pInstance = 0x333E4D0;  // TGameDatabase<CGalacticFocusDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CGameConceptCategoryDatabase_pInstance = 0x333E3A8;  // TGameDatabase<CGameConceptCategoryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CGameConceptTypeDatabase_pInstance = 0x333E3A0;  // TGameDatabase<CGameConceptTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CGfxCultureDatabase_pInstance = 0x333E7D0;  // TGameDatabase<CGfxCultureDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CGovernmentAuthorityTypeDatabase_pInstance = 0x333E398;  // TGameDatabase<CGovernmentAuthorityTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CGovernmentCivicTypeDatabase_pInstance = 0x333E808;  // TGameDatabase<CGovernmentCivicTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CGovernmentCouncilorTypeDatabase_pInstance = 0x333E508;  // TGameDatabase<CGovernmentCouncilorTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CGovernmentTypeDatabase_pInstance = 0x333E390;  // TGameDatabase<CGovernmentTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CGreetingOverlaySoundDatabase_pInstance = 0x333E380;  // TGameDatabase<CGreetingOverlaySoundDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CIdeologyActionDatabase_pInstance = 0x333E378;  // TGameDatabase<CIdeologyActionDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CIdeologyReachTypeDatabase_pInstance = 0x333E838;  // TGameDatabase<CIdeologyReachTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CIdeologyTypeDatabase_pInstance = 0x333E818;  // TGameDatabase<CIdeologyTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CIntelCategoryDatabase_pInstance = 0x333E598;  // TGameDatabase<CIntelCategoryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CIntelLevelDatabase_pInstance = 0x333E590;  // TGameDatabase<CIntelLevelDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CJobTagDatabase_pInstance = 0x333E370;  // TGameDatabase<CJobTagDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CJobTypeDatabase_pInstance = 0x333E368;  // TGameDatabase<CJobTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CLawsuitTypeDatabase_pInstance = 0x333E360;  // TGameDatabase<CLawsuitTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CLeaderClassDatabase_pInstance = 0x333E788;  // TGameDatabase<CLeaderClassDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CLeaderTierDatabase_pInstance = 0x333E350;  // TGameDatabase<CLeaderTierDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CLivingStandardDatabase_pInstance = 0x333E760;  // TGameDatabase<CLivingStandardDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CMapModeDatabase_pInstance = 0x333E138;  // TGameDatabase<CMapModeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CMegaStructureModuleTypeDatabase_pInstance = 0x333E2E0;  // TGameDatabase<CMegaStructureModuleTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CMegaStructureTypeDatabase_pInstance = 0x333E2D0;  // TGameDatabase<CMegaStructureTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CMigrationControlDatabase_pInstance = 0x333E738;  // TGameDatabase<CMigrationControlDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CMilitaryServiceTypeDatabase_pInstance = 0x333E740;  // TGameDatabase<CMilitaryServiceTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CMissionCategoryDatabase_pInstance = 0x333E2C8;  // TGameDatabase<CMissionCategoryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CMissionDatabase_pInstance = 0x333E5E8;  // TGameDatabase<CMissionDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CMutationDatabase_pInstance = 0x333E2C0;  // TGameDatabase<CMutationDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CNameListDatabase_pInstance = 0x333E7D8;  // TGameDatabase<CNameListDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CNamedColorDatabase_pInstance = 0x333E2B8;  // TGameDatabase<CNamedColorDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CNotificationModifierTypeDatabase_pInstance = 0x333E2B0;  // TGameDatabase<CNotificationModifierTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CObservationStationMissionsDatabase_pInstance = 0x333E2A8;  // TGameDatabase<CObservationStationMissionsDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_COnActionDatabase_pInstance = 0x333E2A0;  // TGameDatabase<COnActionDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_COpinionModifierDatabase_pInstance = 0x333E298;  // TGameDatabase<COpinionModifierDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_COverclockTypeDatabase_pInstance = 0x333E290;  // TGameDatabase<COverclockTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_COwnershipLimitsDatabase_pInstance = 0x333E4F0;  // TGameDatabase<COwnershipLimitsDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CPatronCallingTypeDatabase_pInstance = 0x333E280;  // TGameDatabase<CPatronCallingTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CPatronDeedTypeDatabase_pInstance = 0x333E278;  // TGameDatabase<CPatronDeedTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CPatronTypeDatabase_pInstance = 0x333E288;  // TGameDatabase<CPatronTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CPlanetModifierDatabase_pInstance = 0x333E270;  // TGameDatabase<CPlanetModifierDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CPoliciesDatabase_pInstance = 0x333E268;  // TGameDatabase<CPoliciesDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CPolicyCategoriesDatabase_pInstance = 0x333E260;  // TGameDatabase<CPolicyCategoriesDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CPopCategoryDatabase_pInstance = 0x333E258;  // TGameDatabase<CPopCategoryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CPopFactionTypeDatabase_pInstance = 0x333E7A8;  // TGameDatabase<CPopFactionTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CPopulationControlDatabase_pInstance = 0x333E748;  // TGameDatabase<CPopulationControlDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CPreFTLTechAgesTypeDatabase_pInstance = 0x333E530;  // TGameDatabase<CPreFTLTechAgesTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CPrecursorCivilizationsDatabase_pInstance = 0x333E520;  // TGameDatabase<CPrecursorCivilizationsDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CPsionicAuraTypeDatabase_pInstance = 0x333E7F0;  // TGameDatabase<CPsionicAuraTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CPurgeTypeDatabase_pInstance = 0x333E728;  // TGameDatabase<CPurgeTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CRelicsDatabase_pInstance = 0x333E578;  // TGameDatabase<CRelicsDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CResolutionCategoryDatabase_pInstance = 0x333E568;  // TGameDatabase<CResolutionCategoryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CResolutionGroupDatabase_pInstance = 0x333E570;  // TGameDatabase<CResolutionGroupDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CResolutionTypeDatabase_pInstance = 0x333E558;  // TGameDatabase<CResolutionTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CResourceConverterDatabase_pInstance = 0x333E5A8;  // TGameDatabase<CResourceConverterDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CResourceRegionDatabase_pInstance = 0x333E248;  // TGameDatabase<CResourceRegionDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CScriptValueTemplateDatabase_pInstance = 0x333E220;  // TGameDatabase<CScriptValueTemplateDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CScriptableLocalizationDatabase_pInstance = 0x333E240;  // TGameDatabase<CScriptableLocalizationDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CScriptedActionDatabase_pInstance = 0x333E770;  // TGameDatabase<CScriptedActionDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CScriptedEffectTemplateDatabase_pInstance = 0x333E230;  // TGameDatabase<CScriptedEffectTemplateDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CScriptedModifierDatabase_pInstance = 0x333E238;  // TGameDatabase<CScriptedModifierDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CScriptedTriggerTemplateDatabase_pInstance = 0x333E228;  // TGameDatabase<CScriptedTriggerTemplateDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSectorTypeDatabase_pInstance = 0x333E218;  // TGameDatabase<CSectorTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CShipBehaviorDatabase_pInstance = 0x333E7F8;  // TGameDatabase<CShipBehaviorDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CShipDesignTemplatesDatabase_pInstance = 0x333E210;  // TGameDatabase<CShipDesignTemplatesDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CShipOfSizeLimitDatabase_pInstance = 0x333E208;  // TGameDatabase<CShipOfSizeLimitDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CShipSetDatabase_pInstance = 0x3341138;  // TGameDatabase<CShipSetDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CShipSizeDatabase_pInstance = 0x333E7B8;  // TGameDatabase<CShipSizeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSituationLogCategoryDatabase_pInstance = 0x333E1F0;  // TGameDatabase<CSituationLogCategoryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSituationTypeDatabase_pInstance = 0x333E1F8;  // TGameDatabase<CSituationTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSlaveryTypeDatabase_pInstance = 0x333E730;  // TGameDatabase<CSlaveryTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSpecialProjectDatabase_pInstance = 0x333E1E8;  // TGameDatabase<CSpecialProjectDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSpecialistSubjectPerkDatabase_pInstance = 0x333E650;  // TGameDatabase<CSpecialistSubjectPerkDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSpecialistSubjectTypeDatabase_pInstance = 0x333E648;  // TGameDatabase<CSpecialistSubjectTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSpeciesArchetypeDatabase_pInstance = 0x333E1D8;  // TGameDatabase<CSpeciesArchetypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSpeciesClassDatabase_pInstance = 0x333E1E0;  // TGameDatabase<CSpeciesClassDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSpeciesNamesDatabase_pInstance = 0x333E550;  // TGameDatabase<CSpeciesNamesDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSpeciesPortraitCategoryDatabase_pInstance = 0x333E1C8;  // TGameDatabase<CSpeciesPortraitCategoryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSpeciesPortraitSetDatabase_pInstance = 0x333E1D0;  // TGameDatabase<CSpeciesPortraitSetDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSpecimenDatabase_pInstance = 0x333E388;  // TGameDatabase<CSpecimenDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CStarClassDatabase_pInstance = 0x333E1C0;  // TGameDatabase<CStarClassDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CStarClassRandomizerDatabase_pInstance = 0x333E1B8;  // TGameDatabase<CStarClassRandomizerDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CStarbaseBuildingDatabase_pInstance = 0x333E1B0;  // TGameDatabase<CStarbaseBuildingDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CStarbaseLevelTypeDatabase_pInstance = 0x333E2D8;  // TGameDatabase<CStarbaseLevelTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CStarbaseModuleDatabase_pInstance = 0x333E1A8;  // TGameDatabase<CStarbaseModuleDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CStarbaseTypeDatabase_pInstance = 0x333E1A0;  // TGameDatabase<CStarbaseTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CStartScreenMessageDatabase_pInstance = 0x333E198;  // TGameDatabase<CStartScreenMessageDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CStaticModifierDatabase_pInstance = 0x333E868;  // TGameDatabase<CStaticModifierDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CStormTypeDatabase_pInstance = 0x333E870;  // TGameDatabase<CStormTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CStrategicResourceDatabase_pInstance = 0x333E858;  // TGameDatabase<CStrategicResourceDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSubSpeciesIntegrationTypeDatabase_pInstance = 0x333E710;  // TGameDatabase<CSubSpeciesIntegrationTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSystemTooltipDatabase_pInstance = 0x333E700;  // TGameDatabase<CSystemTooltipDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CSystemTypeDatabase_pInstance = 0x333E190;  // TGameDatabase<CSystemTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CTargetTypeDatabase_pInstance = 0x333E800;  // TGameDatabase<CTargetTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CTechnologyCategoryDatabase_pInstance = 0x333E188;  // TGameDatabase<CTechnologyCategoryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CTechnologyDatabase_pInstance = 0x333E580;  // TGameDatabase<CTechnologyDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CTechnologyTierDatabase_pInstance = 0x333E180;  // TGameDatabase<CTechnologyTierDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CTenetTypeDatabase_pInstance = 0x333E810;  // TGameDatabase<CTenetTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CTerraformDatabase_pInstance = 0x333E178;  // TGameDatabase<CTerraformDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CTimelineEventDefinitionDatabase_pInstance = 0x333E528;  // TGameDatabase<CTimelineEventDefinitionDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CTradableActionDatabase_pInstance = 0x333E170;  // TGameDatabase<CTradableActionDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CTraditionCategoryDatabase_pInstance = 0x333E168;  // TGameDatabase<CTraditionCategoryDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CTraditionTypeDatabase_pInstance = 0x333E490;  // TGameDatabase<CTraditionTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CTraitDatabase_pInstance = 0x333E768;  // TGameDatabase<CTraitDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CTraitTagDatabase_pInstance = 0x333E778;  // TGameDatabase<CTraitTagDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CWarGoalTypeDatabase_pInstance = 0x333E160;  // TGameDatabase<CWarGoalTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CWeaponTagDatabase_pInstance = 0x333E7E8;  // TGameDatabase<CWeaponTagDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TGameDatabase_CZoneTypeDatabase_pInstance = 0x333E840;  // TGameDatabase<CZoneTypeDatabase>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxNullObject_CArchaeologicalSite_pInstance = 0x333FF88;  // TPdxNullObject<CArchaeologicalSite>::_pInstance  score=0.75 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CArmy_pInstance = 0x333F900;  // TPdxNullObject<CArmy>::_pInstance  score=1.0 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CBuilding_pInstance = 0x3340030;  // TPdxNullObject<CBuilding>::_pInstance  score=1.0 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CColony_pInstance = 0x33408F8;  // TPdxNullObject<CColony>::_pInstance  score=0.87 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CColonyType_pInstance = 0x333EEC8;  // TPdxNullObject<CColonyType>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxNullObject_CConstructionQueue_pInstance = 0x33400A8;  // TPdxNullObject<CConstructionQueue>::_pInstance  score=1.0 live=swapped with its database
-    inline constexpr uintptr_t TPdxNullObject_CConstructionQueueItem_pInstance = 0x33400A0;  // TPdxNullObject<CConstructionQueueItem>::_pInstance  score=0.833 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CCouncilPosition_pInstance = 0x3340318;  // TPdxNullObject<CCouncilPosition>::_pInstance  score=1.0 live=swapped with its database
-    inline constexpr uintptr_t TPdxNullObject_CCountry_pInstance = 0x333EE98;  // TPdxNullObject<CCountry>::_pInstance  score=0.663 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CEdict_pInstance = 0x333F6F8;  // TPdxNullObject<CEdict>::_pInstance  score=1.0 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CEspionageOperation_pInstance = 0x3340150;  // TPdxNullObject<CEspionageOperation>::_pInstance  score=1.0 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CExhibit_pInstance = 0x3340548;  // TPdxNullObject<CExhibit>::_pInstance  score=1.0 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CFederation_pInstance = 0x333F810;  // TPdxNullObject<CFederation>::_pInstance  score=1.0 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CFleet_pInstance = 0x333EEA0;  // TPdxNullObject<CFleet>::_pInstance  score=0.817 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CFleetDesign_pInstance = 0x333F4B0;  // TPdxNullObject<CFleetDesign>::_pInstance  score=1.0 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CFleetTemplate_pInstance = 0x333F558;  // TPdxNullObject<CFleetTemplate>::_pInstance  score=0.889 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CGalacticObject_pInstance = 0x33408F0;  // TPdxNullObject<CGalacticObject>::_pInstance  score=0.481 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CLeader_pInstance = 0x333EBE0;  // TPdxNullObject<CLeader>::_pInstance  score=0.769 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CMegaStructure_pInstance = 0x333FC98;  // TPdxNullObject<CMegaStructure>::_pInstance  score=0.75 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CMission_pInstance = 0x3340750;  // TPdxNullObject<CMission>::_pInstance  score=0.4 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CNullBuildable_pInstance = 0x333EF38;  // TPdxNullObject<CNullBuildable>::_pInstance  score=0.6 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CPatronRelation_pInstance = 0x33406C0;  // TPdxNullObject<CPatronRelation>::_pInstance  score=1.0 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CPlanet_pInstance = 0x333EC20;  // TPdxNullObject<CPlanet>::_pInstance  score=0.6 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CPopFaction_pInstance = 0x333F5A8;  // TPdxNullObject<CPopFaction>::_pInstance  score=1.0 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CPopGroup_pInstance = 0x333F600;  // TPdxNullObject<CPopGroup>::_pInstance  score=0.5 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CResolution_pInstance = 0x333EE10;  // TPdxNullObject<CResolution>::_pInstance  score=0.833 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CSector_pInstance = 0x333FF10;  // TPdxNullObject<CSector>::_pInstance  score=1.0 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CShip_pInstance = 0x333F4F8;  // TPdxNullObject<CShip>::_pInstance  score=0.857 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CSpecies_pInstance = 0x333EE00;  // TPdxNullObject<CSpecies>::_pInstance  score=0.533 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CSpyNetwork_pInstance = 0x33400F0;  // TPdxNullObject<CSpyNetwork>::_pInstance  score=0.5 live=swapped with its database
-    inline constexpr uintptr_t TPdxNullObject_CStarbase_pInstance = 0x333FD50;  // TPdxNullObject<CStarbase>::_pInstance  score=0.889 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CStaticModifier_pInstance = 0x3340860;  // TPdxNullObject<CStaticModifier>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxNullObject_CTrait_pInstance = 0x333EC90;  // TPdxNullObject<CTrait>::_pInstance  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CAmbientObject_pDatabase = 0x3340FD8;  // TPdxRef<CAmbientObject>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CArchaeologicalSite_pDatabase = 0x3340E58;  // TPdxRef<CArchaeologicalSite>::_pDatabase  score=0.75 live=ok
-    inline constexpr uintptr_t TPdxRef_CArmy_pDatabase = 0x3340F60;  // TPdxRef<CArmy>::_pDatabase  score=1.0 live=ok
-    inline constexpr uintptr_t TPdxRef_CAstralRift_pDatabase = 0x3340FB8;  // TPdxRef<CAstralRift>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CBuilding_pDatabase = 0x3341008;  // TPdxRef<CBuilding>::_pDatabase  score=1.0 live=ok
-    inline constexpr uintptr_t TPdxRef_CBypass_pDatabase = 0x3340FC0;  // TPdxRef<CBypass>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CColony_pDatabase = 0x33410F0;  // TPdxRef<CColony>::_pDatabase  score=0.87 live=ok
-    inline constexpr uintptr_t TPdxRef_CConstructionQueue_pDatabase = 0x3340E90;  // TPdxRef<CConstructionQueue>::_pDatabase  score=1.0 live=ok
-    inline constexpr uintptr_t TPdxRef_CConstructionQueueItem_pDatabase = 0x3340EA0;  // TPdxRef<CConstructionQueueItem>::_pDatabase  score=0.833 live=unverified
-    inline constexpr uintptr_t TPdxRef_CCosmicStorm_pDatabase = 0x33410A8;  // TPdxRef<CCosmicStorm>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CCosmicStormInfluenceField_pDatabase = 0x3340E78;  // TPdxRef<CCosmicStormInfluenceField>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CCouncilPosition_pDatabase = 0x3340E88;  // TPdxRef<CCouncilPosition>::_pDatabase  score=1.0 live=ok
-    inline constexpr uintptr_t TPdxRef_CCountry_pDatabase = 0x3340F38;  // TPdxRef<CCountry>::_pDatabase  score=0.661 live=ok
-    inline constexpr uintptr_t TPdxRef_CCountryFocusCard_pDatabase = 0x3340ED0;  // TPdxRef<CCountryFocusCard>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CDebris_pDatabase = 0x3340F88;  // TPdxRef<CDebris>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CDeposit_pDatabase = 0x3340FA0;  // TPdxRef<CDeposit>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CDistrict_pDatabase = 0x3341010;  // TPdxRef<CDistrict>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CDistrictZoneSlot_pDatabase = 0x3340EB0;  // TPdxRef<CDistrictZoneSlot>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CEspionageAsset_pDatabase = 0x3340F78;  // TPdxRef<CEspionageAsset>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CEspionageOperation_pDatabase = 0x3340E68;  // TPdxRef<CEspionageOperation>::_pDatabase  score=1.0 live=unverified
-    inline constexpr uintptr_t TPdxRef_CExhibit_pDatabase = 0x3340FC8;  // TPdxRef<CExhibit>::_pDatabase  score=1.0 live=unverified
-    inline constexpr uintptr_t TPdxRef_CFederation_pDatabase = 0x3340F48;  // TPdxRef<CFederation>::_pDatabase  score=1.0 live=unverified
-    inline constexpr uintptr_t TPdxRef_CFirstContact_pDatabase = 0x3340E60;  // TPdxRef<CFirstContact>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CFleet_pDatabase = 0x333E920;  // TPdxRef<CFleet>::_pDatabase  score=0.817 live=ok
-    inline constexpr uintptr_t TPdxRef_CFleetTemplate_pDatabase = 0x3341020;  // TPdxRef<CFleetTemplate>::_pDatabase  score=0.889 live=ok
-    inline constexpr uintptr_t TPdxRef_CGalacticObject_pDatabase = 0x3341100;  // TPdxRef<CGalacticObject>::_pDatabase  score=0.481 live=ok
-    inline constexpr uintptr_t TPdxRef_CGroundCombat_pDatabase = 0x3340E98;  // TPdxRef<CGroundCombat>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CLawsuit_pDatabase = 0x3340EC0;  // TPdxRef<CLawsuit>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CLeader_pDatabase = 0x33410C8;  // TPdxRef<CLeader>::_pDatabase  score=0.786 live=ok
-    inline constexpr uintptr_t TPdxRef_CMegaStructure_pDatabase = 0x3340F90;  // TPdxRef<CMegaStructure>::_pDatabase  score=0.75 live=ok
-    inline constexpr uintptr_t TPdxRef_CMissile_pDatabase = 0x3341088;  // TPdxRef<CMissile>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CMission_pDatabase = 0x3340FB0;  // TPdxRef<CMission>::_pDatabase  score=0.4 live=unverified
-    inline constexpr uintptr_t TPdxRef_CNaturalWormhole_pDatabase = 0x3340FF0;  // TPdxRef<CNaturalWormhole>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_COrbitalLine_pDatabase = 0x3340EB8;  // TPdxRef<COrbitalLine>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CPatronRelation_pDatabase = 0x3340EA8;  // TPdxRef<CPatronRelation>::_pDatabase  score=1.0 live=ok
-    inline constexpr uintptr_t TPdxRef_CPlanet_pDatabase = 0x33410D0;  // TPdxRef<CPlanet>::_pDatabase  score=0.643 live=ok
-    inline constexpr uintptr_t TPdxRef_CPopFaction_pDatabase = 0x3340F40;  // TPdxRef<CPopFaction>::_pDatabase  score=1.0 live=unverified
-    inline constexpr uintptr_t TPdxRef_CPopGroup_pDatabase = 0x3340F58;  // TPdxRef<CPopGroup>::_pDatabase  score=0.5 live=ok
-    inline constexpr uintptr_t TPdxRef_CPopJob_pDatabase = 0x3340FD0;  // TPdxRef<CPopJob>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CResolution_pDatabase = 0x3340FF8;  // TPdxRef<CResolution>::_pDatabase  score=0.833 live=unverified
-    inline constexpr uintptr_t TPdxRef_CSector_pDatabase = 0x3340FA8;  // TPdxRef<CSector>::_pDatabase  score=1.0 live=ok
-    inline constexpr uintptr_t TPdxRef_CShip_pDatabase = 0x3340F50;  // TPdxRef<CShip>::_pDatabase  score=0.857 live=ok
-    inline constexpr uintptr_t TPdxRef_CShipDesign_pDatabase = 0x3340880;  // TPdxRef<CShipDesign>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CSituation_pDatabase = 0x3340F80;  // TPdxRef<CSituation>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CSpecies_pDatabase = 0x3340F68;  // TPdxRef<CSpecies>::_pDatabase  score=0.533 live=ok
-    inline constexpr uintptr_t TPdxRef_CSpyNetwork_pDatabase = 0x3340F70;  // TPdxRef<CSpyNetwork>::_pDatabase  score=0.5 live=ok
-    inline constexpr uintptr_t TPdxRef_CStarbase_pDatabase = 0x3340F98;  // TPdxRef<CStarbase>::_pDatabase  score=1.0 live=ok
-    inline constexpr uintptr_t TPdxRef_CStrikeCraft_pDatabase = 0x3341090;  // TPdxRef<CStrikeCraft>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CTradeDeal_pDatabase = 0x3340FE8;  // TPdxRef<CTradeDeal>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CTruce_pDatabase = 0x3340FE0;  // TPdxRef<CTruce>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CVivariumCritter_pDatabase = 0x3340EC8;  // TPdxRef<CVivariumCritter>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CWar_pDatabase = 0x3341018;  // TPdxRef<CWar>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CWaystationNetwork_pDatabase = 0x3341000;  // TPdxRef<CWaystationNetwork>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CZone_pDatabase = 0x33410C0;  // TPdxRef<CZone>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t UpdateShipParallel_GrainClamp = 0x2EE32A;  // UpdateShipParallel_GrainClamp  score=anchor live=anchor
-    inline constexpr uintptr_t UseSavedRandom = 0x3341098;  // UseSavedRandom  score=anchor live=anchor
-    inline constexpr uintptr_t UserDesignsFileNames = 0x3342650;  // UserDesignsFileNames  score=anchor live=anchor
-    inline constexpr uintptr_t g_AllowGetPlayer = 0x2A1C848;  // g_AllowGetPlayer  score=1.0 live=not-checked
-    inline constexpr uintptr_t g_AllowGlobalGameStateAccess = 0x3341108;  // g_AllowGlobalGameStateAccess  score=0.95 live=not-checked
-    inline constexpr uintptr_t g_CurrentFrontEndIdler = 0x3341120;  // g_CurrentFrontEndIdler  score=0.875 live=not-checked
-    inline constexpr uintptr_t g_CurrentGameState = 0x3340908;  // g_CurrentGameState  score=0.756 live=not-checked
-    inline constexpr uintptr_t g_CurrentIdler = 0x3341138;  // g_CurrentIdler  score=anchor live=anchor
-    inline constexpr uintptr_t g_CurrentInGameIdler = 0x3341140;  // g_CurrentInGameIdler  score=0.791 live=not-checked
-    inline constexpr uintptr_t g_QuickStartSave = 0x2A29BC0;  // g_QuickStartSave  score=anchor live=anchor
-    inline constexpr uintptr_t g_bFrameSmoothing = 0x2A1C840;  // g_bFrameSmoothing  score=anchor live=anchor
-    inline constexpr uintptr_t g_bQuickStart = 0x333708A;  // g_bQuickStart  score=anchor live=anchor
-    inline constexpr uintptr_t s_pLoadGameProgress = 0x33410E0;  // s_pLoadGameProgress  score=anchor live=anchor
+    inline constexpr uintptr_t CConsole_pInstance = 0x338E198;  // CConsole::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t CEmpireDesignDatabase_pInstance = 0x334A608;  // CEmpireDesignDatabase::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t CModifier_Definitions = 0x2A35D20;  // CModifier::_Definitions  score=anchor live=anchor
+    inline constexpr uintptr_t CPdxModifierName_EmptyName = 0x2A287B0;  // CPdxModifierName::_EmptyName  score=anchor live=anchor
+    inline constexpr uintptr_t CRandom_Forbidden = 0x2A35688;  // CRandom_Forbidden  score=anchor live=anchor
+    inline constexpr uintptr_t CReader_GlobalVariables = 0x2ACF518;  // CReader::_GlobalVariables  score=anchor live=anchor
+    inline constexpr uintptr_t CScriptedRule_TokenByIndex = 0x2A53FA0;  // CScriptedRule_TokenByIndex  score=anchor live=anchor
+    inline constexpr uintptr_t CSettings_pInstance = 0x3463CD0;  // CSettings::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t CStaticLexer_Instance = 0x383C670;  // CStaticLexer_Instance  score=anchor live=anchor
+    inline constexpr uintptr_t NDefines_DEEPSPACE_CITADEL_INNER_RADIUS_PERCENTAGE = 0x338AE88;  // NDefines::DEEPSPACE_CITADEL_INNER_RADIUS_PERCENTAGE  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAIAttitudesDatabase_pInstance = 0x334A6A0;  // TGameDatabase<CAIAttitudesDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAIBudgetEntryDatabase_pInstance = 0x334A698;  // TGameDatabase<CAIBudgetEntryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAIEconomicPlanDatabase_pInstance = 0x334A548;  // TGameDatabase<CAIEconomicPlanDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAIEspionageOperationPoliciesDatabase_pInstance = 0x334A540;  // TGameDatabase<CAIEspionageOperationPoliciesDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAIEspionageTargetPoliciesDatabase_pInstance = 0x334A538;  // TGameDatabase<CAIEspionageTargetPoliciesDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAIPersonalitiesDatabase_pInstance = 0x334A678;  // TGameDatabase<CAIPersonalitiesDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAISpyNetworkStrategiesDatabase_pInstance = 0x334A530;  // TGameDatabase<CAISpyNetworkStrategiesDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAgreementPresetDatabase_pInstance = 0x334A6C0;  // TGameDatabase<CAgreementPresetDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAgreementResourceTemplateDatabase_pInstance = 0x334A6B8;  // TGameDatabase<CAgreementResourceTemplateDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAgreementTermDatabase_pInstance = 0x334A6B0;  // TGameDatabase<CAgreementTermDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAgreementTermValueDatabase_pInstance = 0x334A6A8;  // TGameDatabase<CAgreementTermValueDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAmbientObjectDatabase_pInstance = 0x334A528;  // TGameDatabase<CAmbientObjectDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAnomalyTypeDatabase_pInstance = 0x334A520;  // TGameDatabase<CAnomalyTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CArchaeologicalSiteTypeDatabase_pInstance = 0x334A518;  // TGameDatabase<CArchaeologicalSiteTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CArmyTypeDatabase_pInstance = 0x334A578;  // TGameDatabase<CArmyTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CArtifactActionsDatabase_pInstance = 0x334A688;  // TGameDatabase<CArtifactActionsDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAscensionPerkCategoryDatabase_pInstance = 0x334A500;  // TGameDatabase<CAscensionPerkCategoryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAscensionPerkDatabase_pInstance = 0x334A508;  // TGameDatabase<CAscensionPerkDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAsteroidBeltTypeDatabase_pInstance = 0x334A798;  // TGameDatabase<CAsteroidBeltTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAstralActionsDatabase_pInstance = 0x334A4F8;  // TGameDatabase<CAstralActionsDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CAstralRiftTypeDatabase_pInstance = 0x334A848;  // TGameDatabase<CAstralRiftTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CBombardmentStanceDatabase_pInstance = 0x334A4F0;  // TGameDatabase<CBombardmentStanceDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CBuildingTypeDatabase_pInstance = 0x334A828;  // TGameDatabase<CBuildingTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CButtonEffectDatabase_pInstance = 0x334A4E8;  // TGameDatabase<CButtonEffectDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CBypassTypeDatabase_pInstance = 0x334A690;  // TGameDatabase<CBypassTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CCasusBelliTypeDatabase_pInstance = 0x334A4E0;  // TGameDatabase<CCasusBelliTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CCitizenshipTypeDatabase_pInstance = 0x334A7D0;  // TGameDatabase<CCitizenshipTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CCloakingStrengthLevelDatabase_pInstance = 0x334A4D8;  // TGameDatabase<CCloakingStrengthLevelDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CCollectedEconomyDatabase_pInstance = 0x334A788;  // TGameDatabase<CCollectedEconomyDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CColonizationControlDatabase_pInstance = 0x334A7D8;  // TGameDatabase<CColonizationControlDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CColonyAutomationCategoryDatabase_pInstance = 0x334A838;  // TGameDatabase<CColonyAutomationCategoryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CColonyAutomationDatabase_pInstance = 0x334A818;  // TGameDatabase<CColonyAutomationDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CColonyAutomationExceptionDatabase_pInstance = 0x334A820;  // TGameDatabase<CColonyAutomationExceptionDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CColonyTypeDatabase_pInstance = 0x334A810;  // TGameDatabase<CColonyTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CColorsDatabase_pInstance = 0x334A1D8;  // TGameDatabase<CColorsDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CComponentSlotTemplateDatabase_pInstance = 0x334A4D0;  // TGameDatabase<CComponentSlotTemplateDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CCouncilAgendaDatabase_pInstance = 0x334A670;  // TGameDatabase<CCouncilAgendaDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CCountryCustomizationDatabase_pInstance = 0x334A4C8;  // TGameDatabase<CCountryCustomizationDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CCountryFocusCardCategoryDatabase_pInstance = 0x334A660;  // TGameDatabase<CCountryFocusCardCategoryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CCountryFocusCardDatabase_pInstance = 0x334A658;  // TGameDatabase<CCountryFocusCardDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CCountryFocusRewardDatabase_pInstance = 0x334A650;  // TGameDatabase<CCountryFocusRewardDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CCountryTypeDatabase_pInstance = 0x334A568;  // TGameDatabase<CCountryTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CCrisisLevelTypeDatabase_pInstance = 0x334A640;  // TGameDatabase<CCrisisLevelTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CCrisisObjectiveDatabase_pInstance = 0x334A648;  // TGameDatabase<CCrisisObjectiveDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CCrisisPathTypeDatabase_pInstance = 0x334A638;  // TGameDatabase<CCrisisPathTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CCrisisPerkDatabase_pInstance = 0x334A680;  // TGameDatabase<CCrisisPerkDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CDecisionsDatabase_pInstance = 0x334A4C0;  // TGameDatabase<CDecisionsDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CDepositCategoriesDatabase_pInstance = 0x334A4B0;  // TGameDatabase<CDepositCategoriesDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CDepositTypesDatabase_pInstance = 0x334A4B8;  // TGameDatabase<CDepositTypesDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CDesignerDatabase_pInstance = 0x334A4A8;  // TGameDatabase<CDesignerDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CDiploPhraseDatabase_pInstance = 0x334A4A0;  // TGameDatabase<CDiploPhraseDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CDiplomacyEconomyDatabase_pInstance = 0x334A498;  // TGameDatabase<CDiplomacyEconomyDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CDiplomaticActionTypeDatabase_pInstance = 0x334A630;  // TGameDatabase<CDiplomaticActionTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CDistrictTypeDatabase_pInstance = 0x334A8A8;  // TGameDatabase<CDistrictTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CDistrictZoneSlotTypeDatabase_pInstance = 0x334A8A0;  // TGameDatabase<CDistrictZoneSlotTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CDustCloudTypeDatabase_pInstance = 0x334A488;  // TGameDatabase<CDustCloudTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CDynamicTextDatabase_pInstance = 0x334A480;  // TGameDatabase<CDynamicTextDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CEconomicCategoryDatabase_pInstance = 0x334A8D8;  // TGameDatabase<CEconomicCategoryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CEdictsDatabase_pInstance = 0x334A478;  // TGameDatabase<CEdictsDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CEmpireScriptedFlagsTypeDatabase_pInstance = 0x334A470;  // TGameDatabase<CEmpireScriptedFlagsTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CEspionageAssetTypeDatabase_pInstance = 0x334A468;  // TGameDatabase<CEspionageAssetTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CEspionageOperationCategoriesDatabase_pInstance = 0x334A458;  // TGameDatabase<CEspionageOperationCategoriesDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CEspionageOperationTypeDatabase_pInstance = 0x334A460;  // TGameDatabase<CEspionageOperationTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CEthicCategoryDatabase_pInstance = 0x334A8E8;  // TGameDatabase<CEthicCategoryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CEthicDatabase_pInstance = 0x334A8D0;  // TGameDatabase<CEthicDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CEventChainDatabase_pInstance = 0x334A6E8;  // TGameDatabase<CEventChainDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CFallenEmpiresDatabase_pInstance = 0x334A450;  // TGameDatabase<CFallenEmpiresDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CFederationLawCategoryDatabase_pInstance = 0x334A560;  // TGameDatabase<CFederationLawCategoryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CFederationLawDatabase_pInstance = 0x334A558;  // TGameDatabase<CFederationLawDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CFederationPerkDatabase_pInstance = 0x334A448;  // TGameDatabase<CFederationPerkDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CFederationTypeDatabase_pInstance = 0x334A440;  // TGameDatabase<CFederationTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CFirstContactStageDatabase_pInstance = 0x334A438;  // TGameDatabase<CFirstContactStageDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CFrontendBackgroundDatabase_pInstance = 0x334A1D0;  // TGameDatabase<CFrontendBackgroundDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CGalacticCommunityActionDatabase_pInstance = 0x334A430;  // TGameDatabase<CGalacticCommunityActionDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CGalacticFocusDatabase_pInstance = 0x334A550;  // TGameDatabase<CGalacticFocusDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CGameConceptCategoryDatabase_pInstance = 0x334A428;  // TGameDatabase<CGameConceptCategoryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CGameConceptTypeDatabase_pInstance = 0x334A420;  // TGameDatabase<CGameConceptTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CGfxCultureDatabase_pInstance = 0x334A850;  // TGameDatabase<CGfxCultureDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CGovernmentAuthorityTypeDatabase_pInstance = 0x334A418;  // TGameDatabase<CGovernmentAuthorityTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CGovernmentCivicTypeDatabase_pInstance = 0x334A888;  // TGameDatabase<CGovernmentCivicTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CGovernmentCouncilorTypeDatabase_pInstance = 0x334A588;  // TGameDatabase<CGovernmentCouncilorTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CGovernmentTypeDatabase_pInstance = 0x334A410;  // TGameDatabase<CGovernmentTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CGreetingOverlaySoundDatabase_pInstance = 0x334A400;  // TGameDatabase<CGreetingOverlaySoundDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CIdeologyActionDatabase_pInstance = 0x334A3F8;  // TGameDatabase<CIdeologyActionDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CIdeologyReachTypeDatabase_pInstance = 0x334A8C0;  // TGameDatabase<CIdeologyReachTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CIdeologyTypeDatabase_pInstance = 0x334A898;  // TGameDatabase<CIdeologyTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CIntelCategoryDatabase_pInstance = 0x334A618;  // TGameDatabase<CIntelCategoryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CIntelLevelDatabase_pInstance = 0x334A610;  // TGameDatabase<CIntelLevelDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CJobTagDatabase_pInstance = 0x334A3F0;  // TGameDatabase<CJobTagDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CJobTypeDatabase_pInstance = 0x334A3E8;  // TGameDatabase<CJobTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CLawsuitTypeDatabase_pInstance = 0x334A3E0;  // TGameDatabase<CLawsuitTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CLeaderClassDatabase_pInstance = 0x334A808;  // TGameDatabase<CLeaderClassDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CLeaderTierDatabase_pInstance = 0x334A3D0;  // TGameDatabase<CLeaderTierDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CLivingStandardDatabase_pInstance = 0x334A7E0;  // TGameDatabase<CLivingStandardDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CMapModeDatabase_pInstance = 0x334A1C0;  // TGameDatabase<CMapModeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CMegaStructureModuleTypeDatabase_pInstance = 0x334A368;  // TGameDatabase<CMegaStructureModuleTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CMegaStructureTypeDatabase_pInstance = 0x334A358;  // TGameDatabase<CMegaStructureTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CMigrationControlDatabase_pInstance = 0x334A7C0;  // TGameDatabase<CMigrationControlDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CMilitaryServiceTypeDatabase_pInstance = 0x334A7C8;  // TGameDatabase<CMilitaryServiceTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CMissionCategoryDatabase_pInstance = 0x334A350;  // TGameDatabase<CMissionCategoryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CMissionDatabase_pInstance = 0x334A668;  // TGameDatabase<CMissionDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CMutationDatabase_pInstance = 0x334A348;  // TGameDatabase<CMutationDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CNameListDatabase_pInstance = 0x334A858;  // TGameDatabase<CNameListDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CNamedColorDatabase_pInstance = 0x334A340;  // TGameDatabase<CNamedColorDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CNotificationModifierTypeDatabase_pInstance = 0x334A338;  // TGameDatabase<CNotificationModifierTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CObservationStationMissionsDatabase_pInstance = 0x334A330;  // TGameDatabase<CObservationStationMissionsDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_COnActionDatabase_pInstance = 0x334A328;  // TGameDatabase<COnActionDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_COpinionModifierDatabase_pInstance = 0x334A320;  // TGameDatabase<COpinionModifierDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_COverclockTypeDatabase_pInstance = 0x334A318;  // TGameDatabase<COverclockTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_COwnershipLimitsDatabase_pInstance = 0x334A570;  // TGameDatabase<COwnershipLimitsDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CPatronCallingTypeDatabase_pInstance = 0x334A308;  // TGameDatabase<CPatronCallingTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CPatronDeedTypeDatabase_pInstance = 0x334A300;  // TGameDatabase<CPatronDeedTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CPatronTypeDatabase_pInstance = 0x334A310;  // TGameDatabase<CPatronTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CPlanetModifierDatabase_pInstance = 0x334A2F8;  // TGameDatabase<CPlanetModifierDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CPoliciesDatabase_pInstance = 0x334A2F0;  // TGameDatabase<CPoliciesDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CPolicyCategoriesDatabase_pInstance = 0x334A2E8;  // TGameDatabase<CPolicyCategoriesDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CPopCategoryDatabase_pInstance = 0x334A2E0;  // TGameDatabase<CPopCategoryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CPopFactionTypeDatabase_pInstance = 0x334A830;  // TGameDatabase<CPopFactionTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CPopulationControlDatabase_pInstance = 0x334A7A8;  // TGameDatabase<CPopulationControlDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CPreFTLTechAgesTypeDatabase_pInstance = 0x334A5B0;  // TGameDatabase<CPreFTLTechAgesTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CPrecursorCivilizationsDatabase_pInstance = 0x334A5A0;  // TGameDatabase<CPrecursorCivilizationsDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CPsionicAuraTypeDatabase_pInstance = 0x334A878;  // TGameDatabase<CPsionicAuraTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CPurgeTypeDatabase_pInstance = 0x334A7B0;  // TGameDatabase<CPurgeTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CRelicsDatabase_pInstance = 0x334A5F8;  // TGameDatabase<CRelicsDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CResolutionCategoryDatabase_pInstance = 0x334A5E8;  // TGameDatabase<CResolutionCategoryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CResolutionGroupDatabase_pInstance = 0x334A5F0;  // TGameDatabase<CResolutionGroupDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CResolutionTypeDatabase_pInstance = 0x334A5D8;  // TGameDatabase<CResolutionTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CResourceConverterDatabase_pInstance = 0x334A628;  // TGameDatabase<CResourceConverterDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CResourceRegionDatabase_pInstance = 0x334A2D0;  // TGameDatabase<CResourceRegionDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CScriptValueTemplateDatabase_pInstance = 0x334A2A8;  // TGameDatabase<CScriptValueTemplateDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CScriptableLocalizationDatabase_pInstance = 0x334A2C8;  // TGameDatabase<CScriptableLocalizationDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CScriptedActionDatabase_pInstance = 0x334A7F0;  // TGameDatabase<CScriptedActionDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CScriptedEffectTemplateDatabase_pInstance = 0x334A2B8;  // TGameDatabase<CScriptedEffectTemplateDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CScriptedModifierDatabase_pInstance = 0x334A2C0;  // TGameDatabase<CScriptedModifierDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CScriptedTriggerTemplateDatabase_pInstance = 0x334A2B0;  // TGameDatabase<CScriptedTriggerTemplateDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSectorTypeDatabase_pInstance = 0x334A2A0;  // TGameDatabase<CSectorTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CShipBehaviorDatabase_pInstance = 0x334A880;  // TGameDatabase<CShipBehaviorDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CShipDesignTemplatesDatabase_pInstance = 0x334A298;  // TGameDatabase<CShipDesignTemplatesDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CShipOfSizeLimitDatabase_pInstance = 0x334A290;  // TGameDatabase<CShipOfSizeLimitDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CShipSetDatabase_pInstance = 0x334A288;  // TGameDatabase<CShipSetDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CShipSizeDatabase_pInstance = 0x334A840;  // TGameDatabase<CShipSizeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSituationLogCategoryDatabase_pInstance = 0x334A278;  // TGameDatabase<CSituationLogCategoryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSituationTypeDatabase_pInstance = 0x334A280;  // TGameDatabase<CSituationTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSlaveryTypeDatabase_pInstance = 0x334A7B8;  // TGameDatabase<CSlaveryTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSpecialProjectDatabase_pInstance = 0x334A270;  // TGameDatabase<CSpecialProjectDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSpecialistSubjectPerkDatabase_pInstance = 0x334A6D0;  // TGameDatabase<CSpecialistSubjectPerkDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSpecialistSubjectTypeDatabase_pInstance = 0x334A6C8;  // TGameDatabase<CSpecialistSubjectTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSpeciesArchetypeDatabase_pInstance = 0x334A260;  // TGameDatabase<CSpeciesArchetypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSpeciesClassDatabase_pInstance = 0x334A268;  // TGameDatabase<CSpeciesClassDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSpeciesNamesDatabase_pInstance = 0x334A5D0;  // TGameDatabase<CSpeciesNamesDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSpeciesPortraitCategoryDatabase_pInstance = 0x334A250;  // TGameDatabase<CSpeciesPortraitCategoryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSpeciesPortraitSetDatabase_pInstance = 0x334A258;  // TGameDatabase<CSpeciesPortraitSetDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSpecimenDatabase_pInstance = 0x334A408;  // TGameDatabase<CSpecimenDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CStarClassDatabase_pInstance = 0x334A248;  // TGameDatabase<CStarClassDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CStarClassRandomizerDatabase_pInstance = 0x334A240;  // TGameDatabase<CStarClassRandomizerDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CStarbaseBuildingDatabase_pInstance = 0x334A238;  // TGameDatabase<CStarbaseBuildingDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CStarbaseLevelTypeDatabase_pInstance = 0x334A360;  // TGameDatabase<CStarbaseLevelTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CStarbaseModuleDatabase_pInstance = 0x334A230;  // TGameDatabase<CStarbaseModuleDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CStarbaseTypeDatabase_pInstance = 0x334A220;  // TGameDatabase<CStarbaseTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CStartScreenMessageDatabase_pInstance = 0x334A228;  // TGameDatabase<CStartScreenMessageDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CStaticModifierDatabase_pInstance = 0x334A8F0;  // TGameDatabase<CStaticModifierDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CStormTypeDatabase_pInstance = 0x334A8F8;  // TGameDatabase<CStormTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CStrategicResourceDatabase_pInstance = 0x334A8B8;  // TGameDatabase<CStrategicResourceDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSubSpeciesIntegrationTypeDatabase_pInstance = 0x334A790;  // TGameDatabase<CSubSpeciesIntegrationTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSystemTooltipDatabase_pInstance = 0x334A780;  // TGameDatabase<CSystemTooltipDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CSystemTypeDatabase_pInstance = 0x334A218;  // TGameDatabase<CSystemTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CTargetTypeDatabase_pInstance = 0x334A868;  // TGameDatabase<CTargetTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CTechnologyCategoryDatabase_pInstance = 0x334A210;  // TGameDatabase<CTechnologyCategoryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CTechnologyDatabase_pInstance = 0x334A600;  // TGameDatabase<CTechnologyDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CTechnologyTierDatabase_pInstance = 0x334A208;  // TGameDatabase<CTechnologyTierDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CTenetTypeDatabase_pInstance = 0x334A890;  // TGameDatabase<CTenetTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CTerraformDatabase_pInstance = 0x334A200;  // TGameDatabase<CTerraformDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CTimelineEventDefinitionDatabase_pInstance = 0x334A5A8;  // TGameDatabase<CTimelineEventDefinitionDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CTradableActionDatabase_pInstance = 0x334A1F8;  // TGameDatabase<CTradableActionDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CTraditionCategoryDatabase_pInstance = 0x334A1F0;  // TGameDatabase<CTraditionCategoryDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CTraditionTypeDatabase_pInstance = 0x334A510;  // TGameDatabase<CTraditionTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CTraitDatabase_pInstance = 0x334A7E8;  // TGameDatabase<CTraitDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CTraitTagDatabase_pInstance = 0x334A7F8;  // TGameDatabase<CTraitTagDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CWarGoalTypeDatabase_pInstance = 0x334A1E8;  // TGameDatabase<CWarGoalTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CWeaponTagDatabase_pInstance = 0x334A870;  // TGameDatabase<CWeaponTagDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TGameDatabase_CZoneTypeDatabase_pInstance = 0x334A8C8;  // TGameDatabase<CZoneTypeDatabase>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxNullObject_CArchaeologicalSite_pInstance = 0x334C010;  // TPdxNullObject<CArchaeologicalSite>::_pInstance  score=0.75 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CArmy_pInstance = 0x334B9A0;  // TPdxNullObject<CArmy>::_pInstance  score=1.0 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CBuilding_pInstance = 0x334C0C8;  // TPdxNullObject<CBuilding>::_pInstance  score=1.0 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CColony_pInstance = 0x334C980;  // TPdxNullObject<CColony>::_pInstance  score=0.87 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CColonyType_pInstance = 0x334AF50;  // TPdxNullObject<CColonyType>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxNullObject_CConstructionQueue_pInstance = 0x334C130;  // TPdxNullObject<CConstructionQueue>::_pInstance  score=1.0 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CConstructionQueueItem_pInstance = 0x334C118;  // TPdxNullObject<CConstructionQueueItem>::_pInstance  score=1.0 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CCouncilPosition_pInstance = 0x334C388;  // TPdxNullObject<CCouncilPosition>::_pInstance  score=1.0 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CCountry_pInstance = 0x334AF20;  // TPdxNullObject<CCountry>::_pInstance  score=0.656 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CEdict_pInstance = 0x334B7A0;  // TPdxNullObject<CEdict>::_pInstance  score=1.0 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CEspionageOperation_pInstance = 0x334C1D8;  // TPdxNullObject<CEspionageOperation>::_pInstance  score=1.0 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CExhibit_pInstance = 0x334C5B0;  // TPdxNullObject<CExhibit>::_pInstance  score=0.75 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CFederation_pInstance = 0x334B8B0;  // TPdxNullObject<CFederation>::_pInstance  score=1.0 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CFleet_pInstance = 0x334AF28;  // TPdxNullObject<CFleet>::_pInstance  score=0.803 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CFleetDesign_pInstance = 0x334B568;  // TPdxNullObject<CFleetDesign>::_pInstance  score=1.0 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CFleetTemplate_pInstance = 0x334B600;  // TPdxNullObject<CFleetTemplate>::_pInstance  score=0.889 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CGalacticObject_pInstance = 0x334C978;  // TPdxNullObject<CGalacticObject>::_pInstance  score=0.464 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CLeader_pInstance = 0x334AC78;  // TPdxNullObject<CLeader>::_pInstance  score=0.817 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CMegaStructure_pInstance = 0x334BD18;  // TPdxNullObject<CMegaStructure>::_pInstance  score=0.75 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CMission_pInstance = 0x334C7D8;  // TPdxNullObject<CMission>::_pInstance  score=0.4 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CNullBuildable_pInstance = 0x334AFD0;  // TPdxNullObject<CNullBuildable>::_pInstance  score=0.6 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CPatronRelation_pInstance = 0x334C748;  // TPdxNullObject<CPatronRelation>::_pInstance  score=1.0 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CPlanet_pInstance = 0x334ACB8;  // TPdxNullObject<CPlanet>::_pInstance  score=0.6 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CPopFaction_pInstance = 0x334B648;  // TPdxNullObject<CPopFaction>::_pInstance  score=1.0 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CPopGroup_pInstance = 0x334B6A0;  // TPdxNullObject<CPopGroup>::_pInstance  score=0.5 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CResolution_pInstance = 0x334AEA8;  // TPdxNullObject<CResolution>::_pInstance  score=0.909 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CSector_pInstance = 0x334BF98;  // TPdxNullObject<CSector>::_pInstance  score=1.0 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CShip_pInstance = 0x334B5A8;  // TPdxNullObject<CShip>::_pInstance  score=0.857 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CSpecies_pInstance = 0x334AEA0;  // TPdxNullObject<CSpecies>::_pInstance  score=0.571 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CSpyNetwork_pInstance = 0x334C178;  // TPdxNullObject<CSpyNetwork>::_pInstance  score=0.5 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CStarbase_pInstance = 0x334BDD0;  // TPdxNullObject<CStarbase>::_pInstance  score=0.889 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CStaticModifier_pInstance = 0x334C8E8;  // TPdxNullObject<CStaticModifier>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxNullObject_CTrait_pInstance = 0x334AD10;  // TPdxNullObject<CTrait>::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CAmbientObject_pDatabase = 0x334D078;  // TPdxRef<CAmbientObject>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CArchaeologicalSite_pDatabase = 0x334CF08;  // TPdxRef<CArchaeologicalSite>::_pDatabase  score=0.75 live=ok
+    inline constexpr uintptr_t TPdxRef_CArmy_pDatabase = 0x334D000;  // TPdxRef<CArmy>::_pDatabase  score=1.0 live=ok
+    inline constexpr uintptr_t TPdxRef_CAstralRift_pDatabase = 0x334D020;  // TPdxRef<CAstralRift>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CBuilding_pDatabase = 0x334D070;  // TPdxRef<CBuilding>::_pDatabase  score=1.0 live=ok
+    inline constexpr uintptr_t TPdxRef_CBypass_pDatabase = 0x334D028;  // TPdxRef<CBypass>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CColony_pDatabase = 0x334D180;  // TPdxRef<CColony>::_pDatabase  score=0.87 live=ok
+    inline constexpr uintptr_t TPdxRef_CConstructionQueue_pDatabase = 0x334CF10;  // TPdxRef<CConstructionQueue>::_pDatabase  score=1.0 live=ok
+    inline constexpr uintptr_t TPdxRef_CConstructionQueueItem_pDatabase = 0x334CF38;  // TPdxRef<CConstructionQueueItem>::_pDatabase  score=1.0 live=ok
+    inline constexpr uintptr_t TPdxRef_CCosmicStorm_pDatabase = 0x334D138;  // TPdxRef<CCosmicStorm>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CCosmicStormInfluenceField_pDatabase = 0x334CF00;  // TPdxRef<CCosmicStormInfluenceField>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CCouncilPosition_pDatabase = 0x334CF40;  // TPdxRef<CCouncilPosition>::_pDatabase  score=1.0 live=ok
+    inline constexpr uintptr_t TPdxRef_CCountry_pDatabase = 0x334CFC8;  // TPdxRef<CCountry>::_pDatabase  score=0.654 live=ok
+    inline constexpr uintptr_t TPdxRef_CCountryFocusCard_pDatabase = 0x334CF60;  // TPdxRef<CCountryFocusCard>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CDebris_pDatabase = 0x334D018;  // TPdxRef<CDebris>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CDeposit_pDatabase = 0x334D030;  // TPdxRef<CDeposit>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CDistrict_pDatabase = 0x334D098;  // TPdxRef<CDistrict>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CDistrictZoneSlot_pDatabase = 0x334CF20;  // TPdxRef<CDistrictZoneSlot>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CEspionageAsset_pDatabase = 0x334D048;  // TPdxRef<CEspionageAsset>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CEspionageOperation_pDatabase = 0x334CEF0;  // TPdxRef<CEspionageOperation>::_pDatabase  score=1.0 live=ok
+    inline constexpr uintptr_t TPdxRef_CExhibit_pDatabase = 0x334D050;  // TPdxRef<CExhibit>::_pDatabase  score=0.75 live=ok
+    inline constexpr uintptr_t TPdxRef_CFederation_pDatabase = 0x334CFE8;  // TPdxRef<CFederation>::_pDatabase  score=1.0 live=unverified
+    inline constexpr uintptr_t TPdxRef_CFirstContact_pDatabase = 0x334CEE8;  // TPdxRef<CFirstContact>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CFleet_pDatabase = 0x334A9A0;  // TPdxRef<CFleet>::_pDatabase  score=0.803 live=ok
+    inline constexpr uintptr_t TPdxRef_CFleetTemplate_pDatabase = 0x334D090;  // TPdxRef<CFleetTemplate>::_pDatabase  score=0.889 live=ok
+    inline constexpr uintptr_t TPdxRef_CGalacticObject_pDatabase = 0x334D190;  // TPdxRef<CGalacticObject>::_pDatabase  score=0.464 live=ok
+    inline constexpr uintptr_t TPdxRef_CGroundCombat_pDatabase = 0x334CF30;  // TPdxRef<CGroundCombat>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CLawsuit_pDatabase = 0x334CF48;  // TPdxRef<CLawsuit>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CLeader_pDatabase = 0x334D158;  // TPdxRef<CLeader>::_pDatabase  score=0.846 live=ok
+    inline constexpr uintptr_t TPdxRef_CMegaStructure_pDatabase = 0x334CFF0;  // TPdxRef<CMegaStructure>::_pDatabase  score=0.75 live=ok
+    inline constexpr uintptr_t TPdxRef_CMissile_pDatabase = 0x334D118;  // TPdxRef<CMissile>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CMission_pDatabase = 0x334D060;  // TPdxRef<CMission>::_pDatabase  score=0.4 live=unverified
+    inline constexpr uintptr_t TPdxRef_CNaturalWormhole_pDatabase = 0x334D080;  // TPdxRef<CNaturalWormhole>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_COrbitalLine_pDatabase = 0x334CF28;  // TPdxRef<COrbitalLine>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CPatronRelation_pDatabase = 0x334CF58;  // TPdxRef<CPatronRelation>::_pDatabase  score=1.0 live=ok
+    inline constexpr uintptr_t TPdxRef_CPlanet_pDatabase = 0x334D160;  // TPdxRef<CPlanet>::_pDatabase  score=0.643 live=ok
+    inline constexpr uintptr_t TPdxRef_CPopFaction_pDatabase = 0x334CFE0;  // TPdxRef<CPopFaction>::_pDatabase  score=1.0 live=ok
+    inline constexpr uintptr_t TPdxRef_CPopGroup_pDatabase = 0x334CFD8;  // TPdxRef<CPopGroup>::_pDatabase  score=0.5 live=ok
+    inline constexpr uintptr_t TPdxRef_CPopJob_pDatabase = 0x334D058;  // TPdxRef<CPopJob>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CResolution_pDatabase = 0x334D088;  // TPdxRef<CResolution>::_pDatabase  score=0.909 live=unverified
+    inline constexpr uintptr_t TPdxRef_CSector_pDatabase = 0x334D038;  // TPdxRef<CSector>::_pDatabase  score=1.0 live=ok
+    inline constexpr uintptr_t TPdxRef_CShip_pDatabase = 0x334CFD0;  // TPdxRef<CShip>::_pDatabase  score=0.857 live=ok
+    inline constexpr uintptr_t TPdxRef_CShipDesign_pDatabase = 0x334C908;  // TPdxRef<CShipDesign>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CSituation_pDatabase = 0x334D010;  // TPdxRef<CSituation>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CSpecies_pDatabase = 0x334D008;  // TPdxRef<CSpecies>::_pDatabase  score=0.571 live=ok
+    inline constexpr uintptr_t TPdxRef_CSpyNetwork_pDatabase = 0x334D040;  // TPdxRef<CSpyNetwork>::_pDatabase  score=0.5 live=ok
+    inline constexpr uintptr_t TPdxRef_CStarbase_pDatabase = 0x334CFF8;  // TPdxRef<CStarbase>::_pDatabase  score=1.0 live=ok
+    inline constexpr uintptr_t TPdxRef_CStrikeCraft_pDatabase = 0x334D120;  // TPdxRef<CStrikeCraft>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CTradeDeal_pDatabase = 0x334D0B0;  // TPdxRef<CTradeDeal>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CTruce_pDatabase = 0x334D0A8;  // TPdxRef<CTruce>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CVivariumCritter_pDatabase = 0x334CF50;  // TPdxRef<CVivariumCritter>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CWar_pDatabase = 0x334D0A0;  // TPdxRef<CWar>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CWaystationNetwork_pDatabase = 0x334D068;  // TPdxRef<CWaystationNetwork>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CZone_pDatabase = 0x334D150;  // TPdxRef<CZone>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t UpdateShipParallel_GrainClamp = 0x2EE9BA;  // UpdateShipParallel_GrainClamp  score=anchor live=anchor
+    inline constexpr uintptr_t UseSavedRandom = 0x334D128;  // UseSavedRandom  score=anchor live=anchor
+    inline constexpr uintptr_t UserDesignsFileNames = 0x334E6E0;  // UserDesignsFileNames  score=anchor live=anchor
+    inline constexpr uintptr_t g_AllowGetPlayer = 0x2A28848;  // g_AllowGetPlayer  score=1.0 live=not-checked
+    inline constexpr uintptr_t g_AllowGlobalGameStateAccess = 0x334D198;  // g_AllowGlobalGameStateAccess  score=0.95 live=not-checked
+    inline constexpr uintptr_t g_CurrentFrontEndIdler = 0x334D1B0;  // g_CurrentFrontEndIdler  score=0.778 live=not-checked
+    inline constexpr uintptr_t g_CurrentGameState = 0x334C990;  // g_CurrentGameState  score=0.747 live=not-checked
+    inline constexpr uintptr_t g_CurrentIdler = 0x334D1C8;  // g_CurrentIdler  score=anchor live=anchor
+    inline constexpr uintptr_t g_CurrentInGameIdler = 0x334D1D0;  // g_CurrentInGameIdler  score=0.81 live=not-checked
+    inline constexpr uintptr_t g_QuickStartSave = 0x2A35BF0;  // g_QuickStartSave  score=anchor live=anchor
+    inline constexpr uintptr_t g_bFrameSmoothing = 0x2A28840;  // g_bFrameSmoothing  score=anchor live=anchor
+    inline constexpr uintptr_t g_bQuickStart = 0x33431CA;  // g_bQuickStart  score=anchor live=anchor
+    inline constexpr uintptr_t s_pLoadGameProgress = 0x334D178;  // s_pLoadGameProgress  score=anchor live=anchor
 }  // namespace glob
 // TPdxRefDatabase<T>*: arr at +0x18 (16-byte slots, object at +8), capacity at +0x20; invalid id 0xFFFFFFFF
 namespace db {
-    inline constexpr uintptr_t CAmbientObject = 0x3340FD8;
-    inline constexpr uintptr_t CArchaeologicalSite = 0x3340E58;
-    inline constexpr uintptr_t CArmy = 0x3340F60;
-    inline constexpr uintptr_t CAstralRift = 0x3340FB8;
-    inline constexpr uintptr_t CBuilding = 0x3341008;
-    inline constexpr uintptr_t CBypass = 0x3340FC0;
-    inline constexpr uintptr_t CColony = 0x33410F0;
-    inline constexpr uintptr_t CConstructionQueue = 0x3340E90;
-    inline constexpr uintptr_t CConstructionQueueItem = 0x3340EA0;
-    inline constexpr uintptr_t CCosmicStorm = 0x33410A8;
-    inline constexpr uintptr_t CCosmicStormInfluenceField = 0x3340E78;
-    inline constexpr uintptr_t CCouncilPosition = 0x3340E88;
-    inline constexpr uintptr_t CCountry = 0x3340F38;
-    inline constexpr uintptr_t CCountryFocusCard = 0x3340ED0;
-    inline constexpr uintptr_t CDebris = 0x3340F88;
-    inline constexpr uintptr_t CDeposit = 0x3340FA0;
-    inline constexpr uintptr_t CDistrict = 0x3341010;
-    inline constexpr uintptr_t CDistrictZoneSlot = 0x3340EB0;
-    inline constexpr uintptr_t CEspionageAsset = 0x3340F78;
-    inline constexpr uintptr_t CEspionageOperation = 0x3340E68;
-    inline constexpr uintptr_t CExhibit = 0x3340FC8;
-    inline constexpr uintptr_t CFederation = 0x3340F48;
-    inline constexpr uintptr_t CFirstContact = 0x3340E60;
-    inline constexpr uintptr_t CFleet = 0x333E920;
-    inline constexpr uintptr_t CFleetTemplate = 0x3341020;
-    inline constexpr uintptr_t CGalacticObject = 0x3341100;
-    inline constexpr uintptr_t CGroundCombat = 0x3340E98;
-    inline constexpr uintptr_t CLawsuit = 0x3340EC0;
-    inline constexpr uintptr_t CLeader = 0x33410C8;
-    inline constexpr uintptr_t CMegaStructure = 0x3340F90;
-    inline constexpr uintptr_t CMissile = 0x3341088;
-    inline constexpr uintptr_t CMission = 0x3340FB0;
-    inline constexpr uintptr_t CNaturalWormhole = 0x3340FF0;
-    inline constexpr uintptr_t COrbitalLine = 0x3340EB8;
-    inline constexpr uintptr_t CPatronRelation = 0x3340EA8;
-    inline constexpr uintptr_t CPlanet = 0x33410D0;
-    inline constexpr uintptr_t CPopFaction = 0x3340F40;
-    inline constexpr uintptr_t CPopGroup = 0x3340F58;
-    inline constexpr uintptr_t CPopJob = 0x3340FD0;
-    inline constexpr uintptr_t CResolution = 0x3340FF8;
-    inline constexpr uintptr_t CSector = 0x3340FA8;
-    inline constexpr uintptr_t CShip = 0x3340F50;
-    inline constexpr uintptr_t CShipDesign = 0x3340880;
-    inline constexpr uintptr_t CSituation = 0x3340F80;
-    inline constexpr uintptr_t CSpecies = 0x3340F68;
-    inline constexpr uintptr_t CSpyNetwork = 0x3340F70;
-    inline constexpr uintptr_t CStarbase = 0x3340F98;
-    inline constexpr uintptr_t CStrikeCraft = 0x3341090;
-    inline constexpr uintptr_t CTradeDeal = 0x3340FE8;
-    inline constexpr uintptr_t CTruce = 0x3340FE0;
-    inline constexpr uintptr_t CVivariumCritter = 0x3340EC8;
-    inline constexpr uintptr_t CWar = 0x3341018;
-    inline constexpr uintptr_t CWaystationNetwork = 0x3341000;
-    inline constexpr uintptr_t CZone = 0x33410C0;
+    inline constexpr uintptr_t CAmbientObject = 0x334D078;
+    inline constexpr uintptr_t CArchaeologicalSite = 0x334CF08;
+    inline constexpr uintptr_t CArmy = 0x334D000;
+    inline constexpr uintptr_t CAstralRift = 0x334D020;
+    inline constexpr uintptr_t CBuilding = 0x334D070;
+    inline constexpr uintptr_t CBypass = 0x334D028;
+    inline constexpr uintptr_t CColony = 0x334D180;
+    inline constexpr uintptr_t CConstructionQueue = 0x334CF10;
+    inline constexpr uintptr_t CConstructionQueueItem = 0x334CF38;
+    inline constexpr uintptr_t CCosmicStorm = 0x334D138;
+    inline constexpr uintptr_t CCosmicStormInfluenceField = 0x334CF00;
+    inline constexpr uintptr_t CCouncilPosition = 0x334CF40;
+    inline constexpr uintptr_t CCountry = 0x334CFC8;
+    inline constexpr uintptr_t CCountryFocusCard = 0x334CF60;
+    inline constexpr uintptr_t CDebris = 0x334D018;
+    inline constexpr uintptr_t CDeposit = 0x334D030;
+    inline constexpr uintptr_t CDistrict = 0x334D098;
+    inline constexpr uintptr_t CDistrictZoneSlot = 0x334CF20;
+    inline constexpr uintptr_t CEspionageAsset = 0x334D048;
+    inline constexpr uintptr_t CEspionageOperation = 0x334CEF0;
+    inline constexpr uintptr_t CExhibit = 0x334D050;
+    inline constexpr uintptr_t CFederation = 0x334CFE8;
+    inline constexpr uintptr_t CFirstContact = 0x334CEE8;
+    inline constexpr uintptr_t CFleet = 0x334A9A0;
+    inline constexpr uintptr_t CFleetTemplate = 0x334D090;
+    inline constexpr uintptr_t CGalacticObject = 0x334D190;
+    inline constexpr uintptr_t CGroundCombat = 0x334CF30;
+    inline constexpr uintptr_t CLawsuit = 0x334CF48;
+    inline constexpr uintptr_t CLeader = 0x334D158;
+    inline constexpr uintptr_t CMegaStructure = 0x334CFF0;
+    inline constexpr uintptr_t CMissile = 0x334D118;
+    inline constexpr uintptr_t CMission = 0x334D060;
+    inline constexpr uintptr_t CNaturalWormhole = 0x334D080;
+    inline constexpr uintptr_t COrbitalLine = 0x334CF28;
+    inline constexpr uintptr_t CPatronRelation = 0x334CF58;
+    inline constexpr uintptr_t CPlanet = 0x334D160;
+    inline constexpr uintptr_t CPopFaction = 0x334CFE0;
+    inline constexpr uintptr_t CPopGroup = 0x334CFD8;
+    inline constexpr uintptr_t CPopJob = 0x334D058;
+    inline constexpr uintptr_t CResolution = 0x334D088;
+    inline constexpr uintptr_t CSector = 0x334D038;
+    inline constexpr uintptr_t CShip = 0x334CFD0;
+    inline constexpr uintptr_t CShipDesign = 0x334C908;
+    inline constexpr uintptr_t CSituation = 0x334D010;
+    inline constexpr uintptr_t CSpecies = 0x334D008;
+    inline constexpr uintptr_t CSpyNetwork = 0x334D040;
+    inline constexpr uintptr_t CStarbase = 0x334CFF8;
+    inline constexpr uintptr_t CStrikeCraft = 0x334D120;
+    inline constexpr uintptr_t CTradeDeal = 0x334D0B0;
+    inline constexpr uintptr_t CTruce = 0x334D0A8;
+    inline constexpr uintptr_t CVivariumCritter = 0x334CF50;
+    inline constexpr uintptr_t CWar = 0x334D0A0;
+    inline constexpr uintptr_t CWaystationNetwork = 0x334D068;
+    inline constexpr uintptr_t CZone = 0x334D150;
 }  // namespace db
 
 // ============================ runtime fields ============================
@@ -651,22 +651,22 @@ namespace rt {
 // ============================== vtables ===============================
 // Engine class vtables and virtual slot indices derived by tools/sdk_dumper/anchors.py.
 namespace vt {
-    inline constexpr uintptr_t CAlertIconsWindow = 0x258D620;
-    inline constexpr uintptr_t CAnomalyWindow = 0x25D57C0;
-    inline constexpr uintptr_t CBuildableArmy = 0x254B888;
-    inline constexpr uintptr_t CBuildableBuilding = 0x2570458;
-    inline constexpr uintptr_t CBuildableClearDepositBlocker = 0x25705B8;
-    inline constexpr uintptr_t CBuildableColonyShip = 0x25A4F70;
-    inline constexpr uintptr_t CBuildableDistrict = 0x2570718;
-    inline constexpr uintptr_t CBuildableUpgradeBuilding = 0x25703A8;
-    inline constexpr uintptr_t CBuildableZone = 0x2570878;
-    inline constexpr uintptr_t CCelestialCoordinate = 0x251F230;
-    inline constexpr uintptr_t CFirstContactView = 0x25F4D30;
-    inline constexpr uintptr_t CFleetPath = 0x25BC838;
-    inline constexpr uintptr_t CPdxArray_CFleetPath_SNode = 0x251EBB0;
-    inline constexpr uintptr_t CShipDesignImplementation = 0x251ECD8;
-    inline constexpr uintptr_t CStartScreenWindow = 0x2610CB0;
-    inline constexpr uintptr_t NSpeciesModification_SSpeciesColonyPair = 0x250E6A0;
+    inline constexpr uintptr_t CAlertIconsWindow = 0x2597710;
+    inline constexpr uintptr_t CAnomalyWindow = 0x25DF8C0;
+    inline constexpr uintptr_t CBuildableArmy = 0x2555900;
+    inline constexpr uintptr_t CBuildableBuilding = 0x257A948;
+    inline constexpr uintptr_t CBuildableClearDepositBlocker = 0x257A318;
+    inline constexpr uintptr_t CBuildableColonyShip = 0x25AF100;
+    inline constexpr uintptr_t CBuildableDistrict = 0x257A528;
+    inline constexpr uintptr_t CBuildableUpgradeBuilding = 0x257A3C8;
+    inline constexpr uintptr_t CBuildableZone = 0x257A268;
+    inline constexpr uintptr_t CCelestialCoordinate = 0x25292E0;
+    inline constexpr uintptr_t CFirstContactView = 0x25FEE78;
+    inline constexpr uintptr_t CFleetPath = 0x25C68C0;
+    inline constexpr uintptr_t CPdxArray_CFleetPath_SNode = 0x2528C60;
+    inline constexpr uintptr_t CShipDesignImplementation = 0x2528D88;
+    inline constexpr uintptr_t CStartScreenWindow = 0x261ADC0;
+    inline constexpr uintptr_t NSpeciesModification_SSpeciesColonyPair = 0x2518750;
     inline constexpr int CBuildableBase_CalcCost = 9;
     inline constexpr int CBuildableBase_CalcProgressionSpeed = 10;
     inline constexpr int CBuildableBase_CalcProgressionTimeNeeded = 11;
@@ -704,423 +704,423 @@ namespace enums {
 // Engine functions located by structural fingerprint (tools/sdk_dumper/functions.py).
 namespace fn {
     // the frame's engine-side update (task scheduler, audio, ...; it builds a parallel-for descriptor)  --  void (*)(void* app, ...)
-    inline constexpr uintptr_t Application_Update = 0x1BFFE20;
+    inline constexpr uintptr_t Application_Update = 0x1C07520;
     // CAlertManager::Click(CGuiObject*)  --  void (*)(void* alert_window, void* banner)
-    inline constexpr uintptr_t CAlertIconsWindow_Click = 0xAB55F0;
+    inline constexpr uintptr_t CAlertIconsWindow_Click = 0xAB6F30;
     // CArmyType::CalcMorale(CModifier const*) const  --  int64_t* (*)(const void* army_type, int64_t* out, const void* modifier)
-    inline constexpr uintptr_t CArmyType_CalcMorale = 0x466DF0;
+    inline constexpr uintptr_t CArmyType_CalcMorale = 0x467770;
     // CArmy::CalcMilitaryPower() const  --  int64_t* (*)(const void* army, int64_t* out)
-    inline constexpr uintptr_t CArmy_CalcMilitaryPower = 0x8F0650;
+    inline constexpr uintptr_t CArmy_CalcMilitaryPower = 0x8F1C40;
     // CColony::AddSizeToPopGroup (finds or creates the pop group, adds the size; a new group's node is refreshed at once)  --  void* (*)(void* colony, const void* key, int amount, void* extra)
-    inline constexpr uintptr_t CColony_AddSizeToPopGroup = 0xECEA60;
+    inline constexpr uintptr_t CColony_AddSizeToPopGroup = 0xED04C0;
     // CColony::CalcColonizationProgressPerc() const  --  int64_t* (*)(const void* colony, int64_t* out)
-    inline constexpr uintptr_t CColony_CalcColonizationProgressPerc = 0xEDBC00;
+    inline constexpr uintptr_t CColony_CalcColonizationProgressPerc = 0xEDD660;
     // CColony::CalcMaxBuildings(CZone const&, EPlanetBuildingOwnerType, CCountry const&) const  --  int (*)(const void* colony, const void* zone, int owner_type, const void* country)
-    inline constexpr uintptr_t CColony_CalcMaxBuildings = 0xEC9030;
+    inline constexpr uintptr_t CColony_CalcMaxBuildings = 0xECAA30;
     // CColony::CalculateModifier(CModifier*) (the colony node's rebuild delegate: only referenced by address)  --  void (*)(void* colony, void* modifier)
-    inline constexpr uintptr_t CColony_CalculateModifier = 0xECB200;
+    inline constexpr uintptr_t CColony_CalculateModifier = 0xECCC60;
     // CColony::InvalidateModifier()  --  void (*)(void* colony)
-    inline constexpr uintptr_t CColony_InvalidateModifier = 0xECA8F0;
+    inline constexpr uintptr_t CColony_InvalidateModifier = 0xECC350;
     // CColony::MicroUpdateCachedValues(CModifier*)  --  bool (*)(void* colony, void* modifier)
-    inline constexpr uintptr_t CColony_MicroUpdateCachedValues = 0xEF5D90;
+    inline constexpr uintptr_t CColony_MicroUpdateCachedValues = 0xEF78F0;
     // CColony::MonthlyUpdateSerial(CColonyDemographyCalculator::SDemographySafePrivate const&, int const*)  --  void (*)(void* colony, const void* demography, const int* counts)
-    inline constexpr uintptr_t CColony_MonthlyUpdateSerial = 0xEE2290;
+    inline constexpr uintptr_t CColony_MonthlyUpdateSerial = 0xEE3D00;
     // CColony::MoveSizeToPopGroup (finds or creates the destination group, moves the size; both nodes are refreshed for a new group)  --  void* (*)(void* colony, const void* key, void* src, int amount, void* extra)
-    inline constexpr uintptr_t CColony_MoveSizeToPopGroup = 0xECEB10;
+    inline constexpr uintptr_t CColony_MoveSizeToPopGroup = 0xED0570;
     // CColony::OnAddPops(...) (the lower-addressed of the two colony callbacks of CPopGroup::AddSize, as in the source order; both refresh the node, recompute the cached values and invalidate)  --  void (*)(void* colony, ...)
-    inline constexpr uintptr_t CColony_OnAddPops = 0xECD3B0;
+    inline constexpr uintptr_t CColony_OnAddPops = 0xECEE10;
     // CColony::OnRemovePops(...) (the higher-addressed of the two colony callbacks of CPopGroup::AddSize)  --  void (*)(void* colony, ...)
-    inline constexpr uintptr_t CColony_OnRemovePops = 0xECD660;
+    inline constexpr uintptr_t CColony_OnRemovePops = 0xECF0C0;
     // CComponentTemplate::CanBeBuiltBy(CCountry const&, EDesignOwner) const  --  bool (*)(const void* component, const void* country, uint32_t owner)
-    inline constexpr uintptr_t CComponentTemplate_CanBeBuiltBy = 0x71F2F0;
+    inline constexpr uintptr_t CComponentTemplate_CanBeBuiltBy = 0x720790;
     // CConsole::RunCommandNow(CString const&)  --  void (*)(void* console, const void* command_cstring)
-    inline constexpr uintptr_t CConsole_RunCommandNow = 0x1CC64B0;
+    inline constexpr uintptr_t CConsole_RunCommandNow = 0x1CCDBB0;
     // CCouncilAgenda::GetCost(CCountry const*, CString*) const  --  int64_t* (*)(void* agenda, int64_t* out_cost, void* country, void* reason)
-    inline constexpr uintptr_t CCouncilAgenda_GetCost = 0x4E4AD0;
+    inline constexpr uintptr_t CCouncilAgenda_GetCost = 0x4E5BE0;
     // CCountryRelayNetworkManager::UpdateRelayNetwork() (MSVC passes the country itself)  --  void (*)(void* country)
-    inline constexpr uintptr_t CCountryRelayNetworkManager_UpdateRelayNetwork = 0x8254A0;
+    inline constexpr uintptr_t CCountryRelayNetworkManager_UpdateRelayNetwork = 0x826B90;
     // CCountry::CalcAllPops() const  --  int (*)(const void* country)
-    inline constexpr uintptr_t CCountry_CalcAllPops = 0x80BFC0;
+    inline constexpr uintptr_t CCountry_CalcAllPops = 0x80D690;
     // CCountry::CalcGovernmentReformCost() const  --  int64_t* (*)(const void* country, int64_t* out)
-    inline constexpr uintptr_t CCountry_CalcGovernmentReformCost = 0x7ED260;
+    inline constexpr uintptr_t CCountry_CalcGovernmentReformCost = 0x7EE930;
     // CCountry::CalcOurOpinionOfOther(CCountry const*, CString*) const  --  int (*)(const void* country, const void* other, void* reason)
-    inline constexpr uintptr_t CCountry_CalcOurOpinionOfOther = 0x7D2D30;
+    inline constexpr uintptr_t CCountry_CalcOurOpinionOfOther = 0x7D4400;
     // CCountry::CalcOurOpinionOfOtherNoScopeCopy(CCountry const*, CEventScope const&, CString*) const  --  int (*)(const void* country, const void* other, const void* scope, void* reason)
-    inline constexpr uintptr_t CCountry_CalcOurOpinionOfOtherNoScopeCopy = 0x7D3260;
+    inline constexpr uintptr_t CCountry_CalcOurOpinionOfOtherNoScopeCopy = 0x7D4930;
     // CCountry::CalcTotalCivicPoints() const  --  int (*)(const void* country)
-    inline constexpr uintptr_t CCountry_CalcTotalCivicPoints = 0x7ED2C0;
+    inline constexpr uintptr_t CCountry_CalcTotalCivicPoints = 0x7EE990;
     // CCountry::CanChangeGovernment(CString*) const  --  bool (*)(const void* country, void* reason_cstring)
-    inline constexpr uintptr_t CCountry_CanChangeGovernment = 0x7ECAC0;
+    inline constexpr uintptr_t CCountry_CanChangeGovernment = 0x7EE190;
     // CCountry::CanHireLeader(CLeader const*, CString*) const  --  bool (*)(const void* country, const void* leader, void* reason)
-    inline constexpr uintptr_t CCountry_CanHireLeader = 0x7FFFD0;
+    inline constexpr uintptr_t CCountry_CanHireLeader = 0x8016A0;
     // CCountry::GetIntelLevel(CGalacticObject const*) const  --  uint8_t (*)(const void* country, const void* system)
-    inline constexpr uintptr_t CCountry_GetIntelLevel = 0x7E2C10;
+    inline constexpr uintptr_t CCountry_GetIntelLevel = 0x7E42E0;
     // CCountry::GetLatestShipDesign(CShipSize const*, EDesignOwner, CPersistentName const*, bool, bool, CFixedResourceTable const*, bool) const  --  void* (*)(const void* country, void* out, const void* size, int32_t owner, const void* name, bool auto_only, bool buildable_only, const void* table, bool flag)
-    inline constexpr uintptr_t CCountry_GetLatestShipDesign = 0x7DC750;
+    inline constexpr uintptr_t CCountry_GetLatestShipDesign = 0x7DDE20;
     // CCountry::HasAutoSurveyedSystem(CGalacticObject const*) const  --  bool (*)(const void* country, const void* system)
-    inline constexpr uintptr_t CCountry_HasAutoSurveyedSystem = 0x7E6130;
+    inline constexpr uintptr_t CCountry_HasAutoSurveyedSystem = 0x7E7800;
     // CCountry::HasPotentiallyBuildableMegaStructureForPlanet(CPlanet const&, CFleet const&) const  --  bool (*)(const void* country, const void* planet, const void* fleet)
-    inline constexpr uintptr_t CCountry_HasPotentiallyBuildableMegaStructureForPlanet = 0x7E14D0;
+    inline constexpr uintptr_t CCountry_HasPotentiallyBuildableMegaStructureForPlanet = 0x7E2BA0;
     // CCountry::_HasSurveyedDepositHolder(CDepositHolder const*) const  --  bool (*)(const void* country, const void* deposit_holder)
-    inline constexpr uintptr_t CCountry_HasSurveyedDepositHolder = 0x7E9B90;
+    inline constexpr uintptr_t CCountry_HasSurveyedDepositHolder = 0x7EB260;
     // CCountry::InvalidateModifier()  --  void (*)(void* country)
-    inline constexpr uintptr_t CCountry_InvalidateModifier = 0x2D9720;
+    inline constexpr uintptr_t CCountry_InvalidateModifier = 0x2D9ED0;
     // the relay network node's InvalidateModifier (the node UpdateRelayNetwork invalidates inline)  --  void (*)(void* country)
-    inline constexpr uintptr_t CCountry_InvalidateRelayNetworkModifier = 0x5D53C0;
+    inline constexpr uintptr_t CCountry_InvalidateRelayNetworkModifier = 0x5D6580;
     // CCreateOrUpdateShipDesignCommand::CCreateOrUpdateShipDesignCommand(CShipDesign const*, TPdxRef<CCountry>)  --  void* (*)(void* command, const void* design, uint32_t country)
-    inline constexpr uintptr_t CCreateOrUpdateShipDesignCommand_CtorCountry = 0x1EBC460;
+    inline constexpr uintptr_t CCreateOrUpdateShipDesignCommand_CtorCountry = 0x1EC4D70;
     // CGlobalDeferredDatabaseObjectResolver::Register_Internal(CGlobalDeferredDatabaseObject const*, CString const&, CString const&, std::function<bool (CString const&)>&&)  --  void (*)(void* resolver, const void* owner, const void* key, const void* database, void* resolve)
-    inline constexpr uintptr_t CDeferredResolver_Register = 0x1D6CA30;
+    inline constexpr uintptr_t CDeferredResolver_Register = 0x1D74130;
     // CGlobalDeferredDatabaseObjectResolver::Unregister(CGlobalDeferredDatabaseObject const&)  --  void (*)(void* resolver, const void* owner)
-    inline constexpr uintptr_t CDeferredResolver_Unregister = 0x1D6CD00;
+    inline constexpr uintptr_t CDeferredResolver_Unregister = 0x1D74400;
     // CEconomicUnitBase<T>::ApplyEconomicGlobalMultModifiers<(NEconomicUnitTable::EEconomicUnitTableType)2>(CEconomicCategory const&, CEventScope const&, CModifier const&, CFixedPoint&, STooltipFormatConfig*) const  --  uint64_t (*)(void* unit, const void* category, const void* scope, const void* modifier, int64_t* sum, void* tooltip)
-    inline constexpr uintptr_t CEconomicUnitBase_ApplyGlobalMultModifiers_Upkeep = 0x461E90;
+    inline constexpr uintptr_t CEconomicUnitBase_ApplyGlobalMultModifiers_Upkeep = 0x462810;
     // CEconomicUnitBase<T>::ApplyEconomicPerResourceMultModifiers<(NEconomicUnitTable::EEconomicUnitTableType)2>(CEconomicCategory const&, CEventScope const&, CStrategicResource const&, CModifier const&, CFixedPoint&, STooltipFormatConfig*) const  --  uint64_t (*)(void* unit, const void* category, const void* scope, const void* resource, const void* modifier, int64_t* sum, void* tooltip)
-    inline constexpr uintptr_t CEconomicUnitBase_ApplyPerResourceMultModifiers_Upkeep = 0x462530;
+    inline constexpr uintptr_t CEconomicUnitBase_ApplyPerResourceMultModifiers_Upkeep = 0x462EB0;
     // (inlined into CEffect::~CEffect) the removal of an effect instance from the effect database's instance list  --  void (*)(void* database, void* effect)
-    inline constexpr uintptr_t CEffectDatabase_RemoveInstance = 0x43B690;
+    inline constexpr uintptr_t CEffectDatabase_RemoveInstance = 0x43C010;
     // CEmpireDesignDatabase::DeleteUserDesign(CEmpireDesign const*)  --  void (*)(void* db, const void* design)  -- removes and deletes it; then SaveUserFile
-    inline constexpr uintptr_t CEmpireDesignDatabase_DeleteUserDesign = 0x586C80;
+    inline constexpr uintptr_t CEmpireDesignDatabase_DeleteUserDesign = 0x587D90;
     // CEmpireDesignDatabase::InitFromFile (unnamed in 4.6.0)  --  void (*)(void* db, const char* vfs_path, void* unused, bool suffixed)  -- appends each design in the file to the user designs (4.5.4: (db, path, bool user)); suffixed: the newest file name carried a suffix, handed to each design's constructor
-    inline constexpr uintptr_t CEmpireDesignDatabase_InitFromFile = 0x586130;
+    inline constexpr uintptr_t CEmpireDesignDatabase_InitFromFile = 0x587240;
     // CEmpireDesignDatabase::SaveDesign(CEmpireDesign&)  --  void (*)(void* db, void* design)  -- copies it over the user design with its key, or adds a copy; then SaveUserFile
-    inline constexpr uintptr_t CEmpireDesignDatabase_SaveDesign = 0x586D40;
+    inline constexpr uintptr_t CEmpireDesignDatabase_SaveDesign = 0x587E50;
     // CEmpireDesignDatabase::SaveUserFile()  --  void (*)(void* db)  -- rewrites the whole newest UserDesignsFileNames from memory: drops what unloaded mods defined
-    inline constexpr uintptr_t CEmpireDesignDatabase_SaveUserFile = 0x5874C0;
+    inline constexpr uintptr_t CEmpireDesignDatabase_SaveUserFile = 0x5885D0;
     // CEmpireDesign::IsPlayable() const  --  bool (*)(const void* design)  -- the design's playable trigger
-    inline constexpr uintptr_t CEmpireDesign_IsPlayable = 0x5839F0;
+    inline constexpr uintptr_t CEmpireDesign_IsPlayable = 0x584B00;
     // CEmpireDesign::PostReadInit()  --  bool (*)(void* design)  -- the fix-ups the game runs on every design after reading; true when it changed one
-    inline constexpr uintptr_t CEmpireDesign_PostReadInit = 0x583520;
+    inline constexpr uintptr_t CEmpireDesign_PostReadInit = 0x584630;
     // CEventOption::FindMatchingPotentialExclusiveOptionIndex(CEventScope const&, bool, CPdxArray<...> const&)  --  int (*)(const void* scope, bool flag, const void* options)
-    inline constexpr uintptr_t CEventOption_FindMatchingPotentialExclusiveOptionIndex = 0xB28280;
+    inline constexpr uintptr_t CEventOption_FindMatchingPotentialExclusiveOptionIndex = 0xB29BC0;
     // CEventOption::GetDescForOptionAtIndex(CEventScope const&, bool, CPdxArray<std::shared_ptr<CEventOption>, int> const&, int, CEffect const*, bool)  --  void* (*)(void* out_cstring, void* scope, bool, void* options_array, int index, void* effect, bool)
-    inline constexpr uintptr_t CEventOption_GetDescForOptionAtIndex = 0xB26830;
+    inline constexpr uintptr_t CEventOption_GetDescForOptionAtIndex = 0xB28170;
     // CEventOption::GetName(CEventScope const&) const  --  void* (*)(const void* option_name, void* out_cstring, const void* scope)
-    inline constexpr uintptr_t CEventOption_GetName = 0xB27410;
+    inline constexpr uintptr_t CEventOption_GetName = 0xB28D50;
     // CEventOption::IsAllowedSkipPotential(CEventScope const&) const  --  bool (*)(const void* option, const void* scope)
-    inline constexpr uintptr_t CEventOption_IsAllowedSkipPotential = 0xB27FB0;
+    inline constexpr uintptr_t CEventOption_IsAllowedSkipPotential = 0xB298F0;
     // CEventOption::IsPotentialIgnoreExclusive(CEventScope const&, bool, bool) const  --  bool (*)(const void* option, const void* scope, bool flag, bool b)
-    inline constexpr uintptr_t CEventOption_IsPotentialIgnoreExclusive = 0xB27A30;
+    inline constexpr uintptr_t CEventOption_IsPotentialIgnoreExclusive = 0xB29370;
     // CEventScope::Copy(CEventScope const&)  --  void (*)(void* dst, const void* src)
-    inline constexpr uintptr_t CEventScope_Copy = 0x42B800;
+    inline constexpr uintptr_t CEventScope_Copy = 0x42C180;
     // CEventTarget::GetScope(CEventScope const&, char const*) const  --  void* (*)(const void* target, void* out_scope, const void* in_scope, const char* location)
-    inline constexpr uintptr_t CEventTarget_GetScope = 0x66C6D0;
+    inline constexpr uintptr_t CEventTarget_GetScope = 0x66DB20;
     // CEventWindow::Setup()::$_4 (creates one option button)  --  void (*)(void* callback, int index, const void* option)
-    inline constexpr uintptr_t CEventWindow_AddOptionButton = 0x11AEDF0;
+    inline constexpr uintptr_t CEventWindow_AddOptionButton = 0x11B09A0;
     // (inlined into CEventWindow::Setup) the options shown: the matching exclusive one, else every potential one  --  void (*)(const void* scope, bool flag, const void* options, void* callback)
-    inline constexpr uintptr_t CEventWindow_ForEachShownOption = 0x11B23E0;
+    inline constexpr uintptr_t CEventWindow_ForEachShownOption = 0x11B3F90;
     // CEventWindow::PostEventOptionSelection(int)  --  void (*)(void* event_window, int option_index)
-    inline constexpr uintptr_t CEventWindow_PostEventOptionSelection = 0x11B0E10;
+    inline constexpr uintptr_t CEventWindow_PostEventOptionSelection = 0x11B29C0;
     // CEventWindow::Setup()  --  void (*)(void* window)
-    inline constexpr uintptr_t CEventWindow_Setup = 0x11AE050;
+    inline constexpr uintptr_t CEventWindow_Setup = 0x11AFC00;
     // CEvent::GetTitle(CEventScope const&) const  --  void* (*)(void* event, void* out_cstring, void* scope)
-    inline constexpr uintptr_t CEvent_GetTitle = 0x9F6990;
+    inline constexpr uintptr_t CEvent_GetTitle = 0x9F82D0;
     // CFile::Write(char const*) (vtable slot 6: strlen, then WriteData)  --  void (*)(void* file, const char* s)
-    inline constexpr uintptr_t CFile_WriteCStr = 0x1CFD1A0;
+    inline constexpr uintptr_t CFile_WriteCStr = 0x1D048A0;
     // CFleetActionUpgradeButton::IsValid(CString*) const  --  bool (*)(const void* button, void* reason)
-    inline constexpr uintptr_t CFleetActionUpgradeButton_IsValid = 0x16CC5A0;
+    inline constexpr uintptr_t CFleetActionUpgradeButton_IsValid = 0x16CF270;
     // CFleetManagerTemplateGridController::Update(CPdxArray<TPdxRef<CFleetTemplate>> const&, CContainerWindow*, CStandardGridBox*)  --  int (*)(void* controller, const void* templates, void* window, void* grid)
-    inline constexpr uintptr_t CFleetManagerTemplateGridController_Update = 0x15F85D0;
+    inline constexpr uintptr_t CFleetManagerTemplateGridController_Update = 0x15FB2A0;
     // CFleetManagerView::Update()  --  void (*)(void* view)
-    inline constexpr uintptr_t CFleetManagerView_Update = 0x125B660;
+    inline constexpr uintptr_t CFleetManagerView_Update = 0x125DBD0;
     // CFleetMovementManager::CalcCanMoveTo(CGalacticObject const*, CAICacheHelper*, CString*) const  --  bool (*)(const void* movement_manager, const void* system, void* ai_cache, void* reason)
-    inline constexpr uintptr_t CFleetMovementManager_CalcCanMoveTo = 0xF53010;
+    inline constexpr uintptr_t CFleetMovementManager_CalcCanMoveTo = 0xF54B70;
     // CFleetPath::CalcEstimatedDays(CFleet const*, CFixedPoint*) const  --  int64_t* (*)(const void* path, int64_t* out_days, const void* fleet, int64_t* per_node)
-    inline constexpr uintptr_t CFleetPath_CalcEstimatedDays = 0xF488C0;
+    inline constexpr uintptr_t CFleetPath_CalcEstimatedDays = 0xF4A420;
     // CFleetPath::Create(CCelestialCoordinate const&, CCelestialCoordinate const&, CGalacticObject const*, CFleet const*, CSimpleBitMask<EPathFindSettings>)  --  void (*)(void* path, const void* from, const void* to, const void* avoid, const void* fleet, uint32_t settings)
-    inline constexpr uintptr_t CFleetPath_Create = 0xF49110;
+    inline constexpr uintptr_t CFleetPath_Create = 0xF4AC70;
     // CFleetViewEntry::OnUpdate() (no body in the Linux decompile)  --  void (*)(void* entry)
-    inline constexpr uintptr_t CFleetViewEntry_OnUpdate = 0x1396DA0;
+    inline constexpr uintptr_t CFleetViewEntry_OnUpdate = 0x1399A00;
     // CFleet::BuildOrdersString(bool, bool) const  --  void* (*)(const void* fleet, void* out_cstring, bool, bool)
-    inline constexpr uintptr_t CFleet_BuildOrdersString = 0xD8A100;
+    inline constexpr uintptr_t CFleet_BuildOrdersString = 0xD8BBB0;
     // CFleet::CalcMilitaryPower(int) const  --  int64_t* (*)(const void* fleet, int64_t* out, int type, bool flag)
-    inline constexpr uintptr_t CFleet_CalcMilitaryPower = 0xD947D0;
+    inline constexpr uintptr_t CFleet_CalcMilitaryPower = 0xD96280;
     // CFleet::CalcMovementPathFindSettings() const (MSVC: the bool part; settings = flag ? 3 : 2)  --  bool (*)(const void* fleet)
-    inline constexpr uintptr_t CFleet_PathFindSettingsFlag = 0xD9C150;
+    inline constexpr uintptr_t CFleet_PathFindSettingsFlag = 0xD9DC00;
     // CFrontEndIdler::LaunchGame()  --  void (*)(void* front_end_idler)  -- the start button: StartNewGame on the next update
-    inline constexpr uintptr_t CFrontEndIdler_LaunchGame = 0x9CE710;
+    inline constexpr uintptr_t CFrontEndIdler_LaunchGame = 0x9D0050;
     // CGalacticObjectMapIcon::UpdateHoverIndicator(SGalacticObjectMapIconUpdateData const&)  --  void (*)(void* icon, const void* update_data)
-    inline constexpr uintptr_t CGalacticObjectMapIcon_UpdateHoverIndicator = 0x178CB30;
+    inline constexpr uintptr_t CGalacticObjectMapIcon_UpdateHoverIndicator = 0x178F800;
     // CGalacticObject::CalcFTLPointWith(CCelestialCoordinate const&) const  --  void* (*)(const void* system, void* out_coordinate, const void* toward)
-    inline constexpr uintptr_t CGalacticObject_CalcFTLPointWith = 0x96AAD0;
+    inline constexpr uintptr_t CGalacticObject_CalcFTLPointWith = 0x96C410;
     // CGalacticObject::GetClaimsBy(CCountry const*) const  --  void* (*)(const void* system, void* out_claim, const void* country)
-    inline constexpr uintptr_t CGalacticObject_GetClaimsBy = 0x960E40;
+    inline constexpr uintptr_t CGalacticObject_GetClaimsBy = 0x962780;
     // CGameIdler draw step (vtable slot Idle + 10): one frame's GUI and world draw  --  void (*)(void* idler)
-    inline constexpr uintptr_t CGameIdler_DrawStep = 0x3CF590;
+    inline constexpr uintptr_t CGameIdler_DrawStep = 0x3CFF10;
     // CGameIdler::Idle(bool)  --  void (*)(void* idler, bool)
-    inline constexpr uintptr_t CGameIdler_Idle = 0x3CE320;
+    inline constexpr uintptr_t CGameIdler_Idle = 0x3CECA0;
     // CGameState::AccessLocalHuman()  --  void* (*)(void* game_state)  -- the local CHuman
-    inline constexpr uintptr_t CGameState_AccessLocalHuman = 0x2E7760;
+    inline constexpr uintptr_t CGameState_AccessLocalHuman = 0x2E7F10;
     // CGameState::DailyUpdate()  --  void (*)(void* game_state)
-    inline constexpr uintptr_t CGameState_DailyUpdate = 0x2F8660;
+    inline constexpr uintptr_t CGameState_DailyUpdate = 0x2F8E00;
     // CGameState::HandleTurnTick(CPdxArray<unsigned long long, int> const&)  --  void (*)(void* game_state, void* commands)
-    inline constexpr uintptr_t CGameState_HandleTurnTick = 0x2ECF40;
+    inline constexpr uintptr_t CGameState_HandleTurnTick = 0x2ED5D0;
     // CGameState::MicroUpdate()  --  void (*)(void* game_state)
-    inline constexpr uintptr_t CGameState_MicroUpdate = 0x2EE400;
+    inline constexpr uintptr_t CGameState_MicroUpdate = 0x2EEA90;
     // CGameState::MonthlyUpdate()  --  void (*)(void* game_state)
-    inline constexpr uintptr_t CGameState_MonthlyUpdate = 0x2FCFC0;
+    inline constexpr uintptr_t CGameState_MonthlyUpdate = 0x2FD760;
     // CGameState::OnNewGameStarted()  --  void (*)(void* game_state)
-    inline constexpr uintptr_t CGameState_OnNewGameStarted = 0x30E010;
+    inline constexpr uintptr_t CGameState_OnNewGameStarted = 0x30E7B0;
     // CGameState::OnSavedGameStarted()  --  void (*)(void* game_state)
-    inline constexpr uintptr_t CGameState_OnSavedGameStarted = 0x30E8B0;
+    inline constexpr uintptr_t CGameState_OnSavedGameStarted = 0x30F050;
     // CGameState::ProcessAI() (inlined into HandleTurnTick on Linux)  --  void (*)(void* game_state)
-    inline constexpr uintptr_t CGameState_ProcessAI = 0x300080;
+    inline constexpr uintptr_t CGameState_ProcessAI = 0x300820;
     // CGameState::MicroUpdate() -- the fleet parallel-for (CFleet::MicroUpdateParallel), split out on Windows  --  void (*)(void* game_state)
-    inline constexpr uintptr_t CGameState_UpdateShipParallel = 0x2EE100;
+    inline constexpr uintptr_t CGameState_UpdateShipParallel = 0x2EE790;
     // CGameState::YearlyUpdate() (inlined into HandleTurnTick on Linux)  --  void (*)(void* game_state)
-    inline constexpr uintptr_t CGameState_YearlyUpdate = 0x2FE900;
+    inline constexpr uintptr_t CGameState_YearlyUpdate = 0x2FF0A0;
     // CGovernmentCivicType::IsPossible(SEthicGovernmentConfiguration const&, EModdableCivicCondition, CCountry const*, CString*) const  --  bool (*)(const void* civic, const void* config, uint16_t flags, const void* country, void* reason)
-    inline constexpr uintptr_t CGovernmentCivicType_IsPossible = 0x59B880;
+    inline constexpr uintptr_t CGovernmentCivicType_IsPossible = 0x59C990;
     // CHasFlagTrigger::ActualEvaluate(CEventScope&) const  --  bool (*)(const void* trigger, void* scope)
-    inline constexpr uintptr_t CHasFlagTrigger_ActualEvaluate = 0x1B017C0;
+    inline constexpr uintptr_t CHasFlagTrigger_ActualEvaluate = 0x1B08450;
     // CHuman::SetDesign(CEmpireDesign const&)  --  void (*)(void* human, const void* design)  -- copies the design into the human's setup
-    inline constexpr uintptr_t CHuman_SetDesign = 0x6174A0;
+    inline constexpr uintptr_t CHuman_SetDesign = 0x6188F0;
     // CInGameIdler::DoResign()  --  void (*)(void* in_game_idler)  -- leaves for the main menu (the resign dialog's accept)
-    inline constexpr uintptr_t CInGameIdler_DoResign = 0xA3DD80;
+    inline constexpr uintptr_t CInGameIdler_DoResign = 0xA3F6C0;
     // CInGameIdler::SaveGame(CString const&, bool, bool)  --  int (*)(void* in_game_idler, const void* name_cstring, bool cloud, bool overwrite)
-    inline constexpr uintptr_t CInGameIdler_SaveGame = 0xA3D6F0;
+    inline constexpr uintptr_t CInGameIdler_SaveGame = 0xA3F030;
     // CInGameIdler::Select(CSelectable const*)  --  void (*)(void* idler, const void* selectable)
-    inline constexpr uintptr_t CInGameIdler_Select = 0xA2CF90;
+    inline constexpr uintptr_t CInGameIdler_Select = 0xA2E8D0;
     // CInGameIdler::SetGameSpeed(int)  --  void (*)(void* idler, int speed)
-    inline constexpr uintptr_t CInGameIdler_SetGameSpeed = 0xA3E100;
+    inline constexpr uintptr_t CInGameIdler_SetGameSpeed = 0xA3FA40;
     // CInGameIdler::SetPaused(SPauseGameSettings const&)  --  void (*)(void* idler, const void* settings)
-    inline constexpr uintptr_t CInGameIdler_SetPaused = 0xA3E7F0;
+    inline constexpr uintptr_t CInGameIdler_SetPaused = 0xA40130;
     // CInGameIdler::Update()  --  void (*)(void* in_game_idler)
-    inline constexpr uintptr_t CInGameIdler_Update = 0xA321E0;
+    inline constexpr uintptr_t CInGameIdler_Update = 0xA33B20;
     // CInGameIdler::UpdateCursor()  --  void (*)(void* idler)
-    inline constexpr uintptr_t CInGameIdler_UpdateCursor = 0xA30F50;
+    inline constexpr uintptr_t CInGameIdler_UpdateCursor = 0xA32890;
     // CInGameIdler virtual after Update: `mov rcx, [this + save_manager]; jmp CSaveGameTaskManager::Update`  --  void (*)(void* in_game_idler)
-    inline constexpr uintptr_t CInGameIdler_UpdateSaveGame = 0xA31F10;
+    inline constexpr uintptr_t CInGameIdler_UpdateSaveGame = 0xA33850;
     // CIsMultiplayerTrigger::ActualEvaluate(CEventScope&) const  --  bool (*)(const void* scope)
-    inline constexpr uintptr_t CIsMultiplayerTrigger_ActualEvaluate = 0x1B22C40;
+    inline constexpr uintptr_t CIsMultiplayerTrigger_ActualEvaluate = 0x1B298D0;
     // CLeader::CalcTable<(NEconomicUnitTable::EEconomicUnitTableType)0>(CResourceTable&, CFixedPoint, bool) const  --  void (*)(const void* leader, void* cost, int64_t multiplier, bool flag)
-    inline constexpr uintptr_t CLeader_CalcCostTable = 0x84A5F0;
+    inline constexpr uintptr_t CLeader_CalcCostTable = 0x84BC90;
     // the logger's line writer behind CPdxLogFileAndLine / CLogStream (no symbol: inlined into the sinks' caller)  --  void (*)(void* logger, ...)
-    inline constexpr uintptr_t CLogger_FormatLine = 0x1CF2F90;
+    inline constexpr uintptr_t CLogger_FormatLine = 0x1CFA690;
     // CMeanTimeToHappen::GetRawFactor(CFixedPoint*, CEventScope const&) const  --  int64_t* (*)(const void* mtth, int64_t* out, const void* scope)
-    inline constexpr uintptr_t CMeanTimeToHappen_GetRawFactor = 0x3D7640;
+    inline constexpr uintptr_t CMeanTimeToHappen_GetRawFactor = 0x3D7FC0;
     // CEconomicUnit<CStandardEconomicUnit<CMegaStructureType, CCountry, CEconomicUnitScopeRef<CCountry, void>>>::CalcTable<0>(CResourceTable&, CFixedPoint, bool) const  --  void (*)(const void* unit, void* cost, int64_t multiplier, bool flag)
-    inline constexpr uintptr_t CMegaStructureType_CalcCostTable = 0x79F560;
+    inline constexpr uintptr_t CMegaStructureType_CalcCostTable = 0x7A0BE0;
     // CMegaStructureType::CanAfford(CCountry const&, CString*) const  --  bool (*)(const void* type, const void* country, void* reason)
-    inline constexpr uintptr_t CMegaStructureType_CanAfford = 0xE69400;
+    inline constexpr uintptr_t CMegaStructureType_CanAfford = 0xE6AEB0;
     // CMegaStructureType::IsPotentialInBuildMenu(CCountry const&, CFleet const&) const  --  bool (*)(const void* type, const void* country, const void* fleet)
-    inline constexpr uintptr_t CMegaStructureType_IsPotentialInBuildMenu = 0xE68D80;
+    inline constexpr uintptr_t CMegaStructureType_IsPotentialInBuildMenu = 0xE6A830;
     // CMegaStructureType::IsPotentiallyBuildable(CCountry const&, CFleet const&) const  --  bool (*)(const void* type, const void* country, const void* fleet)
-    inline constexpr uintptr_t CMegaStructureType_IsPotentiallyBuildable = 0xE638C0;
+    inline constexpr uintptr_t CMegaStructureType_IsPotentiallyBuildable = 0xE65370;
     // CMegaStructureType::IsPotentiallyUpgradableFrom(CCountry const*, CMegaStructure const*) const  --  bool (*)(const void* type, const void* country, const void* megastructure)
-    inline constexpr uintptr_t CMegaStructureType_IsPotentiallyUpgradableFrom = 0xE64280;
+    inline constexpr uintptr_t CMegaStructureType_IsPotentiallyUpgradableFrom = 0xE65D30;
     // CMemoryFile::GetSize() (vtable slot 16: the blob's size when there is a blob)  --  int (*)(void* file)
-    inline constexpr uintptr_t CMemoryFile_GetSize = 0x1CFD120;
+    inline constexpr uintptr_t CMemoryFile_GetSize = 0x1D04820;
     // CMemoryFile::WriteData(void const*, int) (vtable slot 9)  --  void (*)(void* file, const void* data, int n)
-    inline constexpr uintptr_t CMemoryFile_WriteData = 0x1CFD200;
+    inline constexpr uintptr_t CMemoryFile_WriteData = 0x1D04900;
     // CMessage::LeftClick()  --  void (*)(void* message)
-    inline constexpr uintptr_t CMessage_LeftClick = 0x3C0EB0;
+    inline constexpr uintptr_t CMessage_LeftClick = 0x3C1830;
     // CMetaScriptTemplate::GetArgumentValue(CPdxArray<std::pair<CString, CString>, int> const&, CPdxArray<CMetaScriptTemplate::SArgumentData, int> const&, CMetaScriptTemplate::SArgumentData const&)  --  void* (*)(void* out_cstring, const void* arguments, const void* places, const void* place)
-    inline constexpr uintptr_t CMetaScriptTemplate_GetArgumentValue = 0xC08750;
+    inline constexpr uintptr_t CMetaScriptTemplate_GetArgumentValue = 0xC0A090;
     // CMetaScriptTemplate::ProcessSourceForArguments(CString&, CPdxArray<std::pair<CString, CString>, int> const&, CPdxArray<CMetaScriptTemplate::SArgumentData, int> const&)  --  void (*)(void* source_cstring, const void* arguments, const void* places)
-    inline constexpr uintptr_t CMetaScriptTemplate_ProcessSourceForArguments = 0xC08510;
+    inline constexpr uintptr_t CMetaScriptTemplate_ProcessSourceForArguments = 0xC09E50;
     // NModifierNode::CModifierNodeBase<CModifier, EModifierNodeCategory>::Clear()  --  void (*)(void* node)
-    inline constexpr uintptr_t CModifierNodeBase_Clear = 0x3AEAE0;
+    inline constexpr uintptr_t CModifierNodeBase_Clear = 0x3AF460;
     // NModifierNode::CModifierNodeBase<CModifier, EModifierNodeCategory>::Invalidate(unsigned int) (InvalidateChildren's per-child step)  --  bool (*)(void* node, uint32_t mask)
-    inline constexpr uintptr_t CModifierNodeBase_Invalidate = 0x2D2BD0;
+    inline constexpr uintptr_t CModifierNodeBase_Invalidate = 0x2D3380;
     // NModifierNode::CModifierNodeBase<CModifier, EModifierNodeCategory>::InvalidateChildren(unsigned int)  --  void (*)(void* node, uint32_t mask)
-    inline constexpr uintptr_t CModifierNodeBase_InvalidateChildren = 0x2D18C0;
+    inline constexpr uintptr_t CModifierNodeBase_InvalidateChildren = 0x2D2070;
     // NModifierNode::CModifierNodeBase<CModifier, EModifierNodeCategory>::Update()  --  void (*)(void* node)
-    inline constexpr uintptr_t CModifierNodeBase_Update = 0x2D1270;
+    inline constexpr uintptr_t CModifierNodeBase_Update = 0x2D1A20;
     // (inlined) CModifierNodeBase::Invalidate -> per-thread invalid-id set insert  --  void (*)(void* mgr, uint32_t node_id, uint32_t category)
-    inline constexpr uintptr_t CModifierNodeManager_AddInvalid = 0x2D2B50;
+    inline constexpr uintptr_t CModifierNodeManager_AddInvalid = 0x2D3300;
     // NModifierNode::CModifierNodeManager<CModifier, EModifierNodeCategory>::Update()  --  void (*)(void* mgr)
-    inline constexpr uintptr_t CModifierNodeManager_Update = 0x33BE00;
+    inline constexpr uintptr_t CModifierNodeManager_Update = 0x33C5A0;
     // CModifier's virtual Clear (the node modifier's vtable slot 16; the first step of every rebuild)  --  void (*)(void* modifier)
-    inline constexpr uintptr_t CModifier_ClearEntries = 0x4023A0;
+    inline constexpr uintptr_t CModifier_ClearEntries = 0x402D20;
     // CModifier::TryAddDynamicModifier(ModifierType&, CString const&, bool, bool, bool, int, bool, bool, ModifierCategory, bool, CFixedPoint, bool)  --  bool (*)(int* out_type, const void* name, ...)
-    inline constexpr uintptr_t CModifier_TryAddDynamicModifier = 0x4029F0;
+    inline constexpr uintptr_t CModifier_TryAddDynamicModifier = 0x403370;
     // COutlinerPlanetStatusController::ShouldShowStatusFrame(EOutlinerPlanetStatusFrame, CColony const&, TPdxRef<CCountry>, EPlanetBuildingOwnerType)  --  bool (*)(void* controller, int frame, void* colony, uint32_t country, int owner_type)
-    inline constexpr uintptr_t COutlinerPlanetStatusController_ShouldShowStatusFrame = 0x16357F0;
+    inline constexpr uintptr_t COutlinerPlanetStatusController_ShouldShowStatusFrame = 0x16384C0;
     // CPdxArray<CString, int>::SetSizeAndEmplace<>(int)  --  void (*)(void* array, int size)
-    inline constexpr uintptr_t CPdxArray_CString_SetSize = 0x41DA90;
+    inline constexpr uintptr_t CPdxArray_CString_SetSize = 0x41E410;
     // CPdxIntegerFlags::UpdateFlags()  --  void (*)(void* flags)
-    inline constexpr uintptr_t CPdxIntegerFlags_UpdateFlags = 0x1C2FD70;
+    inline constexpr uintptr_t CPdxIntegerFlags_UpdateFlags = 0x1C37470;
     // CPdxModifier<...>::AddModifierInternal(CModifier const&, CPdxPooledModifierAllocator<CModifier>&, CFixedPoint, ModifierCategory, ModifierCategory, CPdxModifierName const*)  --  void (*)(void* dst, const void* src, void* alloc, int64_t mult, uint32_t incl, uint32_t excl, const void* const* name)
-    inline constexpr uintptr_t CPdxModifier_AddModifierInternal = 0x2C8C00;
+    inline constexpr uintptr_t CPdxModifier_AddModifierInternal = 0x2C93B0;
     // CPdxModifier<CModifier, ...>::Clear()  --  void (*)(void* modifier)
-    inline constexpr uintptr_t CPdxModifier_Clear = 0x402300;
+    inline constexpr uintptr_t CPdxModifier_Clear = 0x402C80;
     // CPdxModifier<ModifierType, ModifierCategory, CModifier, CDefaultPdxModifierValueReader>::TryReadMember(CReader&, int)  --  bool (*)(void* modifier, void* reader, int token)
-    inline constexpr uintptr_t CPdxModifier_TryReadMember = 0x2D3520;
+    inline constexpr uintptr_t CPdxModifier_TryReadMember = 0x2D3CD0;
     // CPdxParallelForDescriptor::CPdxParallelForDescriptor(int, int, int, int, std::pair<CPdxTaskScheduler*, int>*)  --  void* (*)(void* descriptor, int begin, int end, int job_type, int max_tasks, const void* scheduler_priority)
-    inline constexpr uintptr_t CPdxParallelForDescriptor_Ctor = 0x1D03350;
+    inline constexpr uintptr_t CPdxParallelForDescriptor_Ctor = 0x1D0AA50;
     // CPersistentName::BuildString() const  --  void* (*)(const void* persistent_name, void* out_cstring)
-    inline constexpr uintptr_t CPersistentName_BuildString = 0x3E8CC0;
+    inline constexpr uintptr_t CPersistentName_BuildString = 0x3E9640;
     // CPlacementRules::IsPossible(CPlanet const*, CCountry const*, CString*) const  --  bool (*)(const void* rules, const void* planet, const void* country, void* reason)
-    inline constexpr uintptr_t CPlacementRules_IsPossible = 0xC00340;
+    inline constexpr uintptr_t CPlacementRules_IsPossible = 0xC01C80;
     // CPlanet::CalculateModifier(CModifier*) (the planet node's rebuild delegate: only referenced by address)  --  void (*)(void* planet, void* modifier)
-    inline constexpr uintptr_t CPlanet_CalculateModifier = 0xF243E0;
+    inline constexpr uintptr_t CPlanet_CalculateModifier = 0xF25F40;
     // CPlanet::CanColonize(CCountry const*, CString*) const  --  bool (*)(const void* planet, const void* country, void* reason)
-    inline constexpr uintptr_t CPlanet_CanColonize = 0xF219E0;
+    inline constexpr uintptr_t CPlanet_CanColonize = 0xF23540;
     // CPopFaction::UpdateSupportAndApproval()  --  void (*)(void* faction)
-    inline constexpr uintptr_t CPopFaction_UpdateSupportAndApproval = 0x75DA50;
+    inline constexpr uintptr_t CPopFaction_UpdateSupportAndApproval = 0x75EFF0;
     // CPopGroup::AddSize(int, ...)  --  void (*)(void* pop_group, int amount, void* extra)
-    inline constexpr uintptr_t CPopGroup_AddSize = 0x73FC50;
+    inline constexpr uintptr_t CPopGroup_AddSize = 0x7411F0;
     // CPopGroup::MoveSizeFrom(CPopGroup&, int, ...)  --  void (*)(void* dst, void* src, int amount, void* extra)
-    inline constexpr uintptr_t CPopGroup_MoveSizeFrom = 0x748A50;
+    inline constexpr uintptr_t CPopGroup_MoveSizeFrom = 0x749FF0;
     // operator delete(void*)  --  void (*)(void* p)
-    inline constexpr uintptr_t CRT_operator_delete = 0x1D1C5D0;
+    inline constexpr uintptr_t CRT_operator_delete = 0x1D23CD0;
     // __cxa_pure_virtual (MSVC: _purecall)  --  void (*)()  -- calls the registered purecall handler, then abort()
-    inline constexpr uintptr_t CRT_purecall = 0x21DC2D0;
+    inline constexpr uintptr_t CRT_purecall = 0x21E4BC0;
     // snprintf(char*, size_t, char const*, ...) (the UCRT inline: _vsnprintf_l with the standard snprintf option)  --  int (*)(char* buf, size_t n, const char* fmt, ...)
-    inline constexpr uintptr_t CRT_snprintf = 0x1D15A60;
+    inline constexpr uintptr_t CRT_snprintf = 0x1D1D160;
     // sprintf(char*, char const*, ...) (the UCRT inline: _vsprintf_l with the legacy null-termination option)  --  int (*)(char* buf, const char* fmt, ...)
-    inline constexpr uintptr_t CRT_sprintf = 0xE50500;
+    inline constexpr uintptr_t CRT_sprintf = 0xE51FB0;
     // __stdio_common_vsprintf(unsigned __int64, char*, size_t, char const*, __crt_locale_pointers*, char*) (the jump thunk)  --  int (*)(uint64_t options, char* buf, size_t count, const char* fmt, void* locale, va_list args)
-    inline constexpr uintptr_t CRT_stdio_common_vsprintf = 0x21ED494;
+    inline constexpr uintptr_t CRT_stdio_common_vsprintf = 0x21F5D84;
     // __local_stdio_printf_options()  --  uint64_t* (*)()
-    inline constexpr uintptr_t CRT_stdio_printf_options = 0x173720;
+    inline constexpr uintptr_t CRT_stdio_printf_options = 0x1739C0;
     // CRandomLog::Get() (the random-number log whose config the flush ORs with 2)  --  void* (*)()
-    inline constexpr uintptr_t CRandomLog_Get = 0x1CFB4B0;
+    inline constexpr uintptr_t CRandomLog_Get = 0x1D02BB0;
     // (inlined into CReader::ParseAdvancedStatementWithVariables and the readers of @variables) the lookup of a scripted variable by its name's token in one variable array  --  bool (*)(int token, const void* variables, void* out_value)
-    inline constexpr uintptr_t CReader_FindVariable = 0x1D64750;
+    inline constexpr uintptr_t CReader_FindVariable = 0x1D6BE50;
     // CReader::ParseAdvancedStatementWithVariables(...) (the reader of an @variable reference)  --  void (*)(void* out_token, void* reader, ...)
-    inline constexpr uintptr_t CReader_ReadVariable = 0x1D63A70;
+    inline constexpr uintptr_t CReader_ReadVariable = 0x1D6B170;
     // CSaveGameTaskManager::Start(CString const&, bool, bool)  --  int (*)(void* manager, const void* name_cstring, bool cloud, bool overwrite)  -- 0 queued, 1 exists, 2 too many saves
-    inline constexpr uintptr_t CSaveGameTaskManager_Start = 0xB7E410;
+    inline constexpr uintptr_t CSaveGameTaskManager_Start = 0xB7FD50;
     // CSaveGameTaskManager::StartSaveToPath(CString const&, bool, bool, bool)  --  int (*)(void* manager, const void* path_cstring, bool cloud, bool overwrite, bool dump)
-    inline constexpr uintptr_t CSaveGameTaskManager_StartSaveToPath = 0xB7E680;
+    inline constexpr uintptr_t CSaveGameTaskManager_StartSaveToPath = 0xB7FFC0;
     // CSaveGameTaskManager::Update(bool)  --  void (*)(void* manager, bool wait)
-    inline constexpr uintptr_t CSaveGameTaskManager_Update = 0xB7F080;
+    inline constexpr uintptr_t CSaveGameTaskManager_Update = 0xB809C0;
     // CSaveGameTaskManager::Update(bool)::$_0 (zips and writes the gamestate and meta files)  --  void (*)(void* manager)
-    inline constexpr uintptr_t CSaveGameTaskManager_WriteSaveFiles = 0xB7F7A0;
+    inline constexpr uintptr_t CSaveGameTaskManager_WriteSaveFiles = 0xB810E0;
     // CScriptedRule::Evaluate(CEventScope&, CString*, CScriptedRule::EShowTooltip, bool) const  --  bool (*)(const void* rule, void* scope, void* reason, uint8_t show_tooltip, bool flag)
-    inline constexpr uintptr_t CScriptedRule_Evaluate = 0x626B20;
+    inline constexpr uintptr_t CScriptedRule_Evaluate = 0x627F70;
     // CSession::Update()  --  uint64_t (*)(void* session)
-    inline constexpr uintptr_t CSession_Update = 0x1C0BE20;
+    inline constexpr uintptr_t CSession_Update = 0x1C13520;
     // CShipDesignImplementation::CShipDesignImplementation(TPdxRef<CShipDesign>, int)  --  void* (*)(void* impl, uint32_t design_id, int growth_stage)
-    inline constexpr uintptr_t CShipDesignImplementation_Ctor = 0xDEBEB0;
+    inline constexpr uintptr_t CShipDesignImplementation_Ctor = 0xDED960;
     // CShipDesignSection::SetComponentOnSlot(CComponentTemplate const*, CComponentSlot const*)  --  void (*)(void* section, const void* component, const void* slot)
-    inline constexpr uintptr_t CShipDesignSection_SetComponentOnSlot = 0xE88D70;
+    inline constexpr uintptr_t CShipDesignSection_SetComponentOnSlot = 0xE8A820;
     // CShipDesign::CalcLongName()  --  void (*)(void* design)
-    inline constexpr uintptr_t CShipDesign_CalcLongName = 0xF31E60;
+    inline constexpr uintptr_t CShipDesign_CalcLongName = 0xF339C0;
     // CShipDesignerBase::ComponentIsAllowedOnSlot(CComponentTemplate const*, CComponentSlot const*, CString*) const  --  bool (*)(const void* designer, const void* component, const void* slot, void* reason)
-    inline constexpr uintptr_t CShipDesignerBase_ComponentIsAllowedOnSlot = 0x11CB900;
+    inline constexpr uintptr_t CShipDesignerBase_ComponentIsAllowedOnSlot = 0x11CD4B0;
     // CShipDesignerBase::SetComponentOnSlot(int, CComponentTemplate const*, CComponentSlot const*, int)  --  void (*)(void* designer, int stage, const void* component, const void* slot, int section_slot)
-    inline constexpr uintptr_t CShipDesignerBase_SetComponentOnSlot = 0x11CBA20;
+    inline constexpr uintptr_t CShipDesignerBase_SetComponentOnSlot = 0x11CD5D0;
     // CFixedPoint CEconomicUnitCollection<CShipGrowthStageEconomicUnit>::CalcResource<(NEconomicUnitTable::EEconomicUnitTableType)2>(CStrategicResource const&, CFixedPoint, STooltipFormatConfig*) const  --  int64_t* (*)(const void* unit, int64_t* out, const void* resource, int64_t mult, void* tooltip)
-    inline constexpr uintptr_t CShipGrowthStageEconomicUnit_CalcUpkeepResource = 0x845AE0;
+    inline constexpr uintptr_t CShipGrowthStageEconomicUnit_CalcUpkeepResource = 0x847180;
     // CShipGrowthStage::IsValidToSaveForCountry(EDesignOwner, CCountry const&, CString*) const  --  bool (*)(const void* stage, uint32_t owner, const void* country, void* reason)
-    inline constexpr uintptr_t CShipGrowthStage_IsValidToSaveForCountry = 0xE85F10;
+    inline constexpr uintptr_t CShipGrowthStage_IsValidToSaveForCountry = 0xE879C0;
     // CShipGrowthStage::UpdateResources()  --  void (*)(void* stage)
-    inline constexpr uintptr_t CShipGrowthStage_UpdateResources = 0xE86E80;
+    inline constexpr uintptr_t CShipGrowthStage_UpdateResources = 0xE88930;
     // CSpecialProjectInstance::IsSpeciesModification() const  --  bool (*)(const void* project)
-    inline constexpr uintptr_t CSpecialProjectInstance_IsSpeciesModification = 0x907FC0;
+    inline constexpr uintptr_t CSpecialProjectInstance_IsSpeciesModification = 0x9095B0;
     // CSpecialProjectInstance::IsUplift() const  --  bool (*)(const void* project)
-    inline constexpr uintptr_t CSpecialProjectInstance_IsUplift = 0x908020;
+    inline constexpr uintptr_t CSpecialProjectInstance_IsUplift = 0x909610;
     // CSpeciesRightBase::IsAllowed(CCountry const*, CSpecies const*, CString*) const  --  bool (*)(void* right_base, void* country, void* species, void* reason_cstring)
-    inline constexpr uintptr_t CSpeciesRightBase_IsAllowed = 0x4344E0;
+    inline constexpr uintptr_t CSpeciesRightBase_IsAllowed = 0x434E60;
     // CSpeciesRightBase::IsPotential(CCountry const*, CSpecies const*) const  --  bool (*)(void* right_base, void* country, void* species)
-    inline constexpr uintptr_t CSpeciesRightBase_IsPotential = 0x433850;
+    inline constexpr uintptr_t CSpeciesRightBase_IsPotential = 0x4341D0;
     // CSpecies::CSpecies(CSpecies const&)  --  void* (*)(void* species, const void* source)
-    inline constexpr uintptr_t CSpecies_CopyCtor = 0x4FAC00;
+    inline constexpr uintptr_t CSpecies_CopyCtor = 0x4FBD10;
     // CSpecies::~CSpecies()  --  void (*)(void* species)
-    inline constexpr uintptr_t CSpecies_Dtor = 0x219D20;
+    inline constexpr uintptr_t CSpecies_Dtor = 0x21A4D0;
     // CStarbase::GetShipsBuildQueueRef() const  --  uint32_t* (*)(const void* starbase, uint32_t* out)
-    inline constexpr uintptr_t CStarbase_GetShipsBuildQueueRef = 0x8AE210;
+    inline constexpr uintptr_t CStarbase_GetShipsBuildQueueRef = 0x8AF7B0;
     // CStartScreenWindow::Close()  --  void (*)(void* window)
-    inline constexpr uintptr_t CStartScreenWindow_Close = 0x140BC20;
+    inline constexpr uintptr_t CStartScreenWindow_Close = 0x140E8A0;
     // CStaticLexer::GetStaticLexer() / AccessStaticLexer()  --  void* (*)()
-    inline constexpr uintptr_t CStaticLexer_Get = 0x1D6A430;
+    inline constexpr uintptr_t CStaticLexer_Get = 0x1D71B30;
     // CStaticLexer::RebuildLookup()  --  void (*)()
-    inline constexpr uintptr_t CStaticLexer_RebuildLookup = 0x1D6A4A0;
+    inline constexpr uintptr_t CStaticLexer_RebuildLookup = 0x1D71BA0;
     // rebuilds the token table's strings when its counts differ  --  void (*)()
-    inline constexpr uintptr_t CStaticLexer_RebuildTable = 0x1D6A4A0;
+    inline constexpr uintptr_t CStaticLexer_RebuildTable = 0x1D71BA0;
     // CStaticLexer's token table accessor (a thread-safe static: strings +0x70, count +0x7c, built count +0x80)  --  void* (*)()
-    inline constexpr uintptr_t CStaticLexer_Table = 0x1D6A430;
+    inline constexpr uintptr_t CStaticLexer_Table = 0x1D71B30;
     // (inlined into the users of TGameDatabase<CStaticModifierDatabase>) the lookup of a static modifier by its key  --  void* (*)(const void* database, const void* key)
-    inline constexpr uintptr_t CStaticModifierDatabase_Find = 0x407460;
+    inline constexpr uintptr_t CStaticModifierDatabase_Find = 0x407DE0;
     // CStrategicResource::GetMaximumForCountry(CCountry const&) const  --  int64_t* (*)(const void* resource, int64_t* out, const void* country)
-    inline constexpr uintptr_t CStrategicResource_GetMaximumForCountry = 0x9B0640;
+    inline constexpr uintptr_t CStrategicResource_GetMaximumForCountry = 0x9B1F80;
     // CString::append(char const*, size_t) (std::basic_string append)  --  void* (*)(void* cstring, const char* chars, size_t length)
-    inline constexpr uintptr_t CString_Append = 0x1CE2220;
+    inline constexpr uintptr_t CString_Append = 0x1CE9920;
     // CString::assign(char const*, size_t) (std::basic_string assign)  --  void* (*)(void* cstring, const char* chars, size_t length)
-    inline constexpr uintptr_t CString_Assign = 0x173DD0;
+    inline constexpr uintptr_t CString_Assign = 0x174070;
     // CString::~CString() (frees the heap buffer, back to an empty inline string)  --  void (*)(void* cstring)
-    inline constexpr uintptr_t CString_Free = 0x173F50;
+    inline constexpr uintptr_t CString_Free = 0x1741F0;
     // CString::replace(size_t pos, size_t count, char const*, size_t) (std::basic_string replace)  --  void* (*)(void* cstring, size_t pos, size_t count, const char* chars, size_t length)
-    inline constexpr uintptr_t CString_Replace = 0x1CE23E0;
+    inline constexpr uintptr_t CString_Replace = 0x1CE9AE0;
     // CString::ReplaceAll(char const*, char const*)  --  void (*)(void* cstring, const char* from, const char* to)
-    inline constexpr uintptr_t CString_ReplaceAll = 0x1CE1680;
+    inline constexpr uintptr_t CString_ReplaceAll = 0x1CE8D80;
     // CTooltipManager::Update()  --  void (*)(void* manager)
-    inline constexpr uintptr_t CTooltipManager_Update = 0x11432B0;
+    inline constexpr uintptr_t CTooltipManager_Update = 0x1144E60;
     // (inlined into CTraitDatabase::Get / the readers of trait keys) the lookup of a trait by its key  --  void* (*)(const void* database, const void* key)
-    inline constexpr uintptr_t CTraitDatabase_FindByName = 0x5564F0;
+    inline constexpr uintptr_t CTraitDatabase_FindByName = 0x557600;
     // CTraitSet::SetTraits(CPdxArray<CSpeciesTrait const*, int> const&)  --  void (*)(void* trait_set, const void* traits_array)
-    inline constexpr uintptr_t CTraitSet_SetTraits = 0x4F5150;
+    inline constexpr uintptr_t CTraitSet_SetTraits = 0x4F6260;
     // CTrait::GetCost(CCountry const*) const  --  int (*)(const void* trait, const void* country)
-    inline constexpr uintptr_t CTrait_GetCost = 0x552D10;
+    inline constexpr uintptr_t CTrait_GetCost = 0x553E20;
     // CWriter::Write(CToken(CString const&)) (a string token built from a CString)  --  void (*)(void* writer, const void* cstring)
-    inline constexpr uintptr_t CWriter_WriteCString = 0x1D62300;
+    inline constexpr uintptr_t CWriter_WriteCString = 0x1D69A00;
     // CWriter::WriteIndent() (the first call of the token writer; in text mode: depth indent tokens, token 0x11)  --  void (*)(void* writer)
-    inline constexpr uintptr_t CWriter_WriteIndent = 0x1D61010;
+    inline constexpr uintptr_t CWriter_WriteIndent = 0x1D68710;
     // CWriter::WriteString(char const*, bool, bool)  --  void (*)(void* writer, const char* s, bool no_eol, bool unquoted)
-    inline constexpr uintptr_t CWriter_WriteString = 0x1D60AF0;
+    inline constexpr uintptr_t CWriter_WriteString = 0x1D681F0;
     // CWriter::Write(CToken(id, CStaticLexer::GetString(id))) (the text-mode token write; the token writer's second call)  --  void (*)(void* writer, int token_id)
-    inline constexpr uintptr_t CWriter_WriteTokenText = 0x182C10;
+    inline constexpr uintptr_t CWriter_WriteTokenText = 0x182EB0;
     // DrawMovementDebugLines()  --  void (*)()
-    inline constexpr uintptr_t DrawMovementDebugLines = 0xA284F0;
+    inline constexpr uintptr_t DrawMovementDebugLines = 0xA29E30;
     // GetDynamicFlag(CEventScope&, CEventTarget const&, CString const&, CString const&, bool)  --  uint16_t* (*)(uint16_t* out, void* scope, const void* target, const void* base, const void* where, bool log)
-    inline constexpr uintptr_t GetDynamicFlag = 0xB00780;
+    inline constexpr uintptr_t GetDynamicFlag = 0xB020C0;
     // SLeaderName::GetLocalizedName (the %LEADER_1% / %LEADER_2% formatter)  --  void (*)(void* out_cstring, const void* name, int mode)
-    inline constexpr uintptr_t GetLocalizedLeaderName = 0x503CF0;
+    inline constexpr uintptr_t GetLocalizedLeaderName = 0x504E00;
     // GetPlayerCountry()  --  void* (*)()
-    inline constexpr uintptr_t GetPlayerCountry = 0x1605430;
+    inline constexpr uintptr_t GetPlayerCountry = 0x1608100;
     // the GUI update (mouse deltas from the input's virtual position getter, then the window tree's update)  --  void (*)(void* gui, void* input, void*, void*)
-    inline constexpr uintptr_t Gui_Update = 0x1DBECC0;
+    inline constexpr uintptr_t Gui_Update = 0x1DC63C0;
     // IsEmpireDesignValid(EEmpireDesignValidationReason, CEmpireDesign const&, CCountry const*, CString*)  --  bool (*)(uint8_t reason /*3 = game setup*/, const void* design, const void* country, void* reason_cstring)
-    inline constexpr uintptr_t IsEmpireDesignValid = 0x5885C0;
+    inline constexpr uintptr_t IsEmpireDesignValid = 0x5896D0;
     // NColonyUpdate's daily pop-job passes (the cheat-mode variant: both passes of UpdatePopJobs, nothing else)  --  void (*)(void* data)
-    inline constexpr uintptr_t NColonyUpdate_DailyUpdatePopJobs = 0xF66AE0;
+    inline constexpr uintptr_t NColonyUpdate_DailyUpdatePopJobs = 0xF68640;
     // NColonyUpdate::MonthlyOrDailyUpdatePopJobsInColony(SPopJobsUpdateData&, CColony&)  --  void (*)(void* data, void* colony)
-    inline constexpr uintptr_t NColonyUpdate_MonthlyOrDailyUpdatePopJobsInColony = 0xC2FF60;
+    inline constexpr uintptr_t NColonyUpdate_MonthlyOrDailyUpdatePopJobsInColony = 0xC318A0;
     // NColonyUpdate::MonthlyUpdate()  --  void (*)(void* data)
-    inline constexpr uintptr_t NColonyUpdate_MonthlyUpdate = 0xF66B60;
+    inline constexpr uintptr_t NColonyUpdate_MonthlyUpdate = 0xF686C0;
     // NConstruction::CreateBuildable(CRefObjectOrbitableRef<CFleetOrbitableEnumType>, CShipDesignImplementation const&, SColonizationData const&)  --  void** (*)(void** out, const void* orbitable, const void* impl, const void* colonization)
-    inline constexpr uintptr_t NConstruction_CreateColonyShipBuildable = 0xBABB90;
+    inline constexpr uintptr_t NConstruction_CreateColonyShipBuildable = 0xBAD4D0;
     // NConstruction::CreateBuildable(CRefObjectOrbitableRef<CFleetOrbitableEnumType>, CShipDesignImplementation const&)  --  void** (*)(void** out, const void* orbitable, const void* impl)
-    inline constexpr uintptr_t NConstruction_CreateShipBuildable = 0xBAB840;
+    inline constexpr uintptr_t NConstruction_CreateShipBuildable = 0xBAD180;
     // NDiplomacyUtil::CreateDiplomaticAction(CDiplomaticActionType const*, CCountry const*, CCountry const*)  --  void* (*)(const void* action_type, const void* actor_country, const void* recipient_country)  -- a new CDiplomaticAction, or null
-    inline constexpr uintptr_t NDiplomacyUtil_CreateDiplomaticAction = 0xBBE150;
+    inline constexpr uintptr_t NDiplomacyUtil_CreateDiplomaticAction = 0xBBFA90;
     // NEventWindowUtil::GetEventWindowDesc(CEvent const&, CEventScope const&)  --  void* (*)(void* out_cstring, void* event, void* scope)
-    inline constexpr uintptr_t NEventWindowUtil_GetEventWindowDesc = 0x11ACC80;
+    inline constexpr uintptr_t NEventWindowUtil_GetEventWindowDesc = 0x11AE830;
     // NFleetUtil::CanAffordUpgrade(CFleet const&, CString*)  --  bool (*)(const void* fleet, void* reason)
-    inline constexpr uintptr_t NFleetUtil_CanAffordUpgrade = 0xF92820;
+    inline constexpr uintptr_t NFleetUtil_CanAffordUpgrade = 0xF94380;
     // NHabitability::CalcHabitability(CSpecies const&, CColonyCarrier const&, CCountry const&, CPlanetClass const&, CPopGroup const*, CModifier const*)  --  int64_t* (*)(int64_t* out, const void* species, const void* carrier, const void* country, const void* planet_class, const void* pop_group, const void* modifier)
-    inline constexpr uintptr_t NHabitability_CalcHabitability = 0xB23B50;
+    inline constexpr uintptr_t NHabitability_CalcHabitability = 0xB25490;
     // NPlanetJobs::AssignPopsToJobs(SPopJobAssignmentUpdateData&)  --  void (*)(void* data)
-    inline constexpr uintptr_t NPlanetJobs_AssignPopsToJobs = 0xC3FD70;
+    inline constexpr uintptr_t NPlanetJobs_AssignPopsToJobs = 0xC416B0;
     // NPlanetJobs::UpdatePopJobs(SPopJobsUpdateData&, CPdxArray<TPdxRef<CColony>> const&)  --  void (*)(void* data, const void* colonies)
-    inline constexpr uintptr_t NPlanetJobs_UpdatePopJobs = 0xC2F8A0;
+    inline constexpr uintptr_t NPlanetJobs_UpdatePopJobs = 0xC311E0;
     // NShipDesignUtil::CanBuildComponent(CComponentTemplate const*, EDesignOwner, CShipGrowthStage const&, CComponentSlot const*, CString*)  --  bool (*)(const void* component, uint32_t owner, const void* stage, const void* slot, void* reason)
-    inline constexpr uintptr_t NShipDesignUtil_CanBuildComponent = 0xFA5330;
+    inline constexpr uintptr_t NShipDesignUtil_CanBuildComponent = 0xFA6EF0;
     // NSpeciesModification::CalcFreeTraitPoints(CCountry const*, int, int, CSpeciesClass const*, CPdxArray<CTrait const*> const&, int*, int*)  --  void (*)(const void* country, int extra_points, int extra_picks, const void* species_class, const void* traits, int* points, int* picks)
-    inline constexpr uintptr_t NSpeciesModification_CalcFreeTraitPoints = 0x9FEB30;
+    inline constexpr uintptr_t NSpeciesModification_CalcFreeTraitPoints = 0xA00470;
     // NSpeciesModification::HasFreeSpeciesTraitPoints(CCountry const*, CSpecies const*, int*, int*)  --  bool (*)(const void* country, const void* species, int* points, int* picks)
-    inline constexpr uintptr_t NSpeciesModification_HasFreeSpeciesTraitPoints = 0x9FEAA0;
+    inline constexpr uintptr_t NSpeciesModification_HasFreeSpeciesTraitPoints = 0xA003E0;
     // PdxLocalize(std::string_view) -> CString (return slot)  --  void* (*)(void* out_cstring, const void* key_view)
-    inline constexpr uintptr_t PdxLocalize = 0x1858C0;
+    inline constexpr uintptr_t PdxLocalize = 0x185B60;
     // PdxLocalize<char const(&)[N], CString const&>(key, param_name, value)  --  void* (*)(void* out_cstring, const void* key_view, const char* param, const void* value_cstring)
-    inline constexpr uintptr_t PdxLocalize_OneParam = 0x2D3980;
+    inline constexpr uintptr_t PdxLocalize_OneParam = 0x2D4130;
     // PostCommandToSession(CCommand*, bool)  --  void (*)(void* command, bool force)
-    inline constexpr uintptr_t PostCommand = 0x68D690;
+    inline constexpr uintptr_t PostCommand = 0x68EAE0;
     // SEthicGovernmentConfiguration::SEthicGovernmentConfiguration(CCountry const*)  --  void* (*)(void* config, const void* country)
-    inline constexpr uintptr_t SEthicGovernmentConfiguration_ctor_country = 0xB20530;
+    inline constexpr uintptr_t SEthicGovernmentConfiguration_ctor_country = 0xB21E70;
     // SEthicGovernmentConfiguration::~SEthicGovernmentConfiguration()  --  void (*)(void* config)
-    inline constexpr uintptr_t SEthicGovernmentConfiguration_dtor = 0x4FFD40;
+    inline constexpr uintptr_t SEthicGovernmentConfiguration_dtor = 0x500E50;
     // NGameUtil::SScopedFakeCountry::SScopedFakeCountry (creates the country)  --  void (*)(void* fake_country)  -- country id at +0
-    inline constexpr uintptr_t SScopedFakeCountry_Create = 0x623B40;
+    inline constexpr uintptr_t SScopedFakeCountry_Create = 0x624F90;
     // NGameUtil::SScopedFakeCountry::~SScopedFakeCountry  --  void (*)(void* fake_country)
-    inline constexpr uintptr_t SScopedFakeCountry_Destroy = 0x623D50;
+    inline constexpr uintptr_t SScopedFakeCountry_Destroy = 0x6251A0;
     // NGameUtil::SScopedFakeCountry: regenerate the country from a design  --  void (*)(void* fake_country, const void* design, bool)
-    inline constexpr uintptr_t SScopedFakeCountry_SetDesign = 0x623FE0;
+    inline constexpr uintptr_t SScopedFakeCountry_SetDesign = 0x625430;
     // UpdateAIParallel(CCountryAI* const*, int)  --  void (*)(void* const* country_ais, int count)
-    inline constexpr uintptr_t UpdateAIParallel = 0xC91D10;
+    inline constexpr uintptr_t UpdateAIParallel = 0xC93650;
 }  // namespace fn
 
 // ============================== call sites ============================
@@ -1128,83 +1128,83 @@ namespace fn {
 // rules). A return address is the site + 5; a site is patched by rewriting its rel32.
 namespace site {
     // the new pop group's node Update in CColony::AddSizeToPopGroup  --  call CModifierNodeBase_Update
-    inline constexpr uintptr_t CColony_AddSizeToPopGroup_NodeUpdate = 0xECEAE4;
+    inline constexpr uintptr_t CColony_AddSizeToPopGroup_NodeUpdate = 0xED0544;
     // the source group's node Update in CColony::MoveSizeToPopGroup  --  call CModifierNodeBase_Update
-    inline constexpr uintptr_t CColony_MoveSizeToPopGroup_NodeUpdate_0 = 0xECEBC6;
+    inline constexpr uintptr_t CColony_MoveSizeToPopGroup_NodeUpdate_0 = 0xED0626;
     // the new group's node Update in CColony::MoveSizeToPopGroup  --  call CModifierNodeBase_Update
-    inline constexpr uintptr_t CColony_MoveSizeToPopGroup_NodeUpdate_1 = 0xECEBCF;
+    inline constexpr uintptr_t CColony_MoveSizeToPopGroup_NodeUpdate_1 = 0xED062F;
     // the MicroUpdateCachedValues call in OnAddPops  --  call CColony_MicroUpdateCachedValues
-    inline constexpr uintptr_t CColony_OnAddPops_CachedValues = 0xECD632;
+    inline constexpr uintptr_t CColony_OnAddPops_CachedValues = 0xECF092;
     // the colony node's Update in OnAddPops  --  call CModifierNodeBase_Update
-    inline constexpr uintptr_t CColony_OnAddPops_NodeUpdate = 0xECD623;
+    inline constexpr uintptr_t CColony_OnAddPops_NodeUpdate = 0xECF083;
     // the MicroUpdateCachedValues call in OnRemovePops  --  call CColony_MicroUpdateCachedValues
-    inline constexpr uintptr_t CColony_OnRemovePops_CachedValues = 0xECD6B4;
+    inline constexpr uintptr_t CColony_OnRemovePops_CachedValues = 0xECF114;
     // the colony node's Update in OnRemovePops  --  call CModifierNodeBase_Update
-    inline constexpr uintptr_t CColony_OnRemovePops_NodeUpdate = 0xECD6A5;
+    inline constexpr uintptr_t CColony_OnRemovePops_NodeUpdate = 0xECF105;
     // the relay node's inlined InvalidateChildren call in UpdateRelayNetwork  --  call CModifierNodeBase_InvalidateChildren
-    inline constexpr uintptr_t CCountryRelayNetworkManager_UpdateRelayNetwork_InvalidateChildren = 0x825638;
+    inline constexpr uintptr_t CCountryRelayNetworkManager_UpdateRelayNetwork_InvalidateChildren = 0x826D28;
     // the main node's InvalidateChildren call in CCountry::InvalidateModifier  --  call CModifierNodeBase_InvalidateChildren
-    inline constexpr uintptr_t CCountry_InvalidateModifier_InvalidateChildren = 0x2D9757;
+    inline constexpr uintptr_t CCountry_InvalidateModifier_InvalidateChildren = 0x2D9F07;
     // the InvalidateChildren call of the relay node's InvalidateModifier  --  call CModifierNodeBase_InvalidateChildren
-    inline constexpr uintptr_t CCountry_InvalidateRelayNetworkModifier_InvalidateChildren = 0x5D53E6;
+    inline constexpr uintptr_t CCountry_InvalidateRelayNetworkModifier_InvalidateChildren = 0x5D65A6;
     // the NFleetUtil::CanAffordUpgrade call inside CFleetActionUpgradeButton::IsValid (the GUI's, not the command's)  --  call NFleetUtil_CanAffordUpgrade
-    inline constexpr uintptr_t CFleetActionUpgradeButton_IsValid_CanAffordUpgrade = 0x16CC911;
+    inline constexpr uintptr_t CFleetActionUpgradeButton_IsValid_CanAffordUpgrade = 0x16CF5E1;
     // the CalcCanMoveTo call inside CGalacticObjectMapIcon::UpdateHoverIndicator (only the indicator depends on it)  --  call CFleetMovementManager_CalcCanMoveTo
-    inline constexpr uintptr_t CGalacticObjectMapIcon_UpdateHoverIndicator_CalcCanMoveTo = 0x178D193;
+    inline constexpr uintptr_t CGalacticObjectMapIcon_UpdateHoverIndicator_CalcCanMoveTo = 0x178FE63;
     // the CalcCanMoveTo call inside CInGameIdler::UpdateCursor (no cache, no reason: only the cursor depends on it)  --  call CFleetMovementManager_CalcCanMoveTo
-    inline constexpr uintptr_t CInGameIdler_UpdateCursor_CalcCanMoveTo = 0xA31203;
+    inline constexpr uintptr_t CInGameIdler_UpdateCursor_CalcCanMoveTo = 0xA32B43;
     // the replace(pos, 1, "\r\n", 2) call of the line writer's newline loop (memchr for '\n', replace, skip 2)  --  call CString_Replace
-    inline constexpr uintptr_t CLogger_FormatLine_NewlineReplace = 0x1CF3298;
+    inline constexpr uintptr_t CLogger_FormatLine_NewlineReplace = 0x1CFA998;
     // the AddInvalid call inside CModifierNodeBase::Invalidate (its return address marks a cascaded invalidation)  --  call CModifierNodeManager_AddInvalid
-    inline constexpr uintptr_t CModifierNodeBase_Invalidate_AddInvalid = 0x2D2C1E;
+    inline constexpr uintptr_t CModifierNodeBase_Invalidate_AddInvalid = 0x2D33CE;
     // the ApplyEconomicGlobalMultModifiers call inside a design's CalcResource<upkeep> (once per table with a value)  --  call CEconomicUnitBase_ApplyGlobalMultModifiers_Upkeep
-    inline constexpr uintptr_t CShipGrowthStageEconomicUnit_CalcUpkeepResource_GlobalMult = 0x846011;
+    inline constexpr uintptr_t CShipGrowthStageEconomicUnit_CalcUpkeepResource_GlobalMult = 0x8476B1;
     // the ApplyEconomicPerResourceMultModifiers call that follows it  --  call CEconomicUnitBase_ApplyPerResourceMultModifiers_Upkeep
-    inline constexpr uintptr_t CShipGrowthStageEconomicUnit_CalcUpkeepResource_PerResourceMult = 0x84603B;
+    inline constexpr uintptr_t CShipGrowthStageEconomicUnit_CalcUpkeepResource_PerResourceMult = 0x8476DB;
     // the idler's BuildToolTip(CGuiObject*, CToolTip&) (virtual) called by CTooltipManager::Update  --  call qword ptr [rax + sdk::vt::CGameIdler_BuildToolTip * 8]
-    inline constexpr uintptr_t CTooltipManager_Update_BuildToolTip = 0x11435A6;
+    inline constexpr uintptr_t CTooltipManager_Update_BuildToolTip = 0x1145156;
     // the hovered object's tooltip handler getter (a CGuiObject virtual) called by CTooltipManager::Update  --  call qword ptr [rax + sdk::vt::CGuiObject_GetToolTipHandler * 8]
-    inline constexpr uintptr_t CTooltipManager_Update_GetHandler = 0x1143536;
+    inline constexpr uintptr_t CTooltipManager_Update_GetHandler = 0x11450E6;
     // the first pop-job pass of the daily (cheat-mode) variant  --  call NPlanetJobs_UpdatePopJobs
-    inline constexpr uintptr_t NColonyUpdate_DailyUpdatePopJobs_UpdatePopJobs_0 = 0xF66B1E;
+    inline constexpr uintptr_t NColonyUpdate_DailyUpdatePopJobs_UpdatePopJobs_0 = 0xF6867E;
     // the second pop-job pass of the daily (cheat-mode) variant  --  call NPlanetJobs_UpdatePopJobs
-    inline constexpr uintptr_t NColonyUpdate_DailyUpdatePopJobs_UpdatePopJobs_1 = 0xF66B46;
+    inline constexpr uintptr_t NColonyUpdate_DailyUpdatePopJobs_UpdatePopJobs_1 = 0xF686A6;
     // the first pop-job pass of NColonyUpdate::MonthlyUpdate  --  call NPlanetJobs_UpdatePopJobs
-    inline constexpr uintptr_t NColonyUpdate_MonthlyUpdate_UpdatePopJobs_0 = 0xF66D49;
+    inline constexpr uintptr_t NColonyUpdate_MonthlyUpdate_UpdatePopJobs_0 = 0xF688A9;
     // the second pop-job pass of NColonyUpdate::MonthlyUpdate  --  call NPlanetJobs_UpdatePopJobs
-    inline constexpr uintptr_t NColonyUpdate_MonthlyUpdate_UpdatePopJobs_1 = 0xF66D6E;
+    inline constexpr uintptr_t NColonyUpdate_MonthlyUpdate_UpdatePopJobs_1 = 0xF688CE;
     // the source group's node Update after a promotion's MoveSizeFrom in AssignPopsToJobs  --  call CModifierNodeBase_Update
-    inline constexpr uintptr_t NPlanetJobs_AssignPopsToJobs_NodeUpdate_0 = 0xC4033B;
+    inline constexpr uintptr_t NPlanetJobs_AssignPopsToJobs_NodeUpdate_0 = 0xC41C7B;
     // the new group's node Update after a promotion's MoveSizeFrom in AssignPopsToJobs  --  call CModifierNodeBase_Update
-    inline constexpr uintptr_t NPlanetJobs_AssignPopsToJobs_NodeUpdate_1 = 0xC40344;
+    inline constexpr uintptr_t NPlanetJobs_AssignPopsToJobs_NodeUpdate_1 = 0xC41C84;
     // the colony node refresh in UpdatePopJobs' opening loop over the colonies  --  call CModifierNodeBase_Update
-    inline constexpr uintptr_t NPlanetJobs_UpdatePopJobs_ColonyNodeUpdate = 0xC2F94D;
+    inline constexpr uintptr_t NPlanetJobs_UpdatePopJobs_ColonyNodeUpdate = 0xC3128D;
 }  // namespace site
 
 // ============================== entities ==============================
 namespace ent {
-// CAIStrategyReader: layout unresolved (this-adjust not found; serializer 0xC786F0)
-namespace CAbstractTradeDealAction {  // CAbstractTradeDealAction serializer 0xAE6CA0, match 1.0
+// CAIStrategyReader: layout unresolved (this-adjust not found; serializer 0xC7A030)
+namespace CAbstractTradeDealAction {  // CAbstractTradeDealAction serializer 0xAE85E0, match 1.0
     inline constexpr std::ptrdiff_t trade_deal = 0x50;  // tok 0x3057 persistent
     inline constexpr std::ptrdiff_t replace = 0x2A8;  // tok 0x3095 ref<CTradeDeal>
 }
-namespace CAcceptTradeDealVoteAction {  // CAcceptTradeDealVoteAction serializer 0xAE8180, match 1.0
+namespace CAcceptTradeDealVoteAction {  // CAcceptTradeDealVoteAction serializer 0xAE9AC0, match 1.0
     inline constexpr std::ptrdiff_t trade_deal = 0x50;  // tok 0x3057 persistent
 }
-namespace CActiveEventChain {  // CActiveEventChain serializer 0x8DF7B0, match 1.0
+namespace CActiveEventChain {  // CActiveEventChain serializer 0x8E0D50, match 1.0
     inline constexpr std::ptrdiff_t event_chain = 0x18;  // tok 0x2e1c ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t scope = 0x20;  // tok 0x2cb5 persistent
 }
-namespace CActiveReconnaissanceFleetOrder {  // CActiveReconnaissanceFleetOrder serializer 0xE28950, match 1.0
+namespace CActiveReconnaissanceFleetOrder {  // CActiveReconnaissanceFleetOrder serializer 0xE2A400, match 1.0
     inline constexpr std::ptrdiff_t previous_coefficient = 0x28;  // tok 0x45a0 u64
     inline constexpr std::ptrdiff_t target_planet = 0x30;  // tok 0x2dc8 ref<CPlanet>
 }
-namespace CAggressiveStanceFleetOrder {  // CAggressiveStanceFleetOrder serializer 0xE03B00, match 1.0
+namespace CAggressiveStanceFleetOrder {  // CAggressiveStanceFleetOrder serializer 0xE055B0, match 1.0
     inline constexpr std::ptrdiff_t target = 0x28;  // tok 0x6b ref<CFleet>
     inline constexpr std::ptrdiff_t return_coordinate = 0x30;  // tok 0x30cb persistent
     inline constexpr std::ptrdiff_t bombard_target = 0x70;  // tok 0x368a ref<CPlanet>
 }
-namespace CAgreement {  // CAgreement serializer 0x88AD00, match 1.0
+namespace CAgreement {  // CAgreement serializer 0x88C3A0, match 1.0
     inline constexpr std::ptrdiff_t owner = 0x18;  // tok 0x2cc1 ref<CCountry>
     inline constexpr std::ptrdiff_t target = 0x1C;  // tok 0x6b ref<CCountry>
     inline constexpr std::ptrdiff_t date_added = 0x20;  // tok 0x3492 persistent
@@ -1215,10 +1215,10 @@ namespace CAgreement {  // CAgreement serializer 0x88AD00, match 1.0
     inline constexpr std::ptrdiff_t flags = 0x108;  // tok 0x2e52 persistent
     inline constexpr std::ptrdiff_t variables = 0x158;  // tok 0x40bd persistent
 }
-namespace CAgreementManager_CSerializer {  // CAgreementManager::CSerializer serializer 0xA60940, match 1.0
+namespace CAgreementManager_CSerializer {  // CAgreementManager::CSerializer serializer 0xA62280, match 1.0
     inline constexpr std::ptrdiff_t agreements = 0x30;  // tok 0x2ad8 other (ptr; value at +0x0)
 }
-namespace CAgreementTermData_CSerializer {  // CAgreementTermData::CSerializer serializer 0x88A240, match 1.0
+namespace CAgreementTermData_CSerializer {  // CAgreementTermData::CSerializer serializer 0x88B8E0, match 1.0
     inline constexpr std::ptrdiff_t can_subject_be_integrated = 0x30;  // tok 0x420d bool (ptr; value at +0x88)
     inline constexpr std::ptrdiff_t can_subject_do_diplomacy = 0x30;  // tok 0x420e bool (ptr; value at +0x89)
     inline constexpr std::ptrdiff_t can_subject_vote = 0x30;  // tok 0x4210 bool (ptr; value at +0x8A)
@@ -1228,20 +1228,20 @@ namespace CAgreementTermData_CSerializer {  // CAgreementTermData::CSerializer s
     inline constexpr std::ptrdiff_t joins_overlord_wars = 0x30;  // tok 0x35bd other (ptr; value at +0x78)
     inline constexpr std::ptrdiff_t calls_overlord_to_war = 0x30;  // tok 0x35be other (ptr; value at +0x7C)  [check: positional]
     inline constexpr std::ptrdiff_t subject_expansion_type = 0x30;  // tok 0x3a41 other (ptr; value at +0x80)
-    inline constexpr std::ptrdiff_t subject_ideological_type = 0x30;  // tok 0x473b other (ptr; value at +0x84)
+    inline constexpr std::ptrdiff_t subject_ideological_type = 0x30;  // tok 0x473c other (ptr; value at +0x84)
     inline constexpr std::ptrdiff_t agreement_preset = 0x30;  // tok 0x2adb string (ptr; value at +0x70)
     inline constexpr std::ptrdiff_t forced_initial_loyalty = 0x30;  // tok 0x4217 u64 (ptr; value at +0x98)
 }
-namespace CAmbientObject {  // CAmbientObject serializer 0xE7EC90, match 1.0
+namespace CAmbientObject {  // CAmbientObject serializer 0xE80740, match 1.0
     inline constexpr std::ptrdiff_t coordinate = 0x38;  // tok 0x2c77 persistent
     inline constexpr std::ptrdiff_t data = 0x60;  // tok 0xf0 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t properties = 0x68;  // tok 0x3cd9 persistent
     inline constexpr std::ptrdiff_t flags = 0x110;  // tok 0x2e52 persistent
     inline constexpr std::ptrdiff_t variables = 0x160;  // tok 0x40bd persistent
     inline constexpr std::ptrdiff_t killed = 0x188;  // tok 0x40a7 bool_cond
-    inline constexpr std::ptrdiff_t has_appeared = 0x189;  // tok 0x4794 other
+    inline constexpr std::ptrdiff_t has_appeared = 0x189;  // tok 0x4795 other
 }
-namespace CArchaeologicalSite {  // CArchaeologicalSite serializer 0x89C050, match 0.912
+namespace CArchaeologicalSite {  // CArchaeologicalSite serializer 0x89D6F0, match 0.912
     inline constexpr std::ptrdiff_t index = 0x78;  // tok 0x20c i32
     inline constexpr std::ptrdiff_t location = 0x98;  // tok 0x4026 persistent
     inline constexpr std::ptrdiff_t last_excavator_country = 0xA8;  // tok 0x3d76 ref<CCountry>
@@ -1257,7 +1257,7 @@ namespace CArchaeologicalSite {  // CArchaeologicalSite serializer 0x89C050, mat
     inline constexpr std::ptrdiff_t flags = 0x128;  // tok 0x2e52 persistent
     inline constexpr std::ptrdiff_t locked = 0x178;  // tok 0x2dfb bool_cond
 }
-namespace CArchaeologicalSiteClueEntry_CSerializer {  // CArchaeologicalSiteClueEntry::CSerializer serializer 0x89B8A0, match 1.0
+namespace CArchaeologicalSiteClueEntry_CSerializer {  // CArchaeologicalSiteClueEntry::CSerializer serializer 0x89CF40, match 1.0
     inline constexpr std::ptrdiff_t title = 0x30;  // tok 0x2cc6 other (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t tooltip = 0x30;  // tok 0x92 other (ptr; value at +0x40)
     inline constexpr std::ptrdiff_t clues = 0x30;  // tok 0x3d70 i32 (ptr; value at +0x64)
@@ -1267,14 +1267,14 @@ namespace CArchaeologicalSiteClueEntry_CSerializer {  // CArchaeologicalSiteClue
     inline constexpr std::ptrdiff_t difficulty = 0x30;  // tok 0x3647 i32 (ptr; value at +0x74)
     inline constexpr std::ptrdiff_t date = 0x30;  // tok 0x2d1f persistent (ptr; value at +0x60)  [check: positional]
 }
-namespace CArchaeologicalSiteCompletedStage_CSerializer {  // CArchaeologicalSiteCompletedStage::CSerializer serializer 0x89B6C0, match 1.0
+namespace CArchaeologicalSiteCompletedStage_CSerializer {  // CArchaeologicalSiteCompletedStage::CSerializer serializer 0x89CD60, match 1.0
     inline constexpr std::ptrdiff_t country = 0x30;  // tok 0x2cb0 ref<CCountry> (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t date = 0x30;  // tok 0x2d1f persistent (ptr; value at +0x4)  [check: positional]
 }
-namespace CArchaeologicalSiteManager_CSerializer {  // CArchaeologicalSiteManager::CSerializer serializer 0xA72DE0, match 1.0
+namespace CArchaeologicalSiteManager_CSerializer {  // CArchaeologicalSiteManager::CSerializer serializer 0xA74720, match 1.0
     inline constexpr std::ptrdiff_t sites = 0x30;  // tok 0x3d79 other (ptr; value at +0x0)
 }
-namespace CArmy {  // CArmy serializer 0x8E7620, match 0.979
+namespace CArmy {  // CArmy serializer 0x8E8C10, match 0.979
     inline constexpr std::ptrdiff_t name = 0xE0;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t type = 0x138;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t health = 0x140;  // tok 0x4043 u64
@@ -1299,13 +1299,13 @@ namespace CArmy {  // CArmy serializer 0x8E7620, match 0.979
     inline constexpr std::ptrdiff_t jump_drive_cooldown = 0x328;  // tok 0x2c38 persistent  [check: positional]
     inline constexpr std::ptrdiff_t ruler_name = 0x498;  // tok 0x343f persistent
 }
-namespace CAssistDetectionFleetOrder {  // CAssistDetectionFleetOrder serializer 0xDFEB20, match 1.0
+namespace CAssistDetectionFleetOrder {  // CAssistDetectionFleetOrder serializer 0xE005D0, match 1.0
     inline constexpr std::ptrdiff_t target_fleet = 0x28;  // tok 0x2f08 ref<CFleet>
 }
-namespace CAstralJumpFleetOrder {  // CAstralJumpFleetOrder serializer 0xE257D0, match 1.0
+namespace CAstralJumpFleetOrder {  // CAstralJumpFleetOrder serializer 0xE27280, match 1.0
     inline constexpr std::ptrdiff_t system = 0x28;  // tok 0x30be ref<CGalacticObject>
 }
-namespace CAstralRift {  // CAstralRift serializer 0xE76790, match 0.919
+namespace CAstralRift {  // CAstralRift serializer 0xE78240, match 0.919
     inline constexpr std::ptrdiff_t coordinate = 0x80;  // tok 0x2c77 persistent
     inline constexpr std::ptrdiff_t owner = 0x120;  // tok 0x2cc1 ref<CCountry>
     inline constexpr std::ptrdiff_t name = 0x128;  // tok 0x1b persistent
@@ -1335,29 +1335,29 @@ namespace CAstralRift {  // CAstralRift serializer 0xE76790, match 0.919
     inline constexpr std::ptrdiff_t astral_rift_orbitals = 0x6E0;  // tok 0x4273 persistent
     inline constexpr std::ptrdiff_t shipclass_orbital_station = 0x6F8;  // tok 0x2de2 ref<CFleet>
 }
-namespace CAstralRiftClueEntry_CSerializer {  // CAstralRiftClueEntry::CSerializer serializer 0xE71410, match 1.0
+namespace CAstralRiftClueEntry_CSerializer {  // CAstralRiftClueEntry::CSerializer serializer 0xE72EC0, match 1.0
     inline constexpr std::ptrdiff_t clues = 0x30;  // tok 0x3d70 i32 (ptr; value at +0x4)
     inline constexpr std::ptrdiff_t total = 0x30;  // tok 0x40ac i32 (ptr; value at +0x8)
     inline constexpr std::ptrdiff_t roll = 0x30;  // tok 0x1b1 i32 (ptr; value at +0xC)
     inline constexpr std::ptrdiff_t bonus = 0x30;  // tok 0x4056 i32 (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t difficulty = 0x30;  // tok 0x3647 i32 (ptr; value at +0x14)
 }
-namespace CAstralRiftCompletedStage_CSerializer {  // CAstralRiftCompletedStage::CSerializer serializer 0xE712B0, match 1.0
+namespace CAstralRiftCompletedStage_CSerializer {  // CAstralRiftCompletedStage::CSerializer serializer 0xE72D60, match 1.0
     inline constexpr std::ptrdiff_t date = 0x30;  // tok 0x2d1f persistent
 }
-namespace CAstralRiftManager_CSerializer {  // CAstralRiftManager::CSerializer serializer 0xF5D720, match 1.0
+namespace CAstralRiftManager_CSerializer {  // CAstralRiftManager::CSerializer serializer 0xF5F280, match 1.0
     inline constexpr std::ptrdiff_t rifts = 0x30;  // tok 0x426d other (ptr; value at +0x0)
 }
-namespace CAttackFleetAction {  // CAttackFleetAction serializer 0xFBBA80, match 1.0
+namespace CAttackFleetAction {  // CAttackFleetAction serializer 0xFBD640, match 1.0
     inline constexpr std::ptrdiff_t done = 0x8;  // tok 0x3131 bool_cond
     inline constexpr std::ptrdiff_t target = 0x10;  // tok 0x6b ref<CFleet>
     inline constexpr std::ptrdiff_t allow_ftl = 0x14;  // tok 0x353d other
 }
-namespace CAttackFleetActionData {  // CAttackFleetActionData serializer 0xFBB670, match 1.0
+namespace CAttackFleetActionData {  // CAttackFleetActionData serializer 0xFBD230, match 1.0
     inline constexpr std::ptrdiff_t target = 0x80;  // tok 0x6b other  [check: positional]
     inline constexpr std::ptrdiff_t allow_ftl = 0x1E0;  // tok 0x353d bool_cond
 }
-namespace CAutomateFleetOrder {  // CAutomateFleetOrder serializer 0xE07590, match 1.0
+namespace CAutomateFleetOrder {  // CAutomateFleetOrder serializer 0xE09040, match 1.0
     inline constexpr std::ptrdiff_t enabled_options = 0x48;  // tok 0x46cc ref_array<CAutomateFleetOrder::SActionOptions> (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t settings_survey = 0x70;  // tok 0x3079 other  [check: positional]
     inline constexpr std::ptrdiff_t settings_anomalies = 0x70;  // tok 0x307a other  [check: positional]
@@ -1369,7 +1369,7 @@ namespace CAutomateFleetOrder {  // CAutomateFleetOrder serializer 0xE07590, mat
     inline constexpr std::ptrdiff_t construct_observation_posts = 0x70;  // tok 0x46cf other  [check: positional]
     inline constexpr std::ptrdiff_t construct_research_stations = 0x71;  // tok 0x46ce other  [check: positional]
 }
-namespace CBuildMegaStructureFleetOrder {  // CBuildMegaStructureFleetOrder serializer 0xE119F0, match 1.0
+namespace CBuildMegaStructureFleetOrder {  // CBuildMegaStructureFleetOrder serializer 0xE134A0, match 1.0
     inline constexpr std::ptrdiff_t type = 0x30;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t coordinate = 0x38;  // tok 0x2c77 persistent
     inline constexpr std::ptrdiff_t planet = 0x60;  // tok 0x2a39 ref<CPlanet>
@@ -1378,7 +1378,7 @@ namespace CBuildMegaStructureFleetOrder {  // CBuildMegaStructureFleetOrder seri
     inline constexpr std::ptrdiff_t ship_design_implementation = 0x98;  // tok 0x454d persistent
     inline constexpr std::ptrdiff_t in_progress = 0x5D0;  // tok 0x3129 bool_cond
 }
-namespace CBuildOrbitalStationFleetOrder {  // CBuildOrbitalStationFleetOrder serializer 0xDF4D40, match 1.0
+namespace CBuildOrbitalStationFleetOrder {  // CBuildOrbitalStationFleetOrder serializer 0xDF67F0, match 1.0
     inline constexpr std::ptrdiff_t deposit_holder = 0x28;  // tok 0x32db persistent
     inline constexpr std::ptrdiff_t ship_design = 0x38;  // tok 0x2c94 persistent
     inline constexpr std::ptrdiff_t class_ = 0x570;  // tok 0x2d12 other  [check: positional]
@@ -1387,151 +1387,151 @@ namespace CBuildOrbitalStationFleetOrder {  // CBuildOrbitalStationFleetOrder se
     inline constexpr std::ptrdiff_t in_progress = 0x588;  // tok 0x3129 other
     inline constexpr std::ptrdiff_t resources = 0x590;  // tok 0x4010 persistent
 }
-namespace CBuildableArmy_CSerializer {  // CBuildableArmy::CSerializer serializer 0xB1A350, match 1.0
-    inline constexpr std::ptrdiff_t army_type = 0x30;  // tok 0x485b ptr (object pointer; serialized as its key string)
+namespace CBuildableArmy_CSerializer {  // CBuildableArmy::CSerializer serializer 0xB1BC90, match 1.0
+    inline constexpr std::ptrdiff_t army_type = 0x30;  // tok 0x485c ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t species = 0x30;  // tok 0x2b74 ref<CSpecies> (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 ref<CColony> (ptr; value at +0x18)
     inline constexpr std::ptrdiff_t starbase = 0x30;  // tok 0x3a7e ref<CStarbase> (ptr; value at +0x20)
 }
-namespace CBuildableBuildingBase_CBuildableBuilding_CSerializer {  // CBuildableBuildingBase<CBuildableBuilding>::CSerializer serializer 0xBCD910, match 1.0
+namespace CBuildableBuildingBase_CBuildableBuilding_CSerializer {  // CBuildableBuildingBase<CBuildableBuilding>::CSerializer serializer 0xBCF250, match 1.0
     inline constexpr std::ptrdiff_t building = 0x30;  // tok 0x2bda ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 ref<CColony> (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t zone = 0x30;  // tok 0x2bdb ref<CZone> (ptr; value at +0x14)
 }
-namespace CBuildableClearDepositBlocker_CSerializer {  // CBuildableClearDepositBlocker::CSerializer serializer 0xBCC820, match 1.0
+namespace CBuildableClearDepositBlocker_CSerializer {  // CBuildableClearDepositBlocker::CSerializer serializer 0xBCE160, match 1.0
     inline constexpr std::ptrdiff_t deposit = 0x30;  // tok 0x32da ref<CDeposit> (ptr; value at +0x8)
     inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 ref<CColony> (ptr; value at +0xC)
 }
-namespace CBuildableColonyShip_CSerializer {  // CBuildableColonyShip::CSerializer serializer 0xC0F890, match 1.0
+namespace CBuildableColonyShip_CSerializer {  // CBuildableColonyShip::CSerializer serializer 0xC111D0, match 1.0
     inline constexpr std::ptrdiff_t ship_design_implementation = 0x30;  // tok 0x454d persistent
     inline constexpr std::ptrdiff_t colonization_data = 0x30;  // tok 0x3016 persistent
 }
-namespace CBuildableDecision_CSerializer {  // CBuildableDecision::CSerializer serializer 0xBCB8B0, match 1.0
+namespace CBuildableDecision_CSerializer {  // CBuildableDecision::CSerializer serializer 0xBCD1F0, match 1.0
     inline constexpr std::ptrdiff_t decision = 0x30;  // tok 0x2ba0 ptr (object pointer; serialized as its key string)
 }
-namespace CBuildableDefensePlatform_CSerializer {  // CBuildableDefensePlatform::CSerializer serializer 0x9D8950, match 1.0
+namespace CBuildableDefensePlatform_CSerializer {  // CBuildableDefensePlatform::CSerializer serializer 0x9DA290, match 1.0
     inline constexpr std::ptrdiff_t ship_design_implementation = 0x30;  // tok 0x454d persistent
     inline constexpr std::ptrdiff_t starbase = 0x30;  // tok 0x3a7e ref<CStarbase> (ptr; value at +0x540)
 }
-namespace CBuildableDefensePlatformUpgrade_CSerializer {  // CBuildableDefensePlatformUpgrade::CSerializer serializer 0xC14340, match 1.0
+namespace CBuildableDefensePlatformUpgrade_CSerializer {  // CBuildableDefensePlatformUpgrade::CSerializer serializer 0xC15C80, match 1.0
     inline constexpr std::ptrdiff_t ship_design = 0x30;  // tok 0x2c94 ref<CShipDesign> (ptr; value at +0x8)
     inline constexpr std::ptrdiff_t starbase = 0x30;  // tok 0x3a7e ref<CStarbase> (ptr; value at +0xC)
     inline constexpr std::ptrdiff_t ship = 0x30;  // tok 0x2cf8 ref<CShip> (ptr; value at +0x10)
 }
-namespace CBuildableDistrict_CSerializer {  // CBuildableDistrict::CSerializer serializer 0xBC5E10, match 1.0
+namespace CBuildableDistrict_CSerializer {  // CBuildableDistrict::CSerializer serializer 0xBC7750, match 1.0
     inline constexpr std::ptrdiff_t district = 0x30;  // tok 0x2bdc ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 ref<CColony> (ptr; value at +0x10)
 }
-namespace CBuildableExternallyOwnedBuilding_CSerializer {  // CBuildableExternallyOwnedBuilding::CSerializer serializer 0xBC37F0, match 1.0
+namespace CBuildableExternallyOwnedBuilding_CSerializer {  // CBuildableExternallyOwnedBuilding::CSerializer serializer 0xBC5130, match 1.0
     inline constexpr std::ptrdiff_t building_owner = 0x30;  // tok 0x3acf ref<CCountry> (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t building = 0x30;  // tok 0x2bda ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 ref<CColony> (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t zone = 0x30;  // tok 0x2bdb ref<CZone> (ptr; value at +0x14)
 }
-namespace CBuildableFederationShip_CSerializer {  // CBuildableFederationShip::CSerializer serializer 0xC0E170, match 1.0
+namespace CBuildableFederationShip_CSerializer {  // CBuildableFederationShip::CSerializer serializer 0xC0FAB0, match 1.0
     inline constexpr std::ptrdiff_t ship_design_implementation = 0x30;  // tok 0x454d persistent
 }
-namespace CBuildableFederationShipReinforcement_CSerializer {  // CBuildableFederationShipReinforcement::CSerializer serializer 0xC0FB30, match 1.0
-    inline constexpr std::ptrdiff_t ship_design_implementation = 0x30;  // tok 0x454d persistent
-    inline constexpr std::ptrdiff_t fleet_template = 0x30;  // tok 0x3b85 ref<CFleetTemplate> (ptr; value at +0x560)
-    inline constexpr std::ptrdiff_t orbitable = 0x30;  // tok 0x3e0b persistent (ptr; value at +0x550)  [check: positional]
-}
-namespace CBuildableGalacticCommunityShip_CSerializer {  // CBuildableGalacticCommunityShip::CSerializer serializer 0xC0E170, match 1.0
-    inline constexpr std::ptrdiff_t ship_design_implementation = 0x30;  // tok 0x454d persistent
-}
-namespace CBuildableGalacticCommunityShipReinforcement_CSerializer {  // CBuildableGalacticCommunityShipReinforcement::CSerializer serializer 0xC0FB30, match 1.0
+namespace CBuildableFederationShipReinforcement_CSerializer {  // CBuildableFederationShipReinforcement::CSerializer serializer 0xC11470, match 1.0
     inline constexpr std::ptrdiff_t ship_design_implementation = 0x30;  // tok 0x454d persistent
     inline constexpr std::ptrdiff_t fleet_template = 0x30;  // tok 0x3b85 ref<CFleetTemplate> (ptr; value at +0x560)
     inline constexpr std::ptrdiff_t orbitable = 0x30;  // tok 0x3e0b persistent (ptr; value at +0x550)  [check: positional]
 }
-namespace CBuildableRepairBuildingBase_CBuildableRepairBuilding_CSerializer {  // CBuildableRepairBuildingBase<CBuildableRepairBuilding>::CSerializer serializer 0xBCE7B0, match 1.0
+namespace CBuildableGalacticCommunityShip_CSerializer {  // CBuildableGalacticCommunityShip::CSerializer serializer 0xC0FAB0, match 1.0
+    inline constexpr std::ptrdiff_t ship_design_implementation = 0x30;  // tok 0x454d persistent
+}
+namespace CBuildableGalacticCommunityShipReinforcement_CSerializer {  // CBuildableGalacticCommunityShipReinforcement::CSerializer serializer 0xC11470, match 1.0
+    inline constexpr std::ptrdiff_t ship_design_implementation = 0x30;  // tok 0x454d persistent
+    inline constexpr std::ptrdiff_t fleet_template = 0x30;  // tok 0x3b85 ref<CFleetTemplate> (ptr; value at +0x560)
+    inline constexpr std::ptrdiff_t orbitable = 0x30;  // tok 0x3e0b persistent (ptr; value at +0x550)  [check: positional]
+}
+namespace CBuildableRepairBuildingBase_CBuildableRepairBuilding_CSerializer {  // CBuildableRepairBuildingBase<CBuildableRepairBuilding>::CSerializer serializer 0xBD00F0, match 1.0
     inline constexpr std::ptrdiff_t type = 0x30;  // tok 0xe1 ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t building = 0x30;  // tok 0x2bda ref<CBuilding> (ptr; value at +0x18)
     inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 ref<CColony> (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t zone = 0x30;  // tok 0x2bdb ref<CZone> (ptr; value at +0x14)
 }
-namespace CBuildableRepairExternallyOwnedBuilding_CSerializer {  // CBuildableRepairExternallyOwnedBuilding::CSerializer serializer 0xBC3CB0, match 1.0
+namespace CBuildableRepairExternallyOwnedBuilding_CSerializer {  // CBuildableRepairExternallyOwnedBuilding::CSerializer serializer 0xBC55F0, match 1.0
     inline constexpr std::ptrdiff_t building_owner = 0x30;  // tok 0x3acf ref<CCountry> (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t type = 0x30;  // tok 0xe1 ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t building = 0x30;  // tok 0x2bda ref<CBuilding> (ptr; value at +0x18)
     inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 ref<CColony> (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t zone = 0x30;  // tok 0x2bdb ref<CZone> (ptr; value at +0x14)
 }
-namespace CBuildableReplaceBuildingBase_CBuildableReplaceBuilding_CSerializer {  // CBuildableReplaceBuildingBase<CBuildableReplaceBuilding>::CSerializer serializer 0xBCF4B0, match 1.0
+namespace CBuildableReplaceBuildingBase_CBuildableReplaceBuilding_CSerializer {  // CBuildableReplaceBuildingBase<CBuildableReplaceBuilding>::CSerializer serializer 0xBD0DF0, match 1.0
     inline constexpr std::ptrdiff_t building = 0x30;  // tok 0x2bda ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 ref<CColony> (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t zone = 0x30;  // tok 0x2bdb ref<CZone> (ptr; value at +0x14)
     inline constexpr std::ptrdiff_t replace_building = 0x30;  // tok 0x3dda ref<CBuilding> (ptr; value at +0x18)
 }
-namespace CBuildableReplaceDistrict_CSerializer {  // CBuildableReplaceDistrict::CSerializer serializer 0xBC75A0, match 1.0
+namespace CBuildableReplaceDistrict_CSerializer {  // CBuildableReplaceDistrict::CSerializer serializer 0xBC8EE0, match 1.0
     inline constexpr std::ptrdiff_t district = 0x30;  // tok 0x2bdc ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 ref<CColony> (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t replace = 0x30;  // tok 0x3095 ptr (object pointer; serialized as its key string)
 }
-namespace CBuildableReplaceExternallyOwnedBuilding_CSerializer {  // CBuildableReplaceExternallyOwnedBuilding::CSerializer serializer 0xBC4050, match 1.0
+namespace CBuildableReplaceExternallyOwnedBuilding_CSerializer {  // CBuildableReplaceExternallyOwnedBuilding::CSerializer serializer 0xBC5990, match 1.0
     inline constexpr std::ptrdiff_t building_owner = 0x30;  // tok 0x3acf ref<CCountry> (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t building = 0x30;  // tok 0x2bda ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 ref<CColony> (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t zone = 0x30;  // tok 0x2bdb ref<CZone> (ptr; value at +0x14)
     inline constexpr std::ptrdiff_t replace_building = 0x30;  // tok 0x3dda ref<CBuilding> (ptr; value at +0x18)
 }
-namespace CBuildableShip_CSerializer {  // CBuildableShip::CSerializer serializer 0xC0E170, match 1.0
+namespace CBuildableShip_CSerializer {  // CBuildableShip::CSerializer serializer 0xC0FAB0, match 1.0
     inline constexpr std::ptrdiff_t ship_design_implementation = 0x30;  // tok 0x454d persistent
 }
-namespace CBuildableShipReinforcement_CSerializer {  // CBuildableShipReinforcement::CSerializer serializer 0xC0FB30, match 1.0
+namespace CBuildableShipReinforcement_CSerializer {  // CBuildableShipReinforcement::CSerializer serializer 0xC11470, match 1.0
     inline constexpr std::ptrdiff_t ship_design_implementation = 0x30;  // tok 0x454d persistent
     inline constexpr std::ptrdiff_t fleet_template = 0x30;  // tok 0x3b85 ref<CFleetTemplate> (ptr; value at +0x560)
     inline constexpr std::ptrdiff_t orbitable = 0x30;  // tok 0x3e0b persistent (ptr; value at +0x550)  [check: positional]
 }
-namespace CBuildableShipUpgrade_CSerializer {  // CBuildableShipUpgrade::CSerializer serializer 0xC133B0, match 1.0
+namespace CBuildableShipUpgrade_CSerializer {  // CBuildableShipUpgrade::CSerializer serializer 0xC14CF0, match 1.0
     inline constexpr std::ptrdiff_t ship_design = 0x30;  // tok 0x2c94 ref<CShipDesign> (ptr; value at +0x8)
     inline constexpr std::ptrdiff_t orbitable = 0x30;  // tok 0x3e0b persistent  [check: positional]
     inline constexpr std::ptrdiff_t ship = 0x30;  // tok 0x2cf8 ref<CShip> (ptr; value at +0x28)
 }
-namespace CBuildableStarbaseBuilding_CSerializer {  // CBuildableStarbaseBuilding::CSerializer serializer 0x9D4C40, match 1.0
+namespace CBuildableStarbaseBuilding_CSerializer {  // CBuildableStarbaseBuilding::CSerializer serializer 0x9D6580, match 1.0
     inline constexpr std::ptrdiff_t starbase_building = 0x30;  // tok 0x3a8d ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t slot = 0x30;  // tok 0x2c8e i32 (ptr; value at +0x14)
     inline constexpr std::ptrdiff_t starbase = 0x30;  // tok 0x3a7e ref<CStarbase> (ptr; value at +0x10)
 }
-namespace CBuildableStarbaseModule_CSerializer {  // CBuildableStarbaseModule::CSerializer serializer 0x9D68D0, match 1.0
+namespace CBuildableStarbaseModule_CSerializer {  // CBuildableStarbaseModule::CSerializer serializer 0x9D8210, match 1.0
     inline constexpr std::ptrdiff_t starbase_module = 0x30;  // tok 0x3a8c ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t slot = 0x30;  // tok 0x2c8e i32 (ptr; value at +0x14)
     inline constexpr std::ptrdiff_t starbase = 0x30;  // tok 0x3a7e ref<CStarbase> (ptr; value at +0x10)
 }
-namespace CBuildableStarbaseUpgrade_CSerializer {  // CBuildableStarbaseUpgrade::CSerializer serializer 0x9D7970, match 1.0
+namespace CBuildableStarbaseUpgrade_CSerializer {  // CBuildableStarbaseUpgrade::CSerializer serializer 0x9D92B0, match 1.0
     inline constexpr std::ptrdiff_t starbase_upgrade = 0x30;  // tok 0x3a8f ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t starbase = 0x30;  // tok 0x3a7e ref<CStarbase> (ptr; value at +0x10)
 }
-namespace CBuildableStarbaseUpgradeDesign_CSerializer {  // CBuildableStarbaseUpgradeDesign::CSerializer serializer 0x9D8950, match 1.0
+namespace CBuildableStarbaseUpgradeDesign_CSerializer {  // CBuildableStarbaseUpgradeDesign::CSerializer serializer 0x9DA290, match 1.0
     inline constexpr std::ptrdiff_t ship_design_implementation = 0x30;  // tok 0x454d persistent
     inline constexpr std::ptrdiff_t starbase = 0x30;  // tok 0x3a7e ref<CStarbase> (ptr; value at +0x540)
 }
-namespace CBuildableUpgradeBuildingBase_CBuildableUpgradeBuilding_CSerializer {  // CBuildableUpgradeBuildingBase<CBuildableUpgradeBuilding>::CSerializer serializer 0xBD0230, match 1.0
+namespace CBuildableUpgradeBuildingBase_CBuildableUpgradeBuilding_CSerializer {  // CBuildableUpgradeBuildingBase<CBuildableUpgradeBuilding>::CSerializer serializer 0xBD1B70, match 1.0
     inline constexpr std::ptrdiff_t building = 0x30;  // tok 0x2bda ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 ref<CColony> (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t zone = 0x30;  // tok 0x2bdb ref<CZone> (ptr; value at +0x14)
     inline constexpr std::ptrdiff_t upgrade_building = 0x30;  // tok 0x3e3f ref<CBuilding> (ptr; value at +0x18)
 }
-namespace CBuildableUpgradeBuildingBase_CBuildableUpgradeExternallyOwnedBuilding_CSerializer {  // CBuildableUpgradeBuildingBase<CBuildableUpgradeExternallyOwnedBuilding>::CSerializer serializer 0xBD0230, match 1.0
+namespace CBuildableUpgradeBuildingBase_CBuildableUpgradeExternallyOwnedBuilding_CSerializer {  // CBuildableUpgradeBuildingBase<CBuildableUpgradeExternallyOwnedBuilding>::CSerializer serializer 0xBD1B70, match 1.0
     inline constexpr std::ptrdiff_t building = 0x30;  // tok 0x2bda ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 ref<CColony> (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t zone = 0x30;  // tok 0x2bdb ref<CZone> (ptr; value at +0x14)
     inline constexpr std::ptrdiff_t upgrade_building = 0x30;  // tok 0x3e3f ref<CBuilding> (ptr; value at +0x18)
 }
-namespace CBuildableZone_CSerializer {  // CBuildableZone::CSerializer serializer 0xBC89B0, match 1.0
+namespace CBuildableZone_CSerializer {  // CBuildableZone::CSerializer serializer 0xBCA2F0, match 1.0
     inline constexpr std::ptrdiff_t zone = 0x30;  // tok 0x2bdb ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 ref<CColony> (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t district = 0x30;  // tok 0x2bdc ref<CDistrict> (ptr; value at +0x14)
     inline constexpr std::ptrdiff_t zone_slot = 0x30;  // tok 0x452a writer (ptr; value at +0x18)
 }
-namespace CBuilding {  // CBuilding serializer 0x89AAA0, match 1.0
+namespace CBuilding {  // CBuilding serializer 0x89C140, match 1.0
     inline constexpr std::ptrdiff_t type = 0x20;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t disabled = 0x20;  // tok 0x4100 bool_cond (ptr; value at +0x38)  [check: sentinel]
     inline constexpr std::ptrdiff_t position = 0x1A4;  // tok 0x4c other
     inline constexpr std::ptrdiff_t ruined = 0x1A8;  // tok 0x3576 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t killed = 0x1A8;  // tok 0x40a7 bool_cond  [check: positional]
 }
-namespace CBypass {  // CBypass serializer 0x6ED1F0, match 1.0
+namespace CBypass {  // CBypass serializer 0x6EE640, match 1.0
     inline constexpr std::ptrdiff_t linked_to = 0x18;  // tok 0x3ab7 ref<CBypass>
     inline constexpr std::ptrdiff_t connections = 0x20;  // tok 0x3d5c ref_array<TPdxRef<CBypass>>
     inline constexpr std::ptrdiff_t active_connections = 0x38;  // tok 0x3d5d ref_array<TPdxRef<CBypass>>
@@ -1542,57 +1542,57 @@ namespace CBypass {  // CBypass serializer 0x6ED1F0, match 1.0
     inline constexpr std::ptrdiff_t lock_remaining_days = 0x70;  // tok 0x429f i32
     inline constexpr std::ptrdiff_t is_manual_lock = 0x74;  // tok 0x42a0 other
 }
-namespace CBypassBaseOrder {  // CBypassBaseOrder serializer 0xE17AE0, match 1.0
+namespace CBypassBaseOrder {  // CBypassBaseOrder serializer 0xE19590, match 1.0
     inline constexpr std::ptrdiff_t bypass = 0x28;  // tok 0x4167 ref<CBypass>
     inline constexpr std::ptrdiff_t destination = 0x2C;  // tok 0x3b0f ref<CBypass>
     inline constexpr std::ptrdiff_t state = 0x30;  // tok 0x1b7 other
 }
-namespace CCancelTradeDealAction {  // CCancelTradeDealAction serializer 0xAE8180, match 1.0
+namespace CCancelTradeDealAction {  // CCancelTradeDealAction serializer 0xAE9AC0, match 1.0
     inline constexpr std::ptrdiff_t trade_deal = 0x50;  // tok 0x3057 ref<CTradeDeal>
 }
-namespace CCasusBelli {  // CCasusBelli serializer 0xBC1EC0, match 1.0
+namespace CCasusBelli {  // CCasusBelli serializer 0xBC3800, match 1.0
     inline constexpr std::ptrdiff_t type = 0x8;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t owner = 0x10;  // tok 0x2cc1 ref<CCountry>
     inline constexpr std::ptrdiff_t country = 0x14;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t days_left = 0x18;  // tok 0x2db9 i32
 }
-namespace CCelestialCoordinate {  // CCelestialCoordinate serializer 0x3DFE80, match 1.0
+namespace CCelestialCoordinate {  // CCelestialCoordinate serializer 0x3E0800, match 1.0
     inline constexpr std::ptrdiff_t x = 0x8;  // tok 0x20 u64
     inline constexpr std::ptrdiff_t y = 0x10;  // tok 0x21 u64
     inline constexpr std::ptrdiff_t origin = 0x20;  // tok 0x2cd5 ref<CGalacticObject>
     inline constexpr std::ptrdiff_t randomized = 0x25;  // tok 0x325e other
 }
-namespace CChangeStanceAction {  // CChangeStanceAction serializer 0xFBAD10, match 0.875
+namespace CChangeStanceAction {  // CChangeStanceAction serializer 0xFBC8D0, match 0.875
     inline constexpr std::ptrdiff_t done = 0x8;  // tok 0x3131 bool_cond
     inline constexpr std::ptrdiff_t start_fleet_stance = 0x10;  // tok 0x3441 other
     inline constexpr std::ptrdiff_t temp_fleet_stance = 0x14;  // tok 0x3442 other
 }
-namespace CChatSyncAllCommand_SChannelInfo {  // CChatSyncAllCommand::SChannelInfo serializer 0x1C50E10, match 0.667
+namespace CChatSyncAllCommand_SChannelInfo {  // CChatSyncAllCommand::SChannelInfo serializer 0x1C58510, match 0.667
     inline constexpr std::ptrdiff_t id = 0x8;  // tok 0xb i32
     inline constexpr std::ptrdiff_t name = 0x20;  // tok 0x1b string
     inline constexpr std::ptrdiff_t userslist = 0x40;  // tok 0xe4 ref_array<int>
 }
-namespace CChecksumWriter {  // CChecksumWriter serializer 0x1CB0BB0, match 0.875
+namespace CChecksumWriter {  // CChecksumWriter serializer 0x1CB82B0, match 0.875
     inline constexpr std::ptrdiff_t executable = 0xC0;  // tok 0xef ptr (object pointer; serialized as its key string) (ptr; value at +0x158)
     inline constexpr std::ptrdiff_t data = 0xC0;  // tok 0xf0 ptr (object pointer; serialized as its key string) (ptr; value at +0x128)
     inline constexpr std::ptrdiff_t name = 0xC0;  // tok 0x1b ptr (object pointer; serialized as its key string) (ptr; value at +0xF0)
 }
-namespace CClaim {  // CClaim serializer 0x988AE0, match 1.0
+namespace CClaim {  // CClaim serializer 0x98A420, match 1.0
     inline constexpr std::ptrdiff_t owner = 0x8;  // tok 0x2cc1 ref<CCountry>
     inline constexpr std::ptrdiff_t date = 0xC;  // tok 0x2d1f persistent
     inline constexpr std::ptrdiff_t claims = 0x10;  // tok 0x3005 i32
 }
-namespace CCollectDataFleetOrder {  // CCollectDataFleetOrder serializer 0xDFCF80, match 0.833
+namespace CCollectDataFleetOrder {  // CCollectDataFleetOrder serializer 0xDFEA30, match 0.833
     inline constexpr std::ptrdiff_t special_project = 0x28;  // tok 0x2db7 u32
     inline constexpr std::ptrdiff_t resources = 0x38;  // tok 0x4010 persistent
 }
-namespace CColonizePlanetFleetOrder {  // CColonizePlanetFleetOrder serializer 0xDF84B0, match 1.0
+namespace CColonizePlanetFleetOrder {  // CColonizePlanetFleetOrder serializer 0xDF9F60, match 1.0
     inline constexpr std::ptrdiff_t planet = 0x28;  // tok 0x2a39 ref<CPlanet>
     inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t progress = 0x88;  // tok 0x2c9e u64
     inline constexpr std::ptrdiff_t resource = 0x90;  // tok 0x4033 persistent
 }
-namespace CColony {  // CColony serializer 0xEC4B90, match 1.0
+namespace CColony {  // CColony serializer 0xEC6580, match 1.0
     inline constexpr std::ptrdiff_t pop_groups = 0x18;  // tok 0x2b6e writer
     inline constexpr std::ptrdiff_t pop_jobs = 0x44;  // tok 0x4510 writer
     inline constexpr std::ptrdiff_t colonizing_species = 0x48;  // tok 0x32f8 ref<CSpecies>
@@ -1621,8 +1621,8 @@ namespace CColony {  // CColony serializer 0xEC4B90, match 1.0
     inline constexpr std::ptrdiff_t carrier = 0x10F8;  // tok 0x463f persistent
     inline constexpr std::ptrdiff_t total_housing = 0x1108;  // tok 0x3da4 other
     inline constexpr std::ptrdiff_t housing_usage = 0x1110;  // tok 0x2c18 other
-    inline constexpr std::ptrdiff_t free_housing = 0x1118;  // tok 0x47b5 other
-    inline constexpr std::ptrdiff_t free_amenities = 0x1120;  // tok 0x47c1 other
+    inline constexpr std::ptrdiff_t free_housing = 0x1118;  // tok 0x47b6 other
+    inline constexpr std::ptrdiff_t free_amenities = 0x1120;  // tok 0x47c2 other
     inline constexpr std::ptrdiff_t amenities = 0x1128;  // tok 0x3d28 other
     inline constexpr std::ptrdiff_t amenities_usage = 0x1130;  // tok 0x3d29 other
     inline constexpr std::ptrdiff_t stability = 0x1138;  // tok 0x3d25 other
@@ -1635,14 +1635,14 @@ namespace CColony {  // CColony serializer 0xEC4B90, match 1.0
     inline constexpr std::ptrdiff_t current_month_growth_data = 0x11B8;  // tok 0x45d8 persistent
     inline constexpr std::ptrdiff_t binary_flags = 0x1210;  // tok 0x45e2 other
 }
-namespace CColony_SSpeciesInformation_CSerializer {  // CColony::SSpeciesInformation::CSerializer serializer 0xED5560, match 1.0
+namespace CColony_SSpeciesInformation_CSerializer {  // CColony::SSpeciesInformation::CSerializer serializer 0xED6FC0, match 1.0
     inline constexpr std::ptrdiff_t num_pops = 0x30;  // tok 0x4538 other (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t num_enslaved = 0x30;  // tok 0x3e68 other (ptr; value at +0x4)
 }
-namespace CColonyAutomationManager {  // CColonyAutomationManager serializer 0x8D4870, match 1.0
+namespace CColonyAutomationManager {  // CColonyAutomationManager serializer 0x8D5E10, match 1.0
     inline constexpr std::ptrdiff_t enabled = 0x298;  // tok 0x305 other
 }
-namespace CColonyCarrier {  // CColonyCarrier serializer 0xDE0880, match 1.0
+namespace CColonyCarrier {  // CColonyCarrier serializer 0xDE2330, match 1.0
     inline constexpr std::ptrdiff_t colony = 0xC0;  // tok 0x396d ref<CColony>
     inline constexpr std::ptrdiff_t build_queue = 0xC4;  // tok 0x3e4d ref<CConstructionQueue>
     inline constexpr std::ptrdiff_t original_owner = 0xC8;  // tok 0x3548 ref<CCountry>
@@ -1653,18 +1653,18 @@ namespace CColonyCarrier {  // CColonyCarrier serializer 0xDE0880, match 1.0
     inline constexpr std::ptrdiff_t encampment_process = 0x280;  // tok 0x464a other (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t carrier_binary_flags = 0x288;  // tok 0x45e4 u32
 }
-namespace CCombatFormation {  // CCombatFormation serializer 0xE94710, match 1.0
+namespace CCombatFormation {  // CCombatFormation serializer 0xE961C0, match 1.0
     inline constexpr std::ptrdiff_t root = 0xC0;  // tok 0x2cba i32
     inline constexpr std::ptrdiff_t ships = 0xD0;  // tok 0x2c37 ref_array<TPdxRef<CShip>>
     inline constexpr std::ptrdiff_t parent = 0x100;  // tok 0x87 ref_array<int>
 }
-namespace CCombatTestScenarioDatabase {  // CCombatTestScenarioDatabase serializer 0x64E450, match 1.0
-    inline constexpr std::ptrdiff_t prev = 0x2D32AEC;  // tok 0x2cbb string
+namespace CCombatTestScenarioDatabase {  // CCombatTestScenarioDatabase serializer 0x64F8A0, match 1.0
+    inline constexpr std::ptrdiff_t prev = 0x2D3D844;  // tok 0x2cbb string
 }
-namespace CConstructionManager_CSerializer {  // CConstructionManager::CSerializer serializer 0xA0FFA0, match 1.0
+namespace CConstructionManager_CSerializer {  // CConstructionManager::CSerializer serializer 0xA118E0, match 1.0
     inline constexpr std::ptrdiff_t queue_mgr = 0x30;  // tok 0x3e52 persistent
 }
-namespace CConstructionQueue {  // CConstructionQueue serializer 0x8986E0, match 1.0
+namespace CConstructionQueue {  // CConstructionQueue serializer 0x899D80, match 1.0
     inline constexpr std::ptrdiff_t items = 0x18;  // tok 0x3e55 ref_array<TPdxRef<CConstructionQueueItem>>
     inline constexpr std::ptrdiff_t owner = 0x30;  // tok 0x2cc1 ref<CCountry>
     inline constexpr std::ptrdiff_t location = 0x38;  // tok 0x4026 persistent
@@ -1672,7 +1672,7 @@ namespace CConstructionQueue {  // CConstructionQueue serializer 0x8986E0, match
     inline constexpr std::ptrdiff_t type = 0x4C;  // tok 0xe1 other
     inline constexpr std::ptrdiff_t disabled = 0x4D;  // tok 0x4100 bool_cond
 }
-namespace CConstructionQueueItem {  // CConstructionQueueItem serializer 0x899B30, match 1.0
+namespace CConstructionQueueItem {  // CConstructionQueueItem serializer 0x89B1D0, match 1.0
     inline constexpr std::ptrdiff_t back = 0x18;  // tok 0x3677 persistent
     inline constexpr std::ptrdiff_t queue = 0x20;  // tok 0x40e4 ref<CConstructionQueue>
     inline constexpr std::ptrdiff_t paying_country = 0x24;  // tok 0x3cf7 ref<CCountry>
@@ -1680,17 +1680,17 @@ namespace CConstructionQueueItem {  // CConstructionQueueItem serializer 0x899B3
     inline constexpr std::ptrdiff_t progress_needed = 0x30;  // tok 0x3e3a u64
     inline constexpr std::ptrdiff_t resources = 0x58;  // tok 0x4010 persistent
 }
-namespace CConstructionQueueItemManager_CSerializer {  // CConstructionQueueItemManager::CSerializer serializer 0xA0F9D0, match 1.0
+namespace CConstructionQueueItemManager_CSerializer {  // CConstructionQueueItemManager::CSerializer serializer 0xA11310, match 1.0
     inline constexpr std::ptrdiff_t items = 0x30;  // tok 0x3e55 other (ptr; value at +0x0)
 }
-namespace CConstructionQueueManager_CSerializer {  // CConstructionQueueManager::CSerializer serializer 0xA0F570, match 1.0
+namespace CConstructionQueueManager_CSerializer {  // CConstructionQueueManager::CSerializer serializer 0xA10EB0, match 1.0
     inline constexpr std::ptrdiff_t queues = 0x30;  // tok 0x3e54 other (ptr; value at +0x0)
 }
-namespace CContractManager_CSerializer {  // CContractManager::CSerializer serializer 0xA5D310, match 1.0
+namespace CContractManager_CSerializer {  // CContractManager::CSerializer serializer 0xA5EC50, match 1.0
     inline constexpr std::ptrdiff_t available = 0x30;  // tok 0x3126 ref_array<TPdxRef<CMission>>
     inline constexpr std::ptrdiff_t in_progress = 0x30;  // tok 0x3129 ref_array<TPdxRef<CMission>> (ptr; value at +0x2C)  [check: sentinel]
 }
-namespace CCosmicStorm {  // CCosmicStorm serializer 0xEBEE50, match 0.963
+namespace CCosmicStorm {  // CCosmicStorm serializer 0xEC0840, match 0.963
     inline constexpr std::ptrdiff_t storm_current_path_index = 0x2C;  // tok 0x434e i32
     inline constexpr std::ptrdiff_t storm_age = 0x30;  // tok 0x4361 i32
     inline constexpr std::ptrdiff_t storm_activation_period_in_months = 0x34;  // tok 0x4360 i32
@@ -1718,35 +1718,28 @@ namespace CCosmicStorm {  // CCosmicStorm serializer 0xEBEE50, match 0.963
     inline constexpr std::ptrdiff_t hash = 0x3C8;  // tok 0x396f i32
     inline constexpr std::ptrdiff_t multiplier = 0x3D0;  // tok 0x2d88 u64
 }
-namespace CCosmicStormInfluenceField {  // CCosmicStormInfluenceField serializer 0xE97310, match 1.0
+namespace CCosmicStormInfluenceField {  // CCosmicStormInfluenceField serializer 0xE98DC0, match 1.0
     inline constexpr std::ptrdiff_t center = 0x30;  // tok 0x32 ref<CGalacticObject>
     inline constexpr std::ptrdiff_t radius = 0x38;  // tok 0x1b5 u64
     inline constexpr std::ptrdiff_t timed_modifier = 0x58;  // tok 0x2e51 persistent
     inline constexpr std::ptrdiff_t influence = 0x1D0;  // tok 0x2e98 u64
     inline constexpr std::ptrdiff_t is_timed_influence_field = 0x1D8;  // tok 0x43d4 other
 }
-namespace CCosmicStormInfluenceFieldManager_CSerializer {  // CCosmicStormInfluenceFieldManager::CSerializer serializer 0xF5CA70, match 1.0
-    inline constexpr std::ptrdiff_t storm_influence_fields = 0x30;  // tok 0x436c other (ptr; value at +0x0)
-}
-namespace CCosmicStormManager_CSerializer {  // CCosmicStormManager::CSerializer serializer 0xF3A8E0, match 1.0
-    inline constexpr std::ptrdiff_t storms = 0x30;  // tok 0x4345 other (ptr; value at +0x0)
-    inline constexpr std::ptrdiff_t cosmic_storm_name_list_name = 0x30;  // tok 0x43e6 ptr (object pointer; serialized as its key string) (ptr; value at +0x70)
-}
-namespace CCouncilPosition {  // CCouncilPosition serializer 0xA015C0, match 1.0
+namespace CCouncilPosition {  // CCouncilPosition serializer 0xA02F00, match 1.0
     inline constexpr std::ptrdiff_t country = 0x18;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t leader = 0x1C;  // tok 0x4086 ref<CLeader>
     inline constexpr std::ptrdiff_t type = 0x20;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace CCouncilPositionManager_CSerializer {  // CCouncilPositionManager::CSerializer serializer 0xA01F40, match 1.0
+namespace CCouncilPositionManager_CSerializer {  // CCouncilPositionManager::CSerializer serializer 0xA03880, match 1.0
     inline constexpr std::ptrdiff_t council_positions = 0x30;  // tok 0x3dfb other (ptr; value at +0x0)
 }
-namespace CCounterIntelligence {  // CCounterIntelligence serializer 0xC36B60, match 1.0
+namespace CCounterIntelligence {  // CCounterIntelligence serializer 0xC384A0, match 1.0
     inline constexpr std::ptrdiff_t envoy_assignment = 0x40;  // tok 0x32b9 ref_array<TPdxRef<CLeader>>
     inline constexpr std::ptrdiff_t power = 0x58;  // tok 0x2d41 u64
 }
-namespace CCountry {  // CCountry serializer 0x7ADA50, match 0.997
+namespace CCountry {  // CCountry serializer 0x7AF110, match 0.997
     inline constexpr std::ptrdiff_t visited_objects = 0x28;  // tok 0x2e16 ref_array<TPdxRef<CGalacticObject>>
-    inline constexpr std::ptrdiff_t intel_level = 0x40;  // tok 0x48b6 writer
+    inline constexpr std::ptrdiff_t intel_level = 0x40;  // tok 0x48b7 writer
     inline constexpr std::ptrdiff_t highest_intel_level = 0x58;  // tok 0x3c66 writer
     inline constexpr std::ptrdiff_t hyperlane_systems = 0xD8;  // tok 0x397f ref_array<unsigned_int>
     inline constexpr std::ptrdiff_t intel = 0xF8;  // tok 0x344d writer (ptr; value at +0x0)
@@ -1824,10 +1817,10 @@ namespace CCountry {  // CCountry serializer 0x7ADA50, match 0.997
     inline constexpr std::ptrdiff_t trade_deals = 0x2BB8;  // tok 0x318c writer (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t restricted_systems = 0x2BC8;  // tok 0x3bc1 ref_array<TPdxRef<CGalacticObject>>
     inline constexpr std::ptrdiff_t ethics_distribution = 0x2BE0;  // tok 0x3810 ref_array<int>
-    inline constexpr std::ptrdiff_t pops_ethics_change = 0x2BF8;  // tok 0x476e ref_array<int>
+    inline constexpr std::ptrdiff_t pops_ethics_change = 0x2BF8;  // tok 0x476f ref_array<int>
     inline constexpr std::ptrdiff_t ethics_attraction = 0x2C18;  // tok 0x3811 ref_array<CFixedPoint>
     inline constexpr std::ptrdiff_t pops_ethics_attraction = 0x2C30;  // tok 0x3812 ref_array<CFixedPoint>
-    inline constexpr std::ptrdiff_t pops_ethics_on_colonies = 0x2C48;  // tok 0x476f writer (ptr; value at +0x0)
+    inline constexpr std::ptrdiff_t pops_ethics_on_colonies = 0x2C48;  // tok 0x4770 writer (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t edicts = 0x2C78;  // tok 0x31f0 writer (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t terra_incognita = 0x2C88;  // tok 0x40bb other (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t flag = 0x2C90;  // tok 0x384 persistent
@@ -1847,7 +1840,7 @@ namespace CCountry {  // CCountry serializer 0x7ADA50, match 0.997
     inline constexpr std::ptrdiff_t military_power = 0x33B8;  // tok 0x36a0 ptr:fixed_point
     inline constexpr std::ptrdiff_t tech_power = 0x33D0;  // tok 0x2abf ptr:fixed_point
     inline constexpr std::ptrdiff_t economy_power = 0x33D8;  // tok 0x2abe ptr:fixed_point
-    inline constexpr std::ptrdiff_t fleet_size = 0x33E0;  // tok 0x492d u64
+    inline constexpr std::ptrdiff_t fleet_size = 0x33E0;  // tok 0x492e u64
     inline constexpr std::ptrdiff_t used_naval_capacity = 0x33E8;  // tok 0x3a56 u64
     inline constexpr std::ptrdiff_t new_colonies = 0x33F0;  // tok 0x2b53 u64
     inline constexpr std::ptrdiff_t empire_size = 0x3400;  // tok 0x2bab i32
@@ -1879,7 +1872,7 @@ namespace CCountry {  // CCountry serializer 0x7ADA50, match 0.997
     inline constexpr std::ptrdiff_t starbase_capacity = 0x3880;  // tok 0x3d54 u64
     inline constexpr std::ptrdiff_t personality = 0x3888;  // tok 0x30a8 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t customization = 0x3898;  // tok 0x39f0 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
-    inline constexpr std::ptrdiff_t is_preferred_patron = 0x38A0;  // tok 0x4af9 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
+    inline constexpr std::ptrdiff_t is_preferred_patron = 0x38A0;  // tok 0x4afa ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t last_changed_country_type = 0x38BC;  // tok 0x3a45 persistent
     inline constexpr std::ptrdiff_t seen_bypasses = 0x38C0;  // tok 0x3b01 ref_array<unsigned_int>
     inline constexpr std::ptrdiff_t species_templates_ref = 0x38E8;  // tok 0x41b4 writer
@@ -1888,13 +1881,13 @@ namespace CCountry {  // CCountry serializer 0x7ADA50, match 0.997
     inline constexpr std::ptrdiff_t usable_bypasses = 0x3930;  // tok 0x3c7a ref_array<TPdxRef<CBypass>>
     inline constexpr std::ptrdiff_t first_contact = 0x3A20;  // tok 0x3e9a persistent
     inline constexpr std::ptrdiff_t fog_machine = 0x3A50;  // tok 0x431d persistent
-    inline constexpr std::ptrdiff_t num_cosmic_storms_encountered = 0x3AB8;  // tok 0x4aac u32
-    inline constexpr std::ptrdiff_t num_unique_cosmic_storms_encountered = 0x3AC0;  // tok 0x4aad ref_array<int>
+    inline constexpr std::ptrdiff_t num_cosmic_storms_encountered = 0x3AB8;  // tok 0x4aad u32
+    inline constexpr std::ptrdiff_t num_unique_cosmic_storms_encountered = 0x3AC0;  // tok 0x4aae ref_array<int>
     inline constexpr std::ptrdiff_t psionic_auras = 0x3AF0;  // tok 0x44cf ref_array<TPdxRef<CGalacticObject>>
     inline constexpr std::ptrdiff_t focus = 0x3B08;  // tok 0x3d1c persistent
     inline constexpr std::ptrdiff_t trade_conversions = 0x3C28;  // tok 0x458a persistent
 }
-namespace CCountryAI {  // CCountryAI serializer 0xC7FF10, match 0.705
+namespace CCountryAI {  // CCountryAI serializer 0xC81850, match 0.705
     inline constexpr std::ptrdiff_t initialized = 0x379;  // tok 0x40ca bool_cond
     inline constexpr std::ptrdiff_t recalculate = 0x37B;  // tok 0x31a1 bool_cond
     inline constexpr std::ptrdiff_t synced_random_count = 0x47C;  // tok 0x3ce0 u32
@@ -1904,30 +1897,30 @@ namespace CCountryAI {  // CCountryAI serializer 0xC7FF10, match 0.705
     inline constexpr std::ptrdiff_t dirty_expand_strategy = 0x560;  // tok 0x42ed bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t navy_depleted = 0x560;  // tok 0x3940 bool_cond  [check: positional]
 }
-namespace CCountryBorderFogMachine_GalacticObjectData {  // CCountryBorderFogMachine::GalacticObjectData serializer 0xBE1F30, match 1.0
+namespace CCountryBorderFogMachine_GalacticObjectData {  // CCountryBorderFogMachine::GalacticObjectData serializer 0xBE3870, match 1.0
     inline constexpr std::ptrdiff_t galactic_object = 0x8;  // tok 0x2e1b ref<CGalacticObject>
     inline constexpr std::ptrdiff_t ambient_object = 0xC;  // tok 0x3137 ref<CAmbientObject>
 }
-namespace CCountryBudget {  // CCountryBudget serializer 0xBD81F0, match 1.0
+namespace CCountryBudget {  // CCountryBudget serializer 0xBD9B30, match 1.0
     inline constexpr std::ptrdiff_t current_month = 0x10;  // tok 0x310c persistent
     inline constexpr std::ptrdiff_t last_month = 0x390;  // tok 0x310d persistent
     inline constexpr std::ptrdiff_t income_high_water_mark = 0x710;  // tok 0x310f persistent
     inline constexpr std::ptrdiff_t current_month_commercial_pacts = 0x788;  // tok 0x458c u64
     inline constexpr std::ptrdiff_t last_month_commercial_pacts = 0x790;  // tok 0x458d u64
 }
-namespace CCountryBudgetPage {  // CCountryBudgetPage serializer 0xBD6B00, match 1.0
-    inline constexpr std::ptrdiff_t expenses = 0x40;  // tok 0x4868 persistent
+namespace CCountryBudgetPage {  // CCountryBudgetPage serializer 0xBD8440, match 1.0
+    inline constexpr std::ptrdiff_t expenses = 0x40;  // tok 0x4869 persistent
     inline constexpr std::ptrdiff_t balance = 0x78;  // tok 0x43a1 persistent
-    inline constexpr std::ptrdiff_t trade_income = 0x110;  // tok 0x4871 persistent
-    inline constexpr std::ptrdiff_t trade_expenses = 0x148;  // tok 0x4872 persistent
-    inline constexpr std::ptrdiff_t trade_balance = 0x180;  // tok 0x4a93 persistent
+    inline constexpr std::ptrdiff_t trade_income = 0x110;  // tok 0x4872 persistent
+    inline constexpr std::ptrdiff_t trade_expenses = 0x148;  // tok 0x4873 persistent
+    inline constexpr std::ptrdiff_t trade_balance = 0x180;  // tok 0x4a94 persistent
     inline constexpr std::ptrdiff_t income_to_add_in_graphics = 0x320;  // tok 0x46ae persistent
     inline constexpr std::ptrdiff_t expenses_to_add_in_graphics = 0x340;  // tok 0x46af persistent
 }
-namespace CCountryEspionageManager {  // CCountryEspionageManager serializer 0xBA2CC0, match 1.0
+namespace CCountryEspionageManager {  // CCountryEspionageManager serializer 0xBA4600, match 1.0
     inline constexpr std::ptrdiff_t spy_networks = 0x24;  // tok 0x41ba ref_array<TPdxRef<CSpyNetwork>>
 }
-namespace CCountryEventManager {  // CCountryEventManager serializer 0x8E0070, match 1.0
+namespace CCountryEventManager {  // CCountryEventManager serializer 0x8E1660, match 1.0
     inline constexpr std::ptrdiff_t event_chain = 0x18;  // tok 0x2e1c other (ptr; value at +0x0)  [check: positional]
     inline constexpr std::ptrdiff_t completed_event_chain = 0x30;  // tok 0x2e1f string
     inline constexpr std::ptrdiff_t special_project = 0x60;  // tok 0x2db7 other  [check: positional]
@@ -1935,58 +1928,58 @@ namespace CCountryEventManager {  // CCountryEventManager serializer 0x8E0070, m
     inline constexpr std::ptrdiff_t missions = 0xB8;  // tok 0x462b ref_array<TPdxRef<CMission>>
     inline constexpr std::ptrdiff_t anomalies = 0xF0;  // tok 0x335b ref_array<TPdxRef<CPlanet>>
 }
-namespace CCountryFleetsManager {  // CCountryFleetsManager serializer 0xA21BC0, match 1.0
+namespace CCountryFleetsManager {  // CCountryFleetsManager serializer 0xA23500, match 1.0
     inline constexpr std::ptrdiff_t owned_fleets = 0x3138;  // tok 0x3185 ref_array<CCountryFleetsManager::SOwnedFleetEntry> (ptr; value at +0x0)
 }
-namespace CCountryFleetsManager_SOwnedFleetEntry {  // CCountryFleetsManager::SOwnedFleetEntry serializer 0xA25C10, match 1.0
+namespace CCountryFleetsManager_SOwnedFleetEntry {  // CCountryFleetsManager::SOwnedFleetEntry serializer 0xA27550, match 1.0
     inline constexpr std::ptrdiff_t fleet = 0x8;  // tok 0x2c7b ref<CFleet>
     inline constexpr std::ptrdiff_t ownership_status = 0xC;  // tok 0x41e8 other
     inline constexpr std::ptrdiff_t lease_period = 0x10;  // tok 0x41e9 i32
     inline constexpr std::ptrdiff_t debtor = 0x14;  // tok 0x41ea ref<CCountry>
     inline constexpr std::ptrdiff_t previous_owner = 0x18;  // tok 0x3567 ref<CCountry>
 }
-namespace CCountryFocusCard {  // CCountryFocusCard serializer 0xA02120, match 1.0
+namespace CCountryFocusCard {  // CCountryFocusCard serializer 0xA03A60, match 1.0
     inline constexpr std::ptrdiff_t type = 0x18;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t status = 0x20;  // tok 0xd0 other
 }
-namespace CCountryFocusManager {  // CCountryFocusManager serializer 0xA75650, match 0.917
+namespace CCountryFocusManager {  // CCountryFocusManager serializer 0xA76F90, match 0.917
     inline constexpr std::ptrdiff_t active = 0x10;  // tok 0x2f38 ref_array<TPdxRef<CCountryFocusCard>>
     inline constexpr std::ptrdiff_t remove = 0x28;  // tok 0x42f5 ref_array<TPdxRef<CCountryFocusCard>>
     inline constexpr std::ptrdiff_t next_dismiss_date = 0xB8;  // tok 0x447a persistent
     inline constexpr std::ptrdiff_t priority = 0xC0;  // tok 0x8d persistent
     inline constexpr std::ptrdiff_t reward = 0xF8;  // tok 0x40c3 persistent
 }
-namespace CCountryFocusRewardManager {  // CCountryFocusRewardManager serializer 0xC026B0, match 1.0
+namespace CCountryFocusRewardManager {  // CCountryFocusRewardManager serializer 0xC03FF0, match 1.0
     inline constexpr std::ptrdiff_t rewards = 0x108;  // tok 0x4489 ref_array<CCountryFocusRewardManager::SCategoryRewards> (ptr; value at +0x0)
 }
-namespace CCountryFocusRewardManager_SCategoryRewards {  // CCountryFocusRewardManager::SCategoryRewards serializer 0xC02B70, match 1.0
+namespace CCountryFocusRewardManager_SCategoryRewards {  // CCountryFocusRewardManager::SCategoryRewards serializer 0xC044B0, match 1.0
     inline constexpr std::ptrdiff_t category = 0x10;  // tok 0x31a ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t current = 0x30;  // tok 0x2f20 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t progress = 0x38;  // tok 0x2c9e i32
 }
-namespace CCountryFogMachineContainer {  // CCountryFogMachineContainer serializer 0xBE48A0, match 1.0
+namespace CCountryFogMachineContainer {  // CCountryFogMachineContainer serializer 0xBE61E0, match 1.0
     inline constexpr std::ptrdiff_t cloud_type = 0x28;  // tok 0x431e string
     inline constexpr std::ptrdiff_t systems = 0x40;  // tok 0x3b9c ref_array<CCountryBorderFogMachine::GalacticObjectData>  [check: sentinel]
 }
-namespace CCountryPinTrackingManager {  // CCountryPinTrackingManager serializer 0xC03AF0, match 1.0
+namespace CCountryPinTrackingManager {  // CCountryPinTrackingManager serializer 0xC05430, match 1.0
     inline constexpr std::ptrdiff_t mission = 0x28A0;  // tok 0x3319 persistent
 }
-namespace CCountryRelationsManager {  // CCountryRelationsManager serializer 0xBC0560, match 1.0
+namespace CCountryRelationsManager {  // CCountryRelationsManager serializer 0xBC1EA0, match 1.0
     inline constexpr std::ptrdiff_t relation = 0x18;  // tok 0x4059 other
     inline constexpr std::ptrdiff_t wars = 0x28;  // tok 0x366f ref_array<TPdxRef<CWar>>
 }
-namespace CCountrySectorData_CSerializer {  // CCountrySectorData::CSerializer serializer 0xBA3B70, match 1.0
+namespace CCountrySectorData_CSerializer {  // CCountrySectorData::CSerializer serializer 0xBA54B0, match 1.0
     inline constexpr std::ptrdiff_t owned = 0x38;  // tok 0x33d0 ref_array<TPdxRef<CSector>> (ptr; value at +0x14)
 }
-namespace CCountryWaystationNetworkManager {  // CCountryWaystationNetworkManager serializer 0x864990, match 1.0
+namespace CCountryWaystationNetworkManager {  // CCountryWaystationNetworkManager serializer 0x866030, match 1.0
     inline constexpr std::ptrdiff_t waystation_networks = 0x32F0;  // tok 0x4610 ref_array<TPdxRef<CWaystationNetwork>>
     inline constexpr std::ptrdiff_t connected_countries = 0x3308;  // tok 0x4612 ref_array<TPdxRef<CCountry>>
 }
-namespace CCrisisProgression {  // CCrisisProgression serializer 0x5CB4C0, match 1.0
+namespace CCrisisProgression {  // CCrisisProgression serializer 0x5CC680, match 1.0
     inline constexpr std::ptrdiff_t path = 0x8;  // tok 0x174 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t objective = 0x48;  // tok 0x3f3a other (ptr; value at +0x0)  [check: positional]
 }
-namespace CDLCDescriptor {  // CDLCDescriptor serializer 0x1BF2790, match 1.0
+namespace CDLCDescriptor {  // CDLCDescriptor serializer 0x1BF9E90, match 1.0
     inline constexpr std::ptrdiff_t name = 0x18;  // tok 0x1b string
     inline constexpr std::ptrdiff_t path = 0xA8;  // tok 0x174 string
     inline constexpr std::ptrdiff_t archive = 0xD8;  // tok 0x178 string
@@ -1998,31 +1991,31 @@ namespace CDLCDescriptor {  // CDLCDescriptor serializer 0x1BF2790, match 1.0
     inline constexpr std::ptrdiff_t remote_file_id = 0x2F0;  // tok 0x336 string
     inline constexpr std::ptrdiff_t description_file = 0x320;  // tok 0x337 string
 }
-namespace CDeadCosmicStorm {  // CDeadCosmicStorm serializer 0x9F2DF0, match 1.0
+namespace CDeadCosmicStorm {  // CDeadCosmicStorm serializer 0x9F4730, match 1.0
     inline constexpr std::ptrdiff_t name = 0x18;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t prefix = 0x70;  // tok 0x335a persistent
     inline constexpr std::ptrdiff_t type = 0xC8;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace CDeadCountry {  // CDeadCountry serializer 0x9DE2E0, match 1.0
+namespace CDeadCountry {  // CDeadCountry serializer 0x9DFC20, match 1.0
     inline constexpr std::ptrdiff_t name = 0x18;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t adjective = 0x70;  // tok 0x2e13 persistent
 }
-namespace CDeadMegaStructure {  // CDeadMegaStructure serializer 0x8CC950, match 1.0
+namespace CDeadMegaStructure {  // CDeadMegaStructure serializer 0x8CDEF0, match 1.0
     inline constexpr std::ptrdiff_t type = 0x28;  // tok 0xe1 string
     inline constexpr std::ptrdiff_t solar_system = 0x40;  // tok 0x40db u32  [check: sentinel]
 }
-namespace CDeadSituation {  // CDeadSituation serializer 0xA0BB90, match 1.0
+namespace CDeadSituation {  // CDeadSituation serializer 0xA0D4D0, match 1.0
     inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b string
     inline constexpr std::ptrdiff_t owner = 0x48;  // tok 0x2cc1 u32
     inline constexpr std::ptrdiff_t scope = 0x50;  // tok 0x2cb5 other  [check: positional]
     inline constexpr std::ptrdiff_t target = 0x58;  // tok 0x6b u32
 }
-namespace CDeadWar {  // CDeadWar serializer 0xA0BE40, match 1.0
+namespace CDeadWar {  // CDeadWar serializer 0xA0D780, match 1.0
     inline constexpr std::ptrdiff_t name = 0x18;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t attacker = 0x70;  // tok 0x4061 u32
     inline constexpr std::ptrdiff_t defender = 0x74;  // tok 0x4062 u32
 }
-namespace CDebris {  // CDebris serializer 0xE81810, match 1.0
+namespace CDebris {  // CDebris serializer 0xE832C0, match 1.0
     inline constexpr std::ptrdiff_t country = 0x38;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t from_country = 0x3C;  // tok 0x2fec ref<CCountry>
     inline constexpr std::ptrdiff_t from_fleet_name = 0x50;  // tok 0x46b9 string
@@ -2036,21 +2029,21 @@ namespace CDebris {  // CDebris serializer 0xE81810, match 1.0
     inline constexpr std::ptrdiff_t must_reanimate = 0xFE;  // tok 0x4418 other  [check: positional]
     inline constexpr std::ptrdiff_t must_research = 0xFF;  // tok 0x4419 other  [check: positional]
 }
-namespace CDeclareWarAction {  // CDeclareWarAction serializer 0xACC830, match 1.0
+namespace CDeclareWarAction {  // CDeclareWarAction serializer 0xACE170, match 1.0
     inline constexpr std::ptrdiff_t attacker_war_goal = 0x50;  // tok 0x3519 persistent
     inline constexpr std::ptrdiff_t extra_attacker = 0x70;  // tok 0x4130 ref_array<TPdxRef<CCountry>>
     inline constexpr std::ptrdiff_t instigator = 0x88;  // tok 0x449c ref<CCountry>
 }
-namespace CDecloakResetSignaller {  // CDecloakResetSignaller serializer 0xB53BA0, match 1.0
+namespace CDecloakResetSignaller {  // CDecloakResetSignaller serializer 0xB554E0, match 1.0
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
     inline constexpr std::ptrdiff_t country = 0x38;  // tok 0x2cb0 ref<CCountry>
 }
-namespace CDelayedEvent {  // CDelayedEvent serializer 0xB98940, match 1.0
+namespace CDelayedEvent {  // CDelayedEvent serializer 0xB9A280, match 1.0
     inline constexpr std::ptrdiff_t event = 0x8;  // tok 0x1b8 persistent
     inline constexpr std::ptrdiff_t scope = 0x10;  // tok 0x2cb5 persistent
     inline constexpr std::ptrdiff_t days = 0x180;  // tok 0x2cb1 i32
 }
-namespace CDeposit {  // CDeposit serializer 0x774620, match 1.0
+namespace CDeposit {  // CDeposit serializer 0x775C80, match 1.0
     inline constexpr std::ptrdiff_t type = 0x18;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t swap_type = 0x20;  // tok 0x2a3d ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t deposit_holder = 0x28;  // tok 0x32db persistent
@@ -2058,7 +2051,7 @@ namespace CDeposit {  // CDeposit serializer 0x774620, match 1.0
     inline constexpr std::ptrdiff_t flags = 0x1D0;  // tok 0x2e52 persistent
     inline constexpr std::ptrdiff_t killed = 0x220;  // tok 0x40a7 bool_cond
 }
-namespace CDestroyPlanetFleetAction {  // CDestroyPlanetFleetAction serializer 0xFBD540, match 1.0
+namespace CDestroyPlanetFleetAction {  // CDestroyPlanetFleetAction serializer 0xFBF100, match 1.0
     inline constexpr std::ptrdiff_t done = 0x78;  // tok 0x3131 bool_cond
     inline constexpr std::ptrdiff_t target_planet = 0x80;  // tok 0x2dc8 ref<CPlanet>
     inline constexpr std::ptrdiff_t skip_rules = 0x84;  // tok 0x3cb0 bool_cond  [check: positional]
@@ -2066,26 +2059,26 @@ namespace CDestroyPlanetFleetAction {  // CDestroyPlanetFleetAction serializer 0
     inline constexpr std::ptrdiff_t skip_windup_phase = 0x84;  // tok 0x3cb1 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t fleet_order = 0x88;  // tok 0x32c7 i32
 }
-namespace CDestroyPlanetFleetActionData {  // CDestroyPlanetFleetActionData serializer 0xFBD190, match 1.0
+namespace CDestroyPlanetFleetActionData {  // CDestroyPlanetFleetActionData serializer 0xFBED50, match 1.0
     inline constexpr std::ptrdiff_t target = 0x1E0;  // tok 0x6b other
     inline constexpr std::ptrdiff_t skip_fire_phase = 0x1E0;  // tok 0x3cb2 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t skip_windup_phase = 0x1E0;  // tok 0x3cb1 bool_cond  [check: positional]
 }
-namespace CDestroyPlanetFleetOrder {  // CDestroyPlanetFleetOrder serializer 0xE159A0, match 1.0
+namespace CDestroyPlanetFleetOrder {  // CDestroyPlanetFleetOrder serializer 0xE17450, match 1.0
     inline constexpr std::ptrdiff_t planet = 0x28;  // tok 0x2a39 ref<CPlanet>
     inline constexpr std::ptrdiff_t skip_rules = 0x2C;  // tok 0x3cb0 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t skip_fire_phase = 0x2C;  // tok 0x3cb2 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t skip_windup_phase = 0x2C;  // tok 0x3cb1 bool_cond  [check: positional]
 }
-namespace CDiplomacyCountryModule {  // CDiplomacyCountryModule serializer 0x768B30, match 1.0
+namespace CDiplomacyCountryModule {  // CDiplomacyCountryModule serializer 0x76A0D0, match 1.0
     inline constexpr std::ptrdiff_t rivals = 0x20;  // tok 0x3671 ref_array<TPdxRef<CCountry>>
-    inline constexpr std::ptrdiff_t ideological_rivals = 0x38;  // tok 0x4734 ref_array<TPdxRef<CCountry>>
+    inline constexpr std::ptrdiff_t ideological_rivals = 0x38;  // tok 0x4735 ref_array<TPdxRef<CCountry>>
     inline constexpr std::ptrdiff_t threats = 0x50;  // tok 0x3672 ref_array<TPdxRef<CCountry>>
     inline constexpr std::ptrdiff_t casus_belli = 0x70;  // tok 0x3ada writer (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t contact_rule = 0x80;  // tok 0x3427 other
     inline constexpr std::ptrdiff_t borders = 0x84;  // tok 0x3572 i32
     inline constexpr std::ptrdiff_t rival = 0x88;  // tok 0x3559 i32
-    inline constexpr std::ptrdiff_t ideological_rival = 0x8C;  // tok 0x4733 i32
+    inline constexpr std::ptrdiff_t ideological_rival = 0x8C;  // tok 0x4734 i32
     inline constexpr std::ptrdiff_t defensive_pact = 0x90;  // tok 0x4123 i32
     inline constexpr std::ptrdiff_t migration_pacts = 0x94;  // tok 0x3709 i32
     inline constexpr std::ptrdiff_t waystation_pacts = 0x98;  // tok 0x413f i32
@@ -2099,11 +2092,11 @@ namespace CDiplomacyCountryModule {  // CDiplomacyCountryModule serializer 0x768
     inline constexpr std::ptrdiff_t secret_fealty = 0xB8;  // tok 0x31e4 i32
     inline constexpr std::ptrdiff_t lost_casus_belli_messages = 0x110;  // tok 0x3bdd writer (ptr; value at +0x0)
 }
-namespace CDiplomacyCountryModule_SLostCasusBelliMessage {  // CDiplomacyCountryModule::SLostCasusBelliMessage serializer 0x76F060, match 1.0
+namespace CDiplomacyCountryModule_SLostCasusBelliMessage {  // CDiplomacyCountryModule::SLostCasusBelliMessage serializer 0x770600, match 1.0
     inline constexpr std::ptrdiff_t casus_belli = 0x8;  // tok 0x3ada ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t country = 0x10;  // tok 0x2cb0 ref<CCountry>
 }
-namespace CDiplomaticAction {  // CDiplomaticAction serializer 0xA4A990, match 0.875
+namespace CDiplomaticAction {  // CDiplomaticAction serializer 0xA4C2D0, match 0.875
     inline constexpr std::ptrdiff_t voter_favors = 0x10;  // tok 0x3e7f ref_array<CDiplomaticAction::CVoterFavors> (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t actor = 0x20;  // tok 0x2d84 ref<CCountry>
     inline constexpr std::ptrdiff_t recipient = 0x24;  // tok 0x2d85 ref<CCountry>
@@ -2113,41 +2106,41 @@ namespace CDiplomaticAction {  // CDiplomaticAction serializer 0xA4A990, match 0
     inline constexpr std::ptrdiff_t waiting_for_vote = 0x48;  // tok 0x2f85 other
     inline constexpr std::ptrdiff_t num_favors = 0x4C;  // tok 0x2b83 i32
 }
-namespace CDiplomaticAction_CVoterFavors {  // CDiplomaticAction::CVoterFavors serializer 0x5B80B0, match 1.0
+namespace CDiplomaticAction_CVoterFavors {  // CDiplomaticAction::CVoterFavors serializer 0x5B9270, match 1.0
     inline constexpr std::ptrdiff_t actor = 0x8;  // tok 0x2d84 ref<CCountry>
     inline constexpr std::ptrdiff_t favors = 0xC;  // tok 0x2b82 i32
 }
-namespace CDistrict {  // CDistrict serializer 0x86F280, match 1.0
+namespace CDistrict {  // CDistrict serializer 0x870920, match 1.0
     inline constexpr std::ptrdiff_t type = 0x20;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t zone_slots = 0x3C;  // tok 0x4524 ref_array<TPdxRef<CZone>>
     inline constexpr std::ptrdiff_t level = 0x1C8;  // tok 0x3f4f i32
     inline constexpr std::ptrdiff_t killed = 0x1CC;  // tok 0x40a7 bool_cond  [check: positional]
 }
-namespace CESNFleetOrder {  // CESNFleetOrder serializer 0xE26B50, match 1.0
+namespace CESNFleetOrder {  // CESNFleetOrder serializer 0xE28600, match 1.0
     inline constexpr std::ptrdiff_t from = 0x28;  // tok 0x2c9d ref<CGalacticObject>
     inline constexpr std::ptrdiff_t destination = 0x2C;  // tok 0x3b0f ref<CGalacticObject>
 }
-namespace CEconomyCountryModule {  // CEconomyCountryModule serializer 0x8DC710, match 1.0
+namespace CEconomyCountryModule {  // CEconomyCountryModule serializer 0x8DDCB0, match 1.0
     inline constexpr std::ptrdiff_t resource_conversions = 0x20;  // tok 0x466c ptr (object pointer; serialized as its key string)
 }
-namespace CEditorSettings {  // CEditorSettings serializer 0x1DB04D0, match 1.0
+namespace CEditorSettings {  // CEditorSettings serializer 0x1DB7BD0, match 1.0
     inline constexpr std::ptrdiff_t camera_strategy = 0x2A0;  // tok 0x2a0 string
     inline constexpr std::ptrdiff_t camera_speed = 0x2A4;  // tok 0x29d f32
     inline constexpr std::ptrdiff_t camera_tilt = 0x2A8;  // tok 0x29f f32
     inline constexpr std::ptrdiff_t centered_zoom_in = 0x2AC;  // tok 0x29e other
 }
-namespace CElection {  // CElection serializer 0xBA3D00, match 1.0
+namespace CElection {  // CElection serializer 0xBA5640, match 1.0
     inline constexpr std::ptrdiff_t chosen = 0x18;  // tok 0x2ef3 ref<CLeader>
     inline constexpr std::ptrdiff_t supported_leaders = 0x20;  // tok 0x2b2c ref_array<TPdxRef<CLeader>>
     inline constexpr std::ptrdiff_t num_supported_times = 0x38;  // tok 0x2b2d ref_array<int>
     inline constexpr std::ptrdiff_t to_be_ended = 0x50;  // tok 0x2b12 other
 }
-namespace CEmergencyFund {  // CEmergencyFund serializer 0xBA21A0, match 1.0
+namespace CEmergencyFund {  // CEmergencyFund serializer 0xBA3AE0, match 1.0
     inline constexpr std::ptrdiff_t is_active = 0x8;  // tok 0x43a2 other
     inline constexpr std::ptrdiff_t balance = 0x10;  // tok 0x43a1 u64
     inline constexpr std::ptrdiff_t contribution_rate = 0x18;  // tok 0x43a3 u64
 }
-namespace CEmpireDesign {  // CEmpireDesign serializer 0x581ED0, match 1.0
+namespace CEmpireDesign {  // CEmpireDesign serializer 0x582FE0, match 1.0
     inline constexpr std::ptrdiff_t key = 0x20;  // tok 0xdc string
     inline constexpr std::ptrdiff_t random = 0x80;  // tok 0x2cc3 bool_cond  [check: sentinel]
     inline constexpr std::ptrdiff_t disallow_editing = 0x81;  // tok 0x4159 bool_cond
@@ -2178,19 +2171,19 @@ namespace CEmpireDesign {  // CEmpireDesign serializer 0x581ED0, match 1.0
     inline constexpr std::ptrdiff_t planet_class = 0xCB0;  // tok 0x2cfc ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t ship_size = 0xCB8;  // tok 0x2c7d ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace CEncampmentToggleProcess {  // CEncampmentToggleProcess serializer 0x9A9F50, match 1.0
+namespace CEncampmentToggleProcess {  // CEncampmentToggleProcess serializer 0x9AB890, match 1.0
     inline constexpr std::ptrdiff_t progress = 0x8;  // tok 0x2c9e u64
     inline constexpr std::ptrdiff_t total = 0x10;  // tok 0x40ac u64
     inline constexpr std::ptrdiff_t carrier = 0x18;  // tok 0x463f persistent
 }
-namespace CEspionageAsset {  // CEspionageAsset serializer 0x6E3B30, match 1.0
+namespace CEspionageAsset {  // CEspionageAsset serializer 0x6E4F80, match 1.0
     inline constexpr std::ptrdiff_t type = 0x18;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t species_ref = 0x20;  // tok 0x3f59 ref<CSpecies>
     inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t variables = 0x98;  // tok 0x40bd persistent
     inline constexpr std::ptrdiff_t flags = 0xC0;  // tok 0x2e52 persistent
 }
-namespace CEspionageOperation {  // CEspionageOperation serializer 0x893280, match 0.971
+namespace CEspionageOperation {  // CEspionageOperation serializer 0x894920, match 0.971
     inline constexpr std::ptrdiff_t events = 0x50;  // tok 0x2d27 ref_array<SOperationEventData> (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t assigned_assets = 0x60;  // tok 0x41be ref_array<TPdxRef<CEspionageAsset>>
     inline constexpr std::ptrdiff_t type = 0x78;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
@@ -2207,13 +2200,13 @@ namespace CEspionageOperation {  // CEspionageOperation serializer 0x893280, mat
     inline constexpr std::ptrdiff_t index = 0x2EC;  // tok 0x20c i32
     inline constexpr std::ptrdiff_t auto_accept = 0x2F0;  // tok 0x3fad bool_cond  [check: positional]
 }
-namespace CEspionageOperationCompletedStage_CSerializer {  // CEspionageOperationCompletedStage::CSerializer serializer 0xA4DD30, match 1.0
+namespace CEspionageOperationCompletedStage_CSerializer {  // CEspionageOperationCompletedStage::CSerializer serializer 0xA4F670, match 1.0
     inline constexpr std::ptrdiff_t date = 0x10;  // tok 0x2d1f other
 }
-namespace CEspionageOperationManager_CSerializer {  // CEspionageOperationManager::CSerializer serializer 0xA6E940, match 1.0
+namespace CEspionageOperationManager_CSerializer {  // CEspionageOperationManager::CSerializer serializer 0xA70280, match 1.0
     inline constexpr std::ptrdiff_t operations = 0x30;  // tok 0x3eac other (ptr; value at +0x0)
 }
-namespace CEspionageOperationPhaseEntry_CSerializer {  // CEspionageOperationPhaseEntry::CSerializer serializer 0x892D20, match 1.0
+namespace CEspionageOperationPhaseEntry_CSerializer {  // CEspionageOperationPhaseEntry::CSerializer serializer 0x8943C0, match 1.0
     inline constexpr std::ptrdiff_t title = 0x30;  // tok 0x2cc6 other (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t tooltip = 0x30;  // tok 0x92 other (ptr; value at +0x40)
     inline constexpr std::ptrdiff_t roll = 0x30;  // tok 0x1b1 u64 (ptr; value at +0x60)
@@ -2221,32 +2214,32 @@ namespace CEspionageOperationPhaseEntry_CSerializer {  // CEspionageOperationPha
     inline constexpr std::ptrdiff_t info = 0x30;  // tok 0x3f31 u64 (ptr; value at +0x70)
     inline constexpr std::ptrdiff_t difficulty = 0x30;  // tok 0x3647 u64 (ptr; value at +0x78)
 }
-namespace CEventScopeParameter {  // CEventScopeParameter serializer 0x42DD60, match 1.0
+namespace CEventScopeParameter {  // CEventScopeParameter serializer 0x42E6E0, match 1.0
     inline constexpr std::ptrdiff_t data = 0x8;  // tok 0xf0 persistent
     inline constexpr std::ptrdiff_t key = 0x34;  // tok 0xdc i32
 }
-namespace CExcavateSiteFleetOrder {  // CExcavateSiteFleetOrder serializer 0xE283A0, match 1.0
+namespace CExcavateSiteFleetOrder {  // CExcavateSiteFleetOrder serializer 0xE29E50, match 1.0
     inline constexpr std::ptrdiff_t archaeological_site = 0x28;  // tok 0x3d73 ref<CArchaeologicalSite>
     inline constexpr std::ptrdiff_t progress = 0x30;  // tok 0x2c9e u64
 }
-namespace CExecuteEffectFleetAction {  // CExecuteEffectFleetAction serializer 0xFB5220, match 0.833
+namespace CExecuteEffectFleetAction {  // CExecuteEffectFleetAction serializer 0xFB6DE0, match 0.833
     inline constexpr std::ptrdiff_t done = 0x8;  // tok 0x3131 bool_cond
     inline constexpr std::ptrdiff_t scope = 0x98;  // tok 0x2cb5 persistent
 }
-namespace CExhibit {  // CExhibit serializer 0x6B37C0, match 1.0
+namespace CExhibit {  // CExhibit serializer 0x6B4C10, match 1.0
     inline constexpr std::ptrdiff_t exhibit_state = 0x18;  // tok 0x4389 other
     inline constexpr std::ptrdiff_t activated = 0x19;  // tok 0x3ec4 bool_cond
     inline constexpr std::ptrdiff_t specimen = 0x20;  // tok 0x4380 persistent
     inline constexpr std::ptrdiff_t owner = 0x1A0;  // tok 0x2cc1 ref<CCountry>
 }
-namespace CExpansionCountryModule {  // CExpansionCountryModule serializer 0x8CFF20, match 1.0
+namespace CExpansionCountryModule {  // CExpansionCountryModule serializer 0x8D14C0, match 1.0
     inline constexpr std::ptrdiff_t expansion_list = 0x28;  // tok 0x3780 ref_array<SExpansionEntry> (ptr; value at +0x0)
 }
-namespace CExploreAstralRiftFleetOrder {  // CExploreAstralRiftFleetOrder serializer 0xE2CEF0, match 1.0
+namespace CExploreAstralRiftFleetOrder {  // CExploreAstralRiftFleetOrder serializer 0xE2E9A0, match 1.0
     inline constexpr std::ptrdiff_t astral_rift = 0x28;  // tok 0x4272 ref<CAstralRift>
     inline constexpr std::ptrdiff_t progress = 0x30;  // tok 0x2c9e u64
 }
-namespace CFTLJump {  // CFTLJump serializer 0xF481C0, match 1.0
+namespace CFTLJump {  // CFTLJump serializer 0xF49D20, match 1.0
     inline constexpr std::ptrdiff_t from = 0x8;  // tok 0x2c9d persistent
     inline constexpr std::ptrdiff_t to = 0x30;  // tok 0x2e42 ref<CGalacticObject>
     inline constexpr std::ptrdiff_t fleet = 0x34;  // tok 0x2c7b ref<CFleet>
@@ -2254,7 +2247,7 @@ namespace CFTLJump {  // CFTLJump serializer 0xF481C0, match 1.0
     inline constexpr std::ptrdiff_t bypass_from = 0x3C;  // tok 0x3b7a ref<CBypass>
     inline constexpr std::ptrdiff_t bypass_to = 0x40;  // tok 0x3b7b ref<CBypass>
 }
-namespace CFederation {  // CFederation serializer 0x70DE70, match 1.0
+namespace CFederation {  // CFederation serializer 0x70F2C0, match 1.0
     inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t federation_progression = 0x80;  // tok 0x414c other (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t next_rotation = 0x8C;  // tok 0x2f87 persistent
@@ -2265,7 +2258,7 @@ namespace CFederation {  // CFederation serializer 0x70DE70, match 1.0
     inline constexpr std::ptrdiff_t leader = 0x100;  // tok 0x4086 ref<CCountry>
     inline constexpr std::ptrdiff_t ideology = 0x104;  // tok 0x46d8 writer
 }
-namespace CFederationProgression {  // CFederationProgression serializer 0xB34A30, match 1.0
+namespace CFederationProgression {  // CFederationProgression serializer 0xB36370, match 1.0
     inline constexpr std::ptrdiff_t federation_type = 0x1A0;  // tok 0x4149 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t experience = 0x1A8;  // tok 0x4048 u64
     inline constexpr std::ptrdiff_t base_cohesion = 0x1B8;  // tok 0x4151 u64
@@ -2280,38 +2273,38 @@ namespace CFederationProgression {  // CFederationProgression serializer 0xB34A3
     inline constexpr std::ptrdiff_t envoy = 0x2A0;  // tok 0x32f5 ref_array<TPdxRef<CLeader>>
     inline constexpr std::ptrdiff_t expired = 0x2B8;  // tok 0x3d95 persistent
 }
-namespace CFindFleetFleetAction {  // CFindFleetFleetAction serializer 0xFB9DC0, match 0.833
+namespace CFindFleetFleetAction {  // CFindFleetFleetAction serializer 0xFBB980, match 0.833
     inline constexpr std::ptrdiff_t done = 0x8;  // tok 0x3131 bool_cond
     inline constexpr std::ptrdiff_t scope = 0x18;  // tok 0x2cb5 persistent
     inline constexpr std::ptrdiff_t index = 0x198;  // tok 0x20c i32
     inline constexpr std::ptrdiff_t fleet = 0x19C;  // tok 0x2c7b ref<CFleet>
 }
-namespace CFindFleetFleetActionData {  // CFindFleetFleetActionData serializer 0xFB86C0, match 0.8
+namespace CFindFleetFleetActionData {  // CFindFleetFleetActionData serializer 0xFBA280, match 0.8
     inline constexpr std::ptrdiff_t trigger = 0x70;  // tok 0x2cca ptr (object pointer; serialized as its key string) (ptr; value at +0xA0)
     inline constexpr std::ptrdiff_t method = 0x79;  // tok 0x3198 other  [check: positional]
     inline constexpr std::ptrdiff_t system_only = 0x7A;  // tok 0x3539 bool_cond  [check: positional]
 }
-namespace CFindPlanetFleetAction {  // CFindPlanetFleetAction serializer 0xFB6940, match 0.833
+namespace CFindPlanetFleetAction {  // CFindPlanetFleetAction serializer 0xFB8500, match 0.833
     inline constexpr std::ptrdiff_t done = 0x8;  // tok 0x3131 bool_cond
     inline constexpr std::ptrdiff_t scope = 0x18;  // tok 0x2cb5 persistent
     inline constexpr std::ptrdiff_t index = 0x198;  // tok 0x20c i32
     inline constexpr std::ptrdiff_t planet = 0x19C;  // tok 0x2a39 ref<CPlanet>
 }
-namespace CFindPlanetFleetActionData {  // CFindPlanetFleetActionData serializer 0xFB6EA0, match 0.75
+namespace CFindPlanetFleetActionData {  // CFindPlanetFleetActionData serializer 0xFB8A60, match 0.75
     inline constexpr std::ptrdiff_t trigger = 0x70;  // tok 0x2cca ptr (object pointer; serialized as its key string) (ptr; value at +0xA0)
     inline constexpr std::ptrdiff_t method = 0x79;  // tok 0x3198 other  [check: positional]
 }
-namespace CFindSystemFleetAction {  // CFindSystemFleetAction serializer 0xFB8130, match 0.833
+namespace CFindSystemFleetAction {  // CFindSystemFleetAction serializer 0xFB9CF0, match 0.833
     inline constexpr std::ptrdiff_t done = 0x8;  // tok 0x3131 bool_cond
     inline constexpr std::ptrdiff_t scope = 0x18;  // tok 0x2cb5 persistent
     inline constexpr std::ptrdiff_t index = 0x198;  // tok 0x20c i32
     inline constexpr std::ptrdiff_t system = 0x19C;  // tok 0x30be ref<CGalacticObject>
 }
-namespace CFindSystemFleetActionData {  // CFindSystemFleetActionData serializer 0xFB6EA0, match 0.75
+namespace CFindSystemFleetActionData {  // CFindSystemFleetActionData serializer 0xFB8A60, match 0.75
     inline constexpr std::ptrdiff_t trigger = 0x70;  // tok 0x2cca ptr (object pointer; serialized as its key string) (ptr; value at +0xA0)
     inline constexpr std::ptrdiff_t method = 0x79;  // tok 0x3198 other  [check: positional]
 }
-namespace CFirstContact {  // CFirstContact serializer 0x9ECCD0, match 0.971
+namespace CFirstContact {  // CFirstContact serializer 0x9EE610, match 0.971
     inline constexpr std::ptrdiff_t location = 0x28;  // tok 0x4026 ref<CGalacticObject>
     inline constexpr std::ptrdiff_t owner = 0x2C;  // tok 0x2cc1 ref<CCountry>
     inline constexpr std::ptrdiff_t country = 0x30;  // tok 0x2cb0 ref<CCountry>
@@ -2329,24 +2322,24 @@ namespace CFirstContact {  // CFirstContact serializer 0x9ECCD0, match 0.971
     inline constexpr std::ptrdiff_t events = 0x310;  // tok 0x2d27 ref_array<SFirstContactEventData> (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t status = 0x320;  // tok 0xd0 other
 }
-namespace CFirstContactCompletedStage_CSerializer {  // CFirstContactCompletedStage::CSerializer serializer 0x9EBCB0, match 1.0
+namespace CFirstContactCompletedStage_CSerializer {  // CFirstContactCompletedStage::CSerializer serializer 0x9ED5F0, match 1.0
     inline constexpr std::ptrdiff_t date = 0x30;  // tok 0x2d1f persistent
     inline constexpr std::ptrdiff_t stage = 0x30;  // tok 0x3d6d string (ptr; value at +0x0)
 }
-namespace CFirstContactManager_CSerializer {  // CFirstContactManager::CSerializer serializer 0xAA6120, match 1.0
+namespace CFirstContactManager_CSerializer {  // CFirstContactManager::CSerializer serializer 0xAA7A60, match 1.0
     inline constexpr std::ptrdiff_t contacts = 0x30;  // tok 0x36b5 other (ptr; value at +0x0)
 }
-namespace CFirstContactsData_CSerializer {  // CFirstContactsData::CSerializer serializer 0xAA6120, match 1.0
+namespace CFirstContactsData_CSerializer {  // CFirstContactsData::CSerializer serializer 0xAA7A60, match 1.0
     inline constexpr std::ptrdiff_t contacts = 0x30;  // tok 0x36b5 ref_array<TPdxRef<CFirstContact>> (ptr; value at +0x0)
 }
-namespace CFleet {  // CFleet serializer 0xD72200, match 0.989
+namespace CFleet {  // CFleet serializer 0xD73BC0, match 0.978
     inline constexpr std::ptrdiff_t timed_modifier = 0x2BC;  // tok 0x2e51 persistent  [check: sentinel]
     inline constexpr std::ptrdiff_t design = 0x2C0;  // tok 0x2c90 persistent
     inline constexpr std::ptrdiff_t armada_fleets = 0x2E8;  // tok 0x45e6 ref_array<TPdxRef<CFleet>>
     inline constexpr std::ptrdiff_t armada_flag_fleet = 0x300;  // tok 0x45e5 ref<CFleet>
     inline constexpr std::ptrdiff_t commanding_armada = 0x304;  // tok 0x45e7 other
     inline constexpr std::ptrdiff_t military_power = 0x308;  // tok 0x36a0 ptr:fixed_point
-    inline constexpr std::ptrdiff_t diplomacy_weight = 0x310;  // tok 0x47b3 ptr:fixed_point
+    inline constexpr std::ptrdiff_t diplomacy_weight = 0x310;  // tok 0x47b4 ptr:fixed_point
     inline constexpr std::ptrdiff_t ships = 0x320;  // tok 0x2c37 ref_array<unsigned_int>  [check: positional]
     inline constexpr std::ptrdiff_t slot = 0x338;  // tok 0x2c8e other  [check: positional]
     inline constexpr std::ptrdiff_t fleet_template = 0x3D0;  // tok 0x3b85 ref<CFleetTemplate>
@@ -2382,13 +2375,13 @@ namespace CFleet {  // CFleet serializer 0xD72200, match 0.989
     inline constexpr std::ptrdiff_t killed_ship_stockpile = 0x1368;  // tok 0x343e persistent
     inline constexpr std::ptrdiff_t damaging_countries = 0x139C;  // tok 0x4627 ref_array<SFleetDamagingCountry>  [check: sentinel]
 }
-namespace CFleetAction {  // CFleetAction serializer 0xFBE220, match 0.75
+namespace CFleetAction {  // CFleetAction serializer 0xFBFDE0, match 0.75
     inline constexpr std::ptrdiff_t done = 0x78;  // tok 0x3131 bool_cond
 }
-namespace CFleetAutomationGroupDefault_CSerializer {  // CFleetAutomationGroupDefault::CSerializer serializer 0x7C31F0, match 1.0
+namespace CFleetAutomationGroupDefault_CSerializer {  // CFleetAutomationGroupDefault::CSerializer serializer 0x7C48C0, match 1.0
     inline constexpr std::ptrdiff_t fleet_automation_group = 0x30;  // tok 0x3f9d other (ptr; value at +0x18)
 }
-namespace CFleetCombatManager {  // CFleetCombatManager serializer 0xE8C370, match 1.0
+namespace CFleetCombatManager {  // CFleetCombatManager serializer 0xE8DE20, match 1.0
     inline constexpr std::ptrdiff_t in_combat_with = 0x10;  // tok 0x2c79 ref_array<CFleetCombatant> (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t start_coordinate = 0x20;  // tok 0x30cc persistent
     inline constexpr std::ptrdiff_t coordinate = 0x48;  // tok 0x2c77 persistent
@@ -2396,34 +2389,34 @@ namespace CFleetCombatManager {  // CFleetCombatManager serializer 0xE8C370, mat
     inline constexpr std::ptrdiff_t formation_pos = 0x80;  // tok 0x30c2 persistent
     inline constexpr std::ptrdiff_t formation = 0xB8;  // tok 0x30c3 persistent
 }
-namespace CFleetCombatant {  // CFleetCombatant serializer 0xE8BA70, match 1.0
+namespace CFleetCombatant {  // CFleetCombatant serializer 0xE8D520, match 1.0
     inline constexpr std::ptrdiff_t fleet = 0x8;  // tok 0x2c7b ref<CFleet>
     inline constexpr std::ptrdiff_t debris = 0xC;  // tok 0x2f8f ref<CDebris>
 }
-namespace CFleetDesign {  // CFleetDesign serializer 0xD709F0, match 1.0
+namespace CFleetDesign {  // CFleetDesign serializer 0xD723B0, match 1.0
     inline constexpr std::ptrdiff_t name = 0x8;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t reserve_point = 0x78;  // tok 0x2d25 other
 }
-namespace CFleetDesignShipSlot {  // CFleetDesignShipSlot serializer 0xD708B0, match 1.0
+namespace CFleetDesignShipSlot {  // CFleetDesignShipSlot serializer 0xD72270, match 1.0
     inline constexpr std::ptrdiff_t position = 0x8;  // tok 0x4c other
     inline constexpr std::ptrdiff_t index = 0x18;  // tok 0x20c i32
 }
-namespace CFleetFormation {  // CFleetFormation serializer 0xF4AFF0, match 1.0
+namespace CFleetFormation {  // CFleetFormation serializer 0xF4CB50, match 1.0
     inline constexpr std::ptrdiff_t type = 0x120;  // tok 0xe1 other
     inline constexpr std::ptrdiff_t scale = 0x128;  // tok 0x5d u64
     inline constexpr std::ptrdiff_t angle = 0x130;  // tok 0x2c7c u64
 }
-namespace CFleetIntel {  // CFleetIntel serializer 0xBFC5B0, match 0.917
+namespace CFleetIntel {  // CFleetIntel serializer 0xBFDEF0, match 0.917
     inline constexpr std::ptrdiff_t name = 0x8;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t coordinate = 0x60;  // tok 0x2c77 persistent
     inline constexpr std::ptrdiff_t military_power = 0x88;  // tok 0x36a0 ptr:fixed_point
     inline constexpr std::ptrdiff_t has_boss = 0x90;  // tok 0x37b5 bool_cond
     inline constexpr std::ptrdiff_t owner = 0xB0;  // tok 0x2cc1 ref<CCountry>
 }
-namespace CFleetMission {  // CFleetMission serializer 0xC03AF0, match 1.0
+namespace CFleetMission {  // CFleetMission serializer 0xC05430, match 1.0
     inline constexpr std::ptrdiff_t mission = 0x28A0;  // tok 0x3319 ptr (object pointer; serialized as its key string)
 }
-namespace CFleetMovementManager {  // CFleetMovementManager serializer 0xF4C920, match 0.929
+namespace CFleetMovementManager {  // CFleetMovementManager serializer 0xF4E480, match 0.929
     inline constexpr std::ptrdiff_t target = 0x10;  // tok 0x6b persistent
     inline constexpr std::ptrdiff_t target_coordinate = 0x50;  // tok 0x2e7c persistent
     inline constexpr std::ptrdiff_t coordinate = 0x78;  // tok 0x2c77 persistent
@@ -2439,65 +2432,65 @@ namespace CFleetMovementManager {  // CFleetMovementManager serializer 0xF4C920,
     inline constexpr std::ptrdiff_t orbit = 0x160;  // tok 0x2a38 persistent
     inline constexpr std::ptrdiff_t state = 0x180;  // tok 0x1b7 other
 }
-namespace CFleetOrbitalSlotHandle_CSerializer {  // CFleetOrbitalSlotHandle::CSerializer serializer 0xF46630, match 1.0
+namespace CFleetOrbitalSlotHandle_CSerializer {  // CFleetOrbitalSlotHandle::CSerializer serializer 0xF48190, match 1.0
     inline constexpr std::ptrdiff_t orbitable = 0x30;  // tok 0x3e0b persistent
     inline constexpr std::ptrdiff_t index = 0x30;  // tok 0x20c other (ptr; value at +0x0)
 }
-namespace CFleetOrder {  // CFleetOrder serializer 0xDEF9C0, match 1.0
+namespace CFleetOrder {  // CFleetOrder serializer 0xDF1470, match 1.0
     inline constexpr std::ptrdiff_t forced = 0x10;  // tok 0x309e bool_cond
     inline constexpr std::ptrdiff_t can_reach = 0x11;  // tok 0x38fd other
     inline constexpr std::ptrdiff_t order_id = 0x12;  // tok 0x327e i32
     inline constexpr std::ptrdiff_t commissioner = 0x1C;  // tok 0x45eb ref<CFleet>
     inline constexpr std::ptrdiff_t auto_movement = 0x20;  // tok 0x3b45 bool_cond
 }
-namespace CFleetPath {  // CFleetPath serializer 0xA4DD30, match 1.0
+namespace CFleetPath {  // CFleetPath serializer 0xA4F670, match 1.0
     inline constexpr std::ptrdiff_t date = 0x10;  // tok 0x2d1f persistent
 }
-namespace CFleetShipSlot {  // CFleetShipSlot serializer 0xD70F40, match 1.0
+namespace CFleetShipSlot {  // CFleetShipSlot serializer 0xD72900, match 1.0
     inline constexpr std::ptrdiff_t ship_slot = 0x10;  // tok 0x2c34 i32 (ptr; value at +0x18)
     inline constexpr std::ptrdiff_t ship = 0x18;  // tok 0x2cf8 u32
 }
-namespace CFleetTargetCoordinate {  // CFleetTargetCoordinate serializer 0xF4AFA0, match 1.0
+namespace CFleetTargetCoordinate {  // CFleetTargetCoordinate serializer 0xF4CB00, match 1.0
     inline constexpr std::ptrdiff_t coordinate = 0x8;  // tok 0x2c77 persistent
 }
-namespace CFleetTemplate {  // CFleetTemplate serializer 0xF362F0, match 1.0
+namespace CFleetTemplate {  // CFleetTemplate serializer 0xF37E50, match 1.0
     inline constexpr std::ptrdiff_t killed = 0x18;  // tok 0x40a7 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t former_federation_template = 0x18;  // tok 0x2be5 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t fleet_template_design = 0x28;  // tok 0x3b86 ref_array<CFleetTemplateDesign> (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t all_queued = 0x38;  // tok 0x3e5c persistent
     inline constexpr std::ptrdiff_t home_base = 0x68;  // tok 0x3b8d persistent
     inline constexpr std::ptrdiff_t fleet = 0x88;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t fleet_size = 0x90;  // tok 0x492d u64
+    inline constexpr std::ptrdiff_t fleet_size = 0x90;  // tok 0x492e u64
     inline constexpr std::ptrdiff_t is_edited_by_human = 0x98;  // tok 0x2a52 bool_cond
 }
-namespace CFleetTemplateDesign {  // CFleetTemplateDesign serializer 0xF35B90, match 1.0
+namespace CFleetTemplateDesign {  // CFleetTemplateDesign serializer 0xF376F0, match 1.0
     inline constexpr std::ptrdiff_t items = 0x8;  // tok 0x3e55 ref_array<TPdxRef<CConstructionQueueItem>>
     inline constexpr std::ptrdiff_t ship_design_implementation = 0x20;  // tok 0x454d persistent
     inline constexpr std::ptrdiff_t count = 0x558;  // tok 0x4004 i32
 }
-namespace CFleetTemplateManager {  // CFleetTemplateManager serializer 0xF6E720, match 1.0
+namespace CFleetTemplateManager {  // CFleetTemplateManager serializer 0xF70280, match 1.0
     inline constexpr std::ptrdiff_t fleet_template = 0x2A1C;  // tok 0x3b85 ref_array<TPdxRef<CFleetTemplate>>
 }
-namespace CFleetWarExhaustionManager {  // CFleetWarExhaustionManager serializer 0xEB7740, match 1.0
+namespace CFleetWarExhaustionManager {  // CFleetWarExhaustionManager serializer 0xEB91F0, match 1.0
     inline constexpr std::ptrdiff_t counters = 0x18;  // tok 0x3526 ref_array<SWarExhaustionTuple> (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t combat_stats = 0x28;  // tok 0x359d persistent
 }
-namespace CFocusPriority {  // CFocusPriority serializer 0xA0BF20, match 1.0
+namespace CFocusPriority {  // CFocusPriority serializer 0xA0D860, match 1.0
     inline constexpr std::ptrdiff_t category = 0x8;  // tok 0x31a ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace CFocusPriorityManager {  // CFocusPriorityManager serializer 0xA0BFF0, match 1.0
+namespace CFocusPriorityManager {  // CFocusPriorityManager serializer 0xA0D930, match 1.0
     inline constexpr std::ptrdiff_t priorities = 0xD0;  // tok 0x4481 ref_array<CFocusPriority> (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t next_change_date = 0xE0;  // tok 0x4508 persistent
     inline constexpr std::ptrdiff_t current = 0xF0;  // tok 0x2f20 ptr (object pointer; serialized as its key string)
 }
-namespace CFollowFleetOrder {  // CFollowFleetOrder serializer 0xE00AE0, match 1.0
+namespace CFollowFleetOrder {  // CFollowFleetOrder serializer 0xE02590, match 1.0
     inline constexpr std::ptrdiff_t has_triggered_message = 0x28;  // tok 0x341d bool_cond
     inline constexpr std::ptrdiff_t fleet = 0x2C;  // tok 0x2c7b ref<CFleet>
     inline constexpr std::ptrdiff_t coordinate = 0x30;  // tok 0x2c77 persistent
     inline constexpr std::ptrdiff_t attack_when_in_range = 0x58;  // tok 0x3486 bool_cond
     inline constexpr std::ptrdiff_t cancelled = 0x59;  // tok 0x2eea bool_cond
 }
-namespace CGalacticCommunity {  // CGalacticCommunity serializer 0x6CB6F0, match 1.0
+namespace CGalacticCommunity {  // CGalacticCommunity serializer 0x6CCB40, match 1.0
     inline constexpr std::ptrdiff_t community_formed = 0x8;  // tok 0x3dcb persistent  [check: positional]
     inline constexpr std::ptrdiff_t council_established = 0xC;  // tok 0x3dcc persistent
     inline constexpr std::ptrdiff_t leader = 0x178;  // tok 0x4086 ref<CCountry>
@@ -2526,10 +2519,10 @@ namespace CGalacticCommunity {  // CGalacticCommunity serializer 0x6CB6F0, match
     inline constexpr std::ptrdiff_t council_emergency_measures = 0x350;  // tok 0x3dfd other  [check: positional]
     inline constexpr std::ptrdiff_t empire = 0x350;  // tok 0x36b4 bool_cond  [check: positional]
 }
-namespace CGalacticDefenseForce {  // CGalacticDefenseForce serializer 0xBA18A0, match 1.0
+namespace CGalacticDefenseForce {  // CGalacticDefenseForce serializer 0xBA31E0, match 1.0
     inline constexpr std::ptrdiff_t owner = 0x340;  // tok 0x2cc1 ref<CCountry>
 }
-namespace CGalacticObject {  // CGalacticObject serializer 0x95C850, match 0.986
+namespace CGalacticObject {  // CGalacticObject serializer 0x95E190, match 0.986
     inline constexpr std::ptrdiff_t coordinate = 0x4C8;  // tok 0x2c77 persistent
     inline constexpr std::ptrdiff_t name = 0x4F8;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t colonies = 0x568;  // tok 0x366d ref_array<TPdxRef<CColony>>
@@ -2561,17 +2554,17 @@ namespace CGalacticObject {  // CGalacticObject serializer 0x95C850, match 0.986
     inline constexpr std::ptrdiff_t ideology = 0x134C;  // tok 0x46d8 writer  [check: sentinel]
     inline constexpr std::ptrdiff_t index = 0x15B0;  // tok 0x20c u32  [check: positional]
 }
-namespace CGalacticObjectCluster {  // CGalacticObjectCluster serializer 0x764DB0, match 0.75
+namespace CGalacticObjectCluster {  // CGalacticObjectCluster serializer 0x766350, match 0.75
     inline constexpr std::ptrdiff_t id = 0x18;  // tok 0xb other
     inline constexpr std::ptrdiff_t objects = 0x128;  // tok 0x3e ref_array<TPdxRef<CGalacticObject>>
     inline constexpr std::ptrdiff_t position = 0x140;  // tok 0x4c persistent
     inline constexpr std::ptrdiff_t radius = 0x168;  // tok 0x1b5 u64
 }
-namespace CGalacticObjectIntel {  // CGalacticObjectIntel serializer 0xBFCCA0, match 1.0
+namespace CGalacticObjectIntel {  // CGalacticObjectIntel serializer 0xBFE5E0, match 1.0
     inline constexpr std::ptrdiff_t object = 0x8;  // tok 0x41 ref<CGalacticObject>
     inline constexpr std::ptrdiff_t hostile = 0x18;  // tok 0x3190 ref_array<CFleetIntel>
 }
-namespace CGameState {  // CGameState serializer 0x2E0C80, match 0.996
+namespace CGameState {  // CGameState serializer 0x2E1430, match 0.996
     inline constexpr std::ptrdiff_t crisis_sound = 0x68;  // tok 0x285c string
     inline constexpr std::ptrdiff_t date = 0x100;  // tok 0x2d1f persistent
     inline constexpr std::ptrdiff_t additional_crisis_strength = 0x130;  // tok 0x3c6e u64
@@ -2635,7 +2628,7 @@ namespace CGameState {  // CGameState serializer 0x2E0C80, match 0.996
     inline constexpr std::ptrdiff_t num_sapient_pops = 0xA20;  // tok 0x3d89 i32
     inline constexpr std::ptrdiff_t num_potential_followers = 0xA28;  // tok 0x3d8a u64
 }
-namespace CGovernment {  // CGovernment serializer 0x6F07C0, match 1.0
+namespace CGovernment {  // CGovernment serializer 0x6F1C10, match 1.0
     inline constexpr std::ptrdiff_t type = 0x10;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t authority = 0x18;  // tok 0x3918 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t council_positions = 0x40;  // tok 0x3dfb ref_array<TPdxRef<CCouncilPosition>>  [check: positional]
@@ -2645,13 +2638,13 @@ namespace CGovernment {  // CGovernment serializer 0x6F07C0, match 1.0
     inline constexpr std::ptrdiff_t council_agenda_progress = 0x68;  // tok 0x396a u64
     inline constexpr std::ptrdiff_t unlocked_civic_council_slots = 0x88;  // tok 0x2b31 i32  [check: positional]
 }
-namespace CGrandArchiveCountryModule {  // CGrandArchiveCountryModule serializer 0x873CD0, match 0.667
+namespace CGrandArchiveCountryModule {  // CGrandArchiveCountryModule serializer 0x875370, match 0.667
     inline constexpr std::ptrdiff_t storage_slots = 0x40;  // tok 0x438e ref_array<TPdxRef<CExhibit>>  [check: positional]
     inline constexpr std::ptrdiff_t last_acquired_exhibit = 0x50;  // tok 0x2a4b ref<CExhibit>
     inline constexpr std::ptrdiff_t auto_culling_settings = 0x70;  // tok 0x43ba persistent
     inline constexpr std::ptrdiff_t specimen_management_settings = 0xE0;  // tok 0x4391 persistent
 }
-namespace CGraphicsSettings {  // CGraphicsSettings serializer 0x1C07A90, match 0.944
+namespace CGraphicsSettings {  // CGraphicsSettings serializer 0x1C0F190, match 0.944
     inline constexpr std::ptrdiff_t renderer = 0x100;  // tok 0x428 i32
     inline constexpr std::ptrdiff_t vsync = 0x110;  // tok 0xf6 other
     inline constexpr std::ptrdiff_t adapter = 0x114;  // tok 0x12e i32
@@ -2668,10 +2661,10 @@ namespace CGraphicsSettings {  // CGraphicsSettings serializer 0x1C07A90, match 
     inline constexpr std::ptrdiff_t gamma = 0x154;  // tok 0x76 f32
     inline constexpr std::ptrdiff_t shadowSize = 0x158;  // tok 0x141 i32
 }
-namespace CGravitySnareBaseOrder {  // CGravitySnareBaseOrder serializer 0xDFEB20, match 1.0
+namespace CGravitySnareBaseOrder {  // CGravitySnareBaseOrder serializer 0xE005D0, match 1.0
     inline constexpr std::ptrdiff_t target_fleet = 0x28;  // tok 0x2f08 ref<CFleet>
 }
-namespace CGroundCombat {  // CGroundCombat serializer 0x706E50, match 1.0
+namespace CGroundCombat {  // CGroundCombat serializer 0x7082A0, match 1.0
     inline constexpr std::ptrdiff_t colony = 0x18;  // tok 0x396d ref<CColony>
     inline constexpr std::ptrdiff_t defenders = 0x20;  // tok 0x2df8 ref_array<TPdxRef<CArmy>>
     inline constexpr std::ptrdiff_t attackers = 0x38;  // tok 0x2d6b ref_array<TPdxRef<CArmy>>
@@ -2679,65 +2672,65 @@ namespace CGroundCombat {  // CGroundCombat serializer 0x706E50, match 1.0
     inline constexpr std::ptrdiff_t attacker_general = 0x54;  // tok 0x30d5 ref<CLeader>
     inline constexpr std::ptrdiff_t defender_general = 0x58;  // tok 0x30d6 ref<CLeader>
 }
-namespace CHuman {  // CHuman serializer 0x616F50, match 1.0
+namespace CHuman {  // CHuman serializer 0x6183A0, match 1.0
     inline constexpr std::ptrdiff_t name = 0x18;  // tok 0x1b string
     inline constexpr std::ptrdiff_t machine = 0x48;  // tok 0x28d i32
     inline constexpr std::ptrdiff_t icon_frame = 0x54;  // tok 0x2d26 i32
     inline constexpr std::ptrdiff_t flags = 0x58;  // tok 0x2e52 u32
     inline constexpr std::ptrdiff_t hotjoin_type = 0x64;  // tok 0x4616 other
 }
-namespace CHyperlane {  // CHyperlane serializer 0x9847B0, match 1.0
+namespace CHyperlane {  // CHyperlane serializer 0x9860F0, match 1.0
     inline constexpr std::ptrdiff_t to = 0x8;  // tok 0x2e42 ref<CGalacticObject>
     inline constexpr std::ptrdiff_t length = 0x10;  // tok 0x31ef u64
     inline constexpr std::ptrdiff_t hidden_in_galaxy = 0x18;  // tok 0x3cb7 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t hidden_in_system = 0x18;  // tok 0x3cb8 bool_cond  [check: positional]
 }
-namespace CInfluenceEntry {  // CInfluenceEntry serializer 0xE97DA0, match 1.0
+namespace CInfluenceEntry {  // CInfluenceEntry serializer 0xE99850, match 1.0
     inline constexpr std::ptrdiff_t tier = 0x8;  // tok 0x30d9 i32
     inline constexpr std::ptrdiff_t system = 0xC;  // tok 0x30be ref<CGalacticObject>
 }
-namespace CInitiateCosmicStormFleetOrder {  // CInitiateCosmicStormFleetOrder serializer 0xE2EAA0, match 1.0
+namespace CInitiateCosmicStormFleetOrder {  // CInitiateCosmicStormFleetOrder serializer 0xE30550, match 1.0
     inline constexpr std::ptrdiff_t target_planet = 0x28;  // tok 0x2dc8 ref<CPlanet>
     inline constexpr std::ptrdiff_t situation = 0x2C;  // tok 0x2e20 other
 }
-namespace CIntelData {  // CIntelData serializer 0x88FDA0, match 1.0
+namespace CIntelData {  // CIntelData serializer 0x891440, match 1.0
     inline constexpr std::ptrdiff_t intel = 0x8;  // tok 0x344d u64
     inline constexpr std::ptrdiff_t stale_intel = 0x30;  // tok 0x3f0e persistent
 }
-namespace CIntelData_SIntelReport_CSerializer {  // CIntelData::SIntelReport::CSerializer serializer 0x891B00, match 1.0
+namespace CIntelData_SIntelReport_CSerializer {  // CIntelData::SIntelReport::CSerializer serializer 0x8931A0, match 1.0
     inline constexpr std::ptrdiff_t category = 0x30;  // tok 0x31a other (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t level = 0x30;  // tok 0x3f4f i32 (ptr; value at +0x30)
     inline constexpr std::ptrdiff_t end_date = 0x30;  // tok 0x2f35 persistent (ptr; value at +0x34)  [check: positional]
 }
-namespace CIntelManager {  // CIntelManager serializer 0xA73A40, match 1.0
+namespace CIntelManager {  // CIntelManager serializer 0xA75380, match 1.0
     inline constexpr std::ptrdiff_t intel = 0x30E0;  // tok 0x344d ref_array<std::pair<TPdxRef<CCountry>,CIntelData>> (ptr; value at +0x8)
     inline constexpr std::ptrdiff_t federation_intel = 0x30F8;  // tok 0x344e ref_array<std::pair<TPdxRef<CFederation>,CIntelData>> (ptr; value at +0x8)
 }
-namespace CInviteToFederationAction {  // CInviteToFederationAction serializer 0xAD3900, match 1.0
+namespace CInviteToFederationAction {  // CInviteToFederationAction serializer 0xAD5240, match 1.0
     inline constexpr std::ptrdiff_t post_ask = 0x50;  // tok 0x3182 other
     inline constexpr std::ptrdiff_t name = 0x58;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t federation_type = 0xB0;  // tok 0x4149 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace CJumpDriveFleetOrder {  // CJumpDriveFleetOrder serializer 0xE257D0, match 1.0
+namespace CJumpDriveFleetOrder {  // CJumpDriveFleetOrder serializer 0xE27280, match 1.0
     inline constexpr std::ptrdiff_t system = 0x28;  // tok 0x30be ref<CGalacticObject>
 }
-namespace CJumpDriveWindupFleetOrder {  // CJumpDriveWindupFleetOrder serializer 0xE25250, match 1.0
+namespace CJumpDriveWindupFleetOrder {  // CJumpDriveWindupFleetOrder serializer 0xE26D00, match 1.0
     inline constexpr std::ptrdiff_t windup_time = 0x28;  // tok 0x4168 u64
     inline constexpr std::ptrdiff_t start_date = 0x30;  // tok 0x2d8f persistent
     inline constexpr std::ptrdiff_t end_date = 0x34;  // tok 0x2f35 persistent
 }
-namespace CLandArmiesFleetOrder {  // CLandArmiesFleetOrder serializer 0xE01C00, match 1.0
+namespace CLandArmiesFleetOrder {  // CLandArmiesFleetOrder serializer 0xE036B0, match 1.0
     inline constexpr std::ptrdiff_t colony = 0x28;  // tok 0x396d ref<CColony>
     inline constexpr std::ptrdiff_t resources = 0x30;  // tok 0x4010 persistent
 }
-namespace CLawsuit {  // CLawsuit serializer 0x930460, match 1.0
+namespace CLawsuit {  // CLawsuit serializer 0x931A50, match 1.0
     inline constexpr std::ptrdiff_t type = 0x18;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t target = 0x24;  // tok 0x6b ref<CCountry>
     inline constexpr std::ptrdiff_t leaders = 0x28;  // tok 0x40f1 ref_array<TPdxRef<CLeader>>
     inline constexpr std::ptrdiff_t target_leaders = 0x40;  // tok 0x3df2 ref_array<TPdxRef<CLeader>>
 }
-namespace CLeader {  // CLeader serializer 0x989C20, match 0.986
+namespace CLeader {  // CLeader serializer 0x98B560, match 0.986
     inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t portrait = 0xA8;  // tok 0x4068 string
     inline constexpr std::ptrdiff_t design = 0xC8;  // tok 0x2c90 other (ptr; value at +0x0)
@@ -2775,7 +2768,7 @@ namespace CLeader {  // CLeader serializer 0x989C20, match 0.986
     inline constexpr std::ptrdiff_t recruitment_date = 0x930;  // tok 0x3c3c persistent
     inline constexpr std::ptrdiff_t leader_flags = 0xB80;  // tok 0x4301 other
 }
-namespace CLeaderDesign {  // CLeaderDesign serializer 0x587D70, match 1.0
+namespace CLeaderDesign {  // CLeaderDesign serializer 0x588E80, match 1.0
     inline constexpr std::ptrdiff_t leader_class = 0x20;  // tok 0x328b ptr (object pointer; serialized as its key string)
     inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t portrait = 0xA8;  // tok 0x4068 string
@@ -2791,16 +2784,16 @@ namespace CLeaderDesign {  // CLeaderDesign serializer 0x587D70, match 1.0
     inline constexpr std::ptrdiff_t gender = 0x290;  // tok 0x2ef6 other
     inline constexpr std::ptrdiff_t randomized = 0x294;  // tok 0x325e bool_cond
 }
-namespace CLeaderLocation_CSerializer {  // CLeaderLocation::CSerializer serializer 0xAC77B0, match 0.75
+namespace CLeaderLocation_CSerializer {  // CLeaderLocation::CSerializer serializer 0xAC90F0, match 0.75
     inline constexpr std::ptrdiff_t type = 0x30;  // tok 0xe1 other (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t assignment = 0x30;  // tok 0x2dff other (ptr; value at +0x4)  [check: positional]
     inline constexpr std::ptrdiff_t id = 0x30;  // tok 0xb u32 (ptr; value at +0x8)
     inline constexpr std::ptrdiff_t position = 0x30;  // tok 0x4c i32 (ptr; value at +0xC)
 }
-namespace CLobbyCoopGroupsManager {  // CLobbyCoopGroupsManager serializer 0xB69B70, match 1.0
+namespace CLobbyCoopGroupsManager {  // CLobbyCoopGroupsManager serializer 0xB6B4B0, match 1.0
     inline constexpr std::ptrdiff_t coop_lobby_groups = 0x18;  // tok 0x2a89 ref_array<SLobbyCoopGroup> (ptr; value at +0x0)
 }
-namespace CLockBypassOrder {  // CLockBypassOrder serializer 0xE1AC10, match 1.0
+namespace CLockBypassOrder {  // CLockBypassOrder serializer 0xE1C6C0, match 1.0
     inline constexpr std::ptrdiff_t forced = 0x10;  // tok 0x309e bool_cond via CFleetOrder
     inline constexpr std::ptrdiff_t can_reach = 0x11;  // tok 0x38fd other via CFleetOrder
     inline constexpr std::ptrdiff_t order_id = 0x12;  // tok 0x327e i32 via CFleetOrder
@@ -2811,7 +2804,7 @@ namespace CLockBypassOrder {  // CLockBypassOrder serializer 0xE1AC10, match 1.0
     inline constexpr std::ptrdiff_t state = 0x30;  // tok 0x1b7 other
     inline constexpr std::ptrdiff_t progress = 0x38;  // tok 0x2c9e u64
 }
-namespace CMarket {  // CMarket serializer 0xA02F40, match 0.84
+namespace CMarket {  // CMarket serializer 0xA04880, match 0.84
     inline constexpr std::ptrdiff_t fluctuations = 0x28;  // tok 0x33f1 ref_array<CFixedPoint>
     inline constexpr std::ptrdiff_t monthly_trades = 0x60;  // tok 0x33f8 ref_array<SMonthlyTradeData> (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t next_monthly_trade_item_id = 0x70;  // tok 0x3b04 other  [check: positional]
@@ -2823,7 +2816,7 @@ namespace CMarket {  // CMarket serializer 0xA02F40, match 0.84
     inline constexpr std::ptrdiff_t id = 0x108;  // tok 0xb ref_array<int>
     inline constexpr std::ptrdiff_t enabled = 0x140;  // tok 0x305 bool_cond  [check: positional]
 }
-namespace CMegaStructure {  // CMegaStructure serializer 0xE9B1D0, match 1.0
+namespace CMegaStructure {  // CMegaStructure serializer 0xE9CC80, match 1.0
     inline constexpr std::ptrdiff_t cooldown = 0x58;  // tok 0x403f writer (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t current_action = 0x68;  // tok 0x463d persistent
     inline constexpr std::ptrdiff_t upgrade = 0x88;  // tok 0x354f persistent
@@ -2848,22 +2841,22 @@ namespace CMegaStructure {  // CMegaStructure serializer 0xE9B1D0, match 1.0
     inline constexpr std::ptrdiff_t killed = 0xC2C;  // tok 0x40a7 bool_cond
     inline constexpr std::ptrdiff_t is_dismantling = 0xC2D;  // tok 0x2ffa bool_cond
 }
-namespace CMergeFleetAction {  // CMergeFleetAction serializer 0xFBC6A0, match 1.0
+namespace CMergeFleetAction {  // CMergeFleetAction serializer 0xFBE260, match 1.0
     inline constexpr std::ptrdiff_t done = 0x8;  // tok 0x3131 bool_cond
     inline constexpr std::ptrdiff_t target = 0x10;  // tok 0x6b ref<CFleet>
     inline constexpr std::ptrdiff_t ordered_by = 0x14;  // tok 0x422d ref<CCountry>
     inline constexpr std::ptrdiff_t allow_ftl = 0x18;  // tok 0x353d other
 }
-namespace CMergeFleetActionData {  // CMergeFleetActionData serializer 0xFBB670, match 1.0
+namespace CMergeFleetActionData {  // CMergeFleetActionData serializer 0xFBD230, match 1.0
     inline constexpr std::ptrdiff_t target = 0x80;  // tok 0x6b other  [check: positional]
     inline constexpr std::ptrdiff_t allow_ftl = 0x1E0;  // tok 0x353d bool_cond
 }
-namespace CMergeFleetOrder {  // CMergeFleetOrder serializer 0xE02AC0, match 1.0
+namespace CMergeFleetOrder {  // CMergeFleetOrder serializer 0xE04570, match 1.0
     inline constexpr std::ptrdiff_t target = 0x28;  // tok 0x6b ref<CFleet>
     inline constexpr std::ptrdiff_t ordered_by = 0x2C;  // tok 0x422d ref<CCountry>
     inline constexpr std::ptrdiff_t reinforcement = 0x30;  // tok 0x3c22 other
 }
-namespace CMessage {  // CMessage serializer 0x3BAD60, match 0.974
+namespace CMessage {  // CMessage serializer 0x3BB6E0, match 0.974
     inline constexpr std::ptrdiff_t receiver = 0x10;  // tok 0xc6 ref<CCountry>
     inline constexpr std::ptrdiff_t type = 0x18;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t localization = 0x30;  // tok 0x209 string
@@ -2889,7 +2882,7 @@ namespace CMessage {  // CMessage serializer 0x3BAD60, match 0.974
     inline constexpr std::ptrdiff_t cosmic_storm = 0x3D0;  // tok 0x4371 ref<CCosmicStorm>
     inline constexpr std::ptrdiff_t target_federation = 0x3D4;  // tok 0x2dc9 ref<CFederation>
     inline constexpr std::ptrdiff_t target_faction = 0x3D8;  // tok 0x2dca ref<CPopFaction>
-    inline constexpr std::ptrdiff_t target_country = 0x3DC;  // tok 0x477f ref<CCountry>
+    inline constexpr std::ptrdiff_t target_country = 0x3DC;  // tok 0x4780 ref<CCountry>
     inline constexpr std::ptrdiff_t mission = 0x3E8;  // tok 0x3319 persistent
     inline constexpr std::ptrdiff_t message_type = 0x9E8;  // tok 0x2dc5 other
     inline constexpr std::ptrdiff_t custom_toast_icon = 0xA00;  // tok 0x3c56 string
@@ -2901,10 +2894,10 @@ namespace CMessage {  // CMessage serializer 0x3BAD60, match 0.974
     inline constexpr std::ptrdiff_t event = 0xBE8;  // tok 0x1b8 i32
     inline constexpr std::ptrdiff_t onclick = 0xCF9;  // tok 0x307 other
 }
-namespace CMessageVariable {  // CMessageVariable serializer 0xF04D40, match 1.0
+namespace CMessageVariable {  // CMessageVariable serializer 0xF068A0, match 1.0
     inline constexpr std::ptrdiff_t key = 0x30;  // tok 0xdc string
 }
-namespace CMissile {  // CMissile serializer 0x8E57D0, match 1.0
+namespace CMissile {  // CMissile serializer 0x8E6DC0, match 1.0
     inline constexpr std::ptrdiff_t position = 0x28;  // tok 0x4c persistent
     inline constexpr std::ptrdiff_t rotation = 0x50;  // tok 0x156 u64
     inline constexpr std::ptrdiff_t rotation_speed = 0x58;  // tok 0x255 u64
@@ -2922,10 +2915,10 @@ namespace CMissile {  // CMissile serializer 0x8E57D0, match 1.0
     inline constexpr std::ptrdiff_t killed = 0xB0;  // tok 0x40a7 bool_cond
     inline constexpr std::ptrdiff_t retargets = 0xB4;  // tok 0x39cb i32
 }
-namespace CMissileManager {  // CMissileManager serializer 0x8E6C20, match 1.0
+namespace CMissileManager {  // CMissileManager serializer 0x8E8210, match 1.0
     inline constexpr std::ptrdiff_t missile = 0x1C;  // tok 0x2e6c ref_array<TPdxRef<CMissile>>
 }
-namespace CMission {  // CMission serializer 0x868690, match 1.0
+namespace CMission {  // CMission serializer 0x869D30, match 1.0
     inline constexpr std::ptrdiff_t mission = 0x18;  // tok 0x3319 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t scope = 0x20;  // tok 0x2cb5 persistent
     inline constexpr std::ptrdiff_t operator_ = 0x190;  // tok 0x4637 ref<CCountry>
@@ -2938,15 +2931,15 @@ namespace CMission {  // CMission serializer 0x868690, match 1.0
     inline constexpr std::ptrdiff_t status = 0x258;  // tok 0xd0 other
     inline constexpr std::ptrdiff_t to_be_killed = 0x25C;  // tok 0x463b bool_cond
 }
-namespace CMoveToFleetAction {  // CMoveToFleetAction serializer 0xFBA9F0, match 1.0
+namespace CMoveToFleetAction {  // CMoveToFleetAction serializer 0xFBC5B0, match 1.0
     inline constexpr std::ptrdiff_t done = 0x8;  // tok 0x3131 bool_cond
     inline constexpr std::ptrdiff_t coordinate = 0x10;  // tok 0x2c77 persistent
 }
-namespace CMoveToSystemPointFleetOrder {  // CMoveToSystemPointFleetOrder serializer 0xDF10E0, match 1.0
+namespace CMoveToSystemPointFleetOrder {  // CMoveToSystemPointFleetOrder serializer 0xDF2B90, match 1.0
     inline constexpr std::ptrdiff_t has_triggered_message = 0x28;  // tok 0x341d bool_cond
     inline constexpr std::ptrdiff_t coordinate = 0x30;  // tok 0x2c77 persistent
 }
-namespace CMovingPoint {  // CMovingPoint serializer 0xC06AC0, match 1.0
+namespace CMovingPoint {  // CMovingPoint serializer 0xC08400, match 1.0
     inline constexpr std::ptrdiff_t x = 0x8;  // tok 0x20 u64
     inline constexpr std::ptrdiff_t y = 0x10;  // tok 0x21 u64
     inline constexpr std::ptrdiff_t forward_x = 0x18;  // tok 0x3750 u64
@@ -2954,32 +2947,32 @@ namespace CMovingPoint {  // CMovingPoint serializer 0xC06AC0, match 1.0
     inline constexpr std::ptrdiff_t rotation = 0x28;  // tok 0x156 u64
     inline constexpr std::ptrdiff_t speed = 0x30;  // tok 0x6e u64
 }
-namespace CNaturalWormhole {  // CNaturalWormhole serializer 0x6EB500, match 1.0
+namespace CNaturalWormhole {  // CNaturalWormhole serializer 0x6EC950, match 1.0
     inline constexpr std::ptrdiff_t coordinate = 0x38;  // tok 0x2c77 persistent
     inline constexpr std::ptrdiff_t bypass = 0x60;  // tok 0x4167 ref<CBypass>
     inline constexpr std::ptrdiff_t graphics_entity_name = 0x78;  // tok 0x28c8 string
     inline constexpr std::ptrdiff_t killed = 0x98;  // tok 0x40a7 bool_cond
 }
-namespace CNebula {  // CNebula serializer 0x9230E0, match 1.0
+namespace CNebula {  // CNebula serializer 0x9246D0, match 1.0
     inline constexpr std::ptrdiff_t coordinate = 0x8;  // tok 0x2c77 persistent
     inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t radius = 0xA0;  // tok 0x1b5 u64
 }
-namespace COOSCheckSettings {  // COOSCheckSettings serializer 0x1C31640, match 1.0
+namespace COOSCheckSettings {  // COOSCheckSettings serializer 0x1C38D40, match 1.0
     inline constexpr std::ptrdiff_t randomlog_stack = 0x28;  // tok 0x400 u32
     inline constexpr std::ptrdiff_t randomlog_frames = 0x2C;  // tok 0x401 u32
     inline constexpr std::ptrdiff_t flags = 0x30;  // tok 0x2e52 u32
 }
-namespace COfferAssociationStatusAction {  // COfferAssociationStatusAction serializer 0xAD9CC0, match 1.0
+namespace COfferAssociationStatusAction {  // COfferAssociationStatusAction serializer 0xADB600, match 1.0
     inline constexpr std::ptrdiff_t post_ask = 0x50;  // tok 0x3182 other
 }
-namespace COfferPeaceAction {  // COfferPeaceAction serializer 0xAD0440, match 1.0
+namespace COfferPeaceAction {  // COfferPeaceAction serializer 0xAD1D80, match 1.0
     inline constexpr std::ptrdiff_t peace_offer = 0x50;  // tok 0x2dd6 persistent
 }
-namespace COligarchicElection {  // COligarchicElection serializer 0xBA4090, match 0.583
+namespace COligarchicElection {  // COligarchicElection serializer 0xBA59D0, match 0.583
     inline constexpr std::ptrdiff_t candidates = 0x58;  // tok 0x2eeb ref_array<TPdxRef<CLeader>>
 }
-namespace COpenPlayerEvent {  // COpenPlayerEvent serializer 0x9F3260, match 0.833
+namespace COpenPlayerEvent {  // COpenPlayerEvent serializer 0x9F4BA0, match 0.833
     inline constexpr std::ptrdiff_t event = 0x8;  // tok 0x1b8 persistent
     inline constexpr std::ptrdiff_t scope = 0x10;  // tok 0x2cb5 persistent
     inline constexpr std::ptrdiff_t id = 0x180;  // tok 0xb i32
@@ -2987,49 +2980,49 @@ namespace COpenPlayerEvent {  // COpenPlayerEvent serializer 0x9F3260, match 0.8
     inline constexpr std::ptrdiff_t date = 0x188;  // tok 0x2d1f persistent
     inline constexpr std::ptrdiff_t primary = 0x18C;  // tok 0x40c7 bool_cond
 }
-namespace COrbitPlanetFleetAction {  // COrbitPlanetFleetAction serializer 0xFB3F90, match 1.0
+namespace COrbitPlanetFleetAction {  // COrbitPlanetFleetAction serializer 0xFB5B50, match 1.0
     inline constexpr std::ptrdiff_t done = 0x28;  // tok 0x3131 bool_cond
     inline constexpr std::ptrdiff_t orbitable = 0x30;  // tok 0x3e0b persistent
 }
-namespace COrbitPlanetFleetOrder {  // COrbitPlanetFleetOrder serializer 0xDF1A40, match 1.0
+namespace COrbitPlanetFleetOrder {  // COrbitPlanetFleetOrder serializer 0xDF34F0, match 1.0
     inline constexpr std::ptrdiff_t orbitable = 0x28;  // tok 0x3e0b persistent
     inline constexpr std::ptrdiff_t star = 0x40;  // tok 0x2a3a persistent
     inline constexpr std::ptrdiff_t merge_fleet = 0x58;  // tok 0x415a other  [check: sentinel]
 }
-namespace COrbitalLine {  // COrbitalLine serializer 0xE7DD70, match 1.0
+namespace COrbitalLine {  // COrbitalLine serializer 0xE7F820, match 1.0
     inline constexpr std::ptrdiff_t moon_of = 0x28;  // tok 0x2d66 u32
     inline constexpr std::ptrdiff_t orbit = 0x30;  // tok 0x2a38 u64
     inline constexpr std::ptrdiff_t killed = 0x38;  // tok 0x40a7 bool_cond
     inline constexpr std::ptrdiff_t coordinate = 0x40;  // tok 0x2c77 persistent
 }
-namespace COrderCooldownInfo_CSerializer {  // COrderCooldownInfo::CSerializer serializer 0xDD2710, match 1.0
+namespace COrderCooldownInfo_CSerializer {  // COrderCooldownInfo::CSerializer serializer 0xDD41C0, match 1.0
     inline constexpr std::ptrdiff_t end = 0x30;  // tok 0x1a0 persistent (ptr; value at +0x0)  [check: sentinel]
     inline constexpr std::ptrdiff_t type = 0x30;  // tok 0xe1 other (ptr; value at +0x4)
     inline constexpr std::ptrdiff_t scripted_action = 0x30;  // tok 0x3961 string (ptr; value at +0x8)
 }
-namespace CPairSerializer_EPlanetBuildingOwnerType_TPdxRef_CColony_CEnumSerializer_EPlanetBuildingOwnerType_CSimpleSerializer_TPdxRef_CColony {  // CPairSerializer<EPlanetBuildingOwnerType, TPdxRef<CColony>, CEnumSerializer<EPlanetBuildingOwnerType>, CSimpleSerializer<TPdxRef<CColony> > > serializer 0xF04D40, match 1.0
+namespace CPairSerializer_EPlanetBuildingOwnerType_TPdxRef_CColony_CEnumSerializer_EPlanetBuildingOwnerType_CSimpleSerializer_TPdxRef_CColony {  // CPairSerializer<EPlanetBuildingOwnerType, TPdxRef<CColony>, CEnumSerializer<EPlanetBuildingOwnerType>, CSimpleSerializer<TPdxRef<CColony> > > serializer 0xF068A0, match 1.0
     inline constexpr std::ptrdiff_t key = 0x30;  // tok 0xdc persistent (ptr; value at +0x4)
 }
-namespace CPairSerializer_TPdxRef_CCountry_TPdxRef_CConstructionQueue_CSimpleSerializer_TPdxRef_CCountry_CSimpleSerializer_TPdxRef_CConstructionQueue {  // CPairSerializer<TPdxRef<CCountry>, TPdxRef<CConstructionQueue>, CSimpleSerializer<TPdxRef<CCountry> >, CSimpleSerializer<TPdxRef<CConstructionQueue> > > serializer 0xF04D40, match 1.0
+namespace CPairSerializer_TPdxRef_CCountry_TPdxRef_CConstructionQueue_CSimpleSerializer_TPdxRef_CCountry_CSimpleSerializer_TPdxRef_CConstructionQueue {  // CPairSerializer<TPdxRef<CCountry>, TPdxRef<CConstructionQueue>, CSimpleSerializer<TPdxRef<CCountry> >, CSimpleSerializer<TPdxRef<CConstructionQueue> > > serializer 0xF068A0, match 1.0
     inline constexpr std::ptrdiff_t key = 0x30;  // tok 0xdc persistent (ptr; value at +0x4)
 }
-namespace CPairSerializer_TPdxRef_CPopGroup_int_CSimpleSerializer_TPdxRef_CPopGroup_CSimpleSerializer_int {  // CPairSerializer<TPdxRef<CPopGroup>, int, CSimpleSerializer<TPdxRef<CPopGroup> >, CSimpleSerializer<int> > serializer 0xF04D40, match 1.0
+namespace CPairSerializer_TPdxRef_CPopGroup_int_CSimpleSerializer_TPdxRef_CPopGroup_CSimpleSerializer_int {  // CPairSerializer<TPdxRef<CPopGroup>, int, CSimpleSerializer<TPdxRef<CPopGroup> >, CSimpleSerializer<int> > serializer 0xF068A0, match 1.0
     inline constexpr std::ptrdiff_t key = 0x30;  // tok 0xdc persistent (ptr; value at +0x4)
 }
-namespace CPatronCalling {  // CPatronCalling serializer 0x5ED900, match 1.0
+namespace CPatronCalling {  // CPatronCalling serializer 0x5EEAC0, match 1.0
     inline constexpr std::ptrdiff_t patron_objective = 0x8;  // tok 0x2f3f ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t tier = 0x38;  // tok 0x30d9 i32
     inline constexpr std::ptrdiff_t calling_start_date = 0x3C;  // tok 0x2f46 persistent
     inline constexpr std::ptrdiff_t completed = 0x40;  // tok 0x3127 other
 }
-namespace CPatronCovenant {  // CPatronCovenant serializer 0x6B50F0, match 1.0
+namespace CPatronCovenant {  // CPatronCovenant serializer 0x6B6540, match 1.0
     inline constexpr std::ptrdiff_t patron = 0x78;  // tok 0x29c3 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t level = 0x80;  // tok 0x3f4f i32
 }
-namespace CPatronDeed {  // CPatronDeed serializer 0x5EB3D0, match 1.0
+namespace CPatronDeed {  // CPatronDeed serializer 0x5EC590, match 1.0
     inline constexpr std::ptrdiff_t patron_objective = 0x8;  // tok 0x2f3f ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace CPatronRelation {  // CPatronRelation serializer 0x6A82F0, match 1.0
+namespace CPatronRelation {  // CPatronRelation serializer 0x6A9740, match 1.0
     inline constexpr std::ptrdiff_t owner = 0x18;  // tok 0x2cc1 u32
     inline constexpr std::ptrdiff_t patron = 0x20;  // tok 0x29c3 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t position = 0x28;  // tok 0x4c other
@@ -3041,43 +3034,43 @@ namespace CPatronRelation {  // CPatronRelation serializer 0x6A82F0, match 1.0
     inline constexpr std::ptrdiff_t contact = 0x180;  // tok 0x2e17 other
     inline constexpr std::ptrdiff_t special_project = 0x184;  // tok 0x2db7 u32
 }
-namespace CPatronRelation_SCompletedCalling {  // CPatronRelation::SCompletedCalling serializer 0x6AFC00, match 0.75
+namespace CPatronRelation_SCompletedCalling {  // CPatronRelation::SCompletedCalling serializer 0x6B1050, match 0.75
     inline constexpr std::ptrdiff_t id = 0x20;  // tok 0xb i32
     inline constexpr std::ptrdiff_t key = 0x24;  // tok 0xdc i32
     inline constexpr std::ptrdiff_t tier = 0x28;  // tok 0x30d9 i32
     inline constexpr std::ptrdiff_t attunement = 0x30;  // tok 0x44ab u64
 }
-// CPatronRelation::SUnlockedActiveAccord: layout unresolved (this-adjust not found; serializer 0x6AFAD0)
-namespace CPdxIntegerFlags {  // CPdxIntegerFlags serializer 0x1C30210, match 1.0
+// CPatronRelation::SUnlockedActiveAccord: layout unresolved (this-adjust not found; serializer 0x6B0F20)
+namespace CPdxIntegerFlags {  // CPdxIntegerFlags serializer 0x1C37910, match 1.0
     inline constexpr std::ptrdiff_t flag_date = 0x28;  // tok 0x2c1 other  [check: positional]
 }
-namespace CPeaceOffer {  // CPeaceOffer serializer 0xAF74F0, match 1.0
+namespace CPeaceOffer {  // CPeaceOffer serializer 0xAF8E30, match 1.0
     inline constexpr std::ptrdiff_t actor = 0x8;  // tok 0x2d84 ref<CCountry>
     inline constexpr std::ptrdiff_t recipient = 0xC;  // tok 0x2d85 ref<CCountry>
     inline constexpr std::ptrdiff_t war = 0x10;  // tok 0x2d8c ref<CWar>
     inline constexpr std::ptrdiff_t status = 0x14;  // tok 0xd0 other
 }
-namespace CPersistentName {  // CPersistentName serializer 0x3E74C0, match 1.0
+namespace CPersistentName {  // CPersistentName serializer 0x3E7E40, match 1.0
     inline constexpr std::ptrdiff_t key = 0x18;  // tok 0xdc string
     inline constexpr std::ptrdiff_t literal = 0x38;  // tok 0x40be bool_cond
     inline constexpr std::ptrdiff_t variables = 0x54;  // tok 0x40bd ref_array<CPersistentName::SVariable>
 }
-namespace CPersistentName_SVariable {  // CPersistentName::SVariable serializer 0xF04D40, match 1.0
+namespace CPersistentName_SVariable {  // CPersistentName::SVariable serializer 0xF068A0, match 1.0
     inline constexpr std::ptrdiff_t key = 0x30;  // tok 0xdc string
 }
-namespace CPersonalChatMessage {  // CPersonalChatMessage serializer 0x1C57570, match 1.0
+namespace CPersonalChatMessage {  // CPersonalChatMessage serializer 0x1C5EC70, match 1.0
     inline constexpr std::ptrdiff_t alluserlist = 0x40;  // tok 0xd4 other
     inline constexpr std::ptrdiff_t user = 0x58;  // tok 0xe2 string
 }
-namespace CPingMap {  // CPingMap serializer 0x930AA0, match 0.667
+namespace CPingMap {  // CPingMap serializer 0x932090, match 0.667
     inline constexpr std::ptrdiff_t location = 0x8;  // tok 0x4026 persistent
     inline constexpr std::ptrdiff_t type = 0x50;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t id = 0x58;  // tok 0xb u32
 }
-namespace CPingMapLocation {  // CPingMapLocation serializer 0x930790, match 1.0
+namespace CPingMapLocation {  // CPingMapLocation serializer 0x931D80, match 1.0
     inline constexpr std::ptrdiff_t coordinate = 0x8;  // tok 0x2c77 persistent
 }
-namespace CPlanet {  // CPlanet serializer 0xF17EA0, match 1.0
+namespace CPlanet {  // CPlanet serializer 0xF19A00, match 1.0
     inline constexpr std::ptrdiff_t coordinate = 0x30;  // tok 0x2c77 persistent
     inline constexpr std::ptrdiff_t owner = 0xD0;  // tok 0x2cc1 ref<CCountry>
     inline constexpr std::ptrdiff_t colony = 0xE0;  // tok 0x396d ref<CColony> via CColonyCarrier
@@ -3113,18 +3106,18 @@ namespace CPlanet {  // CPlanet serializer 0xF17EA0, match 1.0
     inline constexpr std::ptrdiff_t entity = 0xE18;  // tok 0x1b6 i32  [check: positional]
     inline constexpr std::ptrdiff_t binary_flags = 0xE1C;  // tok 0x45e2 u32
 }
-namespace CPlanetKillerWeaponFireFleetOrder {  // CPlanetKillerWeaponFireFleetOrder serializer 0xE156C0, match 1.0
+namespace CPlanetKillerWeaponFireFleetOrder {  // CPlanetKillerWeaponFireFleetOrder serializer 0xE17170, match 1.0
     inline constexpr std::ptrdiff_t fire = 0x28;  // tok 0x3ade u64
     inline constexpr std::ptrdiff_t fire_time = 0x30;  // tok 0x3adf u64
 }
-namespace CPlanetKillerWeaponWindupFleetOrder {  // CPlanetKillerWeaponWindupFleetOrder serializer 0xE152A0, match 1.0
+namespace CPlanetKillerWeaponWindupFleetOrder {  // CPlanetKillerWeaponWindupFleetOrder serializer 0xE16D50, match 1.0
     inline constexpr std::ptrdiff_t windup = 0x28;  // tok 0x2c9a u64
     inline constexpr std::ptrdiff_t windup_time = 0x30;  // tok 0x4168 u64
 }
-namespace CPlanetManager_CSerializer {  // CPlanetManager::CSerializer serializer 0xF621F0, match 1.0
+namespace CPlanetManager_CSerializer {  // CPlanetManager::CSerializer serializer 0xF63D50, match 1.0
     inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 other (ptr; value at +0x0)
 }
-namespace CPointOfInterest {  // CPointOfInterest serializer 0x8DE5F0, match 0.82
+namespace CPointOfInterest {  // CPointOfInterest serializer 0x8DFB90, match 0.82
     inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b string
     inline constexpr std::ptrdiff_t desc = 0x58;  // tok 0x2cc7 string
     inline constexpr std::ptrdiff_t category = 0x88;  // tok 0x31a string
@@ -3134,7 +3127,7 @@ namespace CPointOfInterest {  // CPointOfInterest serializer 0x8DE5F0, match 0.8
     inline constexpr std::ptrdiff_t id = 0x3F0;  // tok 0xb other  [check: positional]
     inline constexpr std::ptrdiff_t has_location = 0x3F2;  // tok 0x37c7 bool_cond
 }
-namespace CPopFaction {  // CPopFaction serializer 0x75B0A0, match 1.0
+namespace CPopFaction {  // CPopFaction serializer 0x75C640, match 1.0
     inline constexpr std::ptrdiff_t type = 0x20;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t country = 0x28;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t ideology = 0x2C;  // tok 0x46d8 writer
@@ -3146,12 +3139,12 @@ namespace CPopFaction {  // CPopFaction serializer 0x75B0A0, match 1.0
     inline constexpr std::ptrdiff_t unformable_since = 0x228;  // tok 0x3675 i32
     inline constexpr std::ptrdiff_t modifier_dirty = 0x22C;  // tok 0x3cdb bool_cond
     inline constexpr std::ptrdiff_t extorted = 0x22D;  // tok 0x4012 bool_cond
-    inline constexpr std::ptrdiff_t is_faction_fanatic = 0x22E;  // tok 0x46ea bool_cond
-    inline constexpr std::ptrdiff_t last_month_pops = 0x230;  // tok 0x476a i32
-    inline constexpr std::ptrdiff_t pops_change = 0x234;  // tok 0x476b i32
-    inline constexpr std::ptrdiff_t last_month_colony_pops = 0x240;  // tok 0x476c writer (ptr; value at +0x0)
+    inline constexpr std::ptrdiff_t is_faction_fanatic = 0x22E;  // tok 0x46eb bool_cond
+    inline constexpr std::ptrdiff_t last_month_pops = 0x230;  // tok 0x476b i32
+    inline constexpr std::ptrdiff_t pops_change = 0x234;  // tok 0x476c i32
+    inline constexpr std::ptrdiff_t last_month_colony_pops = 0x240;  // tok 0x476d writer (ptr; value at +0x0)
 }
-namespace CPopFactionsCountryModule {  // CPopFactionsCountryModule serializer 0x751120, match 1.0
+namespace CPopFactionsCountryModule {  // CPopFactionsCountryModule serializer 0x7526C0, match 1.0
     inline constexpr std::ptrdiff_t pop_factions = 0x20;  // tok 0x339b ref_array<TPdxRef<CPopFaction>>
     inline constexpr std::ptrdiff_t last_created = 0x38;  // tok 0x2e55 persistent
     inline constexpr std::ptrdiff_t total_faction_members = 0x70;  // tok 0x3d4d i32  [check: positional]
@@ -3159,7 +3152,7 @@ namespace CPopFactionsCountryModule {  // CPopFactionsCountryModule serializer 0
     inline constexpr std::ptrdiff_t total_faction_members_power = 0x90;  // tok 0x3d4f u64
     inline constexpr std::ptrdiff_t potential_count = 0x98;  // tok 0x3d48 ref_array<int>
 }
-namespace CPopGroup {  // CPopGroup serializer 0x735370, match 0.935
+namespace CPopGroup {  // CPopGroup serializer 0x736910, match 0.935
     inline constexpr std::ptrdiff_t approval_modifier = 0x180;  // tok 0x3e7e ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t force_faction_evaluation = 0x188;  // tok 0x2828 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t enslaved = 0x188;  // tok 0x2e48 bool_cond  [check: positional]
@@ -3184,9 +3177,9 @@ namespace CPopGroup {  // CPopGroup serializer 0x735370, match 0.935
     inline constexpr std::ptrdiff_t timed_modifier = 0x438;  // tok 0x2e51 persistent
     inline constexpr std::ptrdiff_t flags = 0x440;  // tok 0x2e52 persistent
     inline constexpr std::ptrdiff_t variables = 0x490;  // tok 0x40bd persistent
-    inline constexpr std::ptrdiff_t habitability = 0x840;  // tok 0x4847 u64
+    inline constexpr std::ptrdiff_t habitability = 0x840;  // tok 0x4848 u64
 }
-namespace CPopJob {  // CPopJob serializer 0x9146C0, match 0.955
+namespace CPopJob {  // CPopJob serializer 0x915CB0, match 0.955
     inline constexpr std::ptrdiff_t type = 0x18;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t automated_workforce = 0xF0;  // tok 0x450b u64
     inline constexpr std::ptrdiff_t workforce = 0xF8;  // tok 0x450c u64
@@ -3198,22 +3191,22 @@ namespace CPopJob {  // CPopJob serializer 0x9146C0, match 0.955
     inline constexpr std::ptrdiff_t planet = 0x218;  // tok 0x2a39 ref<CColony>
     inline constexpr std::ptrdiff_t killed = 0x390;  // tok 0x40a7 bool_cond  [check: positional]
 }
-namespace CPotentialPopFaction {  // CPotentialPopFaction serializer 0x7604E0, match 1.0
+namespace CPotentialPopFaction {  // CPotentialPopFaction serializer 0x761A80, match 1.0
     inline constexpr std::ptrdiff_t type = 0x8;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t faction = 0x10;  // tok 0x2ef5 ref<CPopFaction>
 }
-namespace CPreviousHuman {  // CPreviousHuman serializer 0x791820, match 1.0
+namespace CPreviousHuman {  // CPreviousHuman serializer 0x792EA0, match 1.0
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b string
 }
-namespace CProposeAgreementAction {  // CProposeAgreementAction serializer 0xC26240, match 1.0
+namespace CProposeAgreementAction {  // CProposeAgreementAction serializer 0xC27B80, match 1.0
     inline constexpr std::ptrdiff_t agreement = 0x68;  // tok 0x3fbb persistent
 }
-namespace CProposedAction {  // CProposedAction serializer 0xA4E150, match 1.0
+namespace CProposedAction {  // CProposedAction serializer 0xA4FA90, match 1.0
     inline constexpr std::ptrdiff_t date = 0x20;  // tok 0x2d1f persistent
     inline constexpr std::ptrdiff_t vote = 0x2C;  // tok 0x2e90 ref_array<SActionVote>
 }
-namespace CPsionicAura {  // CPsionicAura serializer 0x955770, match 1.0
+namespace CPsionicAura {  // CPsionicAura serializer 0x9570B0, match 1.0
     inline constexpr std::ptrdiff_t monthly_increase = 0x30;  // tok 0x44d9 u64
     inline constexpr std::ptrdiff_t country = 0x38;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t system = 0x3C;  // tok 0x30be ref<CGalacticObject>
@@ -3222,10 +3215,10 @@ namespace CPsionicAura {  // CPsionicAura serializer 0x955770, match 1.0
     inline constexpr std::ptrdiff_t update_type = 0x70;  // tok 0x457e bool_cond
     inline constexpr std::ptrdiff_t killed = 0x71;  // tok 0x40a7 bool_cond
 }
-namespace CPsionicAuraManager_CSerializer {  // CPsionicAuraManager::CSerializer serializer 0xF3D680, match 1.0
+namespace CPsionicAuraManager_CSerializer {  // CPsionicAuraManager::CSerializer serializer 0xF3F1E0, match 1.0
     inline constexpr std::ptrdiff_t psionic_auras = 0x30;  // tok 0x44cf other (ptr; value at +0x0)
 }
-namespace CQuantumCatapultFleetOrder {  // CQuantumCatapultFleetOrder serializer 0xE22E50, match 0.929
+namespace CQuantumCatapultFleetOrder {  // CQuantumCatapultFleetOrder serializer 0xE24900, match 0.929
     inline constexpr std::ptrdiff_t structure = 0x30;  // tok 0x3c8a writer
     inline constexpr std::ptrdiff_t target = 0x38;  // tok 0x6b persistent
     inline constexpr std::ptrdiff_t radius = 0x68;  // tok 0x1b5 u64
@@ -3233,18 +3226,18 @@ namespace CQuantumCatapultFleetOrder {  // CQuantumCatapultFleetOrder serializer
     inline constexpr std::ptrdiff_t targets = 0x78;  // tok 0x3545 ref_array<TPdxRef<CGalacticObject>>
     inline constexpr std::ptrdiff_t actual_target = 0xB0;  // tok 0x424b ref<CGalacticObject>
 }
-namespace CQuantumCatapultWindupFleetOrder {  // CQuantumCatapultWindupFleetOrder serializer 0xE25250, match 1.0
+namespace CQuantumCatapultWindupFleetOrder {  // CQuantumCatapultWindupFleetOrder serializer 0xE26D00, match 1.0
     inline constexpr std::ptrdiff_t windup_time = 0x28;  // tok 0x4168 u64
     inline constexpr std::ptrdiff_t start_date = 0x30;  // tok 0x2d8f persistent
     inline constexpr std::ptrdiff_t end_date = 0x34;  // tok 0x2f35 persistent
 }
-namespace CQueuedDesigns_CSerializer {  // CQueuedDesigns::CSerializer serializer 0xF36060, match 1.0
+namespace CQueuedDesigns_CSerializer {  // CQueuedDesigns::CSerializer serializer 0xF37BC0, match 1.0
     inline constexpr std::ptrdiff_t construction_queue_items = 0x30;  // tok 0x3e5d ref_array<TPdxRef<CConstructionQueueItem>>
 }
-namespace CRandomNameDatabase {  // CRandomNameDatabase serializer 0x651ED0, match 1.0
+namespace CRandomNameDatabase {  // CRandomNameDatabase serializer 0x653320, match 1.0
     inline constexpr std::ptrdiff_t use_prefix = 0x11C;  // tok 0x33de bool_cond  [check: sentinel]
 }
-namespace CRelation {  // CRelation serializer 0x7139F0, match 1.0
+namespace CRelation {  // CRelation serializer 0x714E90, match 1.0
     inline constexpr std::ptrdiff_t owner = 0x8;  // tok 0x2cc1 u32
     inline constexpr std::ptrdiff_t country = 0xC;  // tok 0x2cb0 u32
     inline constexpr std::ptrdiff_t truce = 0x30;  // tok 0x2d87 writer
@@ -3270,8 +3263,8 @@ namespace CRelation {  // CRelation serializer 0x7139F0, match 1.0
     inline constexpr std::ptrdiff_t support_independence = 0x120;  // tok 0x33dd bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t guarantee = 0x120;  // tok 0x33cf bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t borders = 0x120;  // tok 0x3572 bool_cond  [check: positional]
-    inline constexpr std::ptrdiff_t is_rival = 0x120;  // tok 0x4900 bool_cond  [check: positional]
-    inline constexpr std::ptrdiff_t is_ideological_rival = 0x120;  // tok 0x4732 bool_cond  [check: positional]
+    inline constexpr std::ptrdiff_t is_rival = 0x120;  // tok 0x4901 bool_cond  [check: positional]
+    inline constexpr std::ptrdiff_t is_ideological_rival = 0x120;  // tok 0x4733 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t embassy = 0x120;  // tok 0x3555 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t capitals_connected_through_relay_network = 0x120;  // tok 0x3556 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t capitals_connected_through_relay_network_before = 0x120;  // tok 0x3557 bool_cond  [check: positional]
@@ -3284,26 +3277,26 @@ namespace CRelation {  // CRelation serializer 0x7139F0, match 1.0
     inline constexpr std::ptrdiff_t waystation_pact = 0x120;  // tok 0x413e bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t communications = 0x120;  // tok 0x3416 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t rival_date = 0x140;  // tok 0x35dc persistent  [check: positional]
-    inline constexpr std::ptrdiff_t ideological_rival_date = 0x144;  // tok 0x4735 persistent
+    inline constexpr std::ptrdiff_t ideological_rival_date = 0x144;  // tok 0x4736 persistent
     inline constexpr std::ptrdiff_t forced_open_borders = 0x14C;  // tok 0x3705 persistent
     inline constexpr std::ptrdiff_t foreign_envoys = 0x1B0;  // tok 0x32f6 ref_array<TPdxRef<CLeader>>
     inline constexpr std::ptrdiff_t relation_current = 0x1E0;  // tok 0x2d93 i32  [check: positional]
     inline constexpr std::ptrdiff_t relation_last_month = 0x1E4;  // tok 0x2d94 i32  [check: positional]
 }
-namespace CRepeatFleetAction {  // CRepeatFleetAction serializer 0xFB4790, match 0.833
+namespace CRepeatFleetAction {  // CRepeatFleetAction serializer 0xFB6350, match 0.833
     inline constexpr std::ptrdiff_t done = 0x8;  // tok 0x3131 bool_cond
     inline constexpr std::ptrdiff_t iterations = 0x18;  // tok 0x312f i32
     inline constexpr std::ptrdiff_t index = 0x1C;  // tok 0x20c i32
     inline constexpr std::ptrdiff_t scope = 0x28;  // tok 0x2cb5 persistent
 }
-namespace CRepeatFleetActionData {  // CRepeatFleetActionData serializer 0xFB41F0, match 1.0
+namespace CRepeatFleetActionData {  // CRepeatFleetActionData serializer 0xFB5DB0, match 1.0
     inline constexpr std::ptrdiff_t max_iterations = 0x58;  // tok 0x312e i32
     inline constexpr std::ptrdiff_t while_ = 0x60;  // tok 0x3130 ptr (object pointer; serialized as its key string) (ptr; value at +0xA0)
 }
-namespace CResearchAnomalyFleetOrder {  // CResearchAnomalyFleetOrder serializer 0xF621F0, match 1.0
+namespace CResearchAnomalyFleetOrder {  // CResearchAnomalyFleetOrder serializer 0xF63D50, match 1.0
     inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 u32 (ptr; value at +0x0)
 }
-namespace CResolution {  // CResolution serializer 0x51E930, match 0.938
+namespace CResolution {  // CResolution serializer 0x51FA40, match 0.938
     inline constexpr std::ptrdiff_t type = 0x18;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t actual_target = 0x24;  // tok 0x424b persistent
@@ -3312,39 +3305,39 @@ namespace CResolution {  // CResolution serializer 0x51E930, match 0.938
     inline constexpr std::ptrdiff_t supporters = 0x38;  // tok 0x3de4 ref_array<TPdxRef<CCountry>>
     inline constexpr std::ptrdiff_t opponents = 0x50;  // tok 0x3de5 ref_array<TPdxRef<CCountry>>
 }
-namespace CResourceHighWaterMark {  // CResourceHighWaterMark serializer 0xBD8A50, match 1.0
+namespace CResourceHighWaterMark {  // CResourceHighWaterMark serializer 0xBDA390, match 1.0
     inline constexpr std::ptrdiff_t resources = 0x10;  // tok 0x4010 persistent  [check: positional]
     inline constexpr std::ptrdiff_t current = 0x30;  // tok 0x2f20 persistent
     inline constexpr std::ptrdiff_t length = 0x70;  // tok 0x31ef i32
 }
-namespace CReturnOrRepairFleetOrderBase_CRepairFleetOrder {  // CReturnOrRepairFleetOrderBase<CRepairFleetOrder> serializer 0xE328F0, match 1.0
+namespace CReturnOrRepairFleetOrderBase_CRepairFleetOrder {  // CReturnOrRepairFleetOrderBase<CRepairFleetOrder> serializer 0xE343A0, match 1.0
     inline constexpr std::ptrdiff_t exclude_allied = 0x28;  // tok 0x32c9 other
     inline constexpr std::ptrdiff_t home_base = 0x29;  // tok 0x3b8d other
 }
-namespace CReturnOrRepairFleetOrderBase_CReturnFleetOrder {  // CReturnOrRepairFleetOrderBase<CReturnFleetOrder> serializer 0xE328F0, match 1.0
+namespace CReturnOrRepairFleetOrderBase_CReturnFleetOrder {  // CReturnOrRepairFleetOrderBase<CReturnFleetOrder> serializer 0xE343A0, match 1.0
     inline constexpr std::ptrdiff_t exclude_allied = 0x28;  // tok 0x32c9 other
     inline constexpr std::ptrdiff_t home_base = 0x29;  // tok 0x3b8d other
 }
-namespace CSavedLeader {  // CSavedLeader serializer 0x9A4E50, match 1.0
+namespace CSavedLeader {  // CSavedLeader serializer 0x9A6790, match 1.0
     inline constexpr std::ptrdiff_t name = 0x18;  // tok 0x1b string
     inline constexpr std::ptrdiff_t leader = 0x38;  // tok 0x4086 ref<CLeader>
 }
-namespace CScopeObjectReference {  // CScopeObjectReference serializer 0x4257B0, match 0.667
+namespace CScopeObjectReference {  // CScopeObjectReference serializer 0x426130, match 0.667
     inline constexpr std::ptrdiff_t id = 0x10;  // tok 0xb u32
     inline constexpr std::ptrdiff_t type = 0x1C;  // tok 0xe1 other  [check: sentinel]
     inline constexpr std::ptrdiff_t opener_id = 0x24;  // tok 0x4300 u32
 }
-namespace CScriptedFleetOrder {  // CScriptedFleetOrder serializer 0xE29890, match 0.75
+namespace CScriptedFleetOrder {  // CScriptedFleetOrder serializer 0xE2B340, match 0.75
     inline constexpr std::ptrdiff_t target = 0x28;  // tok 0x6b persistent
     inline constexpr std::ptrdiff_t progress = 0x30;  // tok 0x2c9e u64
     inline constexpr std::ptrdiff_t scripted_action = 0x38;  // tok 0x3961 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t progress_started = 0x40;  // tok 0x466b other
 }
-namespace CSection {  // CSection serializer 0x7328E0, match 1.0
+namespace CSection {  // CSection serializer 0x733E80, match 1.0
     inline constexpr std::ptrdiff_t slot = 0x20;  // tok 0x2c8e string
     inline constexpr std::ptrdiff_t design = 0x48;  // tok 0x2c90 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace CSector {  // CSector serializer 0x6E96B0, match 1.0
+namespace CSector {  // CSector serializer 0x6EAB00, match 1.0
     inline constexpr std::ptrdiff_t name = 0xE0;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t systems = 0x138;  // tok 0x3b9c ref_array<TPdxRef<CGalacticObject>>
     inline constexpr std::ptrdiff_t owner = 0x168;  // tok 0x2cc1 ref<CCountry>
@@ -3354,12 +3347,12 @@ namespace CSector {  // CSector serializer 0x6E96B0, match 1.0
     inline constexpr std::ptrdiff_t flags = 0x1A0;  // tok 0x2e52 persistent
     inline constexpr std::ptrdiff_t auto_expand = 0x35C;  // tok 0x2aed other
 }
-namespace CSendGravitySnareOrder {  // CSendGravitySnareOrder serializer 0xE1CE30, match 1.0
+namespace CSendGravitySnareOrder {  // CSendGravitySnareOrder serializer 0xE1E8E0, match 1.0
     inline constexpr std::ptrdiff_t target_fleet = 0x28;  // tok 0x2f08 ref<CFleet>
     inline constexpr std::ptrdiff_t design = 0x30;  // tok 0x2c90 ref<CShipDesign>
     inline constexpr std::ptrdiff_t galactic_object = 0x34;  // tok 0x2e1b ref<CGalacticObject>
 }
-namespace CSettings {  // CSettings serializer 0x176D10, match 1.0
+namespace CSettings {  // CSettings serializer 0x176FB0, match 1.0
     inline constexpr std::ptrdiff_t graphics = 0x38;  // tok 0xc1 other (ptr; value at +0x0) via CSystemSettings
     inline constexpr std::ptrdiff_t language = 0x120;  // tok 0xbb string via CSystemSettings
     inline constexpr std::ptrdiff_t soundgroup = 0x150;  // tok 0x3a0 string via CSystemSettings
@@ -3403,7 +3396,7 @@ namespace CSettings {  // CSettings serializer 0x176D10, match 1.0
     inline constexpr std::ptrdiff_t mapmode_players = 0x383;  // tok 0x3a4d bool_cond
     inline constexpr std::ptrdiff_t skip_account_link = 0x384;  // tok 0x3928 bool_cond
     inline constexpr std::ptrdiff_t mapmode_sectors = 0x385;  // tok 0x3871 other
-    inline constexpr std::ptrdiff_t mapmode_ideologies = 0x386;  // tok 0x46e7 bool_cond
+    inline constexpr std::ptrdiff_t mapmode_ideologies = 0x386;  // tok 0x46e8 bool_cond
     inline constexpr std::ptrdiff_t outliner = 0x3B8;  // tok 0x347f persistent
     inline constexpr std::ptrdiff_t topbar_settings = 0x548;  // tok 0x38b5 persistent
     inline constexpr std::ptrdiff_t autosave_tocloud = 0xA58;  // tok 0x34c1 bool_cond
@@ -3425,7 +3418,7 @@ namespace CSettings {  // CSettings serializer 0x176D10, match 1.0
     inline constexpr std::ptrdiff_t hotkey_actualization_delay = 0xE98;  // tok 0x41a2 other  [check: positional]
     inline constexpr std::ptrdiff_t hide_unowned_content = 0xEA0;  // tok 0x425 other
 }
-namespace CShip {  // CShip serializer 0xDAC700, match 0.984
+namespace CShip {  // CShip serializer 0xDAE1B0, match 0.984
     inline constexpr std::ptrdiff_t colony = 0x100;  // tok 0x396d ref<CColony> via CColonyCarrier
     inline constexpr std::ptrdiff_t build_queue = 0x104;  // tok 0x3e4d ref<CConstructionQueue> via CColonyCarrier
     inline constexpr std::ptrdiff_t original_owner = 0x108;  // tok 0x3548 ref<CCountry> via CColonyCarrier
@@ -3439,7 +3432,7 @@ namespace CShip {  // CShip serializer 0xDAC700, match 0.984
     inline constexpr std::ptrdiff_t timed_modifier = 0x2B8;  // tok 0x2e51 persistent
     inline constexpr std::ptrdiff_t encampment_process = 0x2C0;  // tok 0x464a other (ptr; value at +0x0) via CColonyCarrier
     inline constexpr std::ptrdiff_t carrier_binary_flags = 0x2C8;  // tok 0x45e4 u32 via CColonyCarrier
-    inline constexpr std::ptrdiff_t is_being_repaired = 0x510;  // tok 0x48de bool_cond  [check: positional]
+    inline constexpr std::ptrdiff_t is_being_repaired = 0x510;  // tok 0x48df bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t repair_disabled = 0x510;  // tok 0x3609 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t former_federation_ship = 0x510;  // tok 0x2be4 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t disabled = 0x510;  // tok 0x4100 bool_cond  [check: positional]
@@ -3473,7 +3466,7 @@ namespace CShip {  // CShip serializer 0xDAC700, match 0.984
     inline constexpr std::ptrdiff_t combat_order = 0xD60;  // tok 0x2f51 other (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t key = 0xD78;  // tok 0xdc string
     inline constexpr std::ptrdiff_t last_damage = 0xD98;  // tok 0x3535 persistent  [check: positional]
-    inline constexpr std::ptrdiff_t last_combat_activity = 0xD9C;  // tok 0x4771 persistent
+    inline constexpr std::ptrdiff_t last_combat_activity = 0xD9C;  // tok 0x4772 persistent
     inline constexpr std::ptrdiff_t auras = 0xDD8;  // tok 0x357f ref_array<CActiveShipAura> (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t aura_modifier = 0xDE8;  // tok 0x3580 persistent
     inline constexpr std::ptrdiff_t upgrade_progress = 0xEA0;  // tok 0x34ac u64
@@ -3486,11 +3479,11 @@ namespace CShip {  // CShip serializer 0xDAC700, match 0.984
     inline constexpr std::ptrdiff_t maturation_date = 0x105C;  // tok 0x3ddc persistent
     inline constexpr std::ptrdiff_t terrifier = 0x1078;  // tok 0x4594 ref<CShip>
 }
-namespace CShipCombatOrder {  // CShipCombatOrder serializer 0xE8C0D0, match 1.0
+namespace CShipCombatOrder {  // CShipCombatOrder serializer 0xE8DB80, match 1.0
     inline constexpr std::ptrdiff_t order = 0x8;  // tok 0x2d0a i32
     inline constexpr std::ptrdiff_t target_coordinate = 0x10;  // tok 0x2e7c persistent
 }
-namespace CShipDesign {  // CShipDesign serializer 0xF2FA60, match 1.0
+namespace CShipDesign {  // CShipDesign serializer 0xF315C0, match 1.0
     inline constexpr std::ptrdiff_t use_design_name = 0x30;  // tok 0x3412 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t is_event_design = 0x30;  // tok 0x37bc bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t initial_design = 0x30;  // tok 0x3e77 bool_cond  [check: positional]
@@ -3508,34 +3501,34 @@ namespace CShipDesign {  // CShipDesign serializer 0xF2FA60, match 1.0
     inline constexpr std::ptrdiff_t country_type = 0x1D8;  // tok 0x3345 string
     inline constexpr std::ptrdiff_t graphical_culture = 0x200;  // tok 0x3101 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace CShipDesignCollection {  // CShipDesignCollection serializer 0xF340A0, match 1.0
+namespace CShipDesignCollection {  // CShipDesignCollection serializer 0xF35C00, match 1.0
     inline constexpr std::ptrdiff_t ship_design = 0x8;  // tok 0x2c94 ref_array<TPdxRef<CShipDesign>>
     inline constexpr std::ptrdiff_t auto_gen_design = 0x20;  // tok 0x31ed bool_cond  [check: sentinel]
 }
-namespace CShipDesignComponent {  // CShipDesignComponent serializer 0xE88520, match 1.0
+namespace CShipDesignComponent {  // CShipDesignComponent serializer 0xE89FD0, match 1.0
     inline constexpr std::ptrdiff_t slot = 0x8;  // tok 0x2c8e ptr (object pointer; serialized as its key string) (ptr; value at +0x18)
     inline constexpr std::ptrdiff_t template_ = 0x10;  // tok 0x2cd ptr (object pointer; serialized as its key string)
 }
-namespace CShipDesignImplementation_CSerializer {  // CShipDesignImplementation::CSerializer serializer 0xDE89C0, match 1.0
+namespace CShipDesignImplementation_CSerializer {  // CShipDesignImplementation::CSerializer serializer 0xDEA470, match 1.0
     inline constexpr std::ptrdiff_t design = 0x30;  // tok 0x2c90 ref<CShipDesign> (ptr; value at +0x530)
     inline constexpr std::ptrdiff_t upgrade = 0x30;  // tok 0x354f ref<CShipDesign> (ptr; value at +0x534)
     inline constexpr std::ptrdiff_t growth_stage = 0x30;  // tok 0x454e i32 (ptr; value at +0x52C)
 }
-namespace CShipDesignManager_CSerializer {  // CShipDesignManager::CSerializer serializer 0xA20EC0, match 1.0
+namespace CShipDesignManager_CSerializer {  // CShipDesignManager::CSerializer serializer 0xA22800, match 1.0
     inline constexpr std::ptrdiff_t global_ship_design = 0x30;  // tok 0x2e70 ref_array<SShipDesignNameRefTuple> (ptr; value at +0x14)
 }
-namespace CShipDesignSection {  // CShipDesignSection serializer 0xE88900, match 1.0
+namespace CShipDesignSection {  // CShipDesignSection serializer 0xE8A3B0, match 1.0
     inline constexpr std::ptrdiff_t slot = 0x18;  // tok 0x2c8e string
     inline constexpr std::ptrdiff_t template_ = 0x40;  // tok 0x2cd ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace CShroudCountryModule {  // CShroudCountryModule serializer 0x6B5560, match 1.0
+namespace CShroudCountryModule {  // CShroudCountryModule serializer 0x6B69B0, match 1.0
     inline constexpr std::ptrdiff_t attunement = 0x20;  // tok 0x44ab other
     inline constexpr std::ptrdiff_t patron_relations = 0x44;  // tok 0x44a7 ref_array<TPdxRef<CPatronRelation>>
     inline constexpr std::ptrdiff_t last_delve_date = 0x48;  // tok 0x44a8 persistent
     inline constexpr std::ptrdiff_t covenant = 0x70;  // tok 0x3e1f persistent
     inline constexpr std::ptrdiff_t month_start_attunement = 0x90;  // tok 0x45b1 other
 }
-namespace CSituation {  // CSituation serializer 0x6C03A0, match 1.0
+namespace CSituation {  // CSituation serializer 0x6C17F0, match 1.0
     inline constexpr std::ptrdiff_t target = 0x1D8;  // tok 0x6b persistent
     inline constexpr std::ptrdiff_t country = 0x204;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t type = 0x208;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
@@ -3549,10 +3542,10 @@ namespace CSituation {  // CSituation serializer 0x6C03A0, match 1.0
     inline constexpr std::ptrdiff_t killed = 0x660;  // tok 0x40a7 bool_cond
     inline constexpr std::ptrdiff_t locked = 0x661;  // tok 0x2dfb bool_cond
 }
-namespace CSituationManager_CSerializer {  // CSituationManager::CSerializer serializer 0xA6F610, match 1.0
+namespace CSituationManager_CSerializer {  // CSituationManager::CSerializer serializer 0xA70F50, match 1.0
     inline constexpr std::ptrdiff_t situations = 0x30;  // tok 0x41bd other (ptr; value at +0x0)
 }
-namespace CSpecialProjectInstance {  // CSpecialProjectInstance serializer 0x8FFCF0, match 0.833
+namespace CSpecialProjectInstance {  // CSpecialProjectInstance serializer 0x9012E0, match 0.833
     inline constexpr std::ptrdiff_t id = 0x1C;  // tok 0xb u32
     inline constexpr std::ptrdiff_t days_left = 0x20;  // tok 0x2db9 i32
     inline constexpr std::ptrdiff_t special_project = 0x28;  // tok 0x2db7 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
@@ -3566,12 +3559,12 @@ namespace CSpecialProjectInstance {  // CSpecialProjectInstance serializer 0x8FF
     inline constexpr std::ptrdiff_t convert_to = 0x1D0;  // tok 0x2b69 ref<CSpecies>
     inline constexpr std::ptrdiff_t species = 0x1D8;  // tok 0x2b74 ref_array<NSpeciesModification::SSpeciesColonyPair>
 }
-namespace CSpecialistSubjectConversionProcess_CSerializer {  // CSpecialistSubjectConversionProcess::CSerializer serializer 0x5D6B00, match 1.0
+namespace CSpecialistSubjectConversionProcess_CSerializer {  // CSpecialistSubjectConversionProcess::CSerializer serializer 0x5D7CC0, match 1.0
     inline constexpr std::ptrdiff_t progress = 0x30;  // tok 0x2c9e u64 (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t agreement = 0x30;  // tok 0x3fbb ref<CAgreement> (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t target = 0x30;  // tok 0x6b string (ptr; value at +0x18)
 }
-namespace CSpecies {  // CSpecies serializer 0x4FAE90, match 1.0
+namespace CSpecies {  // CSpecies serializer 0x4FBFA0, match 1.0
     inline constexpr std::ptrdiff_t class_ = 0x18;  // tok 0x2d12 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t name_data = 0x20;  // tok 0x311d ptr (object pointer; serialized as its key string) (ptr; value at +0x18)
     inline constexpr std::ptrdiff_t home_planet = 0x28;  // tok 0x2dec persistent
@@ -3593,7 +3586,7 @@ namespace CSpecies {  // CSpecies serializer 0x4FAE90, match 1.0
     inline constexpr std::ptrdiff_t can_be_modified = 0x53C;  // tok 0x34d8 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t inherit_parent_rights = 0x53C;  // tok 0x459c bool_cond  [check: positional]
 }
-namespace CSpeciesDesign {  // CSpeciesDesign serializer 0xB1E820, match 1.0
+namespace CSpeciesDesign {  // CSpeciesDesign serializer 0xB20160, match 1.0
     inline constexpr std::ptrdiff_t class_ = 0x8;  // tok 0x2d12 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t portrait = 0x20;  // tok 0x4068 string
     inline constexpr std::ptrdiff_t species_name = 0x40;  // tok 0x364c persistent
@@ -3604,7 +3597,7 @@ namespace CSpeciesDesign {  // CSpeciesDesign serializer 0xB1E820, match 1.0
     inline constexpr std::ptrdiff_t gender = 0x1A8;  // tok 0x2ef6 other
     inline constexpr std::ptrdiff_t trait = 0x1C4;  // tok 0x2c41 ptr (object pointer; serialized as its key string)
 }
-namespace CSpeciesRightsCountryConfiguration {  // CSpeciesRightsCountryConfiguration serializer 0x430C20, match 1.0
+namespace CSpeciesRightsCountryConfiguration {  // CSpeciesRightsCountryConfiguration serializer 0x4315A0, match 1.0
     inline constexpr std::ptrdiff_t citizenship = 0x10;  // tok 0x3852 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t living_standard = 0x18;  // tok 0x38b0 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t military_service = 0x20;  // tok 0x385d ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
@@ -3632,13 +3625,13 @@ namespace CSpeciesRightsCountryConfiguration {  // CSpeciesRightsCountryConfigur
     inline constexpr std::ptrdiff_t last_changed_population_control = 0xB8;  // tok 0x38c7 persistent
     inline constexpr std::ptrdiff_t last_changed_colonization_control = 0xBC;  // tok 0x3920 persistent
 }
-namespace CSpeciesRightsModule {  // CSpeciesRightsModule serializer 0x8D2870, match 1.0
+namespace CSpeciesRightsModule {  // CSpeciesRightsModule serializer 0x8D3E10, match 1.0
     inline constexpr std::ptrdiff_t primary = 0x20;  // tok 0x40c7 persistent
     inline constexpr std::ptrdiff_t built_species = 0xE8;  // tok 0x2bf5 persistent
     inline constexpr std::ptrdiff_t default_ = 0x1B0;  // tok 0x346 persistent
     inline constexpr std::ptrdiff_t species_rights = 0x280;  // tok 0x3863 ref_array<CSpeciesRightsCountryConfiguration> (ptr; value at +0x4)  [check: sentinel]
 }
-namespace CSpyNetwork {  // CSpyNetwork serializer 0x6E4DC0, match 0.95
+namespace CSpyNetwork {  // CSpyNetwork serializer 0x6E6210, match 0.95
     inline constexpr std::ptrdiff_t owner = 0x18;  // tok 0x2cc1 ref<CCountry>
     inline constexpr std::ptrdiff_t target = 0x1C;  // tok 0x6b ref<CCountry>
     inline constexpr std::ptrdiff_t leader = 0x20;  // tok 0x4086 ref<CLeader>
@@ -3649,20 +3642,20 @@ namespace CSpyNetwork {  // CSpyNetwork serializer 0x6E4DC0, match 0.95
     inline constexpr std::ptrdiff_t flags = 0x228;  // tok 0x2e52 persistent
     inline constexpr std::ptrdiff_t formed = 0x278;  // tok 0x3f19 persistent
 }
-namespace CStandardEconomyCountryModule {  // CStandardEconomyCountryModule serializer 0x8DD210, match 1.0
+namespace CStandardEconomyCountryModule {  // CStandardEconomyCountryModule serializer 0x8DE7B0, match 1.0
     inline constexpr std::ptrdiff_t resource_conversions = 0x20;  // tok 0x466c ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace CStandardSpeciesRightsModule {  // CStandardSpeciesRightsModule serializer 0x8D4870, match 1.0
+namespace CStandardSpeciesRightsModule {  // CStandardSpeciesRightsModule serializer 0x8D5E10, match 1.0
     inline constexpr std::ptrdiff_t enabled = 0x298;  // tok 0x305 other
 }
-namespace CStarbase {  // CStarbase serializer 0x8AC600, match 0.933
+namespace CStarbase {  // CStarbase serializer 0x8ADBA0, match 0.933
     inline constexpr std::ptrdiff_t update_flag = 0x18;  // tok 0x3b10 other
     inline constexpr std::ptrdiff_t station = 0x98;  // tok 0x31e0 ref<CShip>
     inline constexpr std::ptrdiff_t ship_design_implementation = 0xA0;  // tok 0x454d persistent
     inline constexpr std::ptrdiff_t orbitals = 0x638;  // tok 0x2d68 persistent
     inline constexpr std::ptrdiff_t build_queue = 0x880;  // tok 0x3e4d ref<CConstructionQueue>
     inline constexpr std::ptrdiff_t shipyard_build_queue = 0x884;  // tok 0x3e4f ref<CConstructionQueue>
-    inline constexpr std::ptrdiff_t design_required_components = 0x888;  // tok 0x4777 other
+    inline constexpr std::ptrdiff_t design_required_components = 0x888;  // tok 0x4778 other
     inline constexpr std::ptrdiff_t construction_type = 0x88C;  // tok 0x3b17 other
     inline constexpr std::ptrdiff_t level = 0x890;  // tok 0x3f4f ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t timed_modifier = 0x1340;  // tok 0x2e51 persistent
@@ -3670,18 +3663,18 @@ namespace CStarbase {  // CStarbase serializer 0x8AC600, match 0.933
     inline constexpr std::ptrdiff_t variables = 0x1398;  // tok 0x40bd persistent
     inline constexpr std::ptrdiff_t type = 0x13C0;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace CStarbaseManager_CSerializer {  // CStarbaseManager::CSerializer serializer 0xA6FE70, match 1.0
+namespace CStarbaseManager_CSerializer {  // CStarbaseManager::CSerializer serializer 0xA717B0, match 1.0
     inline constexpr std::ptrdiff_t starbases = 0x30;  // tok 0x3b05 other (ptr; value at +0x0)
 }
-namespace CStatInterval_CFixedPoint_CSerializer {  // CStatInterval<CFixedPoint>::CSerializer serializer 0xB20320, match 1.0
+namespace CStatInterval_CFixedPoint_CSerializer {  // CStatInterval<CFixedPoint>::CSerializer serializer 0xB21C60, match 1.0
     inline constexpr std::ptrdiff_t min = 0x50;  // tok 0x2a3 other (ptr; value at +0x8)
     inline constexpr std::ptrdiff_t max = 0x50;  // tok 0x2a4 other (ptr; value at +0x0)
 }
-namespace CStatInterval_int_CSerializer {  // CStatInterval<int>::CSerializer serializer 0xB20320, match 1.0
+namespace CStatInterval_int_CSerializer {  // CStatInterval<int>::CSerializer serializer 0xB21C60, match 1.0
     inline constexpr std::ptrdiff_t min = 0x50;  // tok 0x2a3 other (ptr; value at +0x8)
     inline constexpr std::ptrdiff_t max = 0x50;  // tok 0x2a4 other (ptr; value at +0x0)
 }
-namespace CStrikeCraft {  // CStrikeCraft serializer 0x91A7D0, match 1.0
+namespace CStrikeCraft {  // CStrikeCraft serializer 0x91BDC0, match 1.0
     inline constexpr std::ptrdiff_t position = 0x28;  // tok 0x4c persistent
     inline constexpr std::ptrdiff_t speed = 0x50;  // tok 0x6e u64
     inline constexpr std::ptrdiff_t cached_max_speed = 0x58;  // tok 0x3711 u64
@@ -3701,35 +3694,35 @@ namespace CStrikeCraft {  // CStrikeCraft serializer 0x91A7D0, match 1.0
     inline constexpr std::ptrdiff_t action = 0x150;  // tok 0x4071 i32
     inline constexpr std::ptrdiff_t killed = 0x154;  // tok 0x40a7 bool_cond
 }
-namespace CStrikeCraftComponent {  // CStrikeCraftComponent serializer 0x72CA60, match 1.0
+namespace CStrikeCraftComponent {  // CStrikeCraftComponent serializer 0x72E000, match 1.0
     inline constexpr std::ptrdiff_t template_ = 0x8;  // tok 0x2cd ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t component_slot = 0x10;  // tok 0x2c8d ptr (object pointer; serialized as its key string) (ptr; value at +0x18)
     inline constexpr std::ptrdiff_t count = 0x20;  // tok 0x4004 u64
     inline constexpr std::ptrdiff_t launch_time = 0x28;  // tok 0x3264 u64
 }
-namespace CStrikeCraftManager {  // CStrikeCraftManager serializer 0x91B9B0, match 1.0
+namespace CStrikeCraftManager {  // CStrikeCraftManager serializer 0x91CFA0, match 1.0
     inline constexpr std::ptrdiff_t crafts = 0x1C;  // tok 0x3263 ref_array<TPdxRef<CStrikeCraft>>
 }
-namespace CSubjectIntegration {  // CSubjectIntegration serializer 0x8CD9F0, match 0.75
+namespace CSubjectIntegration {  // CSubjectIntegration serializer 0x8CEF90, match 0.75
     inline constexpr std::ptrdiff_t subject = 0x10;  // tok 0x35d7 ref<CCountry>
 }
-namespace CSubjectSpecialization_CSerializer {  // CSubjectSpecialization::CSerializer serializer 0xC06840, match 1.0
+namespace CSubjectSpecialization_CSerializer {  // CSubjectSpecialization::CSerializer serializer 0xC08180, match 1.0
     inline constexpr std::ptrdiff_t specialist_type = 0x30;  // tok 0x3bf1 string
     inline constexpr std::ptrdiff_t level = 0x30;  // tok 0x3f4f other (ptr; value at +0x28)
     inline constexpr std::ptrdiff_t experience = 0x30;  // tok 0x4048 other (ptr; value at +0x30)
 }
-namespace CSurveyDepositHolderFleetOrder {  // CSurveyDepositHolderFleetOrder serializer 0xDF9B60, match 1.0
+namespace CSurveyDepositHolderFleetOrder {  // CSurveyDepositHolderFleetOrder serializer 0xDFB610, match 1.0
     inline constexpr std::ptrdiff_t deposit_holder = 0x28;  // tok 0x32db persistent
     inline constexpr std::ptrdiff_t progress = 0x38;  // tok 0x2c9e u64
 }
-namespace CSustainCosmicStormFleetOrder {  // CSustainCosmicStormFleetOrder serializer 0xE2F8E0, match 1.0
+namespace CSustainCosmicStormFleetOrder {  // CSustainCosmicStormFleetOrder serializer 0xE31390, match 1.0
     inline constexpr std::ptrdiff_t target_planet = 0x28;  // tok 0x2dc8 ref<CPlanet>
     inline constexpr std::ptrdiff_t cosmic_storm = 0x2C;  // tok 0x4371 ref<CCosmicStorm>
 }
-namespace CSystemInitializerUseCounter {  // CSystemInitializerUseCounter serializer 0xB8AF70, match 0.75
+namespace CSystemInitializerUseCounter {  // CSystemInitializerUseCounter serializer 0xB8C8B0, match 0.75
     inline constexpr std::ptrdiff_t count = 0x24;  // tok 0x4004 ref_array<int>
 }
-namespace CSystemSettings {  // CSystemSettings serializer 0x1C03BB0, match 1.0
+namespace CSystemSettings {  // CSystemSettings serializer 0x1C0B2B0, match 1.0
     inline constexpr std::ptrdiff_t graphics = 0x38;  // tok 0xc1 other (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t language = 0x120;  // tok 0xbb string
     inline constexpr std::ptrdiff_t soundgroup = 0x150;  // tok 0x3a0 string
@@ -3752,15 +3745,15 @@ namespace CSystemSettings {  // CSystemSettings serializer 0x1C03BB0, match 1.0
     inline constexpr std::ptrdiff_t editor_format = 0x278;  // tok 0x43a string
     inline constexpr std::ptrdiff_t crisis_conversation_speech = 0x298;  // tok 0x4341 other
 }
-namespace CTargeting {  // CTargeting serializer 0xFBE110, match 1.0
+namespace CTargeting {  // CTargeting serializer 0xFBFCD0, match 1.0
     inline constexpr std::ptrdiff_t target = 0x80;  // tok 0x6b persistent  [check: positional]
 }
-namespace CTechQueueItem {  // CTechQueueItem serializer 0x8F3350, match 0.875
+namespace CTechQueueItem {  // CTechQueueItem serializer 0x8F4940, match 0.875
     inline constexpr std::ptrdiff_t technology = 0x18;  // tok 0x2d35 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t special_project = 0x20;  // tok 0x2db7 i32
     inline constexpr std::ptrdiff_t date = 0x24;  // tok 0x2d1f persistent
 }
-namespace CTechnologyStatus {  // CTechnologyStatus serializer 0x8F4790, match 0.9
+namespace CTechnologyStatus {  // CTechnologyStatus serializer 0x8F5D80, match 0.9
     inline constexpr std::ptrdiff_t auto_researching_physics = 0x8;  // tok 0x3e86 other  [check: positional]
     inline constexpr std::ptrdiff_t auto_researching_society = 0x8;  // tok 0x3e87 other  [check: positional]
     inline constexpr std::ptrdiff_t auto_researching_engineering = 0x8;  // tok 0x3e88 other  [check: positional]
@@ -3770,58 +3763,58 @@ namespace CTechnologyStatus {  // CTechnologyStatus serializer 0x8F4790, match 0
     inline constexpr std::ptrdiff_t always_available_tech = 0x178;  // tok 0x3429 ptr (object pointer; serialized as its key string) (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t last_increased_tech = 0x178;  // tok 0x34ef string (ptr; value at +0x18)  [check: sentinel]
 }
-namespace CTerraIncognitaMap {  // CTerraIncognitaMap serializer 0xAA1E30, match 1.0
+namespace CTerraIncognitaMap {  // CTerraIncognitaMap serializer 0xAA3770, match 1.0
     inline constexpr std::ptrdiff_t size = 0x20;  // tok 0x2f i32  [check: positional]
     inline constexpr std::ptrdiff_t systems = 0x5C;  // tok 0x3b9c ref_array<TPdxRef<CGalacticObject>>  [check: sentinel]
 }
-namespace CTerraformFleetAction {  // CTerraformFleetAction serializer 0xFBE220, match 1.0
+namespace CTerraformFleetAction {  // CTerraformFleetAction serializer 0xFBFDE0, match 1.0
     inline constexpr std::ptrdiff_t done = 0x78;  // tok 0x3131 bool_cond
     inline constexpr std::ptrdiff_t target = 0x80;  // tok 0x6b ref<CPlanet>
 }
-namespace CTerraformFleetActionData {  // CTerraformFleetActionData serializer 0xFBE110, match 1.0
+namespace CTerraformFleetActionData {  // CTerraformFleetActionData serializer 0xFBFCD0, match 1.0
     inline constexpr std::ptrdiff_t target = 0x80;  // tok 0x6b other  [check: positional]
 }
-namespace CTerraformProcess {  // CTerraformProcess serializer 0x561A00, match 1.0
+namespace CTerraformProcess {  // CTerraformProcess serializer 0x562B10, match 1.0
     inline constexpr std::ptrdiff_t reroll_deposits = 0x9;  // tok 0x2885 other
     inline constexpr std::ptrdiff_t progress = 0x10;  // tok 0x2c9e u64
     inline constexpr std::ptrdiff_t total = 0x18;  // tok 0x40ac u64
     inline constexpr std::ptrdiff_t planet_class = 0x20;  // tok 0x2cfc ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t who = 0x28;  // tok 0x2ed7 ref<CCountry>
 }
-namespace CTimedModifier {  // CTimedModifier serializer 0x882AC0, match 0.875
+namespace CTimedModifier {  // CTimedModifier serializer 0x884160, match 0.875
     inline constexpr std::ptrdiff_t modifier = 0x8;  // tok 0x4052 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t days = 0x10;  // tok 0x2cb1 i32
     inline constexpr std::ptrdiff_t clear_on_owner_change = 0x20;  // tok 0x3547 bool_cond  [check: sentinel]
 }
-namespace CTimedModifierCollection {  // CTimedModifierCollection serializer 0xA0F9D0, match 1.0
+namespace CTimedModifierCollection {  // CTimedModifierCollection serializer 0xA11310, match 1.0
     inline constexpr std::ptrdiff_t items = 0x30;  // tok 0x3e55 ref_array<CTimedModifier> (ptr; value at +0x0)
 }
-namespace CTimedOpinionModifier {  // CTimedOpinionModifier serializer 0x77A440, match 1.0
+namespace CTimedOpinionModifier {  // CTimedOpinionModifier serializer 0x77BAA0, match 1.0
     inline constexpr std::ptrdiff_t modifier = 0x8;  // tok 0x4052 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t value = 0x10;  // tok 0x2d2 u64
     inline constexpr std::ptrdiff_t start_date = 0x1C;  // tok 0x2d8f persistent
     inline constexpr std::ptrdiff_t decay = 0x20;  // tok 0x31a3 other
 }
-namespace CTimedTerraformProcess {  // CTimedTerraformProcess serializer 0x5620C0, match 0.75
+namespace CTimedTerraformProcess {  // CTimedTerraformProcess serializer 0x5631D0, match 0.75
     inline constexpr std::ptrdiff_t initial_total_days = 0x30;  // tok 0x40ad u64
     inline constexpr std::ptrdiff_t total_days_effect_mult = 0x38;  // tok 0x40ae u64
     inline constexpr std::ptrdiff_t last_on_action_threshold_reached = 0x40;  // tok 0x40af u64
     inline constexpr std::ptrdiff_t paid = 0x68;  // tok 0x41f2 persistent
     inline constexpr std::ptrdiff_t terraform_link = 0x68;  // tok 0x307e i32 (ptr; value at +0x8)
 }
-namespace CTimelineEvent {  // CTimelineEvent serializer 0xC01A10, match 0.875
+namespace CTimelineEvent {  // CTimelineEvent serializer 0xC03350, match 0.875
     inline constexpr std::ptrdiff_t date = 0x8;  // tok 0x2d1f persistent
     inline constexpr std::ptrdiff_t data = 0x10;  // tok 0xf0 ref_array<unsigned_int>
     inline constexpr std::ptrdiff_t definition = 0x40;  // tok 0x404b ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace CTradeDeal {  // CTradeDeal serializer 0x6FEB00, match 1.0
+namespace CTradeDeal {  // CTradeDeal serializer 0x6FFF50, match 1.0
     inline constexpr std::ptrdiff_t first = 0x18;  // tok 0x40a9 persistent
     inline constexpr std::ptrdiff_t second = 0x130;  // tok 0x40aa persistent
     inline constexpr std::ptrdiff_t killed = 0x248;  // tok 0x40a7 bool_cond
     inline constexpr std::ptrdiff_t length = 0x249;  // tok 0x31ef i32
     inline constexpr std::ptrdiff_t date = 0x250;  // tok 0x2d1f persistent
 }
-namespace CTradeDealSide {  // CTradeDealSide serializer 0x6F86B0, match 0.906
+namespace CTradeDealSide {  // CTradeDealSide serializer 0x6F9B00, match 0.906
     inline constexpr std::ptrdiff_t country = 0x8;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t recipient = 0xC;  // tok 0x2d85 ref<CCountry>
     inline constexpr std::ptrdiff_t system = 0x10;  // tok 0x30be ref_array<TPdxRef<CGalacticObject>>
@@ -3836,33 +3829,33 @@ namespace CTradeDealSide {  // CTradeDealSide serializer 0x6F86B0, match 0.906
     inline constexpr std::ptrdiff_t reserve = 0x106;  // tok 0x2e7b bool_cond
     inline constexpr std::ptrdiff_t loyalty_change = 0x108;  // tok 0x2b26 i32  [check: positional]
 }
-namespace CTraitSet {  // CTraitSet serializer 0x4F3DD0, match 1.0
+namespace CTraitSet {  // CTraitSet serializer 0x4F4EE0, match 1.0
     inline constexpr std::ptrdiff_t trait = 0x1C;  // tok 0x2c41 ptr (object pointer; serialized as its key string)
 }
-namespace CTruce {  // CTruce serializer 0x70CF20, match 1.0
+namespace CTruce {  // CTruce serializer 0x70E370, match 1.0
     inline constexpr std::ptrdiff_t start_date = 0x18;  // tok 0x2d8f persistent
     inline constexpr std::ptrdiff_t truce_type = 0x1C;  // tok 0x3121 other
     inline constexpr std::ptrdiff_t name = 0x20;  // tok 0x1b persistent
 }
-namespace CTurnTickCommand_CPlayerCurrentTick {  // CTurnTickCommand::CPlayerCurrentTick serializer 0xA69FC0, match 1.0
+namespace CTurnTickCommand_CPlayerCurrentTick {  // CTurnTickCommand::CPlayerCurrentTick serializer 0xA6B900, match 1.0
     inline constexpr std::ptrdiff_t player = 0x8;  // tok 0x402d i32
     inline constexpr std::ptrdiff_t tick = 0xC;  // tok 0x385 i32
 }
-namespace CUpgradeDesignAtOrbitableFleetOrder {  // CUpgradeDesignAtOrbitableFleetOrder serializer 0xDF2C90, match 1.0
+namespace CUpgradeDesignAtOrbitableFleetOrder {  // CUpgradeDesignAtOrbitableFleetOrder serializer 0xDF4740, match 1.0
     inline constexpr std::ptrdiff_t status = 0x30;  // tok 0xd0 writer (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t queue = 0x40;  // tok 0x40e4 ref<CConstructionQueue>
     inline constexpr std::ptrdiff_t orbitable = 0x48;  // tok 0x3e0b persistent
     inline constexpr std::ptrdiff_t cancelled = 0x60;  // tok 0x2eea bool_cond
     inline constexpr std::ptrdiff_t self_upgrading = 0x61;  // tok 0x3e65 other
 }
-namespace CUpgradeDesignAtOrbitableFleetOrder_SBuildingStatus {  // CUpgradeDesignAtOrbitableFleetOrder::SBuildingStatus serializer 0xE28150, match 1.0
+namespace CUpgradeDesignAtOrbitableFleetOrder_SBuildingStatus {  // CUpgradeDesignAtOrbitableFleetOrder::SBuildingStatus serializer 0xE29C00, match 1.0
     inline constexpr std::ptrdiff_t ship = 0x8;  // tok 0x2cf8 ref<CShip>
     inline constexpr std::ptrdiff_t upgrade_implementation = 0xC;  // tok 0x4551 persistent
     inline constexpr std::ptrdiff_t build_queue_item = 0x14;  // tok 0x2d07 ref<CConstructionQueueItem>
     inline constexpr std::ptrdiff_t status = 0x18;  // tok 0xd0 other
     inline constexpr std::ptrdiff_t value = 0x20;  // tok 0x2d2 u64
 }
-namespace CVivariumCritter {  // CVivariumCritter serializer 0xA0AA50, match 1.0
+namespace CVivariumCritter {  // CVivariumCritter serializer 0xA0C390, match 1.0
     inline constexpr std::ptrdiff_t rarity = 0x18;  // tok 0x437a other
     inline constexpr std::ptrdiff_t ship_design_implementation = 0x20;  // tok 0x454d persistent
     inline constexpr std::ptrdiff_t name = 0x558;  // tok 0x1b persistent
@@ -3870,22 +3863,22 @@ namespace CVivariumCritter {  // CVivariumCritter serializer 0xA0AA50, match 1.0
     inline constexpr std::ptrdiff_t maturation_date = 0x5B4;  // tok 0x3ddc persistent
     inline constexpr std::ptrdiff_t last_breeding_date = 0x5B8;  // tok 0x3ddd persistent
 }
-namespace CVoteForFederationLawAction {  // CVoteForFederationLawAction serializer 0xAD6310, match 1.0
+namespace CVoteForFederationLawAction {  // CVoteForFederationLawAction serializer 0xAD7C50, match 1.0
     inline constexpr std::ptrdiff_t law = 0x50;  // tok 0x3dc7 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace CVoteForFederationTypeAction {  // CVoteForFederationTypeAction serializer 0xAD72E0, match 1.0
+namespace CVoteForFederationTypeAction {  // CVoteForFederationTypeAction serializer 0xAD8C20, match 1.0
     inline constexpr std::ptrdiff_t federation_type = 0x50;  // tok 0x4149 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t name = 0x58;  // tok 0x1b persistent
 }
-namespace CWaitFleetAction {  // CWaitFleetAction serializer 0xFB4BF0, match 1.0
+namespace CWaitFleetAction {  // CWaitFleetAction serializer 0xFB67B0, match 1.0
     inline constexpr std::ptrdiff_t done = 0x8;  // tok 0x3131 bool_cond
     inline constexpr std::ptrdiff_t time = 0x10;  // tok 0x1a8 u64
 }
-namespace CWantedPopFactionRef_CSerializer {  // CWantedPopFactionRef::CSerializer serializer 0x7604E0, match 1.0
+namespace CWantedPopFactionRef_CSerializer {  // CWantedPopFactionRef::CSerializer serializer 0x761A80, match 1.0
     inline constexpr std::ptrdiff_t type = 0x8;  // tok 0xe1 string
     inline constexpr std::ptrdiff_t faction = 0x10;  // tok 0x2ef5 ref<CPopFaction>
 }
-namespace CWar {  // CWar serializer 0x9E1430, match 1.0
+namespace CWar {  // CWar serializer 0x9E2D70, match 1.0
     inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t attackers = 0x80;  // tok 0x2d6b ref_array<SWarParticipant>
     inline constexpr std::ptrdiff_t defenders = 0x98;  // tok 0x2df8 ref_array<SWarParticipant>
@@ -3894,8 +3887,8 @@ namespace CWar {  // CWar serializer 0x9E1430, match 1.0
     inline constexpr std::ptrdiff_t attacker_war_goal = 0xD0;  // tok 0x3519 persistent
     inline constexpr std::ptrdiff_t defender_war_goal = 0xF0;  // tok 0x351a persistent
     inline constexpr std::ptrdiff_t have_defender_war_goal = 0x110;  // tok 0x351f bool_cond
-    inline constexpr std::ptrdiff_t attacker_war_exhaustion = 0x118;  // tok 0x49cb u64
-    inline constexpr std::ptrdiff_t defender_war_exhaustion = 0x120;  // tok 0x49cc u64
+    inline constexpr std::ptrdiff_t attacker_war_exhaustion = 0x118;  // tok 0x49cc u64
+    inline constexpr std::ptrdiff_t defender_war_exhaustion = 0x120;  // tok 0x49cd u64
     inline constexpr std::ptrdiff_t instigator = 0x128;  // tok 0x449c ref<CCountry>
     inline constexpr std::ptrdiff_t attacker_force_peace_date = 0x12C;  // tok 0x3c80 persistent
     inline constexpr std::ptrdiff_t defender_force_peace_date = 0x130;  // tok 0x3c81 persistent
@@ -3906,9 +3899,9 @@ namespace CWar {  // CWar serializer 0x9E1430, match 1.0
     inline constexpr std::ptrdiff_t end = 0x138;  // tok 0x1a0 bool_cond
     inline constexpr std::ptrdiff_t variables = 0x140;  // tok 0x40bd persistent
     inline constexpr std::ptrdiff_t flags = 0x168;  // tok 0x2e52 persistent
-    inline constexpr std::ptrdiff_t peak_participants = 0x1B8;  // tok 0x474f i32
+    inline constexpr std::ptrdiff_t peak_participants = 0x1B8;  // tok 0x4750 i32
 }
-namespace CWarGoal {  // CWarGoal serializer 0x90E170, match 1.0
+namespace CWarGoal {  // CWarGoal serializer 0x90F760, match 1.0
     inline constexpr std::ptrdiff_t type = 0x8;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t war = 0x10;  // tok 0x2d8c ref<CWar>
     inline constexpr std::ptrdiff_t actor = 0x14;  // tok 0x2d84 ref<CCountry>
@@ -3916,27 +3909,27 @@ namespace CWarGoal {  // CWarGoal serializer 0x90E170, match 1.0
     inline constexpr std::ptrdiff_t win = 0x1C;  // tok 0xe3 bool_cond
     inline constexpr std::ptrdiff_t accomplished = 0x1D;  // tok 0x3b1b bool_cond
 }
-namespace CWaystationNetwork {  // CWaystationNetwork serializer 0x863290, match 1.0
+namespace CWaystationNetwork {  // CWaystationNetwork serializer 0x864930, match 1.0
     inline constexpr std::ptrdiff_t waystations = 0x330;  // tok 0x4608 ref_array<TPdxRef<CStarbase>>
     inline constexpr std::ptrdiff_t networks = 0x348;  // tok 0x4609 ref_array<TPdxRef<CWaystationNetwork>>
     inline constexpr std::ptrdiff_t name = 0x360;  // tok 0x1b persistent
 }
-namespace CWeaponComponent {  // CWeaponComponent serializer 0x727110, match 0.857
+namespace CWeaponComponent {  // CWeaponComponent serializer 0x7286B0, match 0.857
     inline constexpr std::ptrdiff_t targeting_module = 0x8;  // tok 0x4491 persistent
     inline constexpr std::ptrdiff_t index = 0x48;  // tok 0x20c i32
     inline constexpr std::ptrdiff_t shots_fired = 0x4C;  // tok 0x2c9b other
     inline constexpr std::ptrdiff_t template_ = 0x50;  // tok 0x2cd ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t component_slot = 0x58;  // tok 0x2c8d ptr (object pointer; serialized as its key string) (ptr; value at +0x18)
 }
-namespace CZone {  // CZone serializer 0x953570, match 1.0
+namespace CZone {  // CZone serializer 0x954EB0, match 1.0
     inline constexpr std::ptrdiff_t type = 0x20;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t buildings = 0x1A0;  // tok 0x2dd3 ref_array<TPdxRef<CBuilding>>
 }
-namespace NCombatStats_SCombatStatDamage {  // NCombatStats::SCombatStatDamage serializer 0xEB5B10, match 1.0
+namespace NCombatStats_SCombatStatDamage {  // NCombatStats::SCombatStatDamage serializer 0xEB75C0, match 1.0
     inline constexpr std::ptrdiff_t template_ = 0x8;  // tok 0x2cd ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t fleet_index = 0x10;  // tok 0x35af i32
 }
-namespace NCombatStats_SCombatStatFleet {  // NCombatStats::SCombatStatFleet serializer 0xEB62A0, match 1.0
+namespace NCombatStats_SCombatStatFleet {  // NCombatStats::SCombatStatFleet serializer 0xEB7D50, match 1.0
     inline constexpr std::ptrdiff_t fleet = 0x8;  // tok 0x2c7b u32
     inline constexpr std::ptrdiff_t ship_class = 0xC;  // tok 0x2f98 other  [check: positional]
     inline constexpr std::ptrdiff_t country = 0x10;  // tok 0x2cb0 ref<CCountry>
@@ -3947,7 +3940,7 @@ namespace NCombatStats_SCombatStatFleet {  // NCombatStats::SCombatStatFleet ser
     inline constexpr std::ptrdiff_t ship_size_count = 0x600;  // tok 0x36c4 ref_array<int>
     inline constexpr std::ptrdiff_t ship_size_count_lost = 0x618;  // tok 0x36c5 ref_array<int>
 }
-namespace NCombatStats_SCombatStatHitRatio {  // NCombatStats::SCombatStatHitRatio serializer 0xEB5DA0, match 1.0
+namespace NCombatStats_SCombatStatHitRatio {  // NCombatStats::SCombatStatHitRatio serializer 0xEB7850, match 1.0
     inline constexpr std::ptrdiff_t template_ = 0x8;  // tok 0x2cd ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t ship_design_implementation = 0x10;  // tok 0x454d persistent
     inline constexpr std::ptrdiff_t fleet_index = 0x18;  // tok 0x35af i32
@@ -3955,7 +3948,7 @@ namespace NCombatStats_SCombatStatHitRatio {  // NCombatStats::SCombatStatHitRat
     inline constexpr std::ptrdiff_t misses = 0x20;  // tok 0x3597 i32
     inline constexpr std::ptrdiff_t evades = 0x24;  // tok 0x36e4 i32
 }
-namespace NCombatStats_SCombatStatLeader {  // NCombatStats::SCombatStatLeader serializer 0xEB7170, match 1.0
+namespace NCombatStats_SCombatStatLeader {  // NCombatStats::SCombatStatLeader serializer 0xEB8C20, match 1.0
     inline constexpr std::ptrdiff_t name = 0x18;  // tok 0x1b string
     inline constexpr std::ptrdiff_t skill = 0x38;  // tok 0x2efa i32
     inline constexpr std::ptrdiff_t skill_cap = 0x3C;  // tok 0x39f5 i32
@@ -3963,10 +3956,10 @@ namespace NCombatStats_SCombatStatLeader {  // NCombatStats::SCombatStatLeader s
     inline constexpr std::ptrdiff_t class_ = 0x48;  // tok 0x2d12 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t design = 0x50;  // tok 0x2c90 persistent
 }
-namespace NCombatStats_SFleetCombatStats {  // NCombatStats::SFleetCombatStats serializer 0xEB6950, match 1.0
+namespace NCombatStats_SFleetCombatStats {  // NCombatStats::SFleetCombatStats serializer 0xEB8400, match 1.0
     inline constexpr std::ptrdiff_t fleet = 0xB8;  // tok 0x2c7b persistent
 }
-namespace NCombatStats_SFleetCombatStatsData {  // NCombatStats::SFleetCombatStatsData serializer 0xEB6650, match 1.0
+namespace NCombatStats_SFleetCombatStatsData {  // NCombatStats::SFleetCombatStatsData serializer 0xEB8100, match 1.0
     inline constexpr std::ptrdiff_t date = 0x8;  // tok 0x2d1f persistent
     inline constexpr std::ptrdiff_t reason = 0xC;  // tok 0x418b other
     inline constexpr std::ptrdiff_t enemy = 0x10;  // tok 0x2d9d ref_array<NCombatStats::SCombatStatFleet>
@@ -3977,30 +3970,30 @@ namespace NCombatStats_SFleetCombatStatsData {  // NCombatStats::SFleetCombatSta
     inline constexpr std::ptrdiff_t targetables_killed_outgoing = 0x88;  // tok 0x36d6 ref_array<NCombatStats::SCombatStatTargetablesKilled>
     inline constexpr std::ptrdiff_t targetables_killed_incoming = 0xA0;  // tok 0x36d7 ref_array<NCombatStats::SCombatStatTargetablesKilled>
 }
-namespace NSpeciesModification_SSpeciesColonyPair {  // NSpeciesModification::SSpeciesColonyPair serializer 0x9FCF30, match 1.0
+namespace NSpeciesModification_SSpeciesColonyPair {  // NSpeciesModification::SSpeciesColonyPair serializer 0x9FE870, match 1.0
     inline constexpr std::ptrdiff_t species = 0x8;  // tok 0x2b74 ref<CSpecies>
     inline constexpr std::ptrdiff_t planet = 0xC;  // tok 0x2a39 ref<CColony>
 }
-namespace NWar_SProxyWarData {  // NWar::SProxyWarData serializer 0xBA6C90, match 0.667
+namespace NWar_SProxyWarData {  // NWar::SProxyWarData serializer 0xBA85D0, match 0.667
     inline constexpr std::ptrdiff_t instigator = 0x8;  // tok 0x449c ref<CCountry>
     inline constexpr std::ptrdiff_t attackers = 0x10;  // tok 0x2d6b ref_array<NWar::SWarAttendantData>
     inline constexpr std::ptrdiff_t defender = 0x28;  // tok 0x4062 ref<CCountry>
 }
-namespace NWar_SWarAttendantData {  // NWar::SWarAttendantData serializer 0xBA6BF0, match 1.0
+namespace NWar_SWarAttendantData {  // NWar::SWarAttendantData serializer 0xBA8530, match 1.0
     inline constexpr std::ptrdiff_t country = 0x8;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t attacker_war_goal = 0x10;  // tok 0x3519 persistent
 }
-namespace SActionVote {  // SActionVote serializer 0xAF9B90, match 1.0
+namespace SActionVote {  // SActionVote serializer 0xAFB4D0, match 1.0
     inline constexpr std::ptrdiff_t voter = 0x28;  // tok 0x2e8f ref<CCountry>
     inline constexpr std::ptrdiff_t vote = 0x2C;  // tok 0x2e90 other
 }
-namespace SAddPlayerData_CSerializer {  // SAddPlayerData::CSerializer serializer 0xB8B0E0, match 1.0
+namespace SAddPlayerData_CSerializer {  // SAddPlayerData::CSerializer serializer 0xB8CA20, match 1.0
     inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b other (ptr; value at +0x10)
     inline constexpr std::ptrdiff_t machineid = 0x30;  // tok 0x16 i32 (ptr; value at +0x30)
     inline constexpr std::ptrdiff_t hotjoin = 0x30;  // tok 0x408d other (ptr; value at +0x38)
     inline constexpr std::ptrdiff_t tutorial_level = 0x30;  // tok 0x311b i32 (ptr; value at +0x34)
 }
-namespace SAmbientObjectInstanceProperties {  // SAmbientObjectInstanceProperties serializer 0xE7E760, match 1.0
+namespace SAmbientObjectInstanceProperties {  // SAmbientObjectInstanceProperties serializer 0xE80210, match 1.0
     inline constexpr std::ptrdiff_t coordinate = 0x8;  // tok 0x2c77 persistent
     inline constexpr std::ptrdiff_t appear_state = 0x40;  // tok 0x293f string
     inline constexpr std::ptrdiff_t attach = 0x78;  // tok 0x152 persistent
@@ -4010,14 +4003,14 @@ namespace SAmbientObjectInstanceProperties {  // SAmbientObjectInstancePropertie
     inline constexpr std::ptrdiff_t entity_scale_to_size = 0xA4;  // tok 0x3777 bool_cond
     inline constexpr std::ptrdiff_t play_animation_once = 0xA5;  // tok 0x3fd3 bool_cond
 }
-namespace SAsteroidBelt {  // SAsteroidBelt serializer 0x95BA00, match 1.0
+namespace SAsteroidBelt {  // SAsteroidBelt serializer 0x95D340, match 1.0
     inline constexpr std::ptrdiff_t inner_radius = 0x8;  // tok 0x3929 u64
     inline constexpr std::ptrdiff_t type = 0x10;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace SAstralActionUsageState {  // SAstralActionUsageState serializer 0xC00A30, match 1.0
+namespace SAstralActionUsageState {  // SAstralActionUsageState serializer 0xC02370, match 1.0
     inline constexpr std::ptrdiff_t unlockable = 0x30;  // tok 0x42d6 bool_cond  [check: positional]
 }
-namespace SAstralRiftScopedEvent {  // SAstralRiftScopedEvent serializer 0xE71620, match 1.0
+namespace SAstralRiftScopedEvent {  // SAstralRiftScopedEvent serializer 0xE730D0, match 1.0
     inline constexpr std::ptrdiff_t event_id = 0x8;  // tok 0x3e8c persistent
     inline constexpr std::ptrdiff_t scope = 0x10;  // tok 0x2cb5 persistent
     inline constexpr std::ptrdiff_t effect = 0x190;  // tok 0x59 string
@@ -4025,7 +4018,7 @@ namespace SAstralRiftScopedEvent {  // SAstralRiftScopedEvent serializer 0xE7162
     inline constexpr std::ptrdiff_t index = 0x1E0;  // tok 0x20c i32
     inline constexpr std::ptrdiff_t player_event = 0x1E4;  // tok 0x2dd0 i32
 }
-namespace SAttitudeData {  // SAttitudeData serializer 0xC78900, match 1.0
+namespace SAttitudeData {  // SAttitudeData serializer 0xC7A240, match 1.0
     inline constexpr std::ptrdiff_t country = 0x8;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t attitude = 0x10;  // tok 0x33e0 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t weight = 0x18;  // tok 0x251 u64
@@ -4033,48 +4026,48 @@ namespace SAttitudeData {  // SAttitudeData serializer 0xC78900, match 1.0
     inline constexpr std::ptrdiff_t date = 0x24;  // tok 0x2d1f persistent
     inline constexpr std::ptrdiff_t forced = 0x28;  // tok 0x309e bool_cond
 }
-namespace SAutoCullingSettings {  // SAutoCullingSettings serializer 0x872980, match 1.0
+namespace SAutoCullingSettings {  // SAutoCullingSettings serializer 0x874020, match 1.0
     inline constexpr std::ptrdiff_t keep_breeding_minimum_requirements = 0x90;  // tok 0x4458 bool_cond  [check: positional]
 }
-namespace SAutoModTraitData_CSerializer {  // SAutoModTraitData::CSerializer serializer 0x734670, match 1.0
+namespace SAutoModTraitData_CSerializer {  // SAutoModTraitData::CSerializer serializer 0x735C10, match 1.0
     inline constexpr std::ptrdiff_t trait = 0x30;  // tok 0x2c41 string
     inline constexpr std::ptrdiff_t modded_pops = 0x30;  // tok 0x3933 i32 (ptr; value at +0x8)
     inline constexpr std::ptrdiff_t modded_pops_max = 0x30;  // tok 0x3934 i32 (ptr; value at +0xC)
 }
-namespace SBorrowedDiploWeight {  // SBorrowedDiploWeight serializer 0x7A4090, match 0.875
+namespace SBorrowedDiploWeight {  // SBorrowedDiploWeight serializer 0x7A5710, match 0.875
     inline constexpr std::ptrdiff_t resolution = 0x8;  // tok 0x3dbb ref<CResolution>
 }
-namespace SBuildingArrayData_CSerializer {  // SBuildingArrayData::CSerializer serializer 0xEC2960, match 1.0
+namespace SBuildingArrayData_CSerializer {  // SBuildingArrayData::CSerializer serializer 0xEC4350, match 1.0
     inline constexpr std::ptrdiff_t building_owner = 0x30;  // tok 0x3acf ref<CCountry> (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t owner_type = 0x30;  // tok 0x3acd other (ptr; value at +0x4)
     inline constexpr std::ptrdiff_t buildings = 0x30;  // tok 0x2dd3 ref_array<TPdxRef<CBuilding>> (ptr; value at +0x8)
 }
-namespace SColonizationData {  // SColonizationData serializer 0xDABD40, match 1.0
+namespace SColonizationData {  // SColonizationData serializer 0xDAD7F0, match 1.0
     inline constexpr std::ptrdiff_t designation = 0x8;  // tok 0x2af4 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t species = 0x10;  // tok 0x2b74 ref<CSpecies>
     inline constexpr std::ptrdiff_t automation = 0x14;  // tok 0x3f6e bool_cond
 }
-namespace SColonyEthicsPopsCache {  // SColonyEthicsPopsCache serializer 0x733C50, match 1.0
+namespace SColonyEthicsPopsCache {  // SColonyEthicsPopsCache serializer 0x7351F0, match 1.0
     inline constexpr std::ptrdiff_t colony = 0x8;  // tok 0x396d ref<CColony>
     inline constexpr std::ptrdiff_t num_pops = 0x10;  // tok 0x4538 ref_array<int>
     inline constexpr std::ptrdiff_t change = 0x28;  // tok 0x3bab ref_array<int>
 }
-namespace SColonyFactionPopsCache {  // SColonyFactionPopsCache serializer 0x733C50, match 1.0
+namespace SColonyFactionPopsCache {  // SColonyFactionPopsCache serializer 0x7351F0, match 1.0
     inline constexpr std::ptrdiff_t colony = 0x8;  // tok 0x396d ref<CColony>
     inline constexpr std::ptrdiff_t num_pops = 0x10;  // tok 0x4538 i32
     inline constexpr std::ptrdiff_t change = 0x28;  // tok 0x3bab i32
 }
-namespace SColonyPopsCache {  // SColonyPopsCache serializer 0x7831E0, match 1.0
+namespace SColonyPopsCache {  // SColonyPopsCache serializer 0x784840, match 1.0
     inline constexpr std::ptrdiff_t colony = 0x20;  // tok 0x396d ref<CColony>
 }
-namespace SCombatScenarioCountry {  // SCombatScenarioCountry serializer 0xEB6950, match 1.0
+namespace SCombatScenarioCountry {  // SCombatScenarioCountry serializer 0xEB8400, match 1.0
     inline constexpr std::ptrdiff_t fleet = 0xB8;  // tok 0x2c7b persistent
 }
-namespace SCombatTestScenario {  // SCombatTestScenario serializer 0x791820, match 1.0
+namespace SCombatTestScenario {  // SCombatTestScenario serializer 0x792EA0, match 1.0
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 persistent
     inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b string
 }
-namespace SCountryAISettings {  // SCountryAISettings serializer 0x473EE0, match 0.975
+namespace SCountryAISettings {  // SCountryAISettings serializer 0x474860, match 0.975
     inline constexpr std::ptrdiff_t enabled = 0xC4;  // tok 0x305 other  [check: positional]
     inline constexpr std::ptrdiff_t declare_war = 0xC4;  // tok 0x279f other  [check: positional]
     inline constexpr std::ptrdiff_t colonizer = 0xC4;  // tok 0x2ed1 other  [check: positional]
@@ -4095,13 +4088,13 @@ namespace SCountryAISettings {  // SCountryAISettings serializer 0x473EE0, match
     inline constexpr std::ptrdiff_t limited_leaders = 0xC4;  // tok 0x4207 other  [check: positional]
     inline constexpr std::ptrdiff_t ascension_perks = 0xC6;  // tok 0x3874 other  [check: positional]
 }
-namespace SCountryActiveEdict {  // SCountryActiveEdict serializer 0x7A3AC0, match 1.0
+namespace SCountryActiveEdict {  // SCountryActiveEdict serializer 0x7A5140, match 1.0
     inline constexpr std::ptrdiff_t date = 0x8;  // tok 0x2d1f persistent
     inline constexpr std::ptrdiff_t start_date = 0xC;  // tok 0x2d8f persistent
     inline constexpr std::ptrdiff_t edict = 0x10;  // tok 0x31f1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t perpetual = 0x18;  // tok 0x31f2 bool_cond
 }
-namespace SCountryBackupData_CSerializer {  // SCountryBackupData::CSerializer serializer 0xA78D00, match 1.0
+namespace SCountryBackupData_CSerializer {  // SCountryBackupData::CSerializer serializer 0xA7A640, match 1.0
     inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b persistent (ptr; value at +0x8)
     inline constexpr std::ptrdiff_t ship_prefix = 0x30;  // tok 0x2f34 persistent (ptr; value at +0x68)
     inline constexpr std::ptrdiff_t adjective = 0x30;  // tok 0x2e13 persistent (ptr; value at +0xC8)
@@ -4110,28 +4103,28 @@ namespace SCountryBackupData_CSerializer {  // SCountryBackupData::CSerializer s
     inline constexpr std::ptrdiff_t ethics = 0x30;  // tok 0x31a0 persistent (ptr; value at +0x3C0)
     inline constexpr std::ptrdiff_t authority = 0x30;  // tok 0x3918 string (ptr; value at +0x400)
 }
-namespace SCountryTradeDeal {  // SCountryTradeDeal serializer 0xAE8180, match 1.0
+namespace SCountryTradeDeal {  // SCountryTradeDeal serializer 0xAE9AC0, match 1.0
     inline constexpr std::ptrdiff_t trade_deal = 0x50;  // tok 0x3057 ref<CTradeDeal>
 }
-namespace SCustomCouncilTitle {  // SCustomCouncilTitle serializer 0x1EC38A0, match 1.0
+namespace SCustomCouncilTitle {  // SCustomCouncilTitle serializer 0x1ECC1B0, match 1.0
     inline constexpr std::ptrdiff_t council_position = 0x20;  // tok 0x2a98 string
     inline constexpr std::ptrdiff_t male = 0x38;  // tok 0x2ef7 string
     inline constexpr std::ptrdiff_t female = 0x68;  // tok 0x2ef8 string
 }
-namespace SDailyFactionCache {  // SDailyFactionCache serializer 0x750DB0, match 1.0
+namespace SDailyFactionCache {  // SDailyFactionCache serializer 0x752350, match 1.0
     inline constexpr std::ptrdiff_t citizen_count = 0x20;  // tok 0x3d4a i32
     inline constexpr std::ptrdiff_t non_citizen_count = 0x24;  // tok 0x3d4c i32
-    inline constexpr std::ptrdiff_t num_eligible_pops = 0x28;  // tok 0x4768 i32
+    inline constexpr std::ptrdiff_t num_eligible_pops = 0x28;  // tok 0x4769 i32
 }
-namespace SDebrisAddedTechProgress {  // SDebrisAddedTechProgress serializer 0xE80C80, match 1.0
+namespace SDebrisAddedTechProgress {  // SDebrisAddedTechProgress serializer 0xE82730, match 1.0
     inline constexpr std::ptrdiff_t technology = 0x8;  // tok 0x2d35 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t progress = 0x10;  // tok 0x2c9e u64
 }
-namespace SDiplomaticCustomActionSetting {  // SDiplomaticCustomActionSetting serializer 0xB338E0, match 1.0
+namespace SDiplomaticCustomActionSetting {  // SDiplomaticCustomActionSetting serializer 0xB35220, match 1.0
     inline constexpr std::ptrdiff_t vote_type = 0xD0;  // tok 0x417f other
     inline constexpr std::ptrdiff_t acceptance_type = 0xD4;  // tok 0x4180 other  [check: positional]
 }
-namespace SExpansionEntry {  // SExpansionEntry serializer 0x8CFB50, match 1.0
+namespace SExpansionEntry {  // SExpansionEntry serializer 0x8D10F0, match 1.0
     inline constexpr std::ptrdiff_t colonization_data = 0x8;  // tok 0x3016 persistent
     inline constexpr std::ptrdiff_t ship_design_implementation = 0x20;  // tok 0x454d persistent
     inline constexpr std::ptrdiff_t construction_queue = 0x558;  // tok 0x3e43 ref<CConstructionQueue>
@@ -4139,7 +4132,7 @@ namespace SExpansionEntry {  // SExpansionEntry serializer 0x8CFB50, match 1.0
     inline constexpr std::ptrdiff_t target_planet = 0x560;  // tok 0x2dc8 ref<CPlanet>
     inline constexpr std::ptrdiff_t name = 0x568;  // tok 0x1b persistent
 }
-namespace SFirstContactEventData {  // SFirstContactEventData serializer 0x9EB640, match 1.0
+namespace SFirstContactEventData {  // SFirstContactEventData serializer 0x9ECF80, match 1.0
     inline constexpr std::ptrdiff_t expired = 0x8;  // tok 0x3d95 other
     inline constexpr std::ptrdiff_t event_id = 0x10;  // tok 0x3e8c persistent
     inline constexpr std::ptrdiff_t scope = 0x18;  // tok 0x2cb5 persistent
@@ -4147,7 +4140,7 @@ namespace SFirstContactEventData {  // SFirstContactEventData serializer 0x9EB64
     inline constexpr std::ptrdiff_t index = 0x1B8;  // tok 0x20c i32
     inline constexpr std::ptrdiff_t player_event = 0x1BC;  // tok 0x2dd0 i32
 }
-namespace SFleetAutoMoveSettings {  // SFleetAutoMoveSettings serializer 0xD9CBB0, match 1.0
+namespace SFleetAutoMoveSettings {  // SFleetAutoMoveSettings serializer 0xD9E660, match 1.0
     inline constexpr std::ptrdiff_t clear_auto_move_on_arrival = 0x1300;  // tok 0x3b3b bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t clear_on_new_orders = 0x1300;  // tok 0x3c79 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t destroy_on_arrival = 0x1300;  // tok 0x3b3f bool_cond  [check: positional]
@@ -4155,18 +4148,18 @@ namespace SFleetAutoMoveSettings {  // SFleetAutoMoveSettings serializer 0xD9CBB
     inline constexpr std::ptrdiff_t auto_move_target = 0x1304;  // tok 0x3b3a u32
     inline constexpr std::ptrdiff_t type = 0x1310;  // tok 0xe1 other
 }
-namespace SFleetDamagingCountry {  // SFleetDamagingCountry serializer 0xD9D140, match 1.0
+namespace SFleetDamagingCountry {  // SFleetDamagingCountry serializer 0xD9EBF0, match 1.0
     inline constexpr std::ptrdiff_t country = 0x8;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t damage = 0x10;  // tok 0x4035 u64
 }
-namespace SForceReader {  // SForceReader serializer 0x1C8D950, match 0.875
+namespace SForceReader {  // SForceReader serializer 0x1C95050, match 0.875
     inline constexpr std::ptrdiff_t type = 0x8;  // tok 0xe1 other
     inline constexpr std::ptrdiff_t position = 0x58;  // tok 0x4c ref_array<CFixedPoint,3>
     inline constexpr std::ptrdiff_t yaw = 0x64;  // tok 0x19d other  [check: positional]
     inline constexpr std::ptrdiff_t division = 0x68;  // tok 0x1d7 i32
     inline constexpr std::ptrdiff_t local_force = 0x6C;  // tok 0x23f other
 }
-namespace SGalaxyConfigSettings {  // SGalaxyConfigSettings serializer 0x3B3340, match 0.788
+namespace SGalaxyConfigSettings {  // SGalaxyConfigSettings serializer 0x3B3CC0, match 0.788
     inline constexpr std::ptrdiff_t template_ = 0x18;  // tok 0x2cd string
     inline constexpr std::ptrdiff_t shape = 0x48;  // tok 0x2f70 string
     inline constexpr std::ptrdiff_t num_empires = 0x68;  // tok 0x3233 i32
@@ -4177,7 +4170,7 @@ namespace SGalaxyConfigSettings {  // SGalaxyConfigSettings serializer 0x3B3340,
     inline constexpr std::ptrdiff_t mid_game_start = 0xF8;  // tok 0x3c3a other
     inline constexpr std::ptrdiff_t end_game_start = 0xFC;  // tok 0x3c3b i32
     inline constexpr std::ptrdiff_t victory_year = 0x100;  // tok 0x2a8e i32
-    inline constexpr std::ptrdiff_t num_guaranteed_colonies = 0x104;  // tok 0x47c9 i32
+    inline constexpr std::ptrdiff_t num_guaranteed_colonies = 0x104;  // tok 0x47ca i32
     inline constexpr std::ptrdiff_t aggressiveness = 0x108;  // tok 0x35f7 other
     inline constexpr std::ptrdiff_t difficulty = 0x10C;  // tok 0x3647 other
     inline constexpr std::ptrdiff_t crisis_type = 0x110;  // tok 0x3f09 other
@@ -4189,76 +4182,76 @@ namespace SGalaxyConfigSettings {  // SGalaxyConfigSettings serializer 0x3B3340,
     inline constexpr std::ptrdiff_t random_fallen_empires = 0x11F;  // tok 0x39c4 bool_cond
     inline constexpr std::ptrdiff_t random_marauder_empires = 0x120;  // tok 0x3b2e bool_cond
     inline constexpr std::ptrdiff_t random_nomad_empires = 0x121;  // tok 0x3b32 bool_cond
-    inline constexpr std::ptrdiff_t caravaneers_enabled = 0x122;  // tok 0x4a0c bool_cond
-    inline constexpr std::ptrdiff_t lgate_enabled = 0x123;  // tok 0x4a0e bool_cond
-    inline constexpr std::ptrdiff_t ideologies_enabled = 0x124;  // tok 0x4a0f bool_cond
+    inline constexpr std::ptrdiff_t caravaneers_enabled = 0x122;  // tok 0x4a0d bool_cond
+    inline constexpr std::ptrdiff_t lgate_enabled = 0x123;  // tok 0x4a0f bool_cond
+    inline constexpr std::ptrdiff_t ideologies_enabled = 0x124;  // tok 0x4a10 bool_cond
     inline constexpr std::ptrdiff_t difficulty_adjusted_ai_modifiers = 0x130;  // tok 0x3c7d bool_cond
     inline constexpr std::ptrdiff_t cosmic_storm_early_game_spawn_max_cap = 0x150;  // tok 0x43df other
     inline constexpr std::ptrdiff_t cosmic_storm_mid_game_spawn_max_cap = 0x154;  // tok 0x43e0 i32
     inline constexpr std::ptrdiff_t cosmic_storm_late_game_spawn_max_cap = 0x158;  // tok 0x43e1 i32
     inline constexpr std::ptrdiff_t disabled_precursors = 0x190;  // tok 0x446d ref_array<CString,unsigned_int>
 }
-namespace SGalaxyConfigSettingsMP {  // SGalaxyConfigSettingsMP serializer 0x3B4700, match 1.0
+namespace SGalaxyConfigSettingsMP {  // SGalaxyConfigSettingsMP serializer 0x3B5080, match 1.0
     inline constexpr std::ptrdiff_t player_locations = 0xE28;  // tok 0x3699 other
 }
-namespace SGalaxyConfigSettingsSP {  // SGalaxyConfigSettingsSP serializer 0x3B45D0, match 1.0
+namespace SGalaxyConfigSettingsSP {  // SGalaxyConfigSettingsSP serializer 0x3B4F50, match 1.0
     inline constexpr std::ptrdiff_t clustered = 0xC78;  // tok 0x3692 bool_cond
     inline constexpr std::ptrdiff_t ironman = 0xC79;  // tok 0x34c0 bool_cond
 }
-namespace SInjectedModifier {  // SInjectedModifier serializer 0x71A230, match 1.0
+namespace SInjectedModifier {  // SInjectedModifier serializer 0x71B6D0, match 1.0
     inline constexpr std::ptrdiff_t modifier = 0x8;  // tok 0x4052 persistent
     inline constexpr std::ptrdiff_t stack_info = 0x30;  // tok 0x3577 persistent
 }
-namespace SIntensityLevelDuration_CSerializer {  // SIntensityLevelDuration::CSerializer serializer 0x690ED0, match 1.0
+namespace SIntensityLevelDuration_CSerializer {  // SIntensityLevelDuration::CSerializer serializer 0x692320, match 1.0
     inline constexpr std::ptrdiff_t start = 0x30;  // tok 0x69 other
     inline constexpr std::ptrdiff_t end = 0x30;  // tok 0x1a0 u64 (ptr; value at +0x8)
 }
-namespace SInternalData {  // SInternalData serializer 0x1C2E980, match 1.0
+namespace SInternalData {  // SInternalData serializer 0x1C36080, match 1.0
     inline constexpr std::ptrdiff_t sender = 0x28;  // tok 0x240 i32
     inline constexpr std::ptrdiff_t tickstamp = 0x2C;  // tok 0xc7 other
     inline constexpr std::ptrdiff_t istargetasynchronous = 0x2E;  // tok 0xcc other
     inline constexpr std::ptrdiff_t ai_posted = 0x2F;  // tok 0x413 other
     inline constexpr std::ptrdiff_t identity = 0x30;  // tok 0xdb u32
 }
-namespace SJobAssignedPopGroup_CSerializer {  // SJobAssignedPopGroup::CSerializer serializer 0x9142C0, match 1.0
+namespace SJobAssignedPopGroup_CSerializer {  // SJobAssignedPopGroup::CSerializer serializer 0x9158B0, match 1.0
     inline constexpr std::ptrdiff_t pop_group = 0x30;  // tok 0x2b6d ref<CPopGroup> (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t amount = 0x30;  // tok 0x1a1 i32 (ptr; value at +0x4)
 }
-namespace SLeaderName {  // SLeaderName serializer 0x504290, match 1.0
+namespace SLeaderName {  // SLeaderName serializer 0x5053A0, match 1.0
     inline constexpr std::ptrdiff_t regnal_number = 0x8;  // tok 0x345f i32
     inline constexpr std::ptrdiff_t full_names = 0x10;  // tok 0x2f54 persistent
     inline constexpr std::ptrdiff_t use_full_regnal_name = 0x68;  // tok 0x415f bool_cond  [check: sentinel]
 }
-namespace SLobbyCoopGroup {  // SLobbyCoopGroup serializer 0xB6A220, match 0.667
+namespace SLobbyCoopGroup {  // SLobbyCoopGroup serializer 0xB6BB60, match 0.667
     inline constexpr std::ptrdiff_t id = 0x8;  // tok 0xb i32
     inline constexpr std::ptrdiff_t group = 0x10;  // tok 0x3f ref_array<int>
 }
-namespace SMegaStructureUpgrade {  // SMegaStructureUpgrade serializer 0xE98870, match 1.0
+namespace SMegaStructureUpgrade {  // SMegaStructureUpgrade serializer 0xE9A320, match 1.0
     inline constexpr std::ptrdiff_t upgrade_to = 0x90;  // tok 0x34ad ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t progress = 0x98;  // tok 0x2c9e u64
     inline constexpr std::ptrdiff_t halted = 0xA0;  // tok 0x348c i32
     inline constexpr std::ptrdiff_t indefinitely_halted = 0xA4;  // tok 0x3fed other
 }
-namespace SMegastructureCurrentAction {  // SMegastructureCurrentAction serializer 0xE98B20, match 0.667
+namespace SMegastructureCurrentAction {  // SMegastructureCurrentAction serializer 0xE9A5D0, match 0.667
     inline constexpr std::ptrdiff_t progress = 0x78;  // tok 0x2c9e u64
     inline constexpr std::ptrdiff_t scripted_action = 0x78;  // tok 0x3961 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t target = 0x80;  // tok 0x6b persistent
 }
-namespace SMegastructureScriptedActionCooldown {  // SMegastructureScriptedActionCooldown serializer 0xE98A00, match 1.0
+namespace SMegastructureScriptedActionCooldown {  // SMegastructureScriptedActionCooldown serializer 0xE9A4B0, match 1.0
     inline constexpr std::ptrdiff_t key = 0x8;  // tok 0xdc ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t end_date = 0x10;  // tok 0x2f35 persistent
 }
-namespace SMessageTypeSettings {  // SMessageTypeSettings serializer 0x174E10, match 1.0
+namespace SMessageTypeSettings {  // SMessageTypeSettings serializer 0x1750B0, match 1.0
     inline constexpr std::ptrdiff_t notification = 0x38;  // tok 0x2efe other
     inline constexpr std::ptrdiff_t toast = 0x39;  // tok 0x2bf8 other
     inline constexpr std::ptrdiff_t popup = 0x3A;  // tok 0x42cf other
     inline constexpr std::ptrdiff_t pausegame = 0x3B;  // tok 0x402f other
 }
-namespace SMessageVoterData {  // SMessageVoterData serializer 0xB9F2C0, match 1.0
+namespace SMessageVoterData {  // SMessageVoterData serializer 0xBA0C00, match 1.0
     inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb other
     inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
 }
-namespace SMissionMessageTarget {  // SMissionMessageTarget serializer 0x3B8D60, match 1.0
+namespace SMissionMessageTarget {  // SMissionMessageTarget serializer 0x3B96E0, match 1.0
     inline constexpr std::ptrdiff_t type = 0x8;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t coordinate = 0x10;  // tok 0x2c77 persistent
     inline constexpr std::ptrdiff_t scope = 0x40;  // tok 0x2cb5 persistent
@@ -4266,20 +4259,20 @@ namespace SMissionMessageTarget {  // SMissionMessageTarget serializer 0x3B8D60,
     inline constexpr std::ptrdiff_t from = 0x320;  // tok 0x2c9d persistent
     inline constexpr std::ptrdiff_t fromfrom = 0x490;  // tok 0x2d21 persistent
 }
-namespace SMonthlyGrowthData {  // SMonthlyGrowthData serializer 0xF863A0, match 1.0
+namespace SMonthlyGrowthData {  // SMonthlyGrowthData serializer 0xF87F00, match 1.0
     inline constexpr std::ptrdiff_t growth_and_size = 0x8;  // tok 0x34a3 persistent
 }
-namespace SMonthlyTradeData {  // SMonthlyTradeData serializer 0x1CB4E0, match 0.75
+namespace SMonthlyTradeData {  // SMonthlyTradeData serializer 0x1CBBF0, match 0.75
     inline constexpr std::ptrdiff_t trade_data = 0x8;  // tok 0x3401 persistent
     inline constexpr std::ptrdiff_t amount = 0x20;  // tok 0x1a1 i32
     inline constexpr std::ptrdiff_t price = 0x24;  // tok 0x3424 i32
     inline constexpr std::ptrdiff_t id = 0x28;  // tok 0xb i32
 }
-namespace SObjectiveProgress {  // SObjectiveProgress serializer 0x5C9820, match 1.0
+namespace SObjectiveProgress {  // SObjectiveProgress serializer 0x5CA9E0, match 1.0
     inline constexpr std::ptrdiff_t progress = 0x8;  // tok 0x2c9e i32
     inline constexpr std::ptrdiff_t objective = 0x10;  // tok 0x3f3a ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace SOperationEventData {  // SOperationEventData serializer 0x895CC0, match 1.0
+namespace SOperationEventData {  // SOperationEventData serializer 0x897360, match 1.0
     inline constexpr std::ptrdiff_t expired = 0x8;  // tok 0x3d95 other
     inline constexpr std::ptrdiff_t event_id = 0x10;  // tok 0x3e8c persistent
     inline constexpr std::ptrdiff_t scope = 0x18;  // tok 0x2cb5 persistent
@@ -4292,17 +4285,17 @@ namespace SOperationEventData {  // SOperationEventData serializer 0x895CC0, mat
     inline constexpr std::ptrdiff_t index = 0x250;  // tok 0x20c i32
     inline constexpr std::ptrdiff_t player_event = 0x254;  // tok 0x2dd0 i32
 }
-namespace SOutlinerGroupSettings {  // SOutlinerGroupSettings serializer 0x3AEE30, match 1.0
+namespace SOutlinerGroupSettings {  // SOutlinerGroupSettings serializer 0x3AF7B0, match 1.0
     inline constexpr std::ptrdiff_t disabled = 0xC;  // tok 0x4100 other
 }
-namespace SOutlinerTabSettings {  // SOutlinerTabSettings serializer 0x3AEF20, match 0.9
+namespace SOutlinerTabSettings {  // SOutlinerTabSettings serializer 0x3AF8A0, match 0.9
     inline constexpr std::ptrdiff_t type = 0x20;  // tok 0xe1 other
     inline constexpr std::ptrdiff_t type_2 = 0x3C;  // tok 0xe1 other  [check: positional]
     inline constexpr std::ptrdiff_t show_notification = 0x40;  // tok 0x3252 bool_cond
     inline constexpr std::ptrdiff_t outliner_planet_display_mode = 0x41;  // tok 0x3fc3 other
     inline constexpr std::ptrdiff_t custom = 0x45;  // tok 0x3389 bool_cond
 }
-namespace SOwnedSpecimen {  // SOwnedSpecimen serializer 0x6B2480, match 1.0
+namespace SOwnedSpecimen {  // SOwnedSpecimen serializer 0x6B38D0, match 1.0
     inline constexpr std::ptrdiff_t specimen = 0x8;  // tok 0x4380 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t data = 0x10;  // tok 0xf0 ref_array<unsigned_int>
     inline constexpr std::ptrdiff_t origin = 0x50;  // tok 0x2cd5 string
@@ -4312,42 +4305,42 @@ namespace SOwnedSpecimen {  // SOwnedSpecimen serializer 0x6B2480, match 1.0
     inline constexpr std::ptrdiff_t exhibition_date = 0x84;  // tok 0x445a persistent
     inline constexpr std::ptrdiff_t storage_cooldown_date = 0x8C;  // tok 0x43b4 persistent
 }
-namespace SParadoxFileStorageFile {  // SParadoxFileStorageFile serializer 0x1E566D0, match 1.0
+namespace SParadoxFileStorageFile {  // SParadoxFileStorageFile serializer 0x1E5DDD0, match 1.0
     inline constexpr std::ptrdiff_t filename = 0x18;  // tok 0x3b6 string
     inline constexpr std::ptrdiff_t etag = 0x48;  // tok 0x3d2 string
     inline constexpr std::ptrdiff_t sync_status = 0x6C;  // tok 0x3d7 other  [check: positional]
     inline constexpr std::ptrdiff_t sync = 0x70;  // tok 0x3b9 other
     inline constexpr std::ptrdiff_t conflict_resolved = 0x72;  // tok 0x3e1 bool_cond
 }
-namespace SPolicyData {  // SPolicyData serializer 0x7A3400, match 1.0
+namespace SPolicyData {  // SPolicyData serializer 0x7A4A80, match 1.0
     inline constexpr std::ptrdiff_t policy = 0x8;  // tok 0x3183 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t selected = 0x10;  // tok 0x34d1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace SPopGroupKey {  // SPopGroupKey serializer 0x734470, match 1.0
+namespace SPopGroupKey {  // SPopGroupKey serializer 0x735A10, match 1.0
     inline constexpr std::ptrdiff_t species = 0x8;  // tok 0x2b74 ref<CSpecies>
     inline constexpr std::ptrdiff_t category = 0x10;  // tok 0x31a ptr (object pointer; serialized as its key string)
 }
-namespace SRejectedAction {  // SRejectedAction serializer 0xA4DD30, match 1.0
+namespace SRejectedAction {  // SRejectedAction serializer 0xA4F670, match 1.0
     inline constexpr std::ptrdiff_t date = 0x10;  // tok 0x2d1f persistent
 }
-namespace SRelativePower {  // SRelativePower serializer 0xC041B0, match 1.0
-    inline constexpr std::ptrdiff_t relative_power = 0x38;  // tok 0x4999 u64
+namespace SRelativePower {  // SRelativePower serializer 0xC05AF0, match 1.0
+    inline constexpr std::ptrdiff_t relative_power = 0x38;  // tok 0x499a u64
     inline constexpr std::ptrdiff_t reverse_relative_power = 0x40;  // tok 0x3f08 u64
 }
-namespace SSelectedEventOption {  // SSelectedEventOption serializer 0xA15280, match 1.0
+namespace SSelectedEventOption {  // SSelectedEventOption serializer 0xA16BC0, match 1.0
     inline constexpr std::ptrdiff_t player_event = 0x8;  // tok 0x2dd0 i32
     inline constexpr std::ptrdiff_t human = 0xC;  // tok 0x409b i32
     inline constexpr std::ptrdiff_t option = 0x10;  // tok 0x402e i32
 }
-namespace SShipDesignAndStage_CSerializer {  // SShipDesignAndStage::CSerializer serializer 0xDEC210, match 1.0
+namespace SShipDesignAndStage_CSerializer {  // SShipDesignAndStage::CSerializer serializer 0xDEDCC0, match 1.0
     inline constexpr std::ptrdiff_t design = 0x30;  // tok 0x2c90 ref<CShipDesign> (ptr; value at +0x0)
     inline constexpr std::ptrdiff_t growth_stage = 0x30;  // tok 0x454e i32 (ptr; value at +0x4)
 }
-namespace SShipDesignNameRefTuple {  // SShipDesignNameRefTuple serializer 0xA1FC40, match 1.0
+namespace SShipDesignNameRefTuple {  // SShipDesignNameRefTuple serializer 0xA21580, match 1.0
     inline constexpr std::ptrdiff_t name = 0x8;  // tok 0x1b persistent
     inline constexpr std::ptrdiff_t ship_design = 0x60;  // tok 0x2c94 ref<CShipDesign>
 }
-namespace SSiteEventData {  // SSiteEventData serializer 0x8A05F0, match 1.0
+namespace SSiteEventData {  // SSiteEventData serializer 0x8A1C90, match 1.0
     inline constexpr std::ptrdiff_t expired = 0x8;  // tok 0x3d95 other
     inline constexpr std::ptrdiff_t event_id = 0x10;  // tok 0x3e8c persistent
     inline constexpr std::ptrdiff_t scope = 0x18;  // tok 0x2cb5 persistent
@@ -4358,14 +4351,14 @@ namespace SSiteEventData {  // SSiteEventData serializer 0x8A05F0, match 1.0
     inline constexpr std::ptrdiff_t index = 0x1F0;  // tok 0x20c i32
     inline constexpr std::ptrdiff_t player_event = 0x1F4;  // tok 0x2dd0 i32
 }
-namespace SSpecimenManagementSettings {  // SSpecimenManagementSettings serializer 0x872D10, match 1.0
+namespace SSpecimenManagementSettings {  // SSpecimenManagementSettings serializer 0x8743B0, match 1.0
     inline constexpr std::ptrdiff_t auto_buy = 0xE8;  // tok 0x4392 other
 }
-namespace SStageDuration_CSerializer {  // SStageDuration::CSerializer serializer 0x690ED0, match 1.0
+namespace SStageDuration_CSerializer {  // SStageDuration::CSerializer serializer 0x692320, match 1.0
     inline constexpr std::ptrdiff_t start = 0x30;  // tok 0x69 other
     inline constexpr std::ptrdiff_t end = 0x30;  // tok 0x1a0 u64 (ptr; value at +0x8)
 }
-namespace SSubsystemReader {  // SSubsystemReader serializer 0x1C7B6E0, match 0.8
+namespace SSubsystemReader {  // SSubsystemReader serializer 0x1C82DE0, match 0.8
     inline constexpr std::ptrdiff_t emitter_type = 0x500;  // tok 0x1e1 other
     inline constexpr std::ptrdiff_t emitter_type_2 = 0x500;  // tok 0x1e1 other
     inline constexpr std::ptrdiff_t sort = 0x6E0;  // tok 0x1aa other
@@ -4380,44 +4373,44 @@ namespace SSubsystemReader {  // SSubsystemReader serializer 0x1C7B6E0, match 0.
     inline constexpr std::ptrdiff_t spritesheet_animation = 0x775;  // tok 0x4b0 other
     inline constexpr std::ptrdiff_t hide = 0x77D;  // tok 0x2a7 other
 }
-namespace STradeData {  // STradeData serializer 0x1CB2C0, match 1.0
+namespace STradeData {  // STradeData serializer 0x1CB9D0, match 1.0
     inline constexpr std::ptrdiff_t resource = 0x8;  // tok 0x4033 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t trade_type = 0x10;  // tok 0x33f0 other
     inline constexpr std::ptrdiff_t country = 0x14;  // tok 0x2cb0 ref<CCountry>
 }
-namespace STupleLeaderRegnalNumber {  // STupleLeaderRegnalNumber serializer 0x7A3E40, match 1.0
+namespace STupleLeaderRegnalNumber {  // STupleLeaderRegnalNumber serializer 0x7A54C0, match 1.0
     inline constexpr std::ptrdiff_t regnal_name = 0x8;  // tok 0x345e persistent
     inline constexpr std::ptrdiff_t regnal_number = 0x60;  // tok 0x345f i32
 }
-namespace SUnlockedPerk {  // SUnlockedPerk serializer 0xB33710, match 1.0
+namespace SUnlockedPerk {  // SUnlockedPerk serializer 0xB35050, match 1.0
     inline constexpr std::ptrdiff_t level = 0x8;  // tok 0x3f4f i32
     inline constexpr std::ptrdiff_t type = 0x10;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace SWarBattle {  // SWarBattle serializer 0x9DE780, match 1.0
+namespace SWarBattle {  // SWarBattle serializer 0x9E00C0, match 1.0
     inline constexpr std::ptrdiff_t defenders = 0x10;  // tok 0x2df8 ref_array<TPdxRef<CCountry>>
     inline constexpr std::ptrdiff_t attackers = 0x28;  // tok 0x2d6b ref_array<TPdxRef<CCountry>>
     inline constexpr std::ptrdiff_t system = 0x40;  // tok 0x30be ref<CGalacticObject>
     inline constexpr std::ptrdiff_t colony = 0x44;  // tok 0x396d ref<CColony>
-    inline constexpr std::ptrdiff_t attacker_war_exhaustion = 0x48;  // tok 0x49cb u64
-    inline constexpr std::ptrdiff_t defender_war_exhaustion = 0x50;  // tok 0x49cc u64
+    inline constexpr std::ptrdiff_t attacker_war_exhaustion = 0x48;  // tok 0x49cc u64
+    inline constexpr std::ptrdiff_t defender_war_exhaustion = 0x50;  // tok 0x49cd u64
     inline constexpr std::ptrdiff_t date = 0x58;  // tok 0x2d1f persistent
     inline constexpr std::ptrdiff_t type = 0x5C;  // tok 0xe1 other
     inline constexpr std::ptrdiff_t attacker_losses = 0x60;  // tok 0x3c93 i32
     inline constexpr std::ptrdiff_t defender_losses = 0x64;  // tok 0x3c94 i32
     inline constexpr std::ptrdiff_t attacker_victory = 0x68;  // tok 0x3c32 other
 }
-namespace SWarExhaustionTuple {  // SWarExhaustionTuple serializer 0xEB7540, match 1.0
+namespace SWarExhaustionTuple {  // SWarExhaustionTuple serializer 0xEB8FF0, match 1.0
     inline constexpr std::ptrdiff_t country = 0x8;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t gain = 0x10;  // tok 0x337b u64
     inline constexpr std::ptrdiff_t units_lost = 0x18;  // tok 0x3c95 i32
 }
-namespace SWarParticipant {  // SWarParticipant serializer 0xA0CF40, match 1.0
+namespace SWarParticipant {  // SWarParticipant serializer 0xA0E880, match 1.0
     inline constexpr std::ptrdiff_t country = 0x8;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t caller = 0xC;  // tok 0x35c4 ref<CCountry>
     inline constexpr std::ptrdiff_t call_type = 0x10;  // tok 0x35c0 other
     inline constexpr std::ptrdiff_t fleets_gone_mia = 0x14;  // tok 0x36d1 i32
 }
-namespace TFleetFlags {  // TFleetFlags serializer 0xD6C470, match 1.0
+namespace TFleetFlags {  // TFleetFlags serializer 0xD6DE30, match 1.0
     inline constexpr std::ptrdiff_t has_custom_name = 0x1268;  // tok 0x2e5d bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t civilian = 0x1268;  // tok 0x2df4 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t station = 0x1268;  // tok 0x31e0 bool_cond  [check: positional]
@@ -4431,7 +4424,7 @@ namespace TFleetFlags {  // TFleetFlags serializer 0xD6C470, match 1.0
     inline constexpr std::ptrdiff_t valid_for_combat = 0x1268;  // tok 0x38e5 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t orbital_station = 0x1268;  // tok 0x3216 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t force_evasive_pathfinding = 0x1268;  // tok 0x4368 bool_cond  [check: positional]
-    inline constexpr std::ptrdiff_t is_cloaked = 0x1268;  // tok 0x4a89 bool_cond  [check: positional]
+    inline constexpr std::ptrdiff_t is_cloaked = 0x1268;  // tok 0x4a8a bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t cloaking_cooldown = 0x1268;  // tok 0x2fb6 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t can_take_orders = 0x1268;  // tok 0x42f4 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t can_construct_megastructures = 0x1268;  // tok 0x4663 bool_cond  [check: positional]
@@ -4441,10 +4434,10 @@ namespace TFleetFlags {  // TFleetFlags serializer 0xD6C470, match 1.0
     inline constexpr std::ptrdiff_t has_scripted_actions = 0x1268;  // tok 0x46d4 bool_cond  [check: positional]
     inline constexpr std::ptrdiff_t killed = 0x1268;  // tok 0x40a7 bool_cond  [check: positional]
 }
-namespace TPatronObjective_CPatronCallingType_CPatronCallingTypeDatabase {  // TPatronObjective<CPatronCallingType, CPatronCallingTypeDatabase> serializer 0x5EB3D0, match 1.0
+namespace TPatronObjective_CPatronCallingType_CPatronCallingTypeDatabase {  // TPatronObjective<CPatronCallingType, CPatronCallingTypeDatabase> serializer 0x5EC590, match 1.0
     inline constexpr std::ptrdiff_t patron_objective = 0x8;  // tok 0x2f3f ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace TPatronObjective_CPatronDeedType_CPatronDeedTypeDatabase {  // TPatronObjective<CPatronDeedType, CPatronDeedTypeDatabase> serializer 0x5EB3D0, match 1.0
+namespace TPatronObjective_CPatronDeedType_CPatronDeedTypeDatabase {  // TPatronObjective<CPatronDeedType, CPatronDeedTypeDatabase> serializer 0x5EC590, match 1.0
     inline constexpr std::ptrdiff_t patron_objective = 0x8;  // tok 0x2f3f ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
 }  // namespace ent
@@ -4455,16 +4448,16 @@ namespace TPatronObjective_CPatronDeedType_CPatronDeedTypeDatabase {  // TPatron
 namespace cmd {
 namespace check_sync_command {  // CCheckSyncCommand (token-name)
     inline constexpr uint32_t kToken = 0x4099;
-    inline constexpr uintptr_t kVtableRva = 0x251BD40;
-    inline constexpr uintptr_t kFactoryRva = 0x25A210;
+    inline constexpr uintptr_t kVtableRva = 0x2525DF0;
+    inline constexpr uintptr_t kFactoryRva = 0x25A9C0;
     inline constexpr std::size_t kSize = 0x38;
     inline constexpr CmdSpec kSpec{"check_sync_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t human = 0x28;  // tok 0x409b persistent
 }
 namespace change_planet_name_command {  // CChangePlanetNameCommand (token-name)
     inline constexpr uint32_t kToken = 0x2F5F;
-    inline constexpr uintptr_t kVtableRva = 0x251DD18;
-    inline constexpr uintptr_t kFactoryRva = 0x25A110;
+    inline constexpr uintptr_t kVtableRva = 0x2527DC8;
+    inline constexpr uintptr_t kFactoryRva = 0x25A8C0;
     inline constexpr std::size_t kSize = 0x88;
     inline constexpr CmdSpec kSpec{"change_planet_name_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -4473,45 +4466,26 @@ namespace change_planet_name_command {  // CChangePlanetNameCommand (token-name)
 }
 namespace cancel_terraformation {  // CCancelTerraformationCommand (token-name)
     inline constexpr uint32_t kToken = 0x3091;
-    inline constexpr uintptr_t kVtableRva = 0x251DDD0;
-    inline constexpr uintptr_t kFactoryRva = 0x25A1C0;
+    inline constexpr uintptr_t kVtableRva = 0x2527E80;
+    inline constexpr uintptr_t kFactoryRva = 0x25A970;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"cancel_terraformation", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t planet = 0x20;  // tok 0x2a39 ref<CPlanet>
     inline constexpr std::ptrdiff_t who = 0x24;  // tok 0x2ed7 ref<CCountry>
 }
-namespace set_default_species_right_command {  // CCountrySetDefaultSpeciesRightsCommand (serializer)
-    inline constexpr uint32_t kToken = 0x38C8;
-    inline constexpr uintptr_t kVtableRva = 0x251DE88;
-    inline constexpr uintptr_t kFactoryRva = 0x25A060;
-    inline constexpr std::size_t kSize = 0xF0;
-    inline constexpr CmdSpec kSpec{"set_default_species_right_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t species_rights = 0x28;  // tok 0x3863 persistent
-}
 namespace reset_species_rights_command {  // ?
     inline constexpr uint32_t kToken = 0x3952;
-    inline constexpr uintptr_t kVtableRva = 0x251DF40;
-    inline constexpr uintptr_t kFactoryRva = 0x25A0C0;
+    inline constexpr uintptr_t kVtableRva = 0x2527F38;
+    inline constexpr uintptr_t kFactoryRva = 0x25A870;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"reset_species_rights_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t species = 0x24;  // tok 0x2b74 ref<CSpecies>
 }
-namespace overclock_megastructure_command {  // ?
-    inline constexpr uint32_t kToken = 0x45C0;
-    inline constexpr uintptr_t kVtableRva = 0x251DFF8;
-    inline constexpr uintptr_t kFactoryRva = 0x259F70;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"overclock_megastructure_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t paying_country = 0x20;  // tok 0x3cf7 ref<CCountry>
-    inline constexpr std::ptrdiff_t object = 0x24;  // tok 0x41 writer
-    inline constexpr std::ptrdiff_t type = 0x28;  // tok 0xe1 ptr (object pointer; serialized as its key string)
-}
 namespace activate_tradition_command {  // ?
     inline constexpr uint32_t kToken = 0x3808;
-    inline constexpr uintptr_t kVtableRva = 0x251E0B0;
-    inline constexpr uintptr_t kFactoryRva = 0x259FC0;
+    inline constexpr uintptr_t kVtableRva = 0x2527FF0;
+    inline constexpr uintptr_t kFactoryRva = 0x25A770;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"activate_tradition_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -4519,17 +4493,46 @@ namespace activate_tradition_command {  // ?
 }
 namespace activate_ascension_perk_command {  // ?
     inline constexpr uint32_t kToken = 0x3875;
-    inline constexpr uintptr_t kVtableRva = 0x251E168;
-    inline constexpr uintptr_t kFactoryRva = 0x25A010;
+    inline constexpr uintptr_t kVtableRva = 0x25280A8;
+    inline constexpr uintptr_t kFactoryRva = 0x25A7C0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"activate_ascension_perk_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t object = 0x28;  // tok 0x41 ptr (object pointer; serialized as its key string)
 }
+namespace set_default_species_right_command {  // CCountrySetDefaultSpeciesRightsCommand (serializer)
+    inline constexpr uint32_t kToken = 0x38C8;
+    inline constexpr uintptr_t kVtableRva = 0x2528160;
+    inline constexpr uintptr_t kFactoryRva = 0x25A810;
+    inline constexpr std::size_t kSize = 0xF0;
+    inline constexpr CmdSpec kSpec{"set_default_species_right_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t species_rights = 0x28;  // tok 0x3863 persistent
+}
+namespace upgrade_megastructure_command {  // ?
+    inline constexpr uint32_t kToken = 0x37FA;
+    inline constexpr uintptr_t kVtableRva = 0x2528218;
+    inline constexpr uintptr_t kFactoryRva = 0x25A6D0;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"upgrade_megastructure_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t paying_country = 0x20;  // tok 0x3cf7 ref<CCountry>
+    inline constexpr std::ptrdiff_t object = 0x24;  // tok 0x41 writer
+    inline constexpr std::ptrdiff_t type = 0x28;  // tok 0xe1 ptr (object pointer; serialized as its key string)
+}
+namespace overclock_megastructure_command {  // ?
+    inline constexpr uint32_t kToken = 0x45C0;
+    inline constexpr uintptr_t kVtableRva = 0x25282D0;
+    inline constexpr uintptr_t kFactoryRva = 0x25A720;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"overclock_megastructure_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t paying_country = 0x20;  // tok 0x3cf7 ref<CCountry>
+    inline constexpr std::ptrdiff_t object = 0x24;  // tok 0x41 writer
+    inline constexpr std::ptrdiff_t type = 0x28;  // tok 0xe1 ptr (object pointer; serialized as its key string)
+}
 namespace expansion_command {  // CCountryExpansionCommand (serializer)
     inline constexpr uint32_t kToken = 0x377F;
-    inline constexpr uintptr_t kVtableRva = 0x251E220;
-    inline constexpr uintptr_t kFactoryRva = 0x259E70;
+    inline constexpr uintptr_t kVtableRva = 0x2528388;
+    inline constexpr uintptr_t kFactoryRva = 0x25A620;
     inline constexpr std::size_t kSize = 0x608;
     inline constexpr CmdSpec kSpec{"expansion_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -4537,36 +4540,44 @@ namespace expansion_command {  // CCountryExpansionCommand (serializer)
 }
 namespace cancel_expansion_command {  // CCountryCancelExpansionCommand (serializer)
     inline constexpr uint32_t kToken = 0x3797;
-    inline constexpr uintptr_t kVtableRva = 0x251E2D8;
-    inline constexpr uintptr_t kFactoryRva = 0x259ED0;
+    inline constexpr uintptr_t kVtableRva = 0x2528440;
+    inline constexpr uintptr_t kFactoryRva = 0x25A680;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"cancel_expansion_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t target_planet = 0x24;  // tok 0x2dc8 ref<CPlanet>
 }
-namespace upgrade_megastructure_command {  // ?
-    inline constexpr uint32_t kToken = 0x37FA;
-    inline constexpr uintptr_t kVtableRva = 0x251E390;
-    inline constexpr uintptr_t kFactoryRva = 0x259F20;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"upgrade_megastructure_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t paying_country = 0x20;  // tok 0x3cf7 ref<CCountry>
-    inline constexpr std::ptrdiff_t object = 0x24;  // tok 0x41 writer
-    inline constexpr std::ptrdiff_t type = 0x28;  // tok 0xe1 ptr (object pointer; serialized as its key string)
+namespace rename_alliance_command {  // CRenameAllianceCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3566;
+    inline constexpr uintptr_t kVtableRva = 0x2528530;
+    inline constexpr uintptr_t kFactoryRva = 0x25A530;
+    inline constexpr std::size_t kSize = 0x80;
+    inline constexpr CmdSpec kSpec{"rename_alliance_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t alliance = 0x24;  // tok 0x2e8a ref<CFederation>
+    inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
 }
 namespace move_capital_command {  // CMoveCapitalCommand (token-name)
     inline constexpr uint32_t kToken = 0x3799;
-    inline constexpr uintptr_t kVtableRva = 0x251E480;
-    inline constexpr uintptr_t kFactoryRva = 0x259E20;
+    inline constexpr uintptr_t kVtableRva = 0x25285E8;
+    inline constexpr uintptr_t kFactoryRva = 0x25A5D0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"move_capital_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t colony = 0x24;  // tok 0x396d ref<CColony>
 }
+namespace emergency_election_command {  // CEmergencyElectionCommand (token-name)
+    inline constexpr uint32_t kToken = 0x346C;
+    inline constexpr uintptr_t kVtableRva = 0x25286A0;
+    inline constexpr uintptr_t kFactoryRva = 0x25A3A0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"emergency_election_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+}
 namespace rename_system_command {  // CRenameSystemCommand (token-name)
     inline constexpr uint32_t kToken = 0x3525;
-    inline constexpr uintptr_t kVtableRva = 0x251E538;
-    inline constexpr uintptr_t kFactoryRva = 0x259C40;
+    inline constexpr uintptr_t kVtableRva = 0x2528758;
+    inline constexpr uintptr_t kFactoryRva = 0x25A3F0;
     inline constexpr std::size_t kSize = 0x80;
     inline constexpr CmdSpec kSpec{"rename_system_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -4575,87 +4586,127 @@ namespace rename_system_command {  // CRenameSystemCommand (token-name)
 }
 namespace rename_country_command {  // CRenameCountryCommand (token-name)
     inline constexpr uint32_t kToken = 0x36A7;
-    inline constexpr uintptr_t kVtableRva = 0x251E5F0;
-    inline constexpr uintptr_t kFactoryRva = 0x259CE0;
+    inline constexpr uintptr_t kVtableRva = 0x2528810;
+    inline constexpr uintptr_t kFactoryRva = 0x25A490;
     inline constexpr std::size_t kSize = 0x80;
     inline constexpr CmdSpec kSpec{"rename_country_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
 }
-namespace rename_alliance_command {  // CRenameAllianceCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3566;
-    inline constexpr uintptr_t kVtableRva = 0x251E6A8;
-    inline constexpr uintptr_t kFactoryRva = 0x259D80;
-    inline constexpr std::size_t kSize = 0x80;
-    inline constexpr CmdSpec kSpec{"rename_alliance_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t alliance = 0x24;  // tok 0x2e8a ref<CFederation>
-    inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
+namespace execute_faction_action_command {  // CExecuteFactionActionCommand (token-name)
+    inline constexpr uint32_t kToken = 0x33B4;
+    inline constexpr uintptr_t kVtableRva = 0x25288C8;
+    inline constexpr uintptr_t kFactoryRva = 0x25A2B0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"execute_faction_action_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t faction = 0x20;  // tok 0x2ef5 ref<CPopFaction>
+    inline constexpr std::ptrdiff_t action = 0x24;  // tok 0x4071 i32
 }
 namespace change_faction_name_command {  // CChangeFactionNameCommand (token-name)
     inline constexpr uint32_t kToken = 0x2C4E;
-    inline constexpr uintptr_t kVtableRva = 0x251E760;
-    inline constexpr uintptr_t kFactoryRva = 0x259B50;
+    inline constexpr uintptr_t kVtableRva = 0x2528980;
+    inline constexpr uintptr_t kFactoryRva = 0x25A300;
     inline constexpr std::size_t kSize = 0x80;
     inline constexpr CmdSpec kSpec{"change_faction_name_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t faction = 0x20;  // tok 0x2ef5 ref<CPopFaction>
     inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
 }
-namespace emergency_election_command {  // CEmergencyElectionCommand (token-name)
-    inline constexpr uint32_t kToken = 0x346C;
-    inline constexpr uintptr_t kVtableRva = 0x251E818;
-    inline constexpr uintptr_t kFactoryRva = 0x259BF0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"emergency_election_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-}
 namespace toggle_ai_needs_buildings_command {  // ?
     inline constexpr uint32_t kToken = 0x3589;
-    inline constexpr uintptr_t kVtableRva = 0x251E8D0;
-    inline constexpr uintptr_t kFactoryRva = 0x259A60;
+    inline constexpr uintptr_t kVtableRva = 0x2528A38;
+    inline constexpr uintptr_t kFactoryRva = 0x25A210;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"toggle_ai_needs_buildings_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
 }
 namespace toggle_ai_needs_stations_command {  // ?
     inline constexpr uint32_t kToken = 0x3640;
-    inline constexpr uintptr_t kVtableRva = 0x251E988;
-    inline constexpr uintptr_t kFactoryRva = 0x259AB0;
+    inline constexpr uintptr_t kVtableRva = 0x2528AF0;
+    inline constexpr uintptr_t kFactoryRva = 0x25A260;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"toggle_ai_needs_stations_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
 }
-namespace execute_faction_action_command {  // CExecuteFactionActionCommand (token-name)
-    inline constexpr uint32_t kToken = 0x33B4;
-    inline constexpr uintptr_t kVtableRva = 0x251EA40;
-    inline constexpr uintptr_t kFactoryRva = 0x259B00;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"execute_faction_action_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t faction = 0x20;  // tok 0x2ef5 ref<CPopFaction>
-    inline constexpr std::ptrdiff_t action = 0x24;  // tok 0x4071 i32
-}
 namespace toggle_restricted_system_command {  // CToggleRestrictedSystemCommand (token-name)
     inline constexpr uint32_t kToken = 0x3BC2;
-    inline constexpr uintptr_t kVtableRva = 0x251EAF8;
-    inline constexpr uintptr_t kFactoryRva = 0x259A10;
+    inline constexpr uintptr_t kVtableRva = 0x2528BA8;
+    inline constexpr uintptr_t kFactoryRva = 0x25A1C0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"toggle_restricted_system_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t system = 0x24;  // tok 0x30be ref<CGalacticObject>
     inline constexpr std::ptrdiff_t setting = 0x28;  // tok 0x28d6 other
 }
-namespace mia_command {  // CGoMIACommand (serializer)
-    inline constexpr uint32_t kToken = 0x36EC;
-    inline constexpr uintptr_t kVtableRva = 0x255F5B8;
-    inline constexpr uintptr_t kFactoryRva = 0x60E170;
+namespace create_fleet_command {  // CCreateFleetCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2E18;
+    inline constexpr uintptr_t kVtableRva = 0x25696B0;
+    inline constexpr uintptr_t kFactoryRva = 0x60F250;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"create_fleet_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t ship = 0x20;  // tok 0x2cf8 ref<CShip>
+}
+namespace fleet_cancel_order {  // CFleetCancelOrderCommand (token-name)
+    inline constexpr uint32_t kToken = 0x36A4;
+    inline constexpr uintptr_t kVtableRva = 0x2569768;
+    inline constexpr uintptr_t kFactoryRva = 0x60F200;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"fleet_cancel_order", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t fleet = 0x24;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t order = 0x28;  // tok 0x2d0a i32
+}
+namespace cancel_fleets_contract_command {  // CCancelFleetsContractCommand (token-name)
+    inline constexpr uint32_t kToken = 0x40F3;
+    inline constexpr uintptr_t kVtableRva = 0x2569820;
+    inline constexpr uintptr_t kFactoryRva = 0x60F300;
     inline constexpr std::size_t kSize = 0x40;
-    inline constexpr CmdSpec kSpec{"mia_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleets = 0x20;  // tok 0x3223 ref_array<TPdxRef<CFleet>>
+    inline constexpr CmdSpec kSpec{"cancel_fleets_contract_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref_array<TPdxRef<CFleet>>
+    inline constexpr std::ptrdiff_t country = 0x38;  // tok 0x2cb0 ref<CCountry>
+}
+namespace disband_fleets_command {  // CDisbandFleetsCommand (token-name)
+    inline constexpr uint32_t kToken = 0x40F2;
+    inline constexpr uintptr_t kVtableRva = 0x25698D8;
+    inline constexpr uintptr_t kFactoryRva = 0x60F2A0;
+    inline constexpr std::size_t kSize = 0x40;
+    inline constexpr CmdSpec kSpec{"disband_fleets_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref_array<TPdxRef<CFleet>>
+    inline constexpr std::ptrdiff_t country = 0x38;  // tok 0x2cb0 ref<CCountry>
+}
+namespace move_ships_to_fleet_command {  // CMoveShipsToFleetCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3221;
+    inline constexpr uintptr_t kVtableRva = 0x2569990;
+    inline constexpr uintptr_t kFactoryRva = 0x60F3B0;
+    inline constexpr std::size_t kSize = 0x78;
+    inline constexpr CmdSpec kSpec{"move_ships_to_fleet_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t ships = 0x28;  // tok 0x2c37 ref_array<TPdxRef<CShip>>
+    inline constexpr std::ptrdiff_t fleet = 0x40;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t name = 0x58;  // tok 0x1b string
+    inline constexpr std::ptrdiff_t select = 0x44;  // tok 0x2ed3 other
+}
+namespace fleet_combat_emergency_ftl_command {  // ?
+    inline constexpr uint32_t kToken = 0x2F3A;
+    inline constexpr uintptr_t kVtableRva = 0x2569A48;
+    inline constexpr uintptr_t kFactoryRva = 0x60F360;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"fleet_combat_emergency_ftl_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+}
+namespace change_fleet_name_command {  // CChangeFleetNameCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3390;
+    inline constexpr uintptr_t kVtableRva = 0x2569B00;
+    inline constexpr uintptr_t kFactoryRva = 0x60F430;
+    inline constexpr std::size_t kSize = 0x80;
+    inline constexpr CmdSpec kSpec{"change_fleet_name_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t fleet = 0x24;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
 }
 namespace follow_command {  // CFollowFleetCommand (serializer)
     inline constexpr uint32_t kToken = 0x33A2;
-    inline constexpr uintptr_t kVtableRva = 0x255F670;
-    inline constexpr uintptr_t kFactoryRva = 0x60E120;
+    inline constexpr uintptr_t kVtableRva = 0x2569BB8;
+    inline constexpr uintptr_t kFactoryRva = 0x60F570;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"follow_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
@@ -4665,18 +4716,20 @@ namespace follow_command {  // CFollowFleetCommand (serializer)
     inline constexpr std::ptrdiff_t attack = 0x28;  // tok 0x14c bool_cond
     inline constexpr std::ptrdiff_t cancelled = 0x29;  // tok 0x2eea bool_cond
 }
-namespace set_expansion_flag {  // ?
-    inline constexpr uint32_t kToken = 0x42EE;
-    inline constexpr uintptr_t kVtableRva = 0x255F728;
-    inline constexpr uintptr_t kFactoryRva = 0x60E230;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"set_expansion_flag", kToken, kVtableRva, kFactoryRva, kSize};
+namespace change_ship_name_command {  // CChangeShipNameCommand (token-name)
+    inline constexpr uint32_t kToken = 0x338F;
+    inline constexpr uintptr_t kVtableRva = 0x2569C70;
+    inline constexpr uintptr_t kFactoryRva = 0x60F4D0;
+    inline constexpr std::size_t kSize = 0x80;
+    inline constexpr CmdSpec kSpec{"change_ship_name_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t ship = 0x24;  // tok 0x2cf8 ref<CShip>
+    inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
 }
 namespace use_bypass_command {  // CUseBypassCommand (token-name)
     inline constexpr uint32_t kToken = 0x3B0B;
-    inline constexpr uintptr_t kVtableRva = 0x255F7E0;
-    inline constexpr uintptr_t kFactoryRva = 0x60E1D0;
+    inline constexpr uintptr_t kVtableRva = 0x2569D28;
+    inline constexpr uintptr_t kFactoryRva = 0x60F620;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"use_bypass_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
@@ -4684,167 +4737,175 @@ namespace use_bypass_command {  // CUseBypassCommand (token-name)
     inline constexpr std::ptrdiff_t destination = 0x28;  // tok 0x3b0f ref<CBypass>
     inline constexpr std::ptrdiff_t queue = 0x2C;  // tok 0x40e4 other
 }
-namespace fleet_cancel_order {  // CFleetCancelOrderCommand (token-name)
-    inline constexpr uint32_t kToken = 0x36A4;
-    inline constexpr uintptr_t kVtableRva = 0x255FD00;
-    inline constexpr uintptr_t kFactoryRva = 0x60DDB0;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"fleet_cancel_order", kToken, kVtableRva, kFactoryRva, kSize};
+namespace mia_command {  // CGoMIACommand (serializer)
+    inline constexpr uint32_t kToken = 0x36EC;
+    inline constexpr uintptr_t kVtableRva = 0x2569DE0;
+    inline constexpr uintptr_t kFactoryRva = 0x60F5C0;
+    inline constexpr std::size_t kSize = 0x40;
+    inline constexpr CmdSpec kSpec{"mia_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleets = 0x20;  // tok 0x3223 ref_array<TPdxRef<CFleet>>
+}
+namespace set_expansion_flag {  // ?
+    inline constexpr uint32_t kToken = 0x42EE;
+    inline constexpr uintptr_t kVtableRva = 0x2569E98;
+    inline constexpr uintptr_t kFactoryRva = 0x60F680;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"set_expansion_flag", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t fleet = 0x24;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t order = 0x28;  // tok 0x2d0a i32
 }
 namespace fleet_cancel_orders {  // CFleetCancelOrdersCommand (token-name)
     inline constexpr uint32_t kToken = 0x2EDB;
-    inline constexpr uintptr_t kVtableRva = 0x255FDB8;
-    inline constexpr uintptr_t kFactoryRva = 0x60DD50;
+    inline constexpr uintptr_t kVtableRva = 0x256A268;
+    inline constexpr uintptr_t kFactoryRva = 0x60F1A0;
     inline constexpr std::size_t kSize = 0x40;
     inline constexpr CmdSpec kSpec{"fleet_cancel_orders", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t fleets = 0x28;  // tok 0x3223 ref_array<TPdxRef<CFleet>>
 }
-namespace disband_fleets_command {  // CDisbandFleetsCommand (token-name)
-    inline constexpr uint32_t kToken = 0x40F2;
-    inline constexpr uintptr_t kVtableRva = 0x255FE70;
-    inline constexpr uintptr_t kFactoryRva = 0x60DE50;
-    inline constexpr std::size_t kSize = 0x40;
-    inline constexpr CmdSpec kSpec{"disband_fleets_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref_array<TPdxRef<CFleet>>
-    inline constexpr std::ptrdiff_t country = 0x38;  // tok 0x2cb0 ref<CCountry>
-}
-namespace create_fleet_command {  // CCreateFleetCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2E18;
-    inline constexpr uintptr_t kVtableRva = 0x255FF28;
-    inline constexpr uintptr_t kFactoryRva = 0x60DE00;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"create_fleet_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t ship = 0x20;  // tok 0x2cf8 ref<CShip>
-}
-namespace fleet_combat_emergency_ftl_command {  // ?
-    inline constexpr uint32_t kToken = 0x2F3A;
-    inline constexpr uintptr_t kVtableRva = 0x255FFE0;
-    inline constexpr uintptr_t kFactoryRva = 0x60DF10;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"fleet_combat_emergency_ftl_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-}
-namespace cancel_fleets_contract_command {  // CCancelFleetsContractCommand (token-name)
-    inline constexpr uint32_t kToken = 0x40F3;
-    inline constexpr uintptr_t kVtableRva = 0x2560098;
-    inline constexpr uintptr_t kFactoryRva = 0x60DEB0;
-    inline constexpr std::size_t kSize = 0x40;
-    inline constexpr CmdSpec kSpec{"cancel_fleets_contract_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref_array<TPdxRef<CFleet>>
-    inline constexpr std::ptrdiff_t country = 0x38;  // tok 0x2cb0 ref<CCountry>
-}
-namespace move_ships_to_fleet_command {  // CMoveShipsToFleetCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3221;
-    inline constexpr uintptr_t kVtableRva = 0x2560150;
-    inline constexpr uintptr_t kFactoryRva = 0x60DF60;
-    inline constexpr std::size_t kSize = 0x78;
-    inline constexpr CmdSpec kSpec{"move_ships_to_fleet_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t ships = 0x28;  // tok 0x2c37 ref_array<TPdxRef<CShip>>
-    inline constexpr std::ptrdiff_t fleet = 0x40;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t name = 0x58;  // tok 0x1b string
-    inline constexpr std::ptrdiff_t select = 0x44;  // tok 0x2ed3 other
-}
-namespace change_ship_name_command {  // CChangeShipNameCommand (token-name)
-    inline constexpr uint32_t kToken = 0x338F;
-    inline constexpr uintptr_t kVtableRva = 0x2560208;
-    inline constexpr uintptr_t kFactoryRva = 0x60E080;
-    inline constexpr std::size_t kSize = 0x80;
-    inline constexpr CmdSpec kSpec{"change_ship_name_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t ship = 0x24;  // tok 0x2cf8 ref<CShip>
-    inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
-}
-namespace change_fleet_name_command {  // CChangeFleetNameCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3390;
-    inline constexpr uintptr_t kVtableRva = 0x25602C0;
-    inline constexpr uintptr_t kFactoryRva = 0x60DFE0;
-    inline constexpr std::size_t kSize = 0x80;
-    inline constexpr CmdSpec kSpec{"change_fleet_name_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t fleet = 0x24;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
-}
-namespace start_oos_resync {  // ?
-    inline constexpr uint32_t kToken = 0x433A;
-    inline constexpr uintptr_t kVtableRva = 0x2566E50;
-    inline constexpr uintptr_t kFactoryRva = 0x690780;
-    inline constexpr std::size_t kSize = 0x20;
-    inline constexpr CmdSpec kSpec{"start_oos_resync", kToken, kVtableRva, kFactoryRva, kSize};
-}
 namespace file_transfer_started {  // CFileTransferStarted (token-name)
     inline constexpr uint32_t kToken = 0x433B;
-    inline constexpr uintptr_t kVtableRva = 0x2566F08;
-    inline constexpr uintptr_t kFactoryRva = 0x6907C0;
+    inline constexpr uintptr_t kVtableRva = 0x2570EE0;
+    inline constexpr uintptr_t kFactoryRva = 0x691C10;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"file_transfer_started", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t target = 0x20;  // tok 0x6b i32
 }
-namespace check_sync_response_command {  // CCheckSyncResponseCommand (token-name)
-    inline constexpr uint32_t kToken = 0x409A;
-    inline constexpr uintptr_t kVtableRva = 0x2566FC0;
-    inline constexpr uintptr_t kFactoryRva = 0x690680;
-    inline constexpr std::size_t kSize = 0x58;
-    inline constexpr CmdSpec kSpec{"check_sync_response_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b string
-    inline constexpr std::ptrdiff_t machineid = 0x50;  // tok 0x16 i32
-    inline constexpr std::ptrdiff_t success = 0x54;  // tok 0x409c other
+namespace start_oos_resync {  // ?
+    inline constexpr uint32_t kToken = 0x433A;
+    inline constexpr uintptr_t kVtableRva = 0x2570F98;
+    inline constexpr uintptr_t kFactoryRva = 0x691BD0;
+    inline constexpr std::size_t kSize = 0x20;
+    inline constexpr CmdSpec kSpec{"start_oos_resync", kToken, kVtableRva, kFactoryRva, kSize};
 }
 namespace client_oos_detected {  // CClientOOSDetected (serializer)
     inline constexpr uint32_t kToken = 0x2F1E;
-    inline constexpr uintptr_t kVtableRva = 0x2567078;
-    inline constexpr uintptr_t kFactoryRva = 0x6906F0;
+    inline constexpr uintptr_t kVtableRva = 0x2571050;
+    inline constexpr uintptr_t kFactoryRva = 0x691B40;
     inline constexpr std::size_t kSize = 0x88;
     inline constexpr CmdSpec kSpec{"client_oos_detected", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t client = 0x20;  // tok 0xca i32
     inline constexpr std::ptrdiff_t hash = 0x68;  // tok 0x396f string
     inline constexpr std::ptrdiff_t values = 0x28;  // tok 0x40c0 ref_array<unsigned_int>
 }
+namespace check_sync_response_command {  // CCheckSyncResponseCommand (token-name)
+    inline constexpr uint32_t kToken = 0x409A;
+    inline constexpr uintptr_t kVtableRva = 0x2571108;
+    inline constexpr uintptr_t kFactoryRva = 0x691AD0;
+    inline constexpr std::size_t kSize = 0x58;
+    inline constexpr CmdSpec kSpec{"check_sync_response_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b string
+    inline constexpr std::ptrdiff_t machineid = 0x50;  // tok 0x16 i32
+    inline constexpr std::ptrdiff_t success = 0x54;  // tok 0x409c other
+}
 namespace set_host_language {  // CSetHostLanguageCommand (token-name)
     inline constexpr uint32_t kToken = 0x38EE;
-    inline constexpr uintptr_t kVtableRva = 0x2567130;
-    inline constexpr uintptr_t kFactoryRva = 0x690810;
+    inline constexpr uintptr_t kVtableRva = 0x25711C0;
+    inline constexpr uintptr_t kFactoryRva = 0x691C60;
     inline constexpr std::size_t kSize = 0x50;
     inline constexpr CmdSpec kSpec{"set_host_language", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t language = 0x30;  // tok 0xbb string
 }
+namespace increase_planetary_ascension_tier {  // CIncreasePlanetaryAscensionTierCommand (token-name)
+    inline constexpr uint32_t kToken = 0x41FA;
+    inline constexpr uintptr_t kVtableRva = 0x2579578;
+    inline constexpr uintptr_t kFactoryRva = 0x786510;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"increase_planetary_ascension_tier", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t colony = 0x20;  // tok 0x396d ref<CColony>
+}
 namespace change_job_automated_workforce_limit_command {  // CChangeJobAutomatedWorkforceLimitCommand (token-name)
     inline constexpr uint32_t kToken = 0x2BDE;
-    inline constexpr uintptr_t kVtableRva = 0x256F4A8;
-    inline constexpr uintptr_t kFactoryRva = 0x784E00;
+    inline constexpr uintptr_t kVtableRva = 0x2579630;
+    inline constexpr uintptr_t kFactoryRva = 0x786460;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"change_job_automated_workforce_limit_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t job = 0x24;  // tok 0x2d04 ref<CPopJob>
     inline constexpr std::ptrdiff_t amount = 0x28;  // tok 0x1a1 u64
 }
-namespace toggle_include_in_army_builder_command {  // CToggleIncludeInArmyBuilderCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2A9E;
-    inline constexpr uintptr_t kVtableRva = 0x256F560;
-    inline constexpr uintptr_t kFactoryRva = 0x784D60;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"toggle_include_in_army_builder_command", kToken, kVtableRva, kFactoryRva, kSize};
+namespace set_favorite_job_command {  // CSetFavoriteJobCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3D51;
+    inline constexpr uintptr_t kVtableRva = 0x25796E8;
+    inline constexpr uintptr_t kFactoryRva = 0x7864B0;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"set_favorite_job_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t colony = 0x24;  // tok 0x396d ref<CColony>
+    inline constexpr std::ptrdiff_t job = 0x28;  // tok 0x2d04 ptr (object pointer; serialized as its key string)
+}
+namespace downgrade_building_command {  // CDowngradeBuildingCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2B52;
+    inline constexpr uintptr_t kVtableRva = 0x25797A0;
+    inline constexpr uintptr_t kFactoryRva = 0x786280;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"downgrade_building_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t colony = 0x20;  // tok 0x396d ref<CColony>
+    inline constexpr std::ptrdiff_t building = 0x24;  // tok 0x2bda ref<CBuilding>
+    inline constexpr std::ptrdiff_t building_owner = 0x28;  // tok 0x3acf ref<CCountry>
+}
+namespace toggle_building_enabled_command {  // CToggleBuildingEnabledCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2B41;
+    inline constexpr uintptr_t kVtableRva = 0x2579858;
+    inline constexpr uintptr_t kFactoryRva = 0x786230;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"toggle_building_enabled_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t colony = 0x24;  // tok 0x396d ref<CColony>
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t building = 0x28;  // tok 0x2bda ref<CBuilding>
+}
+namespace start_terraformation {  // CStartTerraformationCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3077;
+    inline constexpr uintptr_t kVtableRva = 0x2579910;
+    // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
+    inline constexpr uintptr_t kFactoryRva = 0x0;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"start_terraformation", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t planet = 0x20;  // tok 0x2a39 ref<CPlanet>
+    inline constexpr std::ptrdiff_t terraform_link = 0x24;  // tok 0x307e i32
+    inline constexpr std::ptrdiff_t who = 0x28;  // tok 0x2ed7 ref<CCountry>
+}
+namespace start_terraformation_2 {  // CStartTerraformationCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3077;
+    inline constexpr uintptr_t kVtableRva = 0x25799C8;
+    inline constexpr uintptr_t kFactoryRva = 0x7861B0;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"start_terraformation_2", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t planet = 0x20;  // tok 0x2a39 ref<CPlanet>
+    inline constexpr std::ptrdiff_t terraform_link = 0x24;  // tok 0x307e i32
+    inline constexpr std::ptrdiff_t who = 0x28;  // tok 0x2ed7 ref<CCountry>
 }
 namespace change_job_priority_command {  // ?
     inline constexpr uint32_t kToken = 0x2BDD;
-    inline constexpr uintptr_t kVtableRva = 0x256F618;
-    inline constexpr uintptr_t kFactoryRva = 0x784DB0;
+    inline constexpr uintptr_t kVtableRva = 0x2579A80;
+    inline constexpr uintptr_t kFactoryRva = 0x786410;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"change_job_priority_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t job = 0x24;  // tok 0x2d04 ref<CPopJob>
     inline constexpr std::ptrdiff_t amount = 0x28;  // tok 0x1a1 u64
 }
+namespace toggle_include_in_army_builder_command {  // CToggleIncludeInArmyBuilderCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2A9E;
+    inline constexpr uintptr_t kVtableRva = 0x2579B38;
+    inline constexpr uintptr_t kFactoryRva = 0x7863C0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"toggle_include_in_army_builder_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t colony = 0x24;  // tok 0x396d ref<CColony>
+}
+namespace destroy_district_command {  // CDestroyDistrictCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2C39;
+    inline constexpr uintptr_t kVtableRva = 0x2579BF0;
+    inline constexpr uintptr_t kFactoryRva = 0x786320;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"destroy_district_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t colony = 0x20;  // tok 0x396d ref<CColony>
+    inline constexpr std::ptrdiff_t district = 0x28;  // tok 0x2bdc ptr (object pointer; serialized as its key string)
+}
 namespace toggle_deploy_in_orbit_command {  // CToggleDeployArmiesInOrbitCommand (serializer)
     inline constexpr uint32_t kToken = 0x2A4E;
-    inline constexpr uintptr_t kVtableRva = 0x256F6D0;
-    inline constexpr uintptr_t kFactoryRva = 0x784D10;
+    inline constexpr uintptr_t kVtableRva = 0x2579CA8;
+    inline constexpr uintptr_t kFactoryRva = 0x786370;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"toggle_deploy_in_orbit_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -4852,55 +4913,36 @@ namespace toggle_deploy_in_orbit_command {  // CToggleDeployArmiesInOrbitCommand
 }
 namespace destroy_building_command {  // CDestroyBuildingCommand (token-name)
     inline constexpr uint32_t kToken = 0x2EE4;
-    inline constexpr uintptr_t kVtableRva = 0x256F788;
-    inline constexpr uintptr_t kFactoryRva = 0x784C70;
+    inline constexpr uintptr_t kVtableRva = 0x2579D60;
+    inline constexpr uintptr_t kFactoryRva = 0x7862D0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"destroy_building_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t colony = 0x20;  // tok 0x396d ref<CColony>
     inline constexpr std::ptrdiff_t building = 0x24;  // tok 0x2bda ref<CBuilding>
     inline constexpr std::ptrdiff_t building_owner = 0x28;  // tok 0x3acf ref<CCountry>
 }
-namespace destroy_district_command {  // CDestroyDistrictCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2C39;
-    inline constexpr uintptr_t kVtableRva = 0x256F840;
-    inline constexpr uintptr_t kFactoryRva = 0x784CC0;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"destroy_district_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t colony = 0x20;  // tok 0x396d ref<CColony>
-    inline constexpr std::ptrdiff_t district = 0x28;  // tok 0x2bdc ptr (object pointer; serialized as its key string)
-}
-namespace increase_planetary_ascension_tier {  // CIncreasePlanetaryAscensionTierCommand (token-name)
-    inline constexpr uint32_t kToken = 0x41FA;
-    inline constexpr uintptr_t kVtableRva = 0x256F8F8;
-    inline constexpr uintptr_t kFactoryRva = 0x784EB0;
+namespace close_branch_office_command {  // CCloseBranchOfficeCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2B1A;
+    inline constexpr uintptr_t kVtableRva = 0x2579E18;
+    inline constexpr uintptr_t kFactoryRva = 0x786050;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"increase_planetary_ascension_tier", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"close_branch_office_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t colony = 0x20;  // tok 0x396d ref<CColony>
 }
-namespace set_favorite_job_command {  // CSetFavoriteJobCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3D51;
-    inline constexpr uintptr_t kVtableRva = 0x256F9B0;
-    inline constexpr uintptr_t kFactoryRva = 0x784E50;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"set_favorite_job_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t colony = 0x24;  // tok 0x396d ref<CColony>
-    inline constexpr std::ptrdiff_t job = 0x28;  // tok 0x2d04 ptr (object pointer; serialized as its key string)
-}
-namespace start_terraformation {  // CStartTerraformationCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3077;
-    inline constexpr uintptr_t kVtableRva = 0x256FA68;
-    inline constexpr uintptr_t kFactoryRva = 0x784B50;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"start_terraformation", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t planet = 0x20;  // tok 0x2a39 ref<CPlanet>
-    inline constexpr std::ptrdiff_t terraform_link = 0x24;  // tok 0x307e i32
-    inline constexpr std::ptrdiff_t who = 0x28;  // tok 0x2ed7 ref<CCountry>
+namespace establish_branch_office_command {  // CEstablishBranchOfficeCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2B19;
+    inline constexpr uintptr_t kVtableRva = 0x2579ED0;
+    inline constexpr uintptr_t kFactoryRva = 0x786000;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"establish_branch_office_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t colony = 0x20;  // tok 0x396d ref<CColony>
 }
 namespace set_automated_development_settings_command {  // CSetAutomatedDevelopmentSettingsCommand (token-name)
     inline constexpr uint32_t kToken = 0x3FA3;
-    inline constexpr uintptr_t kVtableRva = 0x256FB20;
-    inline constexpr uintptr_t kFactoryRva = 0x784AF0;
+    inline constexpr uintptr_t kVtableRva = 0x2579F88;
+    inline constexpr uintptr_t kFactoryRva = 0x786150;
     inline constexpr std::size_t kSize = 0x38;
     inline constexpr CmdSpec kSpec{"set_automated_development_settings_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
@@ -4912,8 +4954,8 @@ namespace set_automated_development_settings_command {  // CSetAutomatedDevelopm
 }
 namespace set_automated_development_command {  // CSetAutomatedDevelopmentCommand (token-name)
     inline constexpr uint32_t kToken = 0x2B1C;
-    inline constexpr uintptr_t kVtableRva = 0x256FBD8;
-    inline constexpr uintptr_t kFactoryRva = 0x784AA0;
+    inline constexpr uintptr_t kVtableRva = 0x257A040;
+    inline constexpr uintptr_t kFactoryRva = 0x786100;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"set_automated_development_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
@@ -4923,144 +4965,28 @@ namespace set_automated_development_command {  // CSetAutomatedDevelopmentComman
 }
 namespace set_colony_type_command {  // CSetColonyTypeCommand (token-name)
     inline constexpr uint32_t kToken = 0x2B1B;
-    inline constexpr uintptr_t kVtableRva = 0x256FC90;
-    inline constexpr uintptr_t kFactoryRva = 0x784A40;
+    inline constexpr uintptr_t kVtableRva = 0x257A0F8;
+    inline constexpr uintptr_t kFactoryRva = 0x7860A0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"set_colony_type_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t colony = 0x20;  // tok 0x396d ref<CColony>
     inline constexpr std::ptrdiff_t designation = 0x28;  // tok 0x2af4 ptr (object pointer; serialized as its key string)
 }
-namespace downgrade_building_command {  // CDowngradeBuildingCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2B52;
-    inline constexpr uintptr_t kVtableRva = 0x256FD48;
-    inline constexpr uintptr_t kFactoryRva = 0x784C20;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"downgrade_building_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t colony = 0x20;  // tok 0x396d ref<CColony>
-    inline constexpr std::ptrdiff_t building = 0x24;  // tok 0x2bda ref<CBuilding>
-    inline constexpr std::ptrdiff_t building_owner = 0x28;  // tok 0x3acf ref<CCountry>
-}
-namespace toggle_building_enabled_command {  // CToggleBuildingEnabledCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2B41;
-    inline constexpr uintptr_t kVtableRva = 0x256FE00;
-    inline constexpr uintptr_t kFactoryRva = 0x784BD0;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"toggle_building_enabled_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t colony = 0x24;  // tok 0x396d ref<CColony>
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t building = 0x28;  // tok 0x2bda ref<CBuilding>
-}
-namespace start_terraformation_2 {  // CStartTerraformationCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3077;
-    inline constexpr uintptr_t kVtableRva = 0x256FEB8;
-    // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
-    inline constexpr uintptr_t kFactoryRva = 0x0;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"start_terraformation_2", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t planet = 0x20;  // tok 0x2a39 ref<CPlanet>
-    inline constexpr std::ptrdiff_t terraform_link = 0x24;  // tok 0x307e i32
-    inline constexpr std::ptrdiff_t who = 0x28;  // tok 0x2ed7 ref<CCountry>
-}
 namespace enact_decision_planet_command {  // CEnactDecisionCommand (serializer)
     inline constexpr uint32_t kToken = 0x2BA7;
-    inline constexpr uintptr_t kVtableRva = 0x256FF70;
-    inline constexpr uintptr_t kFactoryRva = 0x784930;
+    inline constexpr uintptr_t kVtableRva = 0x257A1B0;
+    inline constexpr uintptr_t kFactoryRva = 0x785F90;
     inline constexpr std::size_t kSize = 0x38;
     inline constexpr CmdSpec kSpec{"enact_decision_planet_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t decision = 0x20;  // tok 0x2ba0 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t carrier = 0x28;  // tok 0x463f persistent
     inline constexpr std::ptrdiff_t country = 0x30;  // tok 0x2cb0 ref<CCountry>
 }
-namespace close_branch_office_command {  // CCloseBranchOfficeCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2B1A;
-    inline constexpr uintptr_t kVtableRva = 0x2570028;
-    inline constexpr uintptr_t kFactoryRva = 0x7849F0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"close_branch_office_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t colony = 0x20;  // tok 0x396d ref<CColony>
-}
-namespace establish_branch_office_command {  // CEstablishBranchOfficeCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2B19;
-    inline constexpr uintptr_t kVtableRva = 0x25700E0;
-    inline constexpr uintptr_t kFactoryRva = 0x7849A0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"establish_branch_office_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t colony = 0x20;  // tok 0x396d ref<CColony>
-}
-namespace set_default_species_command {  // CSetDefaultSpeciesCommand (token-name)
-    inline constexpr uint32_t kToken = 0x446E;
-    inline constexpr uintptr_t kVtableRva = 0x2570968;
-    inline constexpr uintptr_t kFactoryRva = 0x79E8B0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"set_default_species_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t species = 0x24;  // tok 0x2b74 ref<CSpecies>
-}
-namespace artifact_action_command {  // CArtifactActionCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3D40;
-    inline constexpr uintptr_t kVtableRva = 0x2570A20;
-    inline constexpr uintptr_t kFactoryRva = 0x79E580;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"artifact_action_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x28;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t artifact_action = 0x20;  // tok 0x3d36 ptr (object pointer; serialized as its key string)
-}
-namespace send_site_discovery_notification_command {  // CSendSiteDiscoveryNotificationCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3D96;
-    inline constexpr uintptr_t kVtableRva = 0x2570AD8;
-    inline constexpr uintptr_t kFactoryRva = 0x79E5D0;
-    inline constexpr std::size_t kSize = 0x90;
-    inline constexpr CmdSpec kSpec{"send_site_discovery_notification_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t type = 0x38;  // tok 0xe1 string
-    inline constexpr std::ptrdiff_t desc = 0x68;  // tok 0x2cc7 string
-    inline constexpr std::ptrdiff_t archaeological_site = 0x88;  // tok 0x3d73 ref<CArchaeologicalSite>
-}
-namespace leave_archaeological_site_command {  // CLeaveArchaeologicalSiteCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3D88;
-    inline constexpr uintptr_t kVtableRva = 0x2570B90;
-    inline constexpr uintptr_t kFactoryRva = 0x79E530;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"leave_archaeological_site_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t archaeological_site = 0x20;  // tok 0x3d73 ref<CArchaeologicalSite>
-}
-namespace set_site_event_expired_command {  // CSetSiteEventExpiredCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3D84;
-    inline constexpr uintptr_t kVtableRva = 0x2570C48;
-    inline constexpr uintptr_t kFactoryRva = 0x79E450;
-    inline constexpr std::size_t kSize = 0x60;
-    inline constexpr CmdSpec kSpec{"set_site_event_expired_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t archaeological_site = 0x20;  // tok 0x3d73 ref<CArchaeologicalSite>
-    inline constexpr std::ptrdiff_t event = 0x28;  // tok 0x1b8 persistent
-    inline constexpr std::ptrdiff_t event_effects = 0x40;  // tok 0x3d90 string
-}
-namespace set_first_contact_event_expired_command {  // CSetFirstContactEventExpiredCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3F03;
-    inline constexpr uintptr_t kVtableRva = 0x2570D00;
-    inline constexpr uintptr_t kFactoryRva = 0x79E4C0;
-    inline constexpr std::size_t kSize = 0x60;
-    inline constexpr CmdSpec kSpec{"set_first_contact_event_expired_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t first_contact = 0x20;  // tok 0x3e9a ref<CFirstContact>
-    inline constexpr std::ptrdiff_t event = 0x28;  // tok 0x1b8 persistent
-    inline constexpr std::ptrdiff_t event_effects = 0x40;  // tok 0x3d90 string
-}
-namespace activate_relic_command {  // CActivateRelicCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3D39;
-    inline constexpr uintptr_t kVtableRva = 0x2570DB8;
-    inline constexpr uintptr_t kFactoryRva = 0x79E3E0;
-    inline constexpr std::size_t kSize = 0x58;
-    inline constexpr CmdSpec kSpec{"activate_relic_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x50;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t relic = 0x30;  // tok 0x3d33 string
-    inline constexpr std::ptrdiff_t human = 0x54;  // tok 0x409b i32
-}
 namespace set_situation_approach_command {  // CSetSituationApproachCommand (token-name)
     inline constexpr uint32_t kToken = 0x41FE;
-    inline constexpr uintptr_t kVtableRva = 0x2570E70;
-    inline constexpr uintptr_t kFactoryRva = 0x79E800;
+    inline constexpr uintptr_t kVtableRva = 0x257AA18;
+    inline constexpr uintptr_t kFactoryRva = 0x79FE80;
     inline constexpr std::size_t kSize = 0x58;
     inline constexpr CmdSpec kSpec{"set_situation_approach_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t situation = 0x20;  // tok 0x2e20 ref<CSituation>
@@ -5068,18 +4994,27 @@ namespace set_situation_approach_command {  // CSetSituationApproachCommand (tok
 }
 namespace activate_astral_action_command {  // CActivateAstralActionCommand (token-name)
     inline constexpr uint32_t kToken = 0x42DB;
-    inline constexpr uintptr_t kVtableRva = 0x2570F28;
-    inline constexpr uintptr_t kFactoryRva = 0x79E860;
+    inline constexpr uintptr_t kVtableRva = 0x257AAD0;
+    inline constexpr uintptr_t kFactoryRva = 0x79FEE0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"activate_astral_action_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x28;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t galactic_object = 0x2C;  // tok 0x2e1b ref<CGalacticObject>
     inline constexpr std::ptrdiff_t astral_action = 0x20;  // tok 0x42d9 ptr (object pointer; serialized as its key string)
 }
+namespace set_planets_display_order_command {  // CSetColoniesDisplayOrderCommand (serializer)
+    inline constexpr uint32_t kToken = 0x3FC0;
+    inline constexpr uintptr_t kVtableRva = 0x257AB88;
+    inline constexpr uintptr_t kFactoryRva = 0x79FDB0;
+    inline constexpr std::size_t kSize = 0x40;
+    inline constexpr CmdSpec kSpec{"set_planets_display_order_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t planets_display_order = 0x28;  // tok 0x3fc1 ref_array<TPdxRef<CColony>>
+}
 namespace set_country_flag_command {  // CSetCountryFlagCommand (token-name)
     inline constexpr uint32_t kToken = 0x2C27;
-    inline constexpr uintptr_t kVtableRva = 0x2570FE0;
-    inline constexpr uintptr_t kFactoryRva = 0x79E790;
+    inline constexpr uintptr_t kVtableRva = 0x257AC40;
+    inline constexpr uintptr_t kFactoryRva = 0x79FE10;
     inline constexpr std::size_t kSize = 0x60;
     inline constexpr CmdSpec kSpec{"set_country_flag_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -5089,56 +5024,54 @@ namespace set_country_flag_command {  // CSetCountryFlagCommand (token-name)
 }
 namespace ai_remove_diplo_action_command {  // CAIRemoveDiploAction (serializer)
     inline constexpr uint32_t kToken = 0x3E74;
-    inline constexpr uintptr_t kVtableRva = 0x2571098;
-    inline constexpr uintptr_t kFactoryRva = 0x79E6E0;
+    inline constexpr uintptr_t kVtableRva = 0x257ACF8;
+    inline constexpr uintptr_t kFactoryRva = 0x79FD60;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"ai_remove_diplo_action_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t target = 0x24;  // tok 0x6b ref<CCountry>
 }
-namespace set_planets_display_order_command {  // CSetColoniesDisplayOrderCommand (serializer)
-    inline constexpr uint32_t kToken = 0x3FC0;
-    inline constexpr uintptr_t kVtableRva = 0x2571150;
-    inline constexpr uintptr_t kFactoryRva = 0x79E730;
-    inline constexpr std::size_t kSize = 0x40;
-    inline constexpr CmdSpec kSpec{"set_planets_display_order_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t planets_display_order = 0x28;  // tok 0x3fc1 ref_array<TPdxRef<CColony>>
-}
 namespace borrow_diplo_weight_for_resolution_command {  // CBorrowDiploWeightForResolutionCommand (token-name)
     inline constexpr uint32_t kToken = 0x2B57;
-    inline constexpr uintptr_t kVtableRva = 0x2571208;
-    inline constexpr uintptr_t kFactoryRva = 0x79E660;
+    inline constexpr uintptr_t kVtableRva = 0x257ADB0;
+    inline constexpr uintptr_t kFactoryRva = 0x79FCE0;
     inline constexpr std::size_t kSize = 0x48;
     inline constexpr CmdSpec kSpec{"borrow_diplo_weight_for_resolution_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
     inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
 }
-namespace set_species_right_command {  // CCountrySetSpeciesRightsCommand (serializer)
-    inline constexpr uint32_t kToken = 0x386D;
-    inline constexpr uintptr_t kVtableRva = 0x25712C0;
-    inline constexpr uintptr_t kFactoryRva = 0x79E1C0;
-    inline constexpr std::size_t kSize = 0xF8;
-    inline constexpr CmdSpec kSpec{"set_species_right_command", kToken, kVtableRva, kFactoryRva, kSize};
+namespace set_default_species_command {  // CSetDefaultSpeciesCommand (token-name)
+    inline constexpr uint32_t kToken = 0x446E;
+    inline constexpr uintptr_t kVtableRva = 0x257AE68;
+    inline constexpr uintptr_t kFactoryRva = 0x79FF30;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"set_default_species_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t species_rights = 0x28;  // tok 0x3863 persistent
     inline constexpr std::ptrdiff_t species = 0x24;  // tok 0x2b74 ref<CSpecies>
-    inline constexpr std::ptrdiff_t update_date = 0xF0;  // tok 0x3987 bool_cond
 }
 namespace remove_system_claim_command {  // CRemoveSystemClaimCommand (token-name)
     inline constexpr uint32_t kToken = 0x3AD9;
-    inline constexpr uintptr_t kVtableRva = 0x2571378;
-    inline constexpr uintptr_t kFactoryRva = 0x79E390;
+    inline constexpr uintptr_t kVtableRva = 0x257AF40;
+    inline constexpr uintptr_t kFactoryRva = 0x79FA10;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"remove_system_claim_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t system = 0x24;  // tok 0x30be ref<CGalacticObject>
     inline constexpr std::ptrdiff_t claims = 0x28;  // tok 0x3005 i32
 }
+namespace set_advisor_voice_type_command {  // CCountrySetAdvisorVoiceTypeCommand (serializer)
+    inline constexpr uint32_t kToken = 0x3A5E;
+    inline constexpr uintptr_t kVtableRva = 0x257AFF8;
+    inline constexpr uintptr_t kFactoryRva = 0x79F940;
+    inline constexpr std::size_t kSize = 0x58;
+    inline constexpr CmdSpec kSpec{"set_advisor_voice_type_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t key = 0x38;  // tok 0xdc string
+}
 namespace add_system_claim_command {  // CAddSystemClaimCommand (token-name)
     inline constexpr uint32_t kToken = 0x3AD8;
-    inline constexpr uintptr_t kVtableRva = 0x2571430;
-    inline constexpr uintptr_t kFactoryRva = 0x79E330;
+    inline constexpr uintptr_t kVtableRva = 0x257B0B0;
+    inline constexpr uintptr_t kFactoryRva = 0x79F9B0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"add_system_claim_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -5146,26 +5079,9 @@ namespace add_system_claim_command {  // CAddSystemClaimCommand (token-name)
     inline constexpr std::ptrdiff_t claims = 0x28;  // tok 0x3005 i32
     inline constexpr std::ptrdiff_t date = 0x2C;  // tok 0x2d1f persistent
 }
-namespace set_advisor_voice_type_command {  // CCountrySetAdvisorVoiceTypeCommand (serializer)
-    inline constexpr uint32_t kToken = 0x3A5E;
-    inline constexpr uintptr_t kVtableRva = 0x25714E8;
-    inline constexpr uintptr_t kFactoryRva = 0x79E2C0;
-    inline constexpr std::size_t kSize = 0x58;
-    inline constexpr CmdSpec kSpec{"set_advisor_voice_type_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t key = 0x38;  // tok 0xdc string
-}
-namespace ai_update_species_right_command {  // ?
-    inline constexpr uint32_t kToken = 0x3C90;
-    inline constexpr uintptr_t kVtableRva = 0x25715A0;
-    inline constexpr uintptr_t kFactoryRva = 0x79E240;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"ai_update_species_right_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-}
 namespace rename_species_command {  // CRenameSpeciesCommand (token-name)
     inline constexpr uint32_t kToken = 0x3951;
-    inline constexpr uintptr_t kVtableRva = 0x2571658;
+    inline constexpr uintptr_t kVtableRva = 0x257B168;
     // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
     inline constexpr uintptr_t kFactoryRva = 0x0;
     inline constexpr std::size_t kSize = 0x130;
@@ -5175,77 +5091,92 @@ namespace rename_species_command {  // CRenameSpeciesCommand (token-name)
     inline constexpr std::ptrdiff_t adjective = 0xD0;  // tok 0x2e13 persistent
     inline constexpr std::ptrdiff_t species = 0x128;  // tok 0x2b74 ref<CSpecies>
 }
-namespace ai_add_strategy_command {  // CAIAddStrategyCommand (serializer)
-    inline constexpr uint32_t kToken = 0x3570;
-    inline constexpr uintptr_t kVtableRva = 0x2571710;
-    inline constexpr uintptr_t kFactoryRva = 0x79E110;
-    inline constexpr std::size_t kSize = 0x38;
-    inline constexpr CmdSpec kSpec{"ai_add_strategy_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x30;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb i32
-    inline constexpr std::ptrdiff_t target = 0x28;  // tok 0x6b i32
-    inline constexpr std::ptrdiff_t value = 0x2C;  // tok 0x2d2 i32
-    inline constexpr std::ptrdiff_t type = 0x20;  // tok 0xe1 i32
-}
-namespace ai_set_nemesis_command {  // CAISetNemesisCommand (serializer)
-    inline constexpr uint32_t kToken = 0x3571;
-    inline constexpr uintptr_t kVtableRva = 0x25717C8;
-    inline constexpr uintptr_t kFactoryRva = 0x79E170;
+namespace ai_update_species_right_command {  // ?
+    inline constexpr uint32_t kToken = 0x3C90;
+    inline constexpr uintptr_t kVtableRva = 0x257B220;
+    inline constexpr uintptr_t kFactoryRva = 0x79F8C0;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"ai_set_nemesis_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"ai_update_species_right_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t nemesis = 0x24;  // tok 0x3e64 ref<CCountry>
 }
-namespace on_action_command {  // COnActionCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3266;
-    inline constexpr uintptr_t kVtableRva = 0x2571880;
-    inline constexpr uintptr_t kFactoryRva = 0x79E000;
-    inline constexpr std::size_t kSize = 0x1F0;
-    inline constexpr CmdSpec kSpec{"on_action_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t action = 0x30;  // tok 0x4071 string
-    inline constexpr std::ptrdiff_t scope = 0x50;  // tok 0x2cb5 persistent
-    inline constexpr std::ptrdiff_t execution_mode = 0x1C0;  // tok 0x3b54 other
+namespace artifact_action_command {  // CArtifactActionCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3D40;
+    inline constexpr uintptr_t kVtableRva = 0x257B2D8;
+    inline constexpr uintptr_t kFactoryRva = 0x79FC00;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"artifact_action_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x28;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t artifact_action = 0x20;  // tok 0x3d36 ptr (object pointer; serialized as its key string)
 }
-namespace set_stale_war_command {  // CAISetInStaleWarCommand (serializer)
-    inline constexpr uint32_t kToken = 0x31CD;
-    inline constexpr uintptr_t kVtableRva = 0x2571938;
-    inline constexpr uintptr_t kFactoryRva = 0x79DF10;
+namespace send_site_discovery_notification_command {  // CSendSiteDiscoveryNotificationCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3D96;
+    inline constexpr uintptr_t kVtableRva = 0x257B390;
+    inline constexpr uintptr_t kFactoryRva = 0x79FC50;
+    inline constexpr std::size_t kSize = 0x90;
+    inline constexpr CmdSpec kSpec{"send_site_discovery_notification_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t type = 0x38;  // tok 0xe1 string
+    inline constexpr std::ptrdiff_t desc = 0x68;  // tok 0x2cc7 string
+    inline constexpr std::ptrdiff_t archaeological_site = 0x88;  // tok 0x3d73 ref<CArchaeologicalSite>
+}
+namespace set_first_contact_event_expired_command {  // CSetFirstContactEventExpiredCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3F03;
+    inline constexpr uintptr_t kVtableRva = 0x257B448;
+    inline constexpr uintptr_t kFactoryRva = 0x79FB40;
+    inline constexpr std::size_t kSize = 0x60;
+    inline constexpr CmdSpec kSpec{"set_first_contact_event_expired_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t first_contact = 0x20;  // tok 0x3e9a ref<CFirstContact>
+    inline constexpr std::ptrdiff_t event = 0x28;  // tok 0x1b8 persistent
+    inline constexpr std::ptrdiff_t event_effects = 0x40;  // tok 0x3d90 string
+}
+namespace leave_archaeological_site_command {  // CLeaveArchaeologicalSiteCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3D88;
+    inline constexpr uintptr_t kVtableRva = 0x257B500;
+    inline constexpr uintptr_t kFactoryRva = 0x79FBB0;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"set_stale_war_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t is_in_stale_war = 0x24;  // tok 0x31ce other
+    inline constexpr CmdSpec kSpec{"leave_archaeological_site_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t archaeological_site = 0x20;  // tok 0x3d73 ref<CArchaeologicalSite>
 }
-namespace prepare_war_command {  // CAIPrepareWarCommand (serializer)
-    inline constexpr uint32_t kToken = 0x31CC;
-    inline constexpr uintptr_t kVtableRva = 0x25719F0;
-    inline constexpr uintptr_t kFactoryRva = 0x79DEB0;
-    inline constexpr std::size_t kSize = 0x48;
-    inline constexpr CmdSpec kSpec{"prepare_war_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t prepare_war = 0x40;  // tok 0x3265 other
-    inline constexpr std::ptrdiff_t target = 0x24;  // tok 0x6b ref<CCountry>
-    inline constexpr std::ptrdiff_t extra_attacker = 0x3C;  // tok 0x4130 ref_array<TPdxRef<CCountry>>
+namespace set_site_event_expired_command {  // CSetSiteEventExpiredCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3D84;
+    inline constexpr uintptr_t kVtableRva = 0x257B5B8;
+    inline constexpr uintptr_t kFactoryRva = 0x79FAD0;
+    inline constexpr std::size_t kSize = 0x60;
+    inline constexpr CmdSpec kSpec{"set_site_event_expired_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t archaeological_site = 0x20;  // tok 0x3d73 ref<CArchaeologicalSite>
+    inline constexpr std::ptrdiff_t event = 0x28;  // tok 0x1b8 persistent
+    inline constexpr std::ptrdiff_t event_effects = 0x40;  // tok 0x3d90 string
 }
-namespace update_strat_data_command {  // ?
-    inline constexpr uint32_t kToken = 0x325B;
-    inline constexpr uintptr_t kVtableRva = 0x2571AA8;
-    inline constexpr uintptr_t kFactoryRva = 0x79DF60;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"update_strat_data_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+namespace activate_relic_command {  // CActivateRelicCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3D39;
+    inline constexpr uintptr_t kVtableRva = 0x257B670;
+    inline constexpr uintptr_t kFactoryRva = 0x79FA60;
+    inline constexpr std::size_t kSize = 0x58;
+    inline constexpr CmdSpec kSpec{"activate_relic_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x50;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t relic = 0x30;  // tok 0x3d33 string
+    inline constexpr std::ptrdiff_t human = 0x54;  // tok 0x409b i32
 }
 namespace update_strat_war_data_command {  // ?
     inline constexpr uint32_t kToken = 0x3D64;
-    inline constexpr uintptr_t kVtableRva = 0x2571B60;
-    inline constexpr uintptr_t kFactoryRva = 0x79DFB0;
+    inline constexpr uintptr_t kVtableRva = 0x257B728;
+    inline constexpr uintptr_t kFactoryRva = 0x79F630;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"update_strat_war_data_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
 }
+namespace update_strat_data_command {  // ?
+    inline constexpr uint32_t kToken = 0x325B;
+    inline constexpr uintptr_t kVtableRva = 0x257B7E0;
+    inline constexpr uintptr_t kFactoryRva = 0x79F5E0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"update_strat_data_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+}
 namespace set_ai_robot_settings_command {  // CSetAIRobotSettingsCommand (serializer)
     inline constexpr uint32_t kToken = 0x39FE;
-    inline constexpr uintptr_t kVtableRva = 0x2571C18;
-    inline constexpr uintptr_t kFactoryRva = 0x79E0B0;
+    inline constexpr uintptr_t kVtableRva = 0x257B898;
+    inline constexpr uintptr_t kFactoryRva = 0x79F730;
     inline constexpr std::size_t kSize = 0x38;
     inline constexpr CmdSpec kSpec{"set_ai_robot_settings_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -5253,101 +5184,66 @@ namespace set_ai_robot_settings_command {  // CSetAIRobotSettingsCommand (serial
     inline constexpr std::ptrdiff_t robot_colonies = 0x28;  // tok 0x39fc u64
     inline constexpr std::ptrdiff_t robot_colonies_with_free_buildings = 0x30;  // tok 0x39fd u64
 }
-namespace begin_uplifting_command {  // CBeginUpliftingCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2FA5;
-    inline constexpr uintptr_t kVtableRva = 0x2571CD0;
-    inline constexpr uintptr_t kFactoryRva = 0x79DB90;
+namespace ai_set_nemesis_command {  // CAISetNemesisCommand (serializer)
+    inline constexpr uint32_t kToken = 0x3571;
+    inline constexpr uintptr_t kVtableRva = 0x257B950;
+    inline constexpr uintptr_t kFactoryRva = 0x79F7F0;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"begin_uplifting_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"ai_set_nemesis_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t nemesis = 0x24;  // tok 0x3e64 ref<CCountry>
+}
+namespace set_species_right_command {  // CCountrySetSpeciesRightsCommand (serializer)
+    inline constexpr uint32_t kToken = 0x386D;
+    inline constexpr uintptr_t kVtableRva = 0x257BA08;
+    inline constexpr uintptr_t kFactoryRva = 0x79F840;
+    inline constexpr std::size_t kSize = 0xF8;
+    inline constexpr CmdSpec kSpec{"set_species_right_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t species_rights = 0x28;  // tok 0x3863 persistent
     inline constexpr std::ptrdiff_t species = 0x24;  // tok 0x2b74 ref<CSpecies>
+    inline constexpr std::ptrdiff_t update_date = 0xF0;  // tok 0x3987 bool_cond
 }
-namespace add_policy_command {  // CSetPolicyCommand (serializer)
-    inline constexpr uint32_t kToken = 0x2F7E;
-    inline constexpr uintptr_t kVtableRva = 0x2571D88;
-    inline constexpr uintptr_t kFactoryRva = 0x79DB20;
-    inline constexpr std::size_t kSize = 0x38;
-    inline constexpr CmdSpec kSpec{"add_policy_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x30;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t policy = 0x20;  // tok 0x3183 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
-    inline constexpr std::ptrdiff_t option = 0x20;  // tok 0x402e other (ptr; value at +0x38)
-}
-namespace remove_edict_command {  // CRemoveEdictCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3664;
-    inline constexpr uintptr_t kVtableRva = 0x2571E40;
-    inline constexpr uintptr_t kFactoryRva = 0x79DA50;
+namespace read_tutorial_command {  // CCountryReadTutorialCommand (serializer)
+    inline constexpr uint32_t kToken = 0x30F2;
+    inline constexpr uintptr_t kVtableRva = 0x257BAC0;
+    inline constexpr uintptr_t kFactoryRva = 0x79F410;
     inline constexpr std::size_t kSize = 0x58;
-    inline constexpr CmdSpec kSpec{"remove_edict_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x50;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b string
-}
-namespace set_council_agenda_command {  // CSetCouncilAgendaCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2F6A;
-    inline constexpr uintptr_t kVtableRva = 0x2571EF8;
-    inline constexpr uintptr_t kFactoryRva = 0x79DAC0;
-    inline constexpr std::size_t kSize = 0x58;
-    inline constexpr CmdSpec kSpec{"set_council_agenda_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x50;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b string
-}
-namespace add_edict_command {  // CAddEdictCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2F69;
-    inline constexpr uintptr_t kVtableRva = 0x2571FB0;
-    inline constexpr uintptr_t kFactoryRva = 0x79D9E0;
-    inline constexpr std::size_t kSize = 0x58;
-    inline constexpr CmdSpec kSpec{"add_edict_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x50;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b string
+    inline constexpr CmdSpec kSpec{"read_tutorial_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t tutorial = 0x38;  // tok 0x30f1 string
 }
 namespace ping_map_command {  // CCountryPingMapCommand (serializer)
     inline constexpr uint32_t kToken = 0x31C7;
-    inline constexpr uintptr_t kVtableRva = 0x2572068;
-    inline constexpr uintptr_t kFactoryRva = 0x79DDF0;
+    inline constexpr uintptr_t kVtableRva = 0x257BB78;
+    inline constexpr uintptr_t kFactoryRva = 0x79F470;
     inline constexpr std::size_t kSize = 0x88;
     inline constexpr CmdSpec kSpec{"ping_map_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t human = 0x24;  // tok 0x409b i32
     inline constexpr std::ptrdiff_t ping = 0x28;  // tok 0x31c8 persistent
 }
-namespace remove_new_ruler_message_command {  // CRemoveNewRulerMessageCommand (token-name)
-    inline constexpr uint32_t kToken = 0x309B;
-    inline constexpr uintptr_t kVtableRva = 0x2572158;
-    inline constexpr uintptr_t kFactoryRva = 0x79DD40;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"remove_new_ruler_message_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-}
-namespace read_tutorial_command {  // CCountryReadTutorialCommand (serializer)
-    inline constexpr uint32_t kToken = 0x30F2;
-    inline constexpr uintptr_t kVtableRva = 0x2572210;
-    inline constexpr uintptr_t kFactoryRva = 0x79DD90;
-    inline constexpr std::size_t kSize = 0x58;
-    inline constexpr CmdSpec kSpec{"read_tutorial_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t tutorial = 0x38;  // tok 0x30f1 string
-}
 namespace remove_control_group_command {  // CRemoveControlGroupCommand (token-name)
     inline constexpr uint32_t kToken = 0x309A;
-    inline constexpr uintptr_t kVtableRva = 0x25722C8;
-    inline constexpr uintptr_t kFactoryRva = 0x79DCF0;
+    inline constexpr uintptr_t kVtableRva = 0x257BC30;
+    inline constexpr uintptr_t kFactoryRva = 0x79F370;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"remove_control_group_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t control_group = 0x20;  // tok 0x3099 i32
 }
-namespace lock_country_command {  // CLockCountryCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3038;
-    inline constexpr uintptr_t kVtableRva = 0x2572380;
-    inline constexpr uintptr_t kFactoryRva = 0x79DC10;
+namespace remove_new_ruler_message_command {  // CRemoveNewRulerMessageCommand (token-name)
+    inline constexpr uint32_t kToken = 0x309B;
+    inline constexpr uintptr_t kVtableRva = 0x257BCE8;
+    inline constexpr uintptr_t kFactoryRva = 0x79F3C0;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"lock_country_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"remove_new_ruler_message_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t date = 0x24;  // tok 0x2d1f persistent
 }
 namespace create_vassal_command {  // CCreateVassalCommand (token-name)
     inline constexpr uint32_t kToken = 0x3053;
-    inline constexpr uintptr_t kVtableRva = 0x2572438;
-    inline constexpr uintptr_t kFactoryRva = 0x79DC60;
+    inline constexpr uintptr_t kVtableRva = 0x257BDA0;
+    inline constexpr uintptr_t kFactoryRva = 0x79F2E0;
     inline constexpr std::size_t kSize = 0x68;
     inline constexpr CmdSpec kSpec{"create_vassal_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -5356,47 +5252,196 @@ namespace create_vassal_command {  // CCreateVassalCommand (token-name)
     inline constexpr std::ptrdiff_t random = 0x60;  // tok 0x2cc3 bool_cond
     inline constexpr std::ptrdiff_t name = 0x40;  // tok 0x1b string
 }
-namespace support_election_candidate_command {  // CSupportElectionCandidateCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3489;
-    inline constexpr uintptr_t kVtableRva = 0x2572528;
-    inline constexpr uintptr_t kFactoryRva = 0x79D990;
+namespace lock_country_command {  // CLockCountryCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3038;
+    inline constexpr uintptr_t kVtableRva = 0x257BE58;
+    inline constexpr uintptr_t kFactoryRva = 0x79F290;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"support_election_candidate_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"lock_country_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t leader = 0x24;  // tok 0x4086 ref<CLeader>
+    inline constexpr std::ptrdiff_t date = 0x24;  // tok 0x2d1f persistent
+}
+namespace ai_add_strategy_command {  // CAIAddStrategyCommand (serializer)
+    inline constexpr uint32_t kToken = 0x3570;
+    inline constexpr uintptr_t kVtableRva = 0x257BF10;
+    inline constexpr uintptr_t kFactoryRva = 0x79F790;
+    inline constexpr std::size_t kSize = 0x38;
+    inline constexpr CmdSpec kSpec{"ai_add_strategy_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x30;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb i32
+    inline constexpr std::ptrdiff_t target = 0x28;  // tok 0x6b i32
+    inline constexpr std::ptrdiff_t value = 0x2C;  // tok 0x2d2 i32
+    inline constexpr std::ptrdiff_t type = 0x20;  // tok 0xe1 i32
+}
+namespace on_action_command {  // COnActionCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3266;
+    inline constexpr uintptr_t kVtableRva = 0x257BFC8;
+    inline constexpr uintptr_t kFactoryRva = 0x79F680;
+    inline constexpr std::size_t kSize = 0x1F0;
+    inline constexpr CmdSpec kSpec{"on_action_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t action = 0x30;  // tok 0x4071 string
+    inline constexpr std::ptrdiff_t scope = 0x50;  // tok 0x2cb5 persistent
+    inline constexpr std::ptrdiff_t execution_mode = 0x1C0;  // tok 0x3b54 other
+}
+namespace set_stale_war_command {  // CAISetInStaleWarCommand (serializer)
+    inline constexpr uint32_t kToken = 0x31CD;
+    inline constexpr uintptr_t kVtableRva = 0x257C080;
+    inline constexpr uintptr_t kFactoryRva = 0x79F590;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"set_stale_war_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t is_in_stale_war = 0x24;  // tok 0x31ce other
+}
+namespace prepare_war_command {  // CAIPrepareWarCommand (serializer)
+    inline constexpr uint32_t kToken = 0x31CC;
+    inline constexpr uintptr_t kVtableRva = 0x257C170;
+    inline constexpr uintptr_t kFactoryRva = 0x79F530;
+    inline constexpr std::size_t kSize = 0x48;
+    inline constexpr CmdSpec kSpec{"prepare_war_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t prepare_war = 0x40;  // tok 0x3265 other
+    inline constexpr std::ptrdiff_t target = 0x24;  // tok 0x6b ref<CCountry>
+    inline constexpr std::ptrdiff_t extra_attacker = 0x3C;  // tok 0x4130 ref_array<TPdxRef<CCountry>>
 }
 namespace select_election_winner_command {  // CSelectElectionWinnerCommand (token-name)
     inline constexpr uint32_t kToken = 0x2EF4;
-    inline constexpr uintptr_t kVtableRva = 0x25725E0;
-    inline constexpr uintptr_t kFactoryRva = 0x79D940;
+    inline constexpr uintptr_t kVtableRva = 0x257C228;
+    inline constexpr uintptr_t kFactoryRva = 0x79EFC0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"select_election_winner_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t chosen = 0x24;  // tok 0x2ef3 ref<CLeader>
 }
+namespace support_election_candidate_command {  // CSupportElectionCandidateCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3489;
+    inline constexpr uintptr_t kVtableRva = 0x257C2E0;
+    inline constexpr uintptr_t kFactoryRva = 0x79F010;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"support_election_candidate_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t leader = 0x24;  // tok 0x4086 ref<CLeader>
+}
 namespace set_control_group_command {  // CSetControlGroupCommand (token-name)
     inline constexpr uint32_t kToken = 0x2EE2;
-    inline constexpr uintptr_t kVtableRva = 0x2572698;
-    inline constexpr uintptr_t kFactoryRva = 0x79D8E0;
+    inline constexpr uintptr_t kVtableRva = 0x257C398;
+    inline constexpr uintptr_t kFactoryRva = 0x79EF60;
     inline constexpr std::size_t kSize = 0x40;
     inline constexpr CmdSpec kSpec{"set_control_group_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t group = 0x24;  // tok 0x3f i32
     inline constexpr std::ptrdiff_t units = 0x30;  // tok 0x4051 ref_array<CSelectableRef> (ptr; value at +0x0)
 }
+namespace begin_uplifting_command {  // CBeginUpliftingCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2FA5;
+    inline constexpr uintptr_t kVtableRva = 0x257C450;
+    inline constexpr uintptr_t kFactoryRva = 0x79F210;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"begin_uplifting_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t species = 0x24;  // tok 0x2b74 ref<CSpecies>
+}
+namespace set_council_agenda_command {  // CSetCouncilAgendaCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2F6A;
+    inline constexpr uintptr_t kVtableRva = 0x257C508;
+    inline constexpr uintptr_t kFactoryRva = 0x79F140;
+    inline constexpr std::size_t kSize = 0x58;
+    inline constexpr CmdSpec kSpec{"set_council_agenda_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x50;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b string
+}
+namespace add_policy_command {  // CSetPolicyCommand (serializer)
+    inline constexpr uint32_t kToken = 0x2F7E;
+    inline constexpr uintptr_t kVtableRva = 0x257C5C0;
+    inline constexpr uintptr_t kFactoryRva = 0x79F1A0;
+    inline constexpr std::size_t kSize = 0x38;
+    inline constexpr CmdSpec kSpec{"add_policy_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x30;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t policy = 0x20;  // tok 0x3183 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
+    inline constexpr std::ptrdiff_t option = 0x20;  // tok 0x402e other (ptr; value at +0x38)
+}
+namespace remove_edict_command {  // CRemoveEdictCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3664;
+    inline constexpr uintptr_t kVtableRva = 0x257C678;
+    inline constexpr uintptr_t kFactoryRva = 0x79F0D0;
+    inline constexpr std::size_t kSize = 0x58;
+    inline constexpr CmdSpec kSpec{"remove_edict_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x50;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b string
+}
+namespace add_edict_command {  // CAddEdictCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2F69;
+    inline constexpr uintptr_t kVtableRva = 0x257C730;
+    inline constexpr uintptr_t kFactoryRva = 0x79F060;
+    inline constexpr std::size_t kSize = 0x58;
+    inline constexpr CmdSpec kSpec{"add_edict_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x50;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b string
+}
+namespace set_autopick_leader_traits_command {  // ?
+    inline constexpr uint32_t kToken = 0x2A7B;
+    inline constexpr uintptr_t kVtableRva = 0x257C7E8;
+    inline constexpr uintptr_t kFactoryRva = 0x79EF10;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"set_autopick_leader_traits_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+}
+namespace validate_government {  // CValidateGovernmentCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3919;
+    inline constexpr uintptr_t kVtableRva = 0x257C8F8;
+    inline constexpr uintptr_t kFactoryRva = 0x79EC70;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"validate_government", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 u32
+    inline constexpr std::ptrdiff_t ai_reform = 0x24;  // tok 0x2a71 other
+}
+namespace finish_agenda_command {  // CFinishAgendaCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2B3E;
+    inline constexpr uintptr_t kVtableRva = 0x257C9B0;
+    inline constexpr uintptr_t kFactoryRva = 0x79ECC0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"finish_agenda_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+}
+namespace track_all_situations_command {  // CTrackAllSituationsCommand (token-name)
+    inline constexpr uint32_t kToken = 0x42BB;
+    inline constexpr uintptr_t kVtableRva = 0x257CA68;
+    inline constexpr uintptr_t kFactoryRva = 0x79EBB0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"track_all_situations_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t track = 0x24;  // tok 0x8b bool_cond
+}
+namespace change_government {  // CChangeGovernmentCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2D52;
+    inline constexpr uintptr_t kVtableRva = 0x257CB20;
+    inline constexpr uintptr_t kFactoryRva = 0x79EC00;
+    inline constexpr std::size_t kSize = 0x48;
+    inline constexpr CmdSpec kSpec{"change_government", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 u32
+    inline constexpr std::ptrdiff_t government = 0x28;  // tok 0x2d50 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
+}
 namespace fire_leader_command {  // CFireLeaderCommand (token-name)
     inline constexpr uint32_t kToken = 0x2EE5;
-    inline constexpr uintptr_t kVtableRva = 0x2572750;
-    inline constexpr uintptr_t kFactoryRva = 0x79D840;
+    inline constexpr uintptr_t kVtableRva = 0x257CBD8;
+    inline constexpr uintptr_t kFactoryRva = 0x79EEC0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"fire_leader_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t leader = 0x24;  // tok 0x4086 ref<CLeader>
 }
+namespace hire_leader {  // CHireLeaderCommand (token-name)
+    inline constexpr uint32_t kToken = 0x40F4;
+    inline constexpr uintptr_t kVtableRva = 0x257CC90;
+    inline constexpr uintptr_t kFactoryRva = 0x79EE10;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"hire_leader", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t leader = 0x24;  // tok 0x4086 ref<CLeader>
+}
 namespace hire_and_assign_leader {  // CHireAndAssignLeaderCommand (token-name)
     inline constexpr uint32_t kToken = 0x3A26;
-    inline constexpr uintptr_t kVtableRva = 0x2572808;
-    inline constexpr uintptr_t kFactoryRva = 0x79D7E0;
+    inline constexpr uintptr_t kVtableRva = 0x257CD48;
+    inline constexpr uintptr_t kFactoryRva = 0x79EE60;
     inline constexpr std::size_t kSize = 0x40;
     inline constexpr CmdSpec kSpec{"hire_and_assign_leader", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -5404,63 +5449,64 @@ namespace hire_and_assign_leader {  // CHireAndAssignLeaderCommand (token-name)
     inline constexpr std::ptrdiff_t location = 0x28;  // tok 0x4026 persistent
     inline constexpr std::ptrdiff_t reset_cooldown = 0x38;  // tok 0x3e76 other
 }
-namespace hire_leader {  // CHireLeaderCommand (token-name)
-    inline constexpr uint32_t kToken = 0x40F4;
-    inline constexpr uintptr_t kVtableRva = 0x25728C0;
-    inline constexpr uintptr_t kFactoryRva = 0x79D790;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"hire_leader", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t leader = 0x24;  // tok 0x4086 ref<CLeader>
-}
-namespace unlock_council_position_command {  // CUnlockCouncilPositionCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2B34;
-    inline constexpr uintptr_t kVtableRva = 0x2572978;
-    inline constexpr uintptr_t kFactoryRva = 0x79D6E0;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"unlock_council_position_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t council_position = 0x28;  // tok 0x2a98 ptr (object pointer; serialized as its key string)
-}
 namespace add_to_council_command {  // CAddToCouncilCommand (token-name)
     inline constexpr uint32_t kToken = 0x2A96;
-    inline constexpr uintptr_t kVtableRva = 0x2572A30;
-    inline constexpr uintptr_t kFactoryRva = 0x79D740;
+    inline constexpr uintptr_t kVtableRva = 0x257CE00;
+    inline constexpr uintptr_t kFactoryRva = 0x79EDC0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"add_to_council_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t leader = 0x24;  // tok 0x4086 ref<CLeader>
     inline constexpr std::ptrdiff_t council_position = 0x20;  // tok 0x2a98 ref<CCouncilPosition>
 }
-namespace set_autopick_leader_traits_command {  // ?
-    inline constexpr uint32_t kToken = 0x2A7B;
-    inline constexpr uintptr_t kVtableRva = 0x2572AE8;
-    inline constexpr uintptr_t kFactoryRva = 0x79D890;
+namespace early_finish_agenda_command {  // CEarlyFinishAgendaCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3A2B;
+    inline constexpr uintptr_t kVtableRva = 0x257CEB8;
+    inline constexpr uintptr_t kFactoryRva = 0x79ED10;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"set_autopick_leader_traits_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"early_finish_agenda_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
 }
-namespace track_all_situations_command {  // CTrackAllSituationsCommand (token-name)
-    inline constexpr uint32_t kToken = 0x42BB;
-    inline constexpr uintptr_t kVtableRva = 0x2572BC0;
-    inline constexpr uintptr_t kFactoryRva = 0x79D530;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"track_all_situations_command", kToken, kVtableRva, kFactoryRva, kSize};
+namespace unlock_council_position_command {  // CUnlockCouncilPositionCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2B34;
+    inline constexpr uintptr_t kVtableRva = 0x257CF70;
+    inline constexpr uintptr_t kFactoryRva = 0x79ED60;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"unlock_council_position_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t track = 0x24;  // tok 0x8b bool_cond
+    inline constexpr std::ptrdiff_t council_position = 0x28;  // tok 0x2a98 ptr (object pointer; serialized as its key string)
+}
+namespace research_technology_command {  // CResearchTechnologyCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2D34;
+    inline constexpr uintptr_t kVtableRva = 0x257D028;
+    inline constexpr uintptr_t kFactoryRva = 0x79EA00;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"research_technology_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t technology = 0x28;  // tok 0x2d35 ptr (object pointer; serialized as its key string)
 }
 namespace cancel_project_command {  // ?
     inline constexpr uint32_t kToken = 0x31DB;
-    inline constexpr uintptr_t kVtableRva = 0x2572C78;
-    inline constexpr uintptr_t kFactoryRva = 0x79D4E0;
+    inline constexpr uintptr_t kVtableRva = 0x257D0E0;
+    inline constexpr uintptr_t kFactoryRva = 0x79EB60;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"cancel_project_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t special_project = 0x24;  // tok 0x2db7 u32
 }
+namespace auto_research_technology_command {  // CAutoResearchTechnologyCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3E85;
+    inline constexpr uintptr_t kVtableRva = 0x257D198;
+    inline constexpr uintptr_t kFactoryRva = 0x79EAC0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"auto_research_technology_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t tech_area = 0x24;  // tok 0x2dfe other
+    inline constexpr std::ptrdiff_t set_enabled = 0x25;  // tok 0x3e8a other
+}
 namespace research_project_command {  // ?
     inline constexpr uint32_t kToken = 0x2DBB;
-    inline constexpr uintptr_t kVtableRva = 0x2572D30;
-    inline constexpr uintptr_t kFactoryRva = 0x79D490;
+    inline constexpr uintptr_t kVtableRva = 0x257D250;
+    inline constexpr uintptr_t kFactoryRva = 0x79EB10;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"research_project_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -5468,70 +5514,17 @@ namespace research_project_command {  // ?
 }
 namespace cancel_research_technology_command {  // CCancelResearchTechnologyCommand (token-name)
     inline constexpr uint32_t kToken = 0x337C;
-    inline constexpr uintptr_t kVtableRva = 0x2572DE8;
-    inline constexpr uintptr_t kFactoryRva = 0x79D3E0;
+    inline constexpr uintptr_t kVtableRva = 0x257D308;
+    inline constexpr uintptr_t kFactoryRva = 0x79EA60;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"cancel_research_technology_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t technology = 0x28;  // tok 0x2d35 ptr (object pointer; serialized as its key string)
 }
-namespace auto_research_technology_command {  // CAutoResearchTechnologyCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3E85;
-    inline constexpr uintptr_t kVtableRva = 0x2572EA0;
-    inline constexpr uintptr_t kFactoryRva = 0x79D440;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"auto_research_technology_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t tech_area = 0x24;  // tok 0x2dfe other
-    inline constexpr std::ptrdiff_t set_enabled = 0x25;  // tok 0x3e8a other
-}
-namespace early_finish_agenda_command {  // CEarlyFinishAgendaCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3A2B;
-    inline constexpr uintptr_t kVtableRva = 0x2572F58;
-    inline constexpr uintptr_t kFactoryRva = 0x79D690;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"early_finish_agenda_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-}
-namespace finish_agenda_command {  // CFinishAgendaCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2B3E;
-    inline constexpr uintptr_t kVtableRva = 0x2573010;
-    inline constexpr uintptr_t kFactoryRva = 0x79D640;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"finish_agenda_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-}
-namespace validate_government {  // CValidateGovernmentCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3919;
-    inline constexpr uintptr_t kVtableRva = 0x25730C8;
-    inline constexpr uintptr_t kFactoryRva = 0x79D5F0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"validate_government", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 u32
-    inline constexpr std::ptrdiff_t ai_reform = 0x24;  // tok 0x2a71 other
-}
-namespace change_government {  // CChangeGovernmentCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2D52;
-    inline constexpr uintptr_t kVtableRva = 0x2573180;
-    inline constexpr uintptr_t kFactoryRva = 0x79D580;
-    inline constexpr std::size_t kSize = 0x48;
-    inline constexpr CmdSpec kSpec{"change_government", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 u32
-    inline constexpr std::ptrdiff_t government = 0x28;  // tok 0x2d50 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
-}
-namespace research_technology_command {  // CResearchTechnologyCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2D34;
-    inline constexpr uintptr_t kVtableRva = 0x2573238;
-    inline constexpr uintptr_t kFactoryRva = 0x79D380;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"research_technology_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t technology = 0x28;  // tok 0x2d35 ptr (object pointer; serialized as its key string)
-}
 namespace unlock_exhibit {  // CUnlockExhibitCommand (token-name)
     inline constexpr uint32_t kToken = 0x438C;
-    inline constexpr uintptr_t kVtableRva = 0x2578240;
-    inline constexpr uintptr_t kFactoryRva = 0x87EA50;
+    inline constexpr uintptr_t kVtableRva = 0x25823F8;
+    inline constexpr uintptr_t kFactoryRva = 0x8800F0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"unlock_exhibit", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -5540,8 +5533,8 @@ namespace unlock_exhibit {  // CUnlockExhibitCommand (token-name)
 }
 namespace chat_new_channel {  // CChatNewChannelCommand (token-name)
     inline constexpr uint32_t kToken = 0x189;
-    inline constexpr uintptr_t kVtableRva = 0x2582DE0;
-    inline constexpr uintptr_t kFactoryRva = 0x9D1740;
+    inline constexpr uintptr_t kVtableRva = 0x258CEA8;
+    inline constexpr uintptr_t kFactoryRva = 0x9D3080;
     inline constexpr std::size_t kSize = 0x68;
     inline constexpr CmdSpec kSpec{"chat_new_channel", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b string
@@ -5549,8 +5542,8 @@ namespace chat_new_channel {  // CChatNewChannelCommand (token-name)
 }
 namespace fleet_fly_to_coordinates {  // CFleetFlyToCoordinatesCommand (token-name)
     inline constexpr uint32_t kToken = 0x2C7A;
-    inline constexpr uintptr_t kVtableRva = 0x25877B8;
-    inline constexpr uintptr_t kFactoryRva = 0xB67090;
+    inline constexpr uintptr_t kVtableRva = 0x25918A0;
+    inline constexpr uintptr_t kFactoryRva = 0xB689D0;
     inline constexpr std::size_t kSize = 0x58;
     inline constexpr CmdSpec kSpec{"fleet_fly_to_coordinates", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
@@ -5560,8 +5553,8 @@ namespace fleet_fly_to_coordinates {  // CFleetFlyToCoordinatesCommand (token-na
 }
 namespace set_home_base_command {  // CSetHomeBaseCommand (token-name)
     inline constexpr uint32_t kToken = 0x3B90;
-    inline constexpr uintptr_t kVtableRva = 0x2587870;
-    inline constexpr uintptr_t kFactoryRva = 0xB67E10;
+    inline constexpr uintptr_t kVtableRva = 0x2591958;
+    inline constexpr uintptr_t kFactoryRva = 0xB69750;
     inline constexpr std::size_t kSize = 0x48;
     inline constexpr CmdSpec kSpec{"set_home_base_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t owner = 0x20;  // tok 0x2cc1 ref<CCountry>
@@ -5571,8 +5564,8 @@ namespace set_home_base_command {  // CSetHomeBaseCommand (token-name)
 }
 namespace tick {  // CTurnTickCommand (serializer)
     inline constexpr uint32_t kToken = 0x385;
-    inline constexpr uintptr_t kVtableRva = 0x2588268;
-    inline constexpr uintptr_t kFactoryRva = 0xA43970;
+    inline constexpr uintptr_t kVtableRva = 0x2592348;
+    inline constexpr uintptr_t kFactoryRva = 0xA452B0;
     inline constexpr std::size_t kSize = 0x50;
     inline constexpr CmdSpec kSpec{"tick", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t value = 0x34;  // tok 0x2d2 ref_array<unsigned_long_long>
@@ -5580,37 +5573,90 @@ namespace tick {  // CTurnTickCommand (serializer)
 }
 namespace increase_game_speed {  // CIncreaseGameSpeedCommand (token-name)
     inline constexpr uint32_t kToken = 0x4029;
-    inline constexpr uintptr_t kVtableRva = 0x25883A0;
-    inline constexpr uintptr_t kFactoryRva = 0xA439E0;
+    inline constexpr uintptr_t kVtableRva = 0x2592480;
+    inline constexpr uintptr_t kFactoryRva = 0xA45320;
     inline constexpr std::size_t kSize = 0x20;
     inline constexpr CmdSpec kSpec{"increase_game_speed", kToken, kVtableRva, kFactoryRva, kSize};
 }
 namespace decrease_game_speed {  // CDecreaseGameSpeedCommand (token-name)
     inline constexpr uint32_t kToken = 0x402A;
-    inline constexpr uintptr_t kVtableRva = 0x2588458;
-    inline constexpr uintptr_t kFactoryRva = 0xA43A20;
+    inline constexpr uintptr_t kVtableRva = 0x2592538;
+    inline constexpr uintptr_t kFactoryRva = 0xA45360;
     inline constexpr std::size_t kSize = 0x20;
     inline constexpr CmdSpec kSpec{"decrease_game_speed", kToken, kVtableRva, kFactoryRva, kSize};
 }
 namespace jump_to_next_day {  // CJumpToNextDayCommand (token-name)
     inline constexpr uint32_t kToken = 0x402B;
-    inline constexpr uintptr_t kVtableRva = 0x2588510;
-    inline constexpr uintptr_t kFactoryRva = 0xA43A60;
+    inline constexpr uintptr_t kVtableRva = 0x25925F0;
+    inline constexpr uintptr_t kFactoryRva = 0xA453A0;
     inline constexpr std::size_t kSize = 0x20;
     inline constexpr CmdSpec kSpec{"jump_to_next_day", kToken, kVtableRva, kFactoryRva, kSize};
 }
+namespace doautosave {  // ?
+    inline constexpr uint32_t kToken = 0x4098;
+    inline constexpr uintptr_t kVtableRva = 0x25932E8;
+    inline constexpr uintptr_t kFactoryRva = 0xA67890;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"doautosave", kToken, kVtableRva, kFactoryRva, kSize};
+}
+namespace human_ai_command {  // ?
+    inline constexpr uint32_t kToken = 0x3850;
+    inline constexpr uintptr_t kVtableRva = 0x25933A0;
+    inline constexpr uintptr_t kFactoryRva = 0xA679D0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"human_ai_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t ai = 0x20;  // tok 0x4046 other
+}
+namespace resume_countdown {  // CResumeCountdown (token-name)
+    inline constexpr uint32_t kToken = 0x4097;
+    inline constexpr uintptr_t kVtableRva = 0x2593458;
+    inline constexpr uintptr_t kFactoryRva = 0xA67840;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"resume_countdown", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t value = 0x20;  // tok 0x2d2 i32
+}
+namespace force_human_ai_command {  // ?
+    inline constexpr uint32_t kToken = 0x3851;
+    inline constexpr uintptr_t kVtableRva = 0x2593510;
+    inline constexpr uintptr_t kFactoryRva = 0xA67980;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"force_human_ai_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t ai = 0x20;  // tok 0x4046 other
+}
+namespace berserk_ai_command {  // ?
+    inline constexpr uint32_t kToken = 0x3991;
+    inline constexpr uintptr_t kVtableRva = 0x25935C8;
+    inline constexpr uintptr_t kFactoryRva = 0xA67A20;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"berserk_ai_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t ai = 0x20;  // tok 0x4046 other
+}
+namespace ai_anomalies_command {  // ?
+    inline constexpr uint32_t kToken = 0x3C9F;
+    inline constexpr uintptr_t kVtableRva = 0x2593680;
+    inline constexpr uintptr_t kFactoryRva = 0xA678E0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"ai_anomalies_command", kToken, kVtableRva, kFactoryRva, kSize};
+}
+namespace human_anomalies_for_ai_command {  // ?
+    inline constexpr uint32_t kToken = 0x3CA1;
+    inline constexpr uintptr_t kVtableRva = 0x2593738;
+    inline constexpr uintptr_t kFactoryRva = 0xA67930;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"human_anomalies_for_ai_command", kToken, kVtableRva, kFactoryRva, kSize};
+}
 namespace request_to_initialize_hotjoin_gui_presence_command {  // CRequestToInitializeHotjoinGuiPresenceCommand (token-name)
     inline constexpr uint32_t kToken = 0x4248;
-    inline constexpr uintptr_t kVtableRva = 0x2589200;
-    inline constexpr uintptr_t kFactoryRva = 0xA661F0;
+    inline constexpr uintptr_t kVtableRva = 0x25937F0;
+    inline constexpr uintptr_t kFactoryRva = 0xA67B30;
     inline constexpr std::size_t kSize = 0x48;
     inline constexpr CmdSpec kSpec{"request_to_initialize_hotjoin_gui_presence_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t id = 0x20;  // tok 0xb i32
 }
 namespace request_to_update_gui_presence_command {  // CRequestToUpdateGuiPresenceCommand (token-name)
     inline constexpr uint32_t kToken = 0x4246;
-    inline constexpr uintptr_t kVtableRva = 0x25892B8;
-    inline constexpr uintptr_t kFactoryRva = 0xA66130;
+    inline constexpr uintptr_t kVtableRva = 0x25938A8;
+    inline constexpr uintptr_t kFactoryRva = 0xA67A70;
     inline constexpr std::size_t kSize = 0x40;
     inline constexpr CmdSpec kSpec{"request_to_update_gui_presence_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t id = 0x20;  // tok 0xb i32
@@ -5618,8 +5664,8 @@ namespace request_to_update_gui_presence_command {  // CRequestToUpdateGuiPresen
 }
 namespace update_gui_presence_command {  // CUpdateGuiPresenceCommand (token-name)
     inline constexpr uint32_t kToken = 0x4245;
-    inline constexpr uintptr_t kVtableRva = 0x2589370;
-    inline constexpr uintptr_t kFactoryRva = 0xA66190;
+    inline constexpr uintptr_t kVtableRva = 0x2593960;
+    inline constexpr uintptr_t kFactoryRva = 0xA67AD0;
     inline constexpr std::size_t kSize = 0x40;
     inline constexpr CmdSpec kSpec{"update_gui_presence_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t id = 0x20;  // tok 0xb i32
@@ -5627,15 +5673,23 @@ namespace update_gui_presence_command {  // CUpdateGuiPresenceCommand (token-nam
 }
 namespace initialize_gui_presence_command {  // CInitializeGuiPresenceCommand (token-name)
     inline constexpr uint32_t kToken = 0x4247;
-    inline constexpr uintptr_t kVtableRva = 0x2589428;
-    inline constexpr uintptr_t kFactoryRva = 0xA66260;
+    inline constexpr uintptr_t kVtableRva = 0x2593A18;
+    inline constexpr uintptr_t kFactoryRva = 0xA67BA0;
     inline constexpr std::size_t kSize = 0x40;
     inline constexpr CmdSpec kSpec{"initialize_gui_presence_command", kToken, kVtableRva, kFactoryRva, kSize};
 }
+namespace startgame_from_ingamelobby {  // ?
+    inline constexpr uint32_t kToken = 0x4092;
+    inline constexpr uintptr_t kVtableRva = 0x2593B08;
+    inline constexpr uintptr_t kFactoryRva = 0xA677E0;
+    inline constexpr std::size_t kSize = 0x38;
+    inline constexpr CmdSpec kSpec{"startgame_from_ingamelobby", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t oos_settings = 0x20;  // tok 0x39cf persistent
+}
 namespace ready_after_hotjoin {  // CReadyAfterHotJoinCommand (serializer)
     inline constexpr uint32_t kToken = 0x4095;
-    inline constexpr uintptr_t kVtableRva = 0x25894E0;
-    inline constexpr uintptr_t kFactoryRva = 0xA65E30;
+    inline constexpr uintptr_t kVtableRva = 0x2593BC0;
+    inline constexpr uintptr_t kFactoryRva = 0xA67770;
     inline constexpr std::size_t kSize = 0x58;
     inline constexpr CmdSpec kSpec{"ready_after_hotjoin", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b string
@@ -5643,73 +5697,18 @@ namespace ready_after_hotjoin {  // CReadyAfterHotJoinCommand (serializer)
 }
 namespace savegamecommand {  // CPostHotJoinCommand (serializer)
     inline constexpr uint32_t kToken = 0x4094;
-    inline constexpr uintptr_t kVtableRva = 0x2589598;
-    inline constexpr uintptr_t kFactoryRva = 0xA65DE0;
+    inline constexpr uintptr_t kVtableRva = 0x2593C78;
+    inline constexpr uintptr_t kFactoryRva = 0xA67720;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"savegamecommand", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t speed = 0x20;  // tok 0x6e i32
     inline constexpr std::ptrdiff_t count = 0x28;  // tok 0x4004 i32
     inline constexpr std::ptrdiff_t seed = 0x24;  // tok 0x4003 i32
 }
-namespace doautosave {  // ?
-    inline constexpr uint32_t kToken = 0x4098;
-    inline constexpr uintptr_t kVtableRva = 0x2589650;
-    inline constexpr uintptr_t kFactoryRva = 0xA65F50;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"doautosave", kToken, kVtableRva, kFactoryRva, kSize};
-}
-namespace human_ai_command {  // ?
-    inline constexpr uint32_t kToken = 0x3850;
-    inline constexpr uintptr_t kVtableRva = 0x2589708;
-    inline constexpr uintptr_t kFactoryRva = 0xA66090;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"human_ai_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t ai = 0x20;  // tok 0x4046 other
-}
-namespace resume_countdown {  // CResumeCountdown (token-name)
-    inline constexpr uint32_t kToken = 0x4097;
-    inline constexpr uintptr_t kVtableRva = 0x25897C0;
-    inline constexpr uintptr_t kFactoryRva = 0xA65F00;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"resume_countdown", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t value = 0x20;  // tok 0x2d2 i32
-}
-namespace force_human_ai_command {  // ?
-    inline constexpr uint32_t kToken = 0x3851;
-    inline constexpr uintptr_t kVtableRva = 0x2589878;
-    inline constexpr uintptr_t kFactoryRva = 0xA66040;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"force_human_ai_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t ai = 0x20;  // tok 0x4046 other
-}
-namespace berserk_ai_command {  // ?
-    inline constexpr uint32_t kToken = 0x3991;
-    inline constexpr uintptr_t kVtableRva = 0x2589930;
-    inline constexpr uintptr_t kFactoryRva = 0xA660E0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"berserk_ai_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t ai = 0x20;  // tok 0x4046 other
-}
-namespace ai_anomalies_command {  // ?
-    inline constexpr uint32_t kToken = 0x3C9F;
-    inline constexpr uintptr_t kVtableRva = 0x25899E8;
-    inline constexpr uintptr_t kFactoryRva = 0xA65FA0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"ai_anomalies_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t setting = 0x20;  // tok 0x28d6 other
-}
-namespace human_anomalies_for_ai_command {  // ?
-    inline constexpr uint32_t kToken = 0x3CA1;
-    inline constexpr uintptr_t kVtableRva = 0x2589AA0;
-    inline constexpr uintptr_t kFactoryRva = 0xA65FF0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"human_anomalies_for_ai_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t setting = 0x20;  // tok 0x28d6 other
-}
 namespace playerconnected {  // CPlayerConnected (serializer)
     inline constexpr uint32_t kToken = 0x4090;
-    inline constexpr uintptr_t kVtableRva = 0x2589B58;
-    inline constexpr uintptr_t kFactoryRva = 0xA65D30;
+    inline constexpr uintptr_t kVtableRva = 0x2593D30;
+    inline constexpr uintptr_t kFactoryRva = 0xA67670;
     inline constexpr std::size_t kSize = 0x88;
     inline constexpr CmdSpec kSpec{"playerconnected", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b string
@@ -5717,18 +5716,10 @@ namespace playerconnected {  // CPlayerConnected (serializer)
     inline constexpr std::ptrdiff_t value = 0x54;  // tok 0x2d2 other
     inline constexpr std::ptrdiff_t player = 0x58;  // tok 0x402d persistent
 }
-namespace startgame_from_ingamelobby {  // ?
-    inline constexpr uint32_t kToken = 0x4092;
-    inline constexpr uintptr_t kVtableRva = 0x2589C48;
-    inline constexpr uintptr_t kFactoryRva = 0xA65EA0;
-    inline constexpr std::size_t kSize = 0x38;
-    inline constexpr CmdSpec kSpec{"startgame_from_ingamelobby", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t oos_settings = 0x20;  // tok 0x39cf persistent
-}
 namespace pausegame {  // CPauseGame (serializer)
     inline constexpr uint32_t kToken = 0x402F;
-    inline constexpr uintptr_t kVtableRva = 0x2589D00;
-    inline constexpr uintptr_t kFactoryRva = 0xA6B5F0;
+    inline constexpr uintptr_t kVtableRva = 0x2593DE8;
+    inline constexpr uintptr_t kFactoryRva = 0xA6CF30;
     inline constexpr std::size_t kSize = 0x58;
     inline constexpr CmdSpec kSpec{"pausegame", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b string
@@ -5737,28 +5728,17 @@ namespace pausegame {  // CPauseGame (serializer)
 }
 namespace client_ping {  // CClientPingCommand (token-name)
     inline constexpr uint32_t kToken = 0x402C;
-    inline constexpr uintptr_t kVtableRva = 0x2589DB8;
-    inline constexpr uintptr_t kFactoryRva = 0xA6B5B0;
+    inline constexpr uintptr_t kVtableRva = 0x2593EA0;
+    inline constexpr uintptr_t kFactoryRva = 0xA6CEF0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"client_ping", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t turn = 0x20;  // tok 0x4028 i32
     inline constexpr std::ptrdiff_t machineid = 0x24;  // tok 0x16 i32
 }
-namespace execute_event_after_command {  // CExecuteEventAfterCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3C92;
-    inline constexpr uintptr_t kVtableRva = 0x258BBB8;
-    inline constexpr uintptr_t kFactoryRva = 0xAA7890;
-    inline constexpr std::size_t kSize = 0x1A0;
-    inline constexpr CmdSpec kSpec{"execute_event_after_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t event = 0x20;  // tok 0x1b8 i32
-    inline constexpr std::ptrdiff_t scope = 0x30;  // tok 0x2cb5 persistent
-    inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb i32
-    inline constexpr std::ptrdiff_t human = 0x28;  // tok 0x409b i32
-}
 namespace select_event_option {  // CSelectEventOptionCommand (token-name)
     inline constexpr uint32_t kToken = 0x2CD3;
-    inline constexpr uintptr_t kVtableRva = 0x258BC70;
-    inline constexpr uintptr_t kFactoryRva = 0xAA7820;
+    inline constexpr uintptr_t kVtableRva = 0x2595C90;
+    inline constexpr uintptr_t kFactoryRva = 0xAA9160;
     inline constexpr std::size_t kSize = 0x1A0;
     inline constexpr CmdSpec kSpec{"select_event_option", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t event = 0x20;  // tok 0x1b8 i32
@@ -5767,163 +5747,64 @@ namespace select_event_option {  // CSelectEventOptionCommand (token-name)
     inline constexpr std::ptrdiff_t id = 0x28;  // tok 0xb i32
     inline constexpr std::ptrdiff_t human = 0x2C;  // tok 0x409b i32
 }
+namespace execute_event_after_command {  // CExecuteEventAfterCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3C92;
+    inline constexpr uintptr_t kVtableRva = 0x2595D48;
+    inline constexpr uintptr_t kFactoryRva = 0xAA91D0;
+    inline constexpr std::size_t kSize = 0x1A0;
+    inline constexpr CmdSpec kSpec{"execute_event_after_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t event = 0x20;  // tok 0x1b8 i32
+    inline constexpr std::ptrdiff_t scope = 0x30;  // tok 0x2cb5 persistent
+    inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb i32
+    inline constexpr std::ptrdiff_t human = 0x28;  // tok 0x409b i32
+}
 namespace diplo_action_propose_command {  // CDiploActionProposeCommand (token-name)
     inline constexpr uint32_t kToken = 0x3139;
-    inline constexpr uintptr_t kVtableRva = 0x2596110;
-    inline constexpr uintptr_t kFactoryRva = 0xAFBB30;
+    inline constexpr uintptr_t kVtableRva = 0x25A01D0;
+    inline constexpr uintptr_t kFactoryRva = 0xAFD470;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"diplo_action_propose_command", kToken, kVtableRva, kFactoryRva, kSize};
 }
-namespace diplo_action_vote_command {  // CDiploActionVoteCommand (token-name)
-    inline constexpr uint32_t kToken = 0x313B;
-    inline constexpr uintptr_t kVtableRva = 0x25961C8;
-    inline constexpr uintptr_t kFactoryRva = 0xAFBBD0;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"diplo_action_vote_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t id = 0x20;  // tok 0xb ulonglong
-    inline constexpr std::ptrdiff_t voter = 0x28;  // tok 0x2e8f ref<CCountry>
-    inline constexpr std::ptrdiff_t vote = 0x2C;  // tok 0x2e90 other
-}
 namespace diplo_action_respond_command {  // CDiploActionRespondCommand (token-name)
     inline constexpr uint32_t kToken = 0x313A;
-    inline constexpr uintptr_t kVtableRva = 0x2596280;
-    inline constexpr uintptr_t kFactoryRva = 0xAFBB80;
+    inline constexpr uintptr_t kVtableRva = 0x25A0288;
+    inline constexpr uintptr_t kFactoryRva = 0xAFD4C0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"diplo_action_respond_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t id = 0x20;  // tok 0xb ulonglong
     inline constexpr std::ptrdiff_t accept = 0x28;  // tok 0x2ed5 other
 }
-namespace diplo_action_start_proxy_war_command {  // ?
-    inline constexpr uint32_t kToken = 0x351D;
-    inline constexpr uintptr_t kVtableRva = 0x2596338;
-    inline constexpr uintptr_t kFactoryRva = 0xAFBC80;
-    inline constexpr std::size_t kSize = 0x40;
-    inline constexpr CmdSpec kSpec{"diplo_action_start_proxy_war_command", kToken, kVtableRva, kFactoryRva, kSize};
-}
 namespace diplo_action_set_defender_war_goal_command {  // CDiploActionSetDefenderWarGoalCommand (token-name)
     inline constexpr uint32_t kToken = 0x351C;
-    inline constexpr uintptr_t kVtableRva = 0x25963F0;
-    inline constexpr uintptr_t kFactoryRva = 0xAFBC20;
+    inline constexpr uintptr_t kVtableRva = 0x25A0340;
+    inline constexpr uintptr_t kFactoryRva = 0xAFD560;
     inline constexpr std::size_t kSize = 0x48;
     inline constexpr CmdSpec kSpec{"diplo_action_set_defender_war_goal_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t war = 0x24;  // tok 0x2d8c ref<CWar>
     inline constexpr std::ptrdiff_t defender_war_goal = 0x28;  // tok 0x351a persistent
 }
-namespace set_force_evasive_pathfinding_command {  // CSetForceEvasivePathfindingCommand (token-name)
-    inline constexpr uint32_t kToken = 0x4367;
-    inline constexpr uintptr_t kVtableRva = 0x2598BC0;
-    inline constexpr uintptr_t kFactoryRva = 0xB681D0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"set_force_evasive_pathfinding_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t value = 0x24;  // tok 0x2d2 other
-}
-namespace terraform_fleet_command {  // CTerraformFleetCommand (token-name)
-    inline constexpr uint32_t kToken = 0x45B7;
-    inline constexpr uintptr_t kVtableRva = 0x2598C78;
-    inline constexpr uintptr_t kFactoryRva = 0xB68220;
+namespace diplo_action_vote_command {  // CDiploActionVoteCommand (token-name)
+    inline constexpr uint32_t kToken = 0x313B;
+    inline constexpr uintptr_t kVtableRva = 0x25A03F8;
+    inline constexpr uintptr_t kFactoryRva = 0xAFD510;
     inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"terraform_fleet_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t planet = 0x24;  // tok 0x2a39 ref<CPlanet>
-    inline constexpr std::ptrdiff_t queue = 0x28;  // tok 0x40e4 other
+    inline constexpr CmdSpec kSpec{"diplo_action_vote_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t id = 0x20;  // tok 0xb ulonglong
+    inline constexpr std::ptrdiff_t voter = 0x28;  // tok 0x2e8f ref<CCountry>
+    inline constexpr std::ptrdiff_t vote = 0x2C;  // tok 0x2e90 other
 }
-namespace add_fleet_to_armada_command {  // CAddFleetToArmadaCommand (token-name)
-    inline constexpr uint32_t kToken = 0x45E8;
-    inline constexpr uintptr_t kVtableRva = 0x2598D30;
-    inline constexpr uintptr_t kFactoryRva = 0xB68270;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"add_fleet_to_armada_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t armada_flag_fleet = 0x24;  // tok 0x45e5 ref<CFleet>
-}
-namespace remove_fleet_from_armada_command {  // CRemoveFleetFromArmadaCommand (token-name)
-    inline constexpr uint32_t kToken = 0x45E9;
-    inline constexpr uintptr_t kVtableRva = 0x2598DE8;
-    inline constexpr uintptr_t kFactoryRva = 0xB682C0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"remove_fleet_from_armada_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t armada_flag_fleet = 0x24;  // tok 0x45e5 ref<CFleet>
-}
-namespace toggle_armada_command_state_command {  // ?
-    inline constexpr uint32_t kToken = 0x45EA;
-    inline constexpr uintptr_t kVtableRva = 0x2598EA0;
-    inline constexpr uintptr_t kFactoryRva = 0xB68310;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"toggle_armada_command_state_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-}
-namespace set_fleet_automation_default_command {  // CSetFleetAutomationDefaultCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3FA4;
-    inline constexpr uintptr_t kVtableRva = 0x2598F58;
-    inline constexpr uintptr_t kFactoryRva = 0xB68360;
-    inline constexpr std::size_t kSize = 0x48;
-    inline constexpr CmdSpec kSpec{"set_fleet_automation_default_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t fleet_automation_group = 0x40;  // tok 0x3f9d i32
-}
-namespace set_ship_design_command {  // CSetShipDesignCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3B8F;
-    inline constexpr uintptr_t kVtableRva = 0x2599010;
-    inline constexpr uintptr_t kFactoryRva = 0xB67DB0;
+namespace diplo_action_start_proxy_war_command {  // ?
+    inline constexpr uint32_t kToken = 0x351D;
+    inline constexpr uintptr_t kVtableRva = 0x25A04B0;
+    inline constexpr uintptr_t kFactoryRva = 0xAFD5C0;
     inline constexpr std::size_t kSize = 0x40;
-    inline constexpr CmdSpec kSpec{"set_ship_design_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t design = 0x38;  // tok 0x2c90 ref<CShipDesign>
-    inline constexpr std::ptrdiff_t ships = 0x20;  // tok 0x2c37 ref_array<TPdxRef<CShip>>
-}
-namespace add_ship_to_coordinates {  // CAddShipToCoordCommand (serializer)
-    inline constexpr uint32_t kToken = 0x3C91;
-    inline constexpr uintptr_t kVtableRva = 0x25990C8;
-    inline constexpr uintptr_t kFactoryRva = 0xB67E70;
-    inline constexpr std::size_t kSize = 0x50;
-    inline constexpr CmdSpec kSpec{"add_ship_to_coordinates", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t design = 0x24;  // tok 0x2c90 ref<CShipDesign>
-    inline constexpr std::ptrdiff_t coordinate = 0x28;  // tok 0x2c77 persistent
-}
-namespace activate_cloaking {  // ?
-    inline constexpr uint32_t kToken = 0x425B;
-    inline constexpr uintptr_t kVtableRva = 0x2599180;
-    inline constexpr uintptr_t kFactoryRva = 0xB67EE0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"activate_cloaking", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-}
-namespace deactivate_cloaking {  // CDeactivateFleetCloakingCommand (serializer)
-    inline constexpr uint32_t kToken = 0x425C;
-    inline constexpr uintptr_t kVtableRva = 0x2599238;
-    inline constexpr uintptr_t kFactoryRva = 0xB67F30;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"deactivate_cloaking", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t forced = 0x28;  // tok 0x309e ref<CCountry>
-}
-namespace research_anomalies {  // CFleetResearchAnomaliesCommand (serializer)
-    inline constexpr uint32_t kToken = 0x3CD7;
-    inline constexpr uintptr_t kVtableRva = 0x25992F0;
-    inline constexpr uintptr_t kFactoryRva = 0xB67F80;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"research_anomalies", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t system = 0x24;  // tok 0x30be ref<CGalacticObject>
-    inline constexpr std::ptrdiff_t queue = 0x28;  // tok 0x40e4 other
-}
-namespace active_reconnaissance_command {  // CActiveReconnaissanceCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3CD8;
-    inline constexpr uintptr_t kVtableRva = 0x25993A8;
-    inline constexpr uintptr_t kFactoryRva = 0xB67FD0;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"active_reconnaissance_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t planet = 0x24;  // tok 0x2a39 ref<CPlanet>
-    inline constexpr std::ptrdiff_t queue_mode = 0x28;  // tok 0x4291 other
+    inline constexpr CmdSpec kSpec{"diplo_action_start_proxy_war_command", kToken, kVtableRva, kFactoryRva, kSize};
 }
 namespace explore_astral_rift_fleet_order_command {  // CExploreAstralRiftFleetOrderCommand (token-name)
     inline constexpr uint32_t kToken = 0x4282;
-    inline constexpr uintptr_t kVtableRva = 0x2599460;
-    inline constexpr uintptr_t kFactoryRva = 0xB68020;
+    inline constexpr uintptr_t kVtableRva = 0x25A2CA0;
+    inline constexpr uintptr_t kFactoryRva = 0xB69960;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"explore_astral_rift_fleet_order_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
@@ -5932,8 +5813,8 @@ namespace explore_astral_rift_fleet_order_command {  // CExploreAstralRiftFleetO
 }
 namespace initiate_cosmic_storm_command {  // CInitiateCosmicStormCommand (token-name)
     inline constexpr uint32_t kToken = 0x43E8;
-    inline constexpr uintptr_t kVtableRva = 0x2599518;
-    inline constexpr uintptr_t kFactoryRva = 0xB68070;
+    inline constexpr uintptr_t kVtableRva = 0x25A2D58;
+    inline constexpr uintptr_t kFactoryRva = 0xB699B0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"initiate_cosmic_storm_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
@@ -5942,8 +5823,8 @@ namespace initiate_cosmic_storm_command {  // CInitiateCosmicStormCommand (token
 }
 namespace sustain_cosmic_storm_command {  // CSustainCosmicStormCommand (token-name)
     inline constexpr uint32_t kToken = 0x43EA;
-    inline constexpr uintptr_t kVtableRva = 0x25995D0;
-    inline constexpr uintptr_t kFactoryRva = 0xB680C0;
+    inline constexpr uintptr_t kVtableRva = 0x25A2E10;
+    inline constexpr uintptr_t kFactoryRva = 0xB69A00;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"sustain_cosmic_storm_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
@@ -5953,8 +5834,8 @@ namespace sustain_cosmic_storm_command {  // CSustainCosmicStormCommand (token-n
 }
 namespace send_gravity_snare_command {  // CSendGravitySnareCommand (token-name)
     inline constexpr uint32_t kToken = 0x42F0;
-    inline constexpr uintptr_t kVtableRva = 0x2599688;
-    inline constexpr uintptr_t kFactoryRva = 0xB68120;
+    inline constexpr uintptr_t kVtableRva = 0x25A2EC8;
+    inline constexpr uintptr_t kFactoryRva = 0xB69A60;
     inline constexpr std::size_t kSize = 0x38;
     inline constexpr CmdSpec kSpec{"send_gravity_snare_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
@@ -5965,8 +5846,8 @@ namespace send_gravity_snare_command {  // CSendGravitySnareCommand (token-name)
 }
 namespace capture_space_critter_command {  // CCaptureSpaceCritterCommand (token-name)
     inline constexpr uint32_t kToken = 0x42F2;
-    inline constexpr uintptr_t kVtableRva = 0x2599748;
-    inline constexpr uintptr_t kFactoryRva = 0xB68180;
+    inline constexpr uintptr_t kVtableRva = 0x25A2F88;
+    inline constexpr uintptr_t kFactoryRva = 0xB69AC0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"capture_space_critter_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
@@ -5974,67 +5855,64 @@ namespace capture_space_critter_command {  // CCaptureSpaceCritterCommand (token
     inline constexpr std::ptrdiff_t galactic_object = 0x28;  // tok 0x2e1b ref<CGalacticObject>
     inline constexpr std::ptrdiff_t target_fleet = 0x2C;  // tok 0x2f08 ref<CFleet>
 }
-namespace friends_should_follow_command {  // ?
-    inline constexpr uint32_t kToken = 0x3713;
-    inline constexpr uintptr_t kVtableRva = 0x2599800;
-    inline constexpr uintptr_t kFactoryRva = 0xB67200;
+namespace set_force_evasive_pathfinding_command {  // CSetForceEvasivePathfindingCommand (token-name)
+    inline constexpr uint32_t kToken = 0x4367;
+    inline constexpr uintptr_t kVtableRva = 0x25A3040;
+    inline constexpr uintptr_t kFactoryRva = 0xB69B10;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"friends_should_follow_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"set_force_evasive_pathfinding_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t value = 0x24;  // tok 0x2d2 other
 }
-namespace rally_troops_command {  // CRallyTroopsCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2AC6;
-    inline constexpr uintptr_t kVtableRva = 0x25998B8;
-    inline constexpr uintptr_t kFactoryRva = 0xB671B0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"rally_troops_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-}
-namespace build_megastructure_command {  // CBuildMegaStructureCommand (serializer)
-    inline constexpr uint32_t kToken = 0x37E6;
-    inline constexpr uintptr_t kVtableRva = 0x2599970;
-    inline constexpr uintptr_t kFactoryRva = 0xB67A70;
-    inline constexpr std::size_t kSize = 0x60;
-    inline constexpr CmdSpec kSpec{"build_megastructure_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t type = 0x28;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
-    inline constexpr std::ptrdiff_t queue = 0x34;  // tok 0x40e4 other
-    inline constexpr std::ptrdiff_t coordinate = 0x38;  // tok 0x2c77 persistent
-    inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 ref<CPlanet>
-}
-namespace explore_bypass_command {  // CExploreBypassCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3B07;
-    inline constexpr uintptr_t kVtableRva = 0x2599A28;
-    inline constexpr uintptr_t kFactoryRva = 0xB67B00;
+namespace terraform_fleet_command {  // CTerraformFleetCommand (token-name)
+    inline constexpr uint32_t kToken = 0x45B7;
+    inline constexpr uintptr_t kVtableRva = 0x25A30F8;
+    inline constexpr uintptr_t kFactoryRva = 0xB69B60;
     inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"explore_bypass_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"terraform_fleet_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t bypass = 0x24;  // tok 0x4167 ref<CBypass>
+    inline constexpr std::ptrdiff_t planet = 0x24;  // tok 0x2a39 ref<CPlanet>
     inline constexpr std::ptrdiff_t queue = 0x28;  // tok 0x40e4 other
 }
-namespace lock_bypass_command {  // CLockBypassCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3B0D;
-    inline constexpr uintptr_t kVtableRva = 0x2599AE0;
-    inline constexpr uintptr_t kFactoryRva = 0xB67B50;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"lock_bypass_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t bypass = 0x24;  // tok 0x4167 ref<CBypass>
-    inline constexpr std::ptrdiff_t queue = 0x28;  // tok 0x40e4 other
-}
-namespace reinforce_fleet_command {  // CReinforceFleetCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3B89;
-    inline constexpr uintptr_t kVtableRva = 0x2599B98;
-    inline constexpr uintptr_t kFactoryRva = 0xB67BA0;
+namespace add_fleet_to_armada_command {  // CAddFleetToArmadaCommand (token-name)
+    inline constexpr uint32_t kToken = 0x45E8;
+    inline constexpr uintptr_t kVtableRva = 0x25A31B0;
+    inline constexpr uintptr_t kFactoryRva = 0xB69BB0;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"reinforce_fleet_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"add_fleet_to_armada_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t armada_flag_fleet = 0x24;  // tok 0x45e5 ref<CFleet>
+}
+namespace remove_fleet_from_armada_command {  // CRemoveFleetFromArmadaCommand (token-name)
+    inline constexpr uint32_t kToken = 0x45E9;
+    inline constexpr uintptr_t kVtableRva = 0x25A3268;
+    inline constexpr uintptr_t kFactoryRva = 0xB69C00;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"remove_fleet_from_armada_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t armada_flag_fleet = 0x24;  // tok 0x45e5 ref<CFleet>
+}
+namespace toggle_armada_command_state_command {  // ?
+    inline constexpr uint32_t kToken = 0x45EA;
+    inline constexpr uintptr_t kVtableRva = 0x25A3320;
+    inline constexpr uintptr_t kFactoryRva = 0xB69C50;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"toggle_armada_command_state_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+}
+namespace set_fleet_automation_default_command {  // CSetFleetAutomationDefaultCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3FA4;
+    inline constexpr uintptr_t kVtableRva = 0x25A33D8;
+    inline constexpr uintptr_t kFactoryRva = 0xB69CA0;
+    inline constexpr std::size_t kSize = 0x48;
+    inline constexpr CmdSpec kSpec{"set_fleet_automation_default_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t fleet_template = 0x24;  // tok 0x3b85 ref<CFleetTemplate>
+    inline constexpr std::ptrdiff_t fleet_automation_group = 0x40;  // tok 0x3f9d i32
 }
 namespace split_fleet_template_command {  // CSplitFleetTemplateCommand (token-name)
     inline constexpr uint32_t kToken = 0x3C6A;
-    inline constexpr uintptr_t kVtableRva = 0x2599C70;
-    inline constexpr uintptr_t kFactoryRva = 0xB67BF0;
+    inline constexpr uintptr_t kVtableRva = 0x25A34B0;
+    inline constexpr uintptr_t kFactoryRva = 0xB69530;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"split_fleet_template_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -6042,8 +5920,8 @@ namespace split_fleet_template_command {  // CSplitFleetTemplateCommand (token-n
 }
 namespace overwrite_fleet_template_command {  // ?
     inline constexpr uint32_t kToken = 0x2C24;
-    inline constexpr uintptr_t kVtableRva = 0x2599D28;
-    inline constexpr uintptr_t kFactoryRva = 0xB67C40;
+    inline constexpr uintptr_t kVtableRva = 0x25A3568;
+    inline constexpr uintptr_t kFactoryRva = 0xB69580;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"overwrite_fleet_template_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -6051,8 +5929,8 @@ namespace overwrite_fleet_template_command {  // ?
 }
 namespace clear_fleet_flag_command {  // CClearFleetFlagCommand (token-name)
     inline constexpr uint32_t kToken = 0x2C25;
-    inline constexpr uintptr_t kVtableRva = 0x2599DE0;
-    inline constexpr uintptr_t kFactoryRva = 0xB67C90;
+    inline constexpr uintptr_t kVtableRva = 0x25A3620;
+    inline constexpr uintptr_t kFactoryRva = 0xB695D0;
     inline constexpr std::size_t kSize = 0x58;
     inline constexpr CmdSpec kSpec{"clear_fleet_flag_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
@@ -6060,8 +5938,8 @@ namespace clear_fleet_flag_command {  // CClearFleetFlagCommand (token-name)
 }
 namespace remove_fleet_variable_command {  // CRemoveFleetVariableCommand (token-name)
     inline constexpr uint32_t kToken = 0x2C26;
-    inline constexpr uintptr_t kVtableRva = 0x2599E98;
-    inline constexpr uintptr_t kFactoryRva = 0xB67CF0;
+    inline constexpr uintptr_t kVtableRva = 0x25A36D8;
+    inline constexpr uintptr_t kFactoryRva = 0xB69630;
     inline constexpr std::size_t kSize = 0x58;
     inline constexpr CmdSpec kSpec{"remove_fleet_variable_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
@@ -6069,55 +5947,73 @@ namespace remove_fleet_variable_command {  // CRemoveFleetVariableCommand (token
 }
 namespace set_ship_design_upgrade_command {  // CSetShipDesignUpgradeCommand (token-name)
     inline constexpr uint32_t kToken = 0x3B8E;
-    inline constexpr uintptr_t kVtableRva = 0x2599F50;
-    inline constexpr uintptr_t kFactoryRva = 0xB67D50;
+    inline constexpr uintptr_t kVtableRva = 0x25A3790;
+    inline constexpr uintptr_t kFactoryRva = 0xB69690;
     inline constexpr std::size_t kSize = 0x40;
     inline constexpr CmdSpec kSpec{"set_ship_design_upgrade_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t design = 0x38;  // tok 0x2c90 ref<CShipDesign>
     inline constexpr std::ptrdiff_t ships = 0x20;  // tok 0x2c37 ref_array<TPdxRef<CShip>>
 }
-namespace excavate_archaeological_site_fleet_order_command {  // CExcavateArchaeologicalSiteFleetOrderCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3D80;
-    inline constexpr uintptr_t kVtableRva = 0x259A008;
-    inline constexpr uintptr_t kFactoryRva = 0xB67790;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"excavate_archaeological_site_fleet_order_command", kToken, kVtableRva, kFactoryRva, kSize};
+namespace set_ship_design_command {  // CSetShipDesignCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3B8F;
+    inline constexpr uintptr_t kVtableRva = 0x25A3848;
+    inline constexpr uintptr_t kFactoryRva = 0xB696F0;
+    inline constexpr std::size_t kSize = 0x40;
+    inline constexpr CmdSpec kSpec{"set_ship_design_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t design = 0x38;  // tok 0x2c90 ref<CShipDesign>
+    inline constexpr std::ptrdiff_t ships = 0x20;  // tok 0x2c37 ref_array<TPdxRef<CShip>>
+}
+namespace add_ship_to_coordinates {  // CAddShipToCoordCommand (serializer)
+    inline constexpr uint32_t kToken = 0x3C91;
+    inline constexpr uintptr_t kVtableRva = 0x25A3900;
+    inline constexpr uintptr_t kFactoryRva = 0xB697B0;
+    inline constexpr std::size_t kSize = 0x50;
+    inline constexpr CmdSpec kSpec{"add_ship_to_coordinates", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t design = 0x24;  // tok 0x2c90 ref<CShipDesign>
+    inline constexpr std::ptrdiff_t coordinate = 0x28;  // tok 0x2c77 persistent
+}
+namespace activate_cloaking {  // ?
+    inline constexpr uint32_t kToken = 0x425B;
+    inline constexpr uintptr_t kVtableRva = 0x25A39B8;
+    inline constexpr uintptr_t kFactoryRva = 0xB69820;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"activate_cloaking", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t archaeological_site = 0x24;  // tok 0x3d73 ref<CArchaeologicalSite>
+}
+namespace deactivate_cloaking {  // CDeactivateFleetCloakingCommand (serializer)
+    inline constexpr uint32_t kToken = 0x425C;
+    inline constexpr uintptr_t kVtableRva = 0x25A3A70;
+    inline constexpr uintptr_t kFactoryRva = 0xB69870;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"deactivate_cloaking", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t forced = 0x28;  // tok 0x309e ref<CCountry>
+}
+namespace research_anomalies {  // CFleetResearchAnomaliesCommand (serializer)
+    inline constexpr uint32_t kToken = 0x3CD7;
+    inline constexpr uintptr_t kVtableRva = 0x25A3B28;
+    inline constexpr uintptr_t kFactoryRva = 0xB698C0;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"research_anomalies", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t system = 0x24;  // tok 0x30be ref<CGalacticObject>
     inline constexpr std::ptrdiff_t queue = 0x28;  // tok 0x40e4 other
 }
-namespace switch_fleet_stance_command {  // CSwitchFleetStanceCommand (token-name)
-    inline constexpr uint32_t kToken = 0x329A;
-    inline constexpr uintptr_t kVtableRva = 0x259A0C0;
-    inline constexpr uintptr_t kFactoryRva = 0xB677E0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"switch_fleet_stance_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t stance = 0x24;  // tok 0xfd other
+namespace active_reconnaissance_command {  // CActiveReconnaissanceCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3CD8;
+    inline constexpr uintptr_t kVtableRva = 0x25A3BE0;
+    inline constexpr uintptr_t kFactoryRva = 0xB69910;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"active_reconnaissance_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-}
-namespace switch_space_fauna_growth_stance_command {  // CSwitchSpaceFaunaGrowthStanceCommand (token-name)
-    inline constexpr uint32_t kToken = 0x329B;
-    inline constexpr uintptr_t kVtableRva = 0x259A178;
-    inline constexpr uintptr_t kFactoryRva = 0xB67830;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"switch_space_fauna_growth_stance_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t stance = 0x24;  // tok 0xfd other
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-}
-namespace queue_fleet_order_command {  // CQueueFleetOrderCommand (token-name)
-    inline constexpr uint32_t kToken = 0x32C6;
-    inline constexpr uintptr_t kVtableRva = 0x259A230;
-    inline constexpr uintptr_t kFactoryRva = 0xB67880;
-    inline constexpr std::size_t kSize = 0x38;
-    inline constexpr CmdSpec kSpec{"queue_fleet_order_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t fleet = 0x28;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t queue = 0x20;  // tok 0x40e4 other
+    inline constexpr std::ptrdiff_t planet = 0x24;  // tok 0x2a39 ref<CPlanet>
+    inline constexpr std::ptrdiff_t queue_mode = 0x28;  // tok 0x4291 other
 }
 namespace queue_fleets_order_command {  // CQueueFleetsOrderCommand (token-name)
     inline constexpr uint32_t kToken = 0x32CA;
-    inline constexpr uintptr_t kVtableRva = 0x259A2E8;
-    inline constexpr uintptr_t kFactoryRva = 0xB678E0;
+    inline constexpr uintptr_t kVtableRva = 0x25A3C98;
+    inline constexpr uintptr_t kFactoryRva = 0xB69220;
     inline constexpr std::size_t kSize = 0x50;
     inline constexpr CmdSpec kSpec{"queue_fleets_order_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleets = 0x28;  // tok 0x3223 ref_array<TPdxRef<CFleet>>
@@ -6126,8 +6022,8 @@ namespace queue_fleets_order_command {  // CQueueFleetsOrderCommand (token-name)
 }
 namespace queue_scripted_orders_command {  // CQueueSystemScriptedActionOrdersCommand (serializer)
     inline constexpr uint32_t kToken = 0x32CB;
-    inline constexpr uintptr_t kVtableRva = 0x259A3A0;
-    inline constexpr uintptr_t kFactoryRva = 0xB67970;
+    inline constexpr uintptr_t kVtableRva = 0x25A3D50;
+    inline constexpr uintptr_t kFactoryRva = 0xB692B0;
     inline constexpr std::size_t kSize = 0x38;
     inline constexpr CmdSpec kSpec{"queue_scripted_orders_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
@@ -6138,8 +6034,8 @@ namespace queue_scripted_orders_command {  // CQueueSystemScriptedActionOrdersCo
 }
 namespace switch_mission_command {  // CSwitchMissionCommand (token-name)
     inline constexpr uint32_t kToken = 0x331A;
-    inline constexpr uintptr_t kVtableRva = 0x259A478;
-    inline constexpr uintptr_t kFactoryRva = 0xB679C0;
+    inline constexpr uintptr_t kVtableRva = 0x25A3E28;
+    inline constexpr uintptr_t kFactoryRva = 0xB69300;
     inline constexpr std::size_t kSize = 0x58;
     inline constexpr CmdSpec kSpec{"switch_mission_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t mission = 0x38;  // tok 0x3319 string
@@ -6147,49 +6043,75 @@ namespace switch_mission_command {  // CSwitchMissionCommand (token-name)
 }
 namespace assist_detection_command {  // CAssistDetectionCommand (token-name)
     inline constexpr uint32_t kToken = 0x3332;
-    inline constexpr uintptr_t kVtableRva = 0x259A530;
-    inline constexpr uintptr_t kFactoryRva = 0xB67A20;
+    inline constexpr uintptr_t kVtableRva = 0x25A3EE0;
+    inline constexpr uintptr_t kFactoryRva = 0xB69360;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"assist_detection_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
     inline constexpr std::ptrdiff_t target_fleet = 0x24;  // tok 0x2f08 ref<CFleet>
     inline constexpr std::ptrdiff_t queue = 0x28;  // tok 0x40e4 other
 }
-namespace survey_planet_order {  // CFleetSurveyDepositHolderCommand (serializer)
-    inline constexpr uint32_t kToken = 0x2EE1;
-    inline constexpr uintptr_t kVtableRva = 0x259A5E8;
-    inline constexpr uintptr_t kFactoryRva = 0xB67550;
-    inline constexpr std::size_t kSize = 0x40;
-    inline constexpr CmdSpec kSpec{"survey_planet_order", kToken, kVtableRva, kFactoryRva, kSize};
+namespace friends_should_follow_command {  // ?
+    inline constexpr uint32_t kToken = 0x3713;
+    inline constexpr uintptr_t kVtableRva = 0x25A3F98;
+    inline constexpr uintptr_t kFactoryRva = 0xB68B40;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"friends_should_follow_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t deposit_holder = 0x28;  // tok 0x32db persistent
-    inline constexpr std::ptrdiff_t galactic_object = 0x38;  // tok 0x2e1b ref<CGalacticObject>
-    inline constexpr std::ptrdiff_t queue = 0x3C;  // tok 0x40e4 other
-    inline constexpr std::ptrdiff_t queue_to_front = 0x3D;  // tok 0x361a other
 }
-namespace research_anomaly_order {  // ?
-    inline constexpr uint32_t kToken = 0x2D18;
-    inline constexpr uintptr_t kVtableRva = 0x259A6A0;
-    inline constexpr uintptr_t kFactoryRva = 0xB675C0;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"research_anomaly_order", kToken, kVtableRva, kFactoryRva, kSize};
+namespace rally_troops_command {  // CRallyTroopsCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2AC6;
+    inline constexpr uintptr_t kVtableRva = 0x25A4050;
+    inline constexpr uintptr_t kFactoryRva = 0xB68AF0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"rally_troops_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t planet = 0x24;  // tok 0x2a39 ref<CPlanet>
+}
+namespace build_megastructure_command {  // CBuildMegaStructureCommand (serializer)
+    inline constexpr uint32_t kToken = 0x37E6;
+    inline constexpr uintptr_t kVtableRva = 0x25A4108;
+    inline constexpr uintptr_t kFactoryRva = 0xB693B0;
+    inline constexpr std::size_t kSize = 0x60;
+    inline constexpr CmdSpec kSpec{"build_megastructure_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t type = 0x28;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
+    inline constexpr std::ptrdiff_t queue = 0x34;  // tok 0x40e4 other
+    inline constexpr std::ptrdiff_t coordinate = 0x38;  // tok 0x2c77 persistent
+    inline constexpr std::ptrdiff_t planet = 0x30;  // tok 0x2a39 ref<CPlanet>
+}
+namespace explore_bypass_command {  // CExploreBypassCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3B07;
+    inline constexpr uintptr_t kVtableRva = 0x25A41C0;
+    inline constexpr uintptr_t kFactoryRva = 0xB69440;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"explore_bypass_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t bypass = 0x24;  // tok 0x4167 ref<CBypass>
     inline constexpr std::ptrdiff_t queue = 0x28;  // tok 0x40e4 other
 }
-namespace set_fleet_ground_support_stance_command {  // CSetFleetGroundSupportStanceCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2E08;
-    inline constexpr uintptr_t kVtableRva = 0x259A758;
-    inline constexpr uintptr_t kFactoryRva = 0xB67610;
+namespace lock_bypass_command {  // CLockBypassCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3B0D;
+    inline constexpr uintptr_t kVtableRva = 0x25A4278;
+    inline constexpr uintptr_t kFactoryRva = 0xB69490;
     inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"set_fleet_ground_support_stance_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"lock_bypass_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t ground_support_stance = 0x28;  // tok 0x2e04 ptr (object pointer; serialized as its key string)
+    inline constexpr std::ptrdiff_t bypass = 0x24;  // tok 0x4167 ref<CBypass>
+    inline constexpr std::ptrdiff_t queue = 0x28;  // tok 0x40e4 other
+}
+namespace reinforce_fleet_command {  // CReinforceFleetCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3B89;
+    inline constexpr uintptr_t kVtableRva = 0x25A4330;
+    inline constexpr uintptr_t kFactoryRva = 0xB694E0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"reinforce_fleet_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t fleet_template = 0x24;  // tok 0x3b85 ref<CFleetTemplate>
 }
 namespace disband_ships_command {  // CDisbandShipsCommand (token-name)
     inline constexpr uint32_t kToken = 0x2F96;
-    inline constexpr uintptr_t kVtableRva = 0x259A810;
-    inline constexpr uintptr_t kFactoryRva = 0xB67670;
+    inline constexpr uintptr_t kVtableRva = 0x25A43E8;
+    inline constexpr uintptr_t kFactoryRva = 0xB68FB0;
     inline constexpr std::size_t kSize = 0x40;
     inline constexpr CmdSpec kSpec{"disband_ships_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x38;  // tok 0x2cb0 ref<CCountry>
@@ -6197,8 +6119,8 @@ namespace disband_ships_command {  // CDisbandShipsCommand (token-name)
 }
 namespace merge_fleets_command {  // CMergeFleetsCommand (token-name)
     inline constexpr uint32_t kToken = 0x3222;
-    inline constexpr uintptr_t kVtableRva = 0x259A8C8;
-    inline constexpr uintptr_t kFactoryRva = 0xB676D0;
+    inline constexpr uintptr_t kVtableRva = 0x25A44A0;
+    inline constexpr uintptr_t kFactoryRva = 0xB69010;
     inline constexpr std::size_t kSize = 0x48;
     inline constexpr CmdSpec kSpec{"merge_fleets_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -6208,8 +6130,8 @@ namespace merge_fleets_command {  // CMergeFleetsCommand (token-name)
 }
 namespace collect_data_fleet_order_command {  // CCollectDataFleetOrderCommand (token-name)
     inline constexpr uint32_t kToken = 0x3224;
-    inline constexpr uintptr_t kVtableRva = 0x259A980;
-    inline constexpr uintptr_t kFactoryRva = 0xB67730;
+    inline constexpr uintptr_t kVtableRva = 0x25A4558;
+    inline constexpr uintptr_t kFactoryRva = 0xB69070;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"collect_data_fleet_order_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
@@ -6217,63 +6139,48 @@ namespace collect_data_fleet_order_command {  // CCollectDataFleetOrderCommand (
     inline constexpr std::ptrdiff_t id = 0x28;  // tok 0xb u32
     inline constexpr std::ptrdiff_t queue = 0x2C;  // tok 0x40e4 other
 }
-namespace fleet_orbit_planet {  // CFleetOrbitPlanetCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2D01;
-    inline constexpr uintptr_t kVtableRva = 0x259AA38;
-    inline constexpr uintptr_t kFactoryRva = 0xB67100;
-    inline constexpr std::size_t kSize = 0x48;
-    inline constexpr CmdSpec kSpec{"fleet_orbit_planet", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t queue = 0x40;  // tok 0x40e4 other
-    inline constexpr std::ptrdiff_t queue_to_front = 0x41;  // tok 0x361a other
-    inline constexpr std::ptrdiff_t orbitable = 0x28;  // tok 0x3e0b persistent
-}
-namespace fleet_land_armies_command {  // CFleetLandArmiesCommand (token-name)
-    inline constexpr uint32_t kToken = 0x33A6;
-    inline constexpr uintptr_t kVtableRva = 0x259AAF0;
-    inline constexpr uintptr_t kFactoryRva = 0xB67160;
+namespace excavate_archaeological_site_fleet_order_command {  // CExcavateArchaeologicalSiteFleetOrderCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3D80;
+    inline constexpr uintptr_t kVtableRva = 0x25A4610;
+    inline constexpr uintptr_t kFactoryRva = 0xB690D0;
     inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"fleet_land_armies_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"excavate_archaeological_site_fleet_order_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t colony = 0x24;  // tok 0x396d ref<CColony>
+    inline constexpr std::ptrdiff_t archaeological_site = 0x24;  // tok 0x3d73 ref<CArchaeologicalSite>
     inline constexpr std::ptrdiff_t queue = 0x28;  // tok 0x40e4 other
-    inline constexpr std::ptrdiff_t queue_to_front = 0x29;  // tok 0x361a other
 }
-namespace fleet_upgrade_design_command {  // CFleetUpgradeDesignCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2FC0;
-    inline constexpr uintptr_t kVtableRva = 0x259ABA8;
-    inline constexpr uintptr_t kFactoryRva = 0xB67250;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"fleet_upgrade_design_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t fleet = 0x24;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t construction_queue = 0x28;  // tok 0x3e43 ref<CConstructionQueue>
-    inline constexpr std::ptrdiff_t queue = 0x2C;  // tok 0x40e4 other
-    inline constexpr std::ptrdiff_t queue_to_front = 0x2D;  // tok 0x361a other
-}
-namespace station_upgrade_design_command {  // CStationUpgradeDesignCommand (token-name)
-    inline constexpr uint32_t kToken = 0x36F5;
-    inline constexpr uintptr_t kVtableRva = 0x259AC60;
-    inline constexpr uintptr_t kFactoryRva = 0xB672B0;
+namespace switch_fleet_stance_command {  // CSwitchFleetStanceCommand (token-name)
+    inline constexpr uint32_t kToken = 0x329A;
+    inline constexpr uintptr_t kVtableRva = 0x25A46C8;
+    inline constexpr uintptr_t kFactoryRva = 0xB69120;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"station_upgrade_design_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"switch_fleet_stance_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t stance = 0x24;  // tok 0xfd other
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
 }
-namespace fleet_send_to_location {  // CSendFleetToLocationCommand (serializer)
-    inline constexpr uint32_t kToken = 0x2F99;
-    inline constexpr uintptr_t kVtableRva = 0x259AD18;
-    inline constexpr uintptr_t kFactoryRva = 0xB67300;
-    inline constexpr std::size_t kSize = 0x58;
-    inline constexpr CmdSpec kSpec{"fleet_send_to_location", kToken, kVtableRva, kFactoryRva, kSize};
+namespace switch_space_fauna_growth_stance_command {  // CSwitchSpaceFaunaGrowthStanceCommand (token-name)
+    inline constexpr uint32_t kToken = 0x329B;
+    inline constexpr uintptr_t kVtableRva = 0x25A4780;
+    inline constexpr uintptr_t kFactoryRva = 0xB69170;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"switch_space_fauna_growth_stance_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t stance = 0x24;  // tok 0xfd other
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
-    inline constexpr std::ptrdiff_t coordinate = 0x28;  // tok 0x2c77 persistent
-    inline constexpr std::ptrdiff_t queue = 0x50;  // tok 0x40e4 other
-    inline constexpr std::ptrdiff_t queue_to_front = 0x51;  // tok 0x361a other
+}
+namespace queue_fleet_order_command {  // CQueueFleetOrderCommand (token-name)
+    inline constexpr uint32_t kToken = 0x32C6;
+    inline constexpr uintptr_t kVtableRva = 0x25A4838;
+    inline constexpr uintptr_t kFactoryRva = 0xB691C0;
+    inline constexpr std::size_t kSize = 0x38;
+    inline constexpr CmdSpec kSpec{"queue_fleet_order_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t fleet = 0x28;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t queue = 0x20;  // tok 0x40e4 other
 }
 namespace build_orbital_station_order {  // CFleetBuildOrbitalStationCommand (serializer)
     inline constexpr uint32_t kToken = 0x2D0E;
-    inline constexpr uintptr_t kVtableRva = 0x259ADD0;
-    inline constexpr uintptr_t kFactoryRva = 0xB67370;
+    inline constexpr uintptr_t kVtableRva = 0x25A48F0;
+    inline constexpr uintptr_t kFactoryRva = 0xB68CB0;
     inline constexpr std::size_t kSize = 0x40;
     inline constexpr CmdSpec kSpec{"build_orbital_station_order", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t class_ = 0x3C;  // tok 0x2d12 other
@@ -6285,8 +6192,8 @@ namespace build_orbital_station_order {  // CFleetBuildOrbitalStationCommand (se
 }
 namespace colonize_planet_order {  // CFleetColonizePlanetCommand (serializer)
     inline constexpr uint32_t kToken = 0x2D14;
-    inline constexpr uintptr_t kVtableRva = 0x259AE88;
-    inline constexpr uintptr_t kFactoryRva = 0xB673E0;
+    inline constexpr uintptr_t kVtableRva = 0x25A49A8;
+    inline constexpr uintptr_t kFactoryRva = 0xB68D20;
     inline constexpr std::size_t kSize = 0x88;
     inline constexpr CmdSpec kSpec{"colonize_planet_order", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
@@ -6296,9 +6203,9 @@ namespace colonize_planet_order {  // CFleetColonizePlanetCommand (serializer)
     inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b persistent
 }
 namespace set_pending_colony_designation_command {  // CSetPendingColonyDesignationCommand (token-name)
-    inline constexpr uint32_t kToken = 0x4774;
-    inline constexpr uintptr_t kVtableRva = 0x259AF40;
-    inline constexpr uintptr_t kFactoryRva = 0xB67490;
+    inline constexpr uint32_t kToken = 0x4775;
+    inline constexpr uintptr_t kVtableRva = 0x25A4A60;
+    inline constexpr uintptr_t kFactoryRva = 0xB68DD0;
     inline constexpr std::size_t kSize = 0x38;
     inline constexpr CmdSpec kSpec{"set_pending_colony_designation_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t ship = 0x20;  // tok 0x2cf8 ref<CShip>
@@ -6306,69 +6213,100 @@ namespace set_pending_colony_designation_command {  // CSetPendingColonyDesignat
     inline constexpr std::ptrdiff_t automation = 0x30;  // tok 0x3f6e bool_cond
 }
 namespace cultural_envoy_convert_order {  // ?
-    inline constexpr uint32_t kToken = 0x471C;
-    inline constexpr uintptr_t kVtableRva = 0x259AFF8;
-    inline constexpr uintptr_t kFactoryRva = 0xB674F0;
+    inline constexpr uint32_t kToken = 0x471D;
+    inline constexpr uintptr_t kVtableRva = 0x25A4B18;
+    inline constexpr uintptr_t kFactoryRva = 0xB68E30;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"cultural_envoy_convert_order", kToken, kVtableRva, kFactoryRva, kSize};
 }
-namespace set_observed_country {  // CSetObservedCountryCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3980;
-    inline constexpr uintptr_t kVtableRva = 0x259EAB0;
-    inline constexpr uintptr_t kFactoryRva = 0xB90DB0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"set_observed_country", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t machineid = 0x20;  // tok 0x16 i32
-    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
-}
-namespace add_country_controller {  // CAddCountryControllerCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2DA7;
-    inline constexpr uintptr_t kVtableRva = 0x259EB68;
-    inline constexpr uintptr_t kFactoryRva = 0xB90D60;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"add_country_controller", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t machineid = 0x24;  // tok 0x16 i32
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-}
-namespace ready_status {  // CSetReadyStatus (serializer)
-    inline constexpr uint32_t kToken = 0x2D13;
-    inline constexpr uintptr_t kVtableRva = 0x259EC20;
-    inline constexpr uintptr_t kFactoryRva = 0xB90E00;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"ready_status", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t machineid = 0x20;  // tok 0x16 i32
-    inline constexpr std::ptrdiff_t value = 0x24;  // tok 0x2d2 other
-}
-namespace galaxy_configuration_command {  // CGalaxyConfigurationCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2F6E;
-    inline constexpr uintptr_t kVtableRva = 0x259ECD8;
-    inline constexpr uintptr_t kFactoryRva = 0xB90E50;
-    inline constexpr std::size_t kSize = 0x1D8;
-    inline constexpr CmdSpec kSpec{"galaxy_configuration_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t galaxy = 0x20;  // tok 0x2f6f persistent
-    inline constexpr std::ptrdiff_t has_user_designs = 0x1D0;  // tok 0x4795 bool_cond
-    inline constexpr std::ptrdiff_t designs = 0x1C0;  // tok 0x448e writer (ptr; value at +0x78)
-}
-namespace post_load_sync_done_command {  // ?
-    inline constexpr uint32_t kToken = 0x2A8C;
-    inline constexpr uintptr_t kVtableRva = 0x259ED90;
-    inline constexpr uintptr_t kFactoryRva = 0xB90F30;
-    inline constexpr std::size_t kSize = 0x20;
-    inline constexpr CmdSpec kSpec{"post_load_sync_done_command", kToken, kVtableRva, kFactoryRva, kSize};
-}
-namespace post_load_sync_country_humans_command {  // CPostSaveGameLoadSyncCountryHumansCommand (serializer)
-    inline constexpr uint32_t kToken = 0x4343;
-    inline constexpr uintptr_t kVtableRva = 0x259EE48;
-    inline constexpr uintptr_t kFactoryRva = 0xB90ED0;
+namespace survey_planet_order {  // CFleetSurveyDepositHolderCommand (serializer)
+    inline constexpr uint32_t kToken = 0x2EE1;
+    inline constexpr uintptr_t kVtableRva = 0x25A4BD0;
+    inline constexpr uintptr_t kFactoryRva = 0xB68E90;
     inline constexpr std::size_t kSize = 0x40;
-    inline constexpr CmdSpec kSpec{"post_load_sync_country_humans_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"survey_planet_order", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t deposit_holder = 0x28;  // tok 0x32db persistent
+    inline constexpr std::ptrdiff_t galactic_object = 0x38;  // tok 0x2e1b ref<CGalacticObject>
+    inline constexpr std::ptrdiff_t queue = 0x3C;  // tok 0x40e4 other
+    inline constexpr std::ptrdiff_t queue_to_front = 0x3D;  // tok 0x361a other
+}
+namespace research_anomaly_order {  // ?
+    inline constexpr uint32_t kToken = 0x2D18;
+    inline constexpr uintptr_t kVtableRva = 0x25A4C88;
+    inline constexpr uintptr_t kFactoryRva = 0xB68F00;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"research_anomaly_order", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t planet = 0x24;  // tok 0x2a39 ref<CPlanet>
+    inline constexpr std::ptrdiff_t queue = 0x28;  // tok 0x40e4 other
+}
+namespace set_fleet_ground_support_stance_command {  // CSetFleetGroundSupportStanceCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2E08;
+    inline constexpr uintptr_t kVtableRva = 0x25A4D40;
+    inline constexpr uintptr_t kFactoryRva = 0xB68F50;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"set_fleet_ground_support_stance_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t ground_support_stance = 0x28;  // tok 0x2e04 ptr (object pointer; serialized as its key string)
+}
+namespace fleet_orbit_planet {  // CFleetOrbitPlanetCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2D01;
+    inline constexpr uintptr_t kVtableRva = 0x25A4DF8;
+    inline constexpr uintptr_t kFactoryRva = 0xB68A40;
+    inline constexpr std::size_t kSize = 0x48;
+    inline constexpr CmdSpec kSpec{"fleet_orbit_planet", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t queue = 0x40;  // tok 0x40e4 other
+    inline constexpr std::ptrdiff_t queue_to_front = 0x41;  // tok 0x361a other
+    inline constexpr std::ptrdiff_t orbitable = 0x28;  // tok 0x3e0b persistent
+}
+namespace fleet_land_armies_command {  // CFleetLandArmiesCommand (token-name)
+    inline constexpr uint32_t kToken = 0x33A6;
+    inline constexpr uintptr_t kVtableRva = 0x25A4EB0;
+    inline constexpr uintptr_t kFactoryRva = 0xB68AA0;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"fleet_land_armies_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t colony = 0x24;  // tok 0x396d ref<CColony>
+    inline constexpr std::ptrdiff_t queue = 0x28;  // tok 0x40e4 other
+    inline constexpr std::ptrdiff_t queue_to_front = 0x29;  // tok 0x361a other
+}
+namespace fleet_upgrade_design_command {  // CFleetUpgradeDesignCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2FC0;
+    inline constexpr uintptr_t kVtableRva = 0x25A4F68;
+    inline constexpr uintptr_t kFactoryRva = 0xB68B90;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"fleet_upgrade_design_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t human_ids = 0x28;  // tok 0x4342 ref_array<int>
+    inline constexpr std::ptrdiff_t fleet = 0x24;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t construction_queue = 0x28;  // tok 0x3e43 ref<CConstructionQueue>
+    inline constexpr std::ptrdiff_t queue = 0x2C;  // tok 0x40e4 other
+    inline constexpr std::ptrdiff_t queue_to_front = 0x2D;  // tok 0x361a other
+}
+namespace station_upgrade_design_command {  // CStationUpgradeDesignCommand (token-name)
+    inline constexpr uint32_t kToken = 0x36F5;
+    inline constexpr uintptr_t kVtableRva = 0x25A5020;
+    inline constexpr uintptr_t kFactoryRva = 0xB68BF0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"station_upgrade_design_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+}
+namespace fleet_send_to_location {  // CSendFleetToLocationCommand (serializer)
+    inline constexpr uint32_t kToken = 0x2F99;
+    inline constexpr uintptr_t kVtableRva = 0x25A50D8;
+    inline constexpr uintptr_t kFactoryRva = 0xB68C40;
+    inline constexpr std::size_t kSize = 0x58;
+    inline constexpr CmdSpec kSpec{"fleet_send_to_location", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet = 0x20;  // tok 0x2c7b ref<CFleet>
+    inline constexpr std::ptrdiff_t coordinate = 0x28;  // tok 0x2c77 persistent
+    inline constexpr std::ptrdiff_t queue = 0x50;  // tok 0x40e4 other
+    inline constexpr std::ptrdiff_t queue_to_front = 0x51;  // tok 0x361a other
 }
 namespace update_tutorial_level_command {  // CUpdateTutorialLevelCommand (token-name)
     inline constexpr uint32_t kToken = 0x311A;
-    inline constexpr uintptr_t kVtableRva = 0x259EF00;
-    inline constexpr uintptr_t kFactoryRva = 0xB90F70;
+    inline constexpr uintptr_t kVtableRva = 0x25A8B88;
+    inline constexpr uintptr_t kFactoryRva = 0xB928B0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"update_tutorial_level_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t machineid = 0x20;  // tok 0x16 i32
@@ -6376,64 +6314,49 @@ namespace update_tutorial_level_command {  // CUpdateTutorialLevelCommand (token
 }
 namespace victory_condition_fulfilled {  // CEndGameCommand (serializer)
     inline constexpr uint32_t kToken = 0x34EA;
-    inline constexpr uintptr_t kVtableRva = 0x259EFB8;
-    inline constexpr uintptr_t kFactoryRva = 0xB90FC0;
+    inline constexpr uintptr_t kVtableRva = 0x25A8C40;
+    inline constexpr uintptr_t kFactoryRva = 0xB92900;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"victory_condition_fulfilled", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t winner = 0x20;  // tok 0x40a8 ref<CCountry>
 }
 namespace set_dlcs {  // CSetDLCsCommand (serializer)
     inline constexpr uint32_t kToken = 0x3673;
-    inline constexpr uintptr_t kVtableRva = 0x259F070;
-    inline constexpr uintptr_t kFactoryRva = 0xB91010;
+    inline constexpr uintptr_t kVtableRva = 0x25A8CF8;
+    inline constexpr uintptr_t kFactoryRva = 0xB92950;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"set_dlcs", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t flags = 0x20;  // tok 0x2e52 ulonglong
 }
 namespace execute_button_effect {  // CExecuteButtonEffectCommand (token-name)
     inline constexpr uint32_t kToken = 0x36FB;
-    inline constexpr uintptr_t kVtableRva = 0x259F128;
-    inline constexpr uintptr_t kFactoryRva = 0xB91060;
+    inline constexpr uintptr_t kVtableRva = 0x25A8DB0;
+    inline constexpr uintptr_t kFactoryRva = 0xB929A0;
     inline constexpr std::size_t kSize = 0x198;
     inline constexpr CmdSpec kSpec{"execute_button_effect", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t scope = 0x20;  // tok 0x2cb5 persistent
     inline constexpr std::ptrdiff_t effect = 0x190;  // tok 0x59 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace startgame {  // ?
-    inline constexpr uint32_t kToken = 0x4001;
-    inline constexpr uintptr_t kVtableRva = 0x259F1E0;
-    inline constexpr uintptr_t kFactoryRva = 0xB90AE0;
-    inline constexpr std::size_t kSize = 0x38;
-    inline constexpr CmdSpec kSpec{"startgame", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t oos_settings = 0x20;  // tok 0x39cf persistent
-}
-namespace setrandom {  // CSetRandomSeed (serializer)
-    inline constexpr uint32_t kToken = 0x4002;
-    inline constexpr uintptr_t kVtableRva = 0x259F298;
-    inline constexpr uintptr_t kFactoryRva = 0xB90B40;
+namespace set_observed_country {  // CSetObservedCountryCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3980;
+    inline constexpr uintptr_t kVtableRva = 0x25A8E68;
+    inline constexpr uintptr_t kFactoryRva = 0xB926F0;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"setrandom", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t seed = 0x20;  // tok 0x4003 i32
-    inline constexpr std::ptrdiff_t count = 0x24;  // tok 0x4004 i32
-}
-namespace add_player_command {  // CAddPlayerCommand (token-name)
-    inline constexpr uint32_t kToken = 0x408C;
-    inline constexpr uintptr_t kVtableRva = 0x259F350;
-    inline constexpr uintptr_t kFactoryRva = 0xB90B90;
-    inline constexpr std::size_t kSize = 0x60;
-    inline constexpr CmdSpec kSpec{"add_player_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"set_observed_country", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t machineid = 0x20;  // tok 0x16 i32
+    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
 }
 namespace sync_player_respond_command {  // CSyncPlayerRespondCommand (token-name)
     inline constexpr uint32_t kToken = 0x3FE3;
-    inline constexpr uintptr_t kVtableRva = 0x259F448;
-    inline constexpr uintptr_t kFactoryRva = 0xB90C00;
+    inline constexpr uintptr_t kVtableRva = 0x25A8F20;
+    inline constexpr uintptr_t kFactoryRva = 0xB92540;
     inline constexpr std::size_t kSize = 0xD30;
     inline constexpr CmdSpec kSpec{"sync_player_respond_command", kToken, kVtableRva, kFactoryRva, kSize};
 }
 namespace remove_player_command {  // CRemovePlayerCommand (token-name)
     inline constexpr uint32_t kToken = 0x3117;
-    inline constexpr uintptr_t kVtableRva = 0x259F540;
-    inline constexpr uintptr_t kFactoryRva = 0xB90CB0;
+    inline constexpr uintptr_t kVtableRva = 0x25A9018;
+    inline constexpr uintptr_t kFactoryRva = 0xB925F0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"remove_player_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t machineid = 0x20;  // tok 0x16 i32
@@ -6441,63 +6364,85 @@ namespace remove_player_command {  // CRemovePlayerCommand (token-name)
 }
 namespace set_startup_design_for_human {  // CSetStartupDesignForHumanCommand (token-name)
     inline constexpr uint32_t kToken = 0x2D10;
-    inline constexpr uintptr_t kVtableRva = 0x259F5F8;
-    inline constexpr uintptr_t kFactoryRva = 0xB90D00;
+    inline constexpr uintptr_t kVtableRva = 0x25A90D0;
+    inline constexpr uintptr_t kFactoryRva = 0xB92640;
     inline constexpr std::size_t kSize = 0xCE8;
     inline constexpr CmdSpec kSpec{"set_startup_design_for_human", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t machineid = 0x20;  // tok 0x16 i32
     inline constexpr std::ptrdiff_t observer = 0xAB;  // tok 0x315f bool_cond
 }
-namespace move_specimen_to_storage {  // CMoveSpecimenToStorageCommand (token-name)
-    inline constexpr uint32_t kToken = 0x43AF;
-    inline constexpr uintptr_t kVtableRva = 0x259F798;
-    inline constexpr uintptr_t kFactoryRva = 0xB96130;
+namespace add_country_controller {  // CAddCountryControllerCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2DA7;
+    inline constexpr uintptr_t kVtableRva = 0x25A9188;
+    inline constexpr uintptr_t kFactoryRva = 0xB926A0;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"move_specimen_to_storage", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"add_country_controller", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t machineid = 0x24;  // tok 0x16 i32
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t exhibit = 0x24;  // tok 0x4387 ref<CExhibit>
 }
-namespace move_specimen_from_storage {  // CMoveSpecimenFromStorageCommand (token-name)
-    inline constexpr uint32_t kToken = 0x43B0;
-    inline constexpr uintptr_t kVtableRva = 0x259F850;
-    inline constexpr uintptr_t kFactoryRva = 0xB96180;
+namespace ready_status {  // CSetReadyStatus (serializer)
+    inline constexpr uint32_t kToken = 0x2D13;
+    inline constexpr uintptr_t kVtableRva = 0x25A9240;
+    inline constexpr uintptr_t kFactoryRva = 0xB92740;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"move_specimen_from_storage", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t exhibit = 0x24;  // tok 0x4387 ref<CExhibit>
+    inline constexpr CmdSpec kSpec{"ready_status", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t machineid = 0x20;  // tok 0x16 i32
+    inline constexpr std::ptrdiff_t value = 0x24;  // tok 0x2d2 other
 }
-namespace cull_vivarium_critter {  // CCullVivariumCritterCommand (token-name)
-    inline constexpr uint32_t kToken = 0x43B8;
-    inline constexpr uintptr_t kVtableRva = 0x259F908;
-    inline constexpr uintptr_t kFactoryRva = 0xB96030;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"cull_vivarium_critter", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t vivarium_critter = 0x24;  // tok 0x43b9 ref<CVivariumCritter>
+namespace galaxy_configuration_command {  // CGalaxyConfigurationCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2F6E;
+    inline constexpr uintptr_t kVtableRva = 0x25A92F8;
+    inline constexpr uintptr_t kFactoryRva = 0xB92790;
+    inline constexpr std::size_t kSize = 0x1D8;
+    inline constexpr CmdSpec kSpec{"galaxy_configuration_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t galaxy = 0x20;  // tok 0x2f6f persistent
+    inline constexpr std::ptrdiff_t has_user_designs = 0x1D0;  // tok 0x4796 bool_cond
+    inline constexpr std::ptrdiff_t designs = 0x1C0;  // tok 0x448e writer (ptr; value at +0x78)
 }
-namespace update_auto_culling_settings {  // CUpdateAutoCullSettingsCommand (serializer)
-    inline constexpr uint32_t kToken = 0x43BC;
-    inline constexpr uintptr_t kVtableRva = 0x259F9C0;
-    inline constexpr uintptr_t kFactoryRva = 0xB96080;
+namespace post_load_sync_done_command {  // ?
+    inline constexpr uint32_t kToken = 0x2A8C;
+    inline constexpr uintptr_t kVtableRva = 0x25A93B0;
+    inline constexpr uintptr_t kFactoryRva = 0xB92870;
+    inline constexpr std::size_t kSize = 0x20;
+    inline constexpr CmdSpec kSpec{"post_load_sync_done_command", kToken, kVtableRva, kFactoryRva, kSize};
+}
+namespace post_load_sync_country_humans_command {  // CPostSaveGameLoadSyncCountryHumansCommand (serializer)
+    inline constexpr uint32_t kToken = 0x4343;
+    inline constexpr uintptr_t kVtableRva = 0x25A9468;
+    inline constexpr uintptr_t kFactoryRva = 0xB92810;
+    inline constexpr std::size_t kSize = 0x40;
+    inline constexpr CmdSpec kSpec{"post_load_sync_country_humans_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t human_ids = 0x28;  // tok 0x4342 ref_array<int>
+}
+namespace startgame {  // ?
+    inline constexpr uint32_t kToken = 0x4001;
+    inline constexpr uintptr_t kVtableRva = 0x25A9520;
+    inline constexpr uintptr_t kFactoryRva = 0xB92420;
     inline constexpr std::size_t kSize = 0x38;
-    inline constexpr CmdSpec kSpec{"update_auto_culling_settings", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t enabled = 0x30;  // tok 0x305 other
-    inline constexpr std::ptrdiff_t ship_category = 0x28;  // tok 0x4397 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
+    inline constexpr CmdSpec kSpec{"startgame", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t oos_settings = 0x20;  // tok 0x39cf persistent
 }
-namespace update_auto_buy_settings {  // CUpdateAutoBuySettingsCommand (token-name)
-    inline constexpr uint32_t kToken = 0x43BD;
-    inline constexpr uintptr_t kVtableRva = 0x259FA78;
-    inline constexpr uintptr_t kFactoryRva = 0xB960E0;
+namespace setrandom {  // CSetRandomSeed (serializer)
+    inline constexpr uint32_t kToken = 0x4002;
+    inline constexpr uintptr_t kVtableRva = 0x25A95D8;
+    inline constexpr uintptr_t kFactoryRva = 0xB92480;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"update_auto_buy_settings", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t enabled = 0x24;  // tok 0x305 other
+    inline constexpr CmdSpec kSpec{"setrandom", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t seed = 0x20;  // tok 0x4003 i32
+    inline constexpr std::ptrdiff_t count = 0x24;  // tok 0x4004 i32
+}
+namespace add_player_command {  // CAddPlayerCommand (token-name)
+    inline constexpr uint32_t kToken = 0x408C;
+    inline constexpr uintptr_t kVtableRva = 0x25A9690;
+    inline constexpr uintptr_t kFactoryRva = 0xB924D0;
+    inline constexpr std::size_t kSize = 0x60;
+    inline constexpr CmdSpec kSpec{"add_player_command", kToken, kVtableRva, kFactoryRva, kSize};
 }
 namespace toggle_activate_exhibit {  // ?
     inline constexpr uint32_t kToken = 0x438D;
-    inline constexpr uintptr_t kVtableRva = 0x259FB30;
-    inline constexpr uintptr_t kFactoryRva = 0xB95F90;
+    inline constexpr uintptr_t kVtableRva = 0x25A9878;
+    inline constexpr uintptr_t kFactoryRva = 0xB978D0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"toggle_activate_exhibit", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -6506,89 +6451,63 @@ namespace toggle_activate_exhibit {  // ?
 }
 namespace sell_specimen {  // CSellSpecimenCommand (token-name)
     inline constexpr uint32_t kToken = 0x43AE;
-    inline constexpr uintptr_t kVtableRva = 0x259FBE8;
-    inline constexpr uintptr_t kFactoryRva = 0xB95FE0;
+    inline constexpr uintptr_t kVtableRva = 0x25A9930;
+    inline constexpr uintptr_t kFactoryRva = 0xB97920;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"sell_specimen", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t exhibit = 0x24;  // tok 0x4387 ref<CExhibit>
 }
-namespace remove_support_for_proposed_resolution_command {  // ?
-    inline constexpr uint32_t kToken = 0x3DF4;
-    inline constexpr uintptr_t kVtableRva = 0x259FFD8;
-    inline constexpr uintptr_t kFactoryRva = 0xBA1620;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"remove_support_for_proposed_resolution_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
-    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t force_valid_vote_command = 0x28;  // tok 0x4223 other
-}
-namespace join_community_command {  // CJoinCommunityCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3DEB;
-    inline constexpr uintptr_t kVtableRva = 0x25A0090;
-    inline constexpr uintptr_t kFactoryRva = 0xBA1670;
+namespace move_specimen_to_storage {  // CMoveSpecimenToStorageCommand (token-name)
+    inline constexpr uint32_t kToken = 0x43AF;
+    inline constexpr uintptr_t kVtableRva = 0x25A99E8;
+    inline constexpr uintptr_t kFactoryRva = 0xB97A70;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"join_community_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"move_specimen_to_storage", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t has_galactic_emperor = 0x24;  // tok 0x3eaa bool_cond
+    inline constexpr std::ptrdiff_t exhibit = 0x24;  // tok 0x4387 ref<CExhibit>
 }
-namespace leave_community_command {  // CLeaveCommunityCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3DEC;
-    inline constexpr uintptr_t kVtableRva = 0x25A0148;
-    inline constexpr uintptr_t kFactoryRva = 0xBA16C0;
+namespace move_specimen_from_storage {  // CMoveSpecimenFromStorageCommand (token-name)
+    inline constexpr uint32_t kToken = 0x43B0;
+    inline constexpr uintptr_t kVtableRva = 0x25A9AA0;
+    inline constexpr uintptr_t kFactoryRva = 0xB97AC0;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"leave_community_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"move_specimen_from_storage", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t exhibit = 0x24;  // tok 0x4387 ref<CExhibit>
 }
-namespace veto_resolution_command {  // CVetoResolutionCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3DF9;
-    inline constexpr uintptr_t kVtableRva = 0x25A0200;
-    inline constexpr uintptr_t kFactoryRva = 0xBA1710;
+namespace cull_vivarium_critter {  // CCullVivariumCritterCommand (token-name)
+    inline constexpr uint32_t kToken = 0x43B8;
+    inline constexpr uintptr_t kVtableRva = 0x25A9B58;
+    inline constexpr uintptr_t kFactoryRva = 0xB97970;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"veto_resolution_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
+    inline constexpr CmdSpec kSpec{"cull_vivarium_critter", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t vivarium_critter = 0x24;  // tok 0x43b9 ref<CVivariumCritter>
 }
-namespace propose_emergency_measure_command {  // CProposeEmergencyMeasureCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3DFE;
-    inline constexpr uintptr_t kVtableRva = 0x25A02B8;
-    inline constexpr uintptr_t kFactoryRva = 0xBA1760;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"propose_emergency_measure_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
+namespace update_auto_culling_settings {  // CUpdateAutoCullSettingsCommand (serializer)
+    inline constexpr uint32_t kToken = 0x43BC;
+    inline constexpr uintptr_t kVtableRva = 0x25A9C10;
+    inline constexpr uintptr_t kFactoryRva = 0xB979C0;
+    inline constexpr std::size_t kSize = 0x38;
+    inline constexpr CmdSpec kSpec{"update_auto_culling_settings", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t enabled = 0x30;  // tok 0x305 other
+    inline constexpr std::ptrdiff_t ship_category = 0x28;  // tok 0x4397 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
 }
-namespace withdraw_proposed_resolution_command {  // CWithdrawProposedResolutionCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3DFF;
-    inline constexpr uintptr_t kVtableRva = 0x25A0370;
-    inline constexpr uintptr_t kFactoryRva = 0xBA17B0;
+namespace update_auto_buy_settings {  // CUpdateAutoBuySettingsCommand (token-name)
+    inline constexpr uint32_t kToken = 0x43BD;
+    inline constexpr uintptr_t kVtableRva = 0x25A9CC8;
+    inline constexpr uintptr_t kFactoryRva = 0xB97A20;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"withdraw_proposed_resolution_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
-}
-namespace freeze_proposed_resolution_command {  // ?
-    inline constexpr uint32_t kToken = 0x3F12;
-    inline constexpr uintptr_t kVtableRva = 0x25A0428;
-    inline constexpr uintptr_t kFactoryRva = 0xBA1800;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"freeze_proposed_resolution_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
-}
-namespace end_senate_session_command {  // CEndSenateSessionCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3EC2;
-    inline constexpr uintptr_t kVtableRva = 0x25A04E0;
-    inline constexpr uintptr_t kFactoryRva = 0xBA1850;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"end_senate_session_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
+    inline constexpr CmdSpec kSpec{"update_auto_buy_settings", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t enabled = 0x24;  // tok 0x305 other
 }
 namespace propose_resolution_command {  // CProposeResolutionCommand (token-name)
     inline constexpr uint32_t kToken = 0x3DC2;
-    inline constexpr uintptr_t kVtableRva = 0x25A0598;
-    inline constexpr uintptr_t kFactoryRva = 0xBA13D0;
+    inline constexpr uintptr_t kVtableRva = 0x25AA0C0;
+    inline constexpr uintptr_t kFactoryRva = 0xBA2D10;
     inline constexpr std::size_t kSize = 0x38;
     inline constexpr CmdSpec kSpec{"propose_resolution_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t type = 0x20;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
@@ -6597,16 +6516,16 @@ namespace propose_resolution_command {  // CProposeResolutionCommand (token-name
 }
 namespace pass_resolution_command {  // CPassResolutionCommand (token-name)
     inline constexpr uint32_t kToken = 0x3DC3;
-    inline constexpr uintptr_t kVtableRva = 0x25A0650;
-    inline constexpr uintptr_t kFactoryRva = 0xBA1430;
+    inline constexpr uintptr_t kVtableRva = 0x25AA178;
+    inline constexpr uintptr_t kFactoryRva = 0xBA2D70;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"pass_resolution_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
 }
 namespace pass_resolution_type_command {  // CPassResolutionTypeCommand (token-name)
     inline constexpr uint32_t kToken = 0x3DC4;
-    inline constexpr uintptr_t kVtableRva = 0x25A0708;
-    inline constexpr uintptr_t kFactoryRva = 0xBA1480;
+    inline constexpr uintptr_t kVtableRva = 0x25AA230;
+    inline constexpr uintptr_t kFactoryRva = 0xBA2DC0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"pass_resolution_type_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t type = 0x28;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
@@ -6614,16 +6533,16 @@ namespace pass_resolution_type_command {  // CPassResolutionTypeCommand (token-n
 }
 namespace fail_resolution_command {  // CFailResolutionCommand (token-name)
     inline constexpr uint32_t kToken = 0x3DC5;
-    inline constexpr uintptr_t kVtableRva = 0x25A07C8;
-    inline constexpr uintptr_t kFactoryRva = 0xBA14D0;
+    inline constexpr uintptr_t kVtableRva = 0x25AA2F0;
+    inline constexpr uintptr_t kFactoryRva = 0xBA2E10;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"fail_resolution_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
 }
 namespace cast_vote_command {  // CCastVoteCommand (token-name)
     inline constexpr uint32_t kToken = 0x3DE7;
-    inline constexpr uintptr_t kVtableRva = 0x25A0880;
-    inline constexpr uintptr_t kFactoryRva = 0xBA1520;
+    inline constexpr uintptr_t kVtableRva = 0x25AA3A8;
+    inline constexpr uintptr_t kFactoryRva = 0xBA2E60;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"cast_vote_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
@@ -6633,8 +6552,8 @@ namespace cast_vote_command {  // CCastVoteCommand (token-name)
 }
 namespace support_proposed_resolution_command {  // CSupportProposedResolutionCommand (token-name)
     inline constexpr uint32_t kToken = 0x3DE8;
-    inline constexpr uintptr_t kVtableRva = 0x25A0938;
-    inline constexpr uintptr_t kFactoryRva = 0xBA1580;
+    inline constexpr uintptr_t kVtableRva = 0x25AA460;
+    inline constexpr uintptr_t kFactoryRva = 0xBA2EC0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"support_proposed_resolution_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
@@ -6643,17 +6562,89 @@ namespace support_proposed_resolution_command {  // CSupportProposedResolutionCo
 }
 namespace oppose_proposed_resolution_command {  // COpposeProposedResolutionCommand (token-name)
     inline constexpr uint32_t kToken = 0x3DFA;
-    inline constexpr uintptr_t kVtableRva = 0x25A09F0;
-    inline constexpr uintptr_t kFactoryRva = 0xBA15D0;
+    inline constexpr uintptr_t kVtableRva = 0x25AA518;
+    inline constexpr uintptr_t kFactoryRva = 0xBA2F10;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"oppose_proposed_resolution_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
     inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t force_valid_vote_command = 0x28;  // tok 0x4223 other
 }
+namespace remove_support_for_proposed_resolution_command {  // ?
+    inline constexpr uint32_t kToken = 0x3DF4;
+    inline constexpr uintptr_t kVtableRva = 0x25AA5D0;
+    inline constexpr uintptr_t kFactoryRva = 0xBA2F60;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"remove_support_for_proposed_resolution_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
+    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t force_valid_vote_command = 0x28;  // tok 0x4223 other
+}
+namespace join_community_command {  // CJoinCommunityCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3DEB;
+    inline constexpr uintptr_t kVtableRva = 0x25AA688;
+    inline constexpr uintptr_t kFactoryRva = 0xBA2FB0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"join_community_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t has_galactic_emperor = 0x24;  // tok 0x3eaa bool_cond
+}
+namespace leave_community_command {  // CLeaveCommunityCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3DEC;
+    inline constexpr uintptr_t kVtableRva = 0x25AA740;
+    inline constexpr uintptr_t kFactoryRva = 0xBA3000;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"leave_community_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+}
+namespace veto_resolution_command {  // CVetoResolutionCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3DF9;
+    inline constexpr uintptr_t kVtableRva = 0x25AA7F8;
+    inline constexpr uintptr_t kFactoryRva = 0xBA3050;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"veto_resolution_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
+}
+namespace propose_emergency_measure_command {  // CProposeEmergencyMeasureCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3DFE;
+    inline constexpr uintptr_t kVtableRva = 0x25AA8B0;
+    inline constexpr uintptr_t kFactoryRva = 0xBA30A0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"propose_emergency_measure_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
+}
+namespace withdraw_proposed_resolution_command {  // CWithdrawProposedResolutionCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3DFF;
+    inline constexpr uintptr_t kVtableRva = 0x25AA968;
+    inline constexpr uintptr_t kFactoryRva = 0xBA30F0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"withdraw_proposed_resolution_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
+}
+namespace freeze_proposed_resolution_command {  // ?
+    inline constexpr uint32_t kToken = 0x3F12;
+    inline constexpr uintptr_t kVtableRva = 0x25AAA20;
+    inline constexpr uintptr_t kFactoryRva = 0xBA3140;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"freeze_proposed_resolution_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
+}
+namespace end_senate_session_command {  // CEndSenateSessionCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3EC2;
+    inline constexpr uintptr_t kVtableRva = 0x25AAAD8;
+    inline constexpr uintptr_t kFactoryRva = 0xBA3190;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"end_senate_session_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t resolution = 0x20;  // tok 0x3dbb ref<CResolution>
+}
 namespace remove_buildable_from_queue_command {  // CRemoveBuildableFromQueueCommand (token-name)
     inline constexpr uint32_t kToken = 0x3E35;
-    inline constexpr uintptr_t kVtableRva = 0x25A1CA0;
+    inline constexpr uintptr_t kVtableRva = 0x25ABD98;
     // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
     inline constexpr uintptr_t kFactoryRva = 0x0;
     inline constexpr std::size_t kSize = 0x28;
@@ -6663,7 +6654,7 @@ namespace remove_buildable_from_queue_command {  // CRemoveBuildableFromQueueCom
 }
 namespace increase_once_buildable_priority_command {  // CIncreaseOnceBuildablePriorityCommand (token-name)
     inline constexpr uint32_t kToken = 0x3E36;
-    inline constexpr uintptr_t kVtableRva = 0x25A1D58;
+    inline constexpr uintptr_t kVtableRva = 0x25ABE50;
     // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
     inline constexpr uintptr_t kFactoryRva = 0x0;
     inline constexpr std::size_t kSize = 0x28;
@@ -6673,7 +6664,7 @@ namespace increase_once_buildable_priority_command {  // CIncreaseOnceBuildableP
 }
 namespace increase_max_buildable_priority_command {  // CIncreaseMaxBuildablePriorityCommand (token-name)
     inline constexpr uint32_t kToken = 0x3E37;
-    inline constexpr uintptr_t kVtableRva = 0x25A1E10;
+    inline constexpr uintptr_t kVtableRva = 0x25ABF08;
     // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
     inline constexpr uintptr_t kFactoryRva = 0x0;
     inline constexpr std::size_t kSize = 0x28;
@@ -6683,7 +6674,7 @@ namespace increase_max_buildable_priority_command {  // CIncreaseMaxBuildablePri
 }
 namespace decrease_once_buildable_priority_command {  // CDecreaseOnceBuildablePriorityCommand (token-name)
     inline constexpr uint32_t kToken = 0x3E38;
-    inline constexpr uintptr_t kVtableRva = 0x25A1EC8;
+    inline constexpr uintptr_t kVtableRva = 0x25ABFC0;
     // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
     inline constexpr uintptr_t kFactoryRva = 0x0;
     inline constexpr std::size_t kSize = 0x28;
@@ -6693,7 +6684,7 @@ namespace decrease_once_buildable_priority_command {  // CDecreaseOnceBuildableP
 }
 namespace decrease_max_buildable_priority_command {  // CDecreaseMaxBuildablePriorityCommand (token-name)
     inline constexpr uint32_t kToken = 0x3E39;
-    inline constexpr uintptr_t kVtableRva = 0x25A1F80;
+    inline constexpr uintptr_t kVtableRva = 0x25AC078;
     // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
     inline constexpr uintptr_t kFactoryRva = 0x0;
     inline constexpr std::size_t kSize = 0x28;
@@ -6703,8 +6694,8 @@ namespace decrease_max_buildable_priority_command {  // CDecreaseMaxBuildablePri
 }
 namespace add_buildable_to_queue_command {  // CAddBuildableToQueueCommand (serializer)
     inline constexpr uint32_t kToken = 0x3E34;
-    inline constexpr uintptr_t kVtableRva = 0x25A2038;
-    inline constexpr uintptr_t kFactoryRva = 0xBD6870;
+    inline constexpr uintptr_t kVtableRva = 0x25AC130;
+    inline constexpr uintptr_t kFactoryRva = 0xBD81B0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"add_buildable_to_queue_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x28;  // tok 0x2cb0 ref<CCountry>
@@ -6712,8 +6703,8 @@ namespace add_buildable_to_queue_command {  // CAddBuildableToQueueCommand (seri
 }
 namespace decrease_max_buildable_priority_command_2 {  // CDecreaseMaxBuildablePriorityCommand (token-name)
     inline constexpr uint32_t kToken = 0x3E39;
-    inline constexpr uintptr_t kVtableRva = 0x25A20F0;
-    inline constexpr uintptr_t kFactoryRva = 0xBD6A00;
+    inline constexpr uintptr_t kVtableRva = 0x25AC1E8;
+    inline constexpr uintptr_t kFactoryRva = 0xBD8340;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"decrease_max_buildable_priority_command_2", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -6721,8 +6712,8 @@ namespace decrease_max_buildable_priority_command_2 {  // CDecreaseMaxBuildableP
 }
 namespace decrease_once_buildable_priority_command_2 {  // CDecreaseOnceBuildablePriorityCommand (token-name)
     inline constexpr uint32_t kToken = 0x3E38;
-    inline constexpr uintptr_t kVtableRva = 0x25A21A8;
-    inline constexpr uintptr_t kFactoryRva = 0xBD69B0;
+    inline constexpr uintptr_t kVtableRva = 0x25AC2A0;
+    inline constexpr uintptr_t kFactoryRva = 0xBD82F0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"decrease_once_buildable_priority_command_2", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -6730,8 +6721,8 @@ namespace decrease_once_buildable_priority_command_2 {  // CDecreaseOnceBuildabl
 }
 namespace increase_max_buildable_priority_command_2 {  // CIncreaseMaxBuildablePriorityCommand (token-name)
     inline constexpr uint32_t kToken = 0x3E37;
-    inline constexpr uintptr_t kVtableRva = 0x25A2260;
-    inline constexpr uintptr_t kFactoryRva = 0xBD6960;
+    inline constexpr uintptr_t kVtableRva = 0x25AC358;
+    inline constexpr uintptr_t kFactoryRva = 0xBD82A0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"increase_max_buildable_priority_command_2", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -6739,8 +6730,8 @@ namespace increase_max_buildable_priority_command_2 {  // CIncreaseMaxBuildableP
 }
 namespace increase_once_buildable_priority_command_2 {  // CIncreaseOnceBuildablePriorityCommand (token-name)
     inline constexpr uint32_t kToken = 0x3E36;
-    inline constexpr uintptr_t kVtableRva = 0x25A2318;
-    inline constexpr uintptr_t kFactoryRva = 0xBD6910;
+    inline constexpr uintptr_t kVtableRva = 0x25AC410;
+    inline constexpr uintptr_t kFactoryRva = 0xBD8250;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"increase_once_buildable_priority_command_2", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -6748,17 +6739,35 @@ namespace increase_once_buildable_priority_command_2 {  // CIncreaseOnceBuildabl
 }
 namespace remove_buildable_from_queue_command_2 {  // CRemoveBuildableFromQueueCommand (token-name)
     inline constexpr uint32_t kToken = 0x3E35;
-    inline constexpr uintptr_t kVtableRva = 0x25A23D0;
-    inline constexpr uintptr_t kFactoryRva = 0xBD68C0;
+    inline constexpr uintptr_t kVtableRva = 0x25AC4C8;
+    inline constexpr uintptr_t kFactoryRva = 0xBD8200;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"remove_buildable_from_queue_command_2", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t item = 0x24;  // tok 0x352 ref<CConstructionQueueItem>
 }
+namespace delete_sector_command {  // CDeleteSectorCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3D21;
+    inline constexpr uintptr_t kVtableRva = 0x25AD240;
+    inline constexpr uintptr_t kFactoryRva = 0xBF1730;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"delete_sector_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t sector = 0x20;  // tok 0x3373 ref<CSector>
+    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
+}
+namespace create_sector_command {  // CCreateSectorCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3D20;
+    inline constexpr uintptr_t kVtableRva = 0x25AD2F8;
+    inline constexpr uintptr_t kFactoryRva = 0xBF16E0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"create_sector_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t capital = 0x24;  // tok 0x2cbe ref<CColony>
+}
 namespace move_sector_capital_command {  // CMoveSectorCapitalCommand (token-name)
     inline constexpr uint32_t kToken = 0x3D22;
-    inline constexpr uintptr_t kVtableRva = 0x25A3158;
-    inline constexpr uintptr_t kFactoryRva = 0xBEFD50;
+    inline constexpr uintptr_t kVtableRva = 0x25AD3B0;
+    inline constexpr uintptr_t kFactoryRva = 0xBF1690;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"move_sector_capital_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t sector = 0x20;  // tok 0x3373 ref<CSector>
@@ -6767,8 +6776,8 @@ namespace move_sector_capital_command {  // CMoveSectorCapitalCommand (token-nam
 }
 namespace toggle_auto_expand_sector_command {  // CToggleAutoExpandSectorCommand (token-name)
     inline constexpr uint32_t kToken = 0x2ADA;
-    inline constexpr uintptr_t kVtableRva = 0x25A3210;
-    inline constexpr uintptr_t kFactoryRva = 0xBEFD00;
+    inline constexpr uintptr_t kVtableRva = 0x25AD468;
+    inline constexpr uintptr_t kFactoryRva = 0xBF1640;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"toggle_auto_expand_sector_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t sector = 0x20;  // tok 0x3373 ref<CSector>
@@ -6776,8 +6785,8 @@ namespace toggle_auto_expand_sector_command {  // CToggleAutoExpandSectorCommand
 }
 namespace remove_from_sector_command {  // CRemoveFromSectorCommand (token-name)
     inline constexpr uint32_t kToken = 0x2B4F;
-    inline constexpr uintptr_t kVtableRva = 0x25A32C8;
-    inline constexpr uintptr_t kFactoryRva = 0xBEFCB0;
+    inline constexpr uintptr_t kVtableRva = 0x25AD520;
+    inline constexpr uintptr_t kFactoryRva = 0xBF15F0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"remove_from_sector_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t sector = 0x20;  // tok 0x3373 ref<CSector>
@@ -6786,8 +6795,8 @@ namespace remove_from_sector_command {  // CRemoveFromSectorCommand (token-name)
 }
 namespace add_to_sector_command {  // CAddToSectorCommand (token-name)
     inline constexpr uint32_t kToken = 0x2B4E;
-    inline constexpr uintptr_t kVtableRva = 0x25A3380;
-    inline constexpr uintptr_t kFactoryRva = 0xBEFC60;
+    inline constexpr uintptr_t kVtableRva = 0x25AD5D8;
+    inline constexpr uintptr_t kFactoryRva = 0xBF15A0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"add_to_sector_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t sector = 0x20;  // tok 0x3373 ref<CSector>
@@ -6796,57 +6805,25 @@ namespace add_to_sector_command {  // CAddToSectorCommand (token-name)
 }
 namespace set_sector_name_command {  // CSetSectorNameCommand (token-name)
     inline constexpr uint32_t kToken = 0x3D1E;
-    inline constexpr uintptr_t kVtableRva = 0x25A3438;
-    inline constexpr uintptr_t kFactoryRva = 0xBEFBC0;
+    inline constexpr uintptr_t kVtableRva = 0x25AD690;
+    inline constexpr uintptr_t kFactoryRva = 0xBF1500;
     inline constexpr std::size_t kSize = 0x80;
     inline constexpr CmdSpec kSpec{"set_sector_name_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t sector = 0x20;  // tok 0x3373 ref<CSector>
     inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
 }
-namespace delete_sector_command {  // CDeleteSectorCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3D21;
-    inline constexpr uintptr_t kVtableRva = 0x25A34F0;
-    inline constexpr uintptr_t kFactoryRva = 0xBEFDF0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"delete_sector_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t sector = 0x20;  // tok 0x3373 ref<CSector>
-    inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
-}
-namespace create_sector_command {  // CCreateSectorCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3D20;
-    inline constexpr uintptr_t kVtableRva = 0x25A35A8;
-    inline constexpr uintptr_t kFactoryRva = 0xBEFDA0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"create_sector_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t capital = 0x24;  // tok 0x2cbe ref<CColony>
-}
 namespace reopen_lobby {  // CReopenLobby (token-name)
     inline constexpr uint32_t kToken = 0x4096;
-    inline constexpr uintptr_t kVtableRva = 0x25A55B0;
-    inline constexpr uintptr_t kFactoryRva = 0xC1D870;
+    inline constexpr uintptr_t kVtableRva = 0x25AF690;
+    inline constexpr uintptr_t kFactoryRva = 0xC1F1B0;
     inline constexpr std::size_t kSize = 0x20;
     inline constexpr CmdSpec kSpec{"reopen_lobby", kToken, kVtableRva, kFactoryRva, kSize};
 }
-namespace dismantle_megastructure_module_command {  // ?
-    inline constexpr uint32_t kToken = 0x3AB2;
-    inline constexpr uintptr_t kVtableRva = 0x25A5910;
-    inline constexpr uintptr_t kFactoryRva = 0xC1EF30;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"dismantle_megastructure_module_command", kToken, kVtableRva, kFactoryRva, kSize};
-}
-namespace build_megastructure_module_command {  // ?
-    inline constexpr uint32_t kToken = 0x3AB3;
-    inline constexpr uintptr_t kVtableRva = 0x25A59C8;
-    inline constexpr uintptr_t kFactoryRva = 0xC1EEC0;
-    inline constexpr std::size_t kSize = 0x38;
-    inline constexpr CmdSpec kSpec{"build_megastructure_module_command", kToken, kVtableRva, kFactoryRva, kSize};
-}
 namespace megastructure_scripted_action {  // CLaunchMegastructureScriptedActionCommand (serializer)
     inline constexpr uint32_t kToken = 0x4636;
-    inline constexpr uintptr_t kVtableRva = 0x25A5A80;
-    inline constexpr uintptr_t kFactoryRva = 0xC1EE50;
+    inline constexpr uintptr_t kVtableRva = 0x25AF9F0;
+    inline constexpr uintptr_t kFactoryRva = 0xC20790;
     inline constexpr std::size_t kSize = 0x38;
     inline constexpr CmdSpec kSpec{"megastructure_scripted_action", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t actor = 0x20;  // tok 0x2d84 ref<CCountry>
@@ -6854,74 +6831,97 @@ namespace megastructure_scripted_action {  // CLaunchMegastructureScriptedAction
     inline constexpr std::ptrdiff_t target = 0x28;  // tok 0x6b persistent
     inline constexpr std::ptrdiff_t scripted_action = 0x30;  // tok 0x3961 ptr (object pointer; serialized as its key string)
 }
+namespace build_megastructure_module_command {  // ?
+    inline constexpr uint32_t kToken = 0x3AB3;
+    inline constexpr uintptr_t kVtableRva = 0x25AFAA8;
+    inline constexpr uintptr_t kFactoryRva = 0xC20800;
+    inline constexpr std::size_t kSize = 0x38;
+    inline constexpr CmdSpec kSpec{"build_megastructure_module_command", kToken, kVtableRva, kFactoryRva, kSize};
+}
+namespace dismantle_megastructure_module_command {  // ?
+    inline constexpr uint32_t kToken = 0x3AB2;
+    inline constexpr uintptr_t kVtableRva = 0x25AFB60;
+    inline constexpr uintptr_t kFactoryRva = 0xC20870;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"dismantle_megastructure_module_command", kToken, kVtableRva, kFactoryRva, kSize};
+}
 namespace request_post_load_sync_command {  // ?
     inline constexpr uint32_t kToken = 0x2A8B;
-    inline constexpr uintptr_t kVtableRva = 0x25A7670;
-    inline constexpr uintptr_t kFactoryRva = 0xC313E0;
+    inline constexpr uintptr_t kVtableRva = 0x25B1750;
+    inline constexpr uintptr_t kFactoryRva = 0xC32D20;
     inline constexpr std::size_t kSize = 0x20;
     inline constexpr CmdSpec kSpec{"request_post_load_sync_command", kToken, kVtableRva, kFactoryRva, kSize};
 }
 namespace sync_players_request_command {  // CSyncPlayersRequestCommand (token-name)
     inline constexpr uint32_t kToken = 0x3FE2;
-    inline constexpr uintptr_t kVtableRva = 0x25A79D8;
-    inline constexpr uintptr_t kFactoryRva = 0xC33B60;
+    inline constexpr uintptr_t kVtableRva = 0x25B1AC0;
+    inline constexpr uintptr_t kFactoryRva = 0xC354A0;
     inline constexpr std::size_t kSize = 0x20;
     inline constexpr CmdSpec kSpec{"sync_players_request_command", kToken, kVtableRva, kFactoryRva, kSize};
 }
-namespace leave_lobby_coop_group_command {  // CLeaveLobbyCoopGroupCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2A83;
-    inline constexpr uintptr_t kVtableRva = 0x25A7AE0;
-    inline constexpr uintptr_t kFactoryRva = 0xC350C0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"leave_lobby_coop_group_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t leaving_human_id = 0x20;  // tok 0x2a87 i32
-}
 namespace set_password_lobby_coop_group_command {  // CSetPasswordLobbyCoopGroupCommand (token-name)
     inline constexpr uint32_t kToken = 0x2A84;
-    inline constexpr uintptr_t kVtableRva = 0x25A7B98;
-    inline constexpr uintptr_t kFactoryRva = 0xC35110;
+    inline constexpr uintptr_t kVtableRva = 0x25B1BC8;
+    inline constexpr uintptr_t kFactoryRva = 0xC36A50;
     inline constexpr std::size_t kSize = 0x58;
     inline constexpr CmdSpec kSpec{"set_password_lobby_coop_group_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t group_owner_id = 0x20;  // tok 0x2a85 i32
     inline constexpr std::ptrdiff_t password = 0x28;  // tok 0xde other
 }
-namespace disband_lobby_coop_group_command {  // CDisbandLobbyCoopGroupCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2A81;
-    inline constexpr uintptr_t kVtableRva = 0x25A7C50;
-    inline constexpr uintptr_t kFactoryRva = 0xC35020;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"disband_lobby_coop_group_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t group_owner_id = 0x20;  // tok 0x2a85 i32
-}
 namespace join_lobby_coop_group_command {  // CJoinLobbyCoopGroupCommand (token-name)
     inline constexpr uint32_t kToken = 0x2A82;
-    inline constexpr uintptr_t kVtableRva = 0x25A7D08;
-    inline constexpr uintptr_t kFactoryRva = 0xC35070;
+    inline constexpr uintptr_t kVtableRva = 0x25B1C80;
+    inline constexpr uintptr_t kFactoryRva = 0xC369B0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"join_lobby_coop_group_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t group_owner_id = 0x20;  // tok 0x2a85 i32
     inline constexpr std::ptrdiff_t joining_human_id = 0x24;  // tok 0x2a86 i32
 }
-namespace sync_lobby_coop_groups_command {  // CSyncLobbyCoopGroupsCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2A7F;
-    inline constexpr uintptr_t kVtableRva = 0x25A7DC0;
-    inline constexpr uintptr_t kFactoryRva = 0xC34F20;
-    inline constexpr std::size_t kSize = 0x48;
-    inline constexpr CmdSpec kSpec{"sync_lobby_coop_groups_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t coop_lobby_groups_manager = 0x20;  // tok 0x2a88 persistent
+namespace leave_lobby_coop_group_command {  // CLeaveLobbyCoopGroupCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2A83;
+    inline constexpr uintptr_t kVtableRva = 0x25B1D38;
+    inline constexpr uintptr_t kFactoryRva = 0xC36A00;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"leave_lobby_coop_group_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t leaving_human_id = 0x20;  // tok 0x2a87 i32
 }
 namespace create_lobby_coop_group_command {  // CCreateLobbyCoopGroupCommand (token-name)
     inline constexpr uint32_t kToken = 0x2A80;
-    inline constexpr uintptr_t kVtableRva = 0x25A7E78;
-    inline constexpr uintptr_t kFactoryRva = 0xC34F80;
+    inline constexpr uintptr_t kVtableRva = 0x25B1DF0;
+    inline constexpr uintptr_t kFactoryRva = 0xC368C0;
     inline constexpr std::size_t kSize = 0x88;
     inline constexpr CmdSpec kSpec{"create_lobby_coop_group_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t group_owner_id = 0x20;  // tok 0x2a85 persistent
 }
+namespace disband_lobby_coop_group_command {  // CDisbandLobbyCoopGroupCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2A81;
+    inline constexpr uintptr_t kVtableRva = 0x25B1EA8;
+    inline constexpr uintptr_t kFactoryRva = 0xC36960;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"disband_lobby_coop_group_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t group_owner_id = 0x20;  // tok 0x2a85 i32
+}
+namespace sync_lobby_coop_groups_command {  // CSyncLobbyCoopGroupsCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2A7F;
+    inline constexpr uintptr_t kVtableRva = 0x25B1F60;
+    inline constexpr uintptr_t kFactoryRva = 0xC36860;
+    inline constexpr std::size_t kSize = 0x48;
+    inline constexpr CmdSpec kSpec{"sync_lobby_coop_groups_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t coop_lobby_groups_manager = 0x20;  // tok 0x2a88 persistent
+}
+namespace enable_coop_for_country {  // CEnableCoopForCountryCommand (token-name)
+    inline constexpr uint32_t kToken = 0x2A8A;
+    inline constexpr uintptr_t kVtableRva = 0x25B2018;
+    inline constexpr uintptr_t kFactoryRva = 0xC38250;
+    inline constexpr std::size_t kSize = 0x58;
+    inline constexpr CmdSpec kSpec{"enable_coop_for_country", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t password = 0x28;  // tok 0xde other
+}
 namespace response_camera_coord {  // CResponseCameraCoord (token-name)
     inline constexpr uint32_t kToken = 0x34FA;
-    inline constexpr uintptr_t kVtableRva = 0x25A7F30;
-    inline constexpr uintptr_t kFactoryRva = 0xC36A10;
+    inline constexpr uintptr_t kVtableRva = 0x25B20D0;
+    inline constexpr uintptr_t kFactoryRva = 0xC38350;
     inline constexpr std::size_t kSize = 0x68;
     inline constexpr CmdSpec kSpec{"response_camera_coord", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t human = 0x20;  // tok 0x409b i32
@@ -6929,42 +6929,79 @@ namespace response_camera_coord {  // CResponseCameraCoord (token-name)
 }
 namespace response_from_host_coop_member_camera_coord {  // CResponseFromHostCoopMemberCameraCoord (token-name)
     inline constexpr uint32_t kToken = 0x34F8;
-    inline constexpr uintptr_t kVtableRva = 0x25A7FE8;
-    inline constexpr uintptr_t kFactoryRva = 0xC36A90;
+    inline constexpr uintptr_t kVtableRva = 0x25B2188;
+    inline constexpr uintptr_t kFactoryRva = 0xC383D0;
     inline constexpr std::size_t kSize = 0x60;
     inline constexpr CmdSpec kSpec{"response_from_host_coop_member_camera_coord", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t camera = 0x20;  // tok 0x68 persistent
 }
-namespace request_camera_coord {  // CRequestCameraCoord (token-name)
-    inline constexpr uint32_t kToken = 0x34F9;
-    inline constexpr uintptr_t kVtableRva = 0x25A80A0;
-    inline constexpr uintptr_t kFactoryRva = 0xC369C0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"request_camera_coord", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t human = 0x20;  // tok 0x409b i32
-}
-namespace enable_coop_for_country {  // CEnableCoopForCountryCommand (token-name)
-    inline constexpr uint32_t kToken = 0x2A8A;
-    inline constexpr uintptr_t kVtableRva = 0x25A8190;
-    inline constexpr uintptr_t kFactoryRva = 0xC36910;
-    inline constexpr std::size_t kSize = 0x58;
-    inline constexpr CmdSpec kSpec{"enable_coop_for_country", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t password = 0x28;  // tok 0xde other
-}
 namespace request_from_host_coop_member_camera_coord {  // CRequestFromHostCoopMemberCameraCoord (token-name)
     inline constexpr uint32_t kToken = 0x34F7;
-    inline constexpr uintptr_t kVtableRva = 0x25A8248;
-    inline constexpr uintptr_t kFactoryRva = 0xC36970;
+    inline constexpr uintptr_t kVtableRva = 0x25B2240;
+    inline constexpr uintptr_t kFactoryRva = 0xC382B0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"request_from_host_coop_member_camera_coord", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t human = 0x20;  // tok 0x409b i32
     inline constexpr std::ptrdiff_t actor = 0x24;  // tok 0x2d84 i32
 }
+namespace request_camera_coord {  // CRequestCameraCoord (token-name)
+    inline constexpr uint32_t kToken = 0x34F9;
+    inline constexpr uintptr_t kVtableRva = 0x25B2330;
+    inline constexpr uintptr_t kFactoryRva = 0xC38300;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"request_camera_coord", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t human = 0x20;  // tok 0x409b i32
+}
+namespace select_active_tenet {  // ?
+    inline constexpr uint32_t kToken = 0x4706;
+    inline constexpr uintptr_t kVtableRva = 0x25B4B40;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED0F00;
+    inline constexpr std::size_t kSize = 0x38;
+    inline constexpr CmdSpec kSpec{"select_active_tenet", kToken, kVtableRva, kFactoryRva, kSize};
+}
+namespace market_sell_resource_command {  // CMarketSellResourceCommand (token-name)
+    inline constexpr uint32_t kToken = 0x33F7;
+    inline constexpr uintptr_t kVtableRva = 0x25B4BF8;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED4F20;
+    inline constexpr std::size_t kSize = 0x40;
+    inline constexpr CmdSpec kSpec{"market_sell_resource_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t multiplier = 0x38;  // tok 0x2d88 i32
+    inline constexpr std::ptrdiff_t trade_data = 0x20;  // tok 0x3401 persistent
+}
+namespace buy_slave_from_market_command {  // CBuySlaveFromMarketCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3C8E;
+    inline constexpr uintptr_t kVtableRva = 0x25B4CB0;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED5160;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"buy_slave_from_market_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t pop = 0x20;  // tok 0x2b6c ref<CPopGroup>
+    inline constexpr std::ptrdiff_t destination = 0x24;  // tok 0x3b0f ref<CColony>
+    inline constexpr std::ptrdiff_t country = 0x28;  // tok 0x2cb0 ref<CCountry>
+}
+namespace put_slave_on_market_command {  // CPutSlaveOnMarketCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3C8D;
+    inline constexpr uintptr_t kVtableRva = 0x25B4D68;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED5110;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"put_slave_on_market_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t amount = 0x20;  // tok 0x1a1 i32
+    inline constexpr std::ptrdiff_t pop = 0x24;  // tok 0x2b6c ref<CPopGroup>
+    inline constexpr std::ptrdiff_t country = 0x28;  // tok 0x2cb0 ref<CCountry>
+}
+namespace resettle_pop_command {  // CResettlePopCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3D0B;
+    inline constexpr uintptr_t kVtableRva = 0x25B4E20;
+    inline constexpr uintptr_t kFactoryRva = 0x1EC91B0;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"resettle_pop_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t pop = 0x20;  // tok 0x2b6c ref<CPopGroup>
+    inline constexpr std::ptrdiff_t target = 0x24;  // tok 0x6b ref<CColony>
+    inline constexpr std::ptrdiff_t country = 0x28;  // tok 0x2cb0 ref<CCountry>
+}
 namespace pickup_contract_command {  // CPickupContractCommand (token-name)
     inline constexpr uint32_t kToken = 0x45FD;
-    inline constexpr uintptr_t kVtableRva = 0x25AAA48;
-    inline constexpr uintptr_t kFactoryRva = 0x1ECC8C0;
+    inline constexpr uintptr_t kVtableRva = 0x25B4ED8;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED51B0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"pickup_contract_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -6972,8 +7009,8 @@ namespace pickup_contract_command {  // CPickupContractCommand (token-name)
 }
 namespace cancel_contract_command {  // CCancelContractCommand (token-name)
     inline constexpr uint32_t kToken = 0x45FF;
-    inline constexpr uintptr_t kVtableRva = 0x25AAB00;
-    inline constexpr uintptr_t kFactoryRva = 0x1ECE510;
+    inline constexpr uintptr_t kVtableRva = 0x25B4F90;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED6E00;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"cancel_contract_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -6983,56 +7020,40 @@ namespace cancel_contract_command {  // CCancelContractCommand (token-name)
 }
 namespace create_species_mod_and_start_special_project {  // CCreateSpeciesModAndStartSpecialProjectCommand (token-name)
     inline constexpr uint32_t kToken = 0x3E8E;
-    inline constexpr uintptr_t kVtableRva = 0x25AABB8;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC9620;
+    inline constexpr uintptr_t kVtableRva = 0x25B5048;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED1F10;
     inline constexpr std::size_t kSize = 0x580;
     inline constexpr CmdSpec kSpec{"create_species_mod_and_start_special_project", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t template_ = 0x28;  // tok 0x2cd persistent
     inline constexpr std::ptrdiff_t species = 0x568;  // tok 0x2b74 ref_array<NSpeciesModification::SSpeciesColonyPair>
 }
-namespace buy_slave_from_market_command {  // CBuySlaveFromMarketCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3C8E;
-    inline constexpr uintptr_t kVtableRva = 0x25AAC70;
-    inline constexpr uintptr_t kFactoryRva = 0x1ECC870;
+namespace cancel_ideology_action_command {  // ?
+    inline constexpr uint32_t kToken = 0x46F7;
+    inline constexpr uintptr_t kVtableRva = 0x25B5100;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED0D90;
     inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"buy_slave_from_market_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t pop = 0x20;  // tok 0x2b6c ref<CPopGroup>
-    inline constexpr std::ptrdiff_t destination = 0x24;  // tok 0x3b0f ref<CColony>
-    inline constexpr std::ptrdiff_t country = 0x28;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr CmdSpec kSpec{"cancel_ideology_action_command", kToken, kVtableRva, kFactoryRva, kSize};
 }
-namespace put_slave_on_market_command {  // CPutSlaveOnMarketCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3C8D;
-    inline constexpr uintptr_t kVtableRva = 0x25AAD28;
-    inline constexpr uintptr_t kFactoryRva = 0x1ECC820;
+namespace ideology_action_command {  // ?
+    inline constexpr uint32_t kToken = 0x46F6;
+    inline constexpr uintptr_t kVtableRva = 0x25B51B8;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED0D30;
     inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"put_slave_on_market_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t amount = 0x20;  // tok 0x1a1 i32
-    inline constexpr std::ptrdiff_t pop = 0x24;  // tok 0x2b6c ref<CPopGroup>
-    inline constexpr std::ptrdiff_t country = 0x28;  // tok 0x2cb0 ref<CCountry>
-}
-namespace resettle_pop_command {  // CResettlePopCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3D0B;
-    inline constexpr uintptr_t kVtableRva = 0x25AADE0;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC08A0;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"resettle_pop_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t pop = 0x20;  // tok 0x2b6c ref<CPopGroup>
-    inline constexpr std::ptrdiff_t target = 0x24;  // tok 0x6b ref<CColony>
-    inline constexpr std::ptrdiff_t country = 0x28;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr CmdSpec kSpec{"ideology_action_command", kToken, kVtableRva, kFactoryRva, kSize};
 }
 namespace shroud_delve {  // CShroudDelveCommand (token-name)
     inline constexpr uint32_t kToken = 0x43C4;
-    inline constexpr uintptr_t kVtableRva = 0x25AAE98;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC5240;
+    inline constexpr uintptr_t kVtableRva = 0x25B5270;
+    inline constexpr uintptr_t kFactoryRva = 0x1ECDB50;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"shroud_delve", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
 }
 namespace activate_accord_command {  // CActivateAccordCommand (token-name)
     inline constexpr uint32_t kToken = 0x43C3;
-    inline constexpr uintptr_t kVtableRva = 0x25AAF50;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC5290;
+    inline constexpr uintptr_t kVtableRva = 0x25B5328;
+    inline constexpr uintptr_t kFactoryRva = 0x1ECDBA0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"activate_accord_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t relation = 0x20;  // tok 0x4059 ref<CPatronRelation>
@@ -7040,8 +7061,8 @@ namespace activate_accord_command {  // CActivateAccordCommand (token-name)
 }
 namespace downgrade_starbase_command {  // CDowngradeStarbaseCommand (token-name)
     inline constexpr uint32_t kToken = 0x3B28;
-    inline constexpr uintptr_t kVtableRva = 0x25AB008;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC29D0;
+    inline constexpr uintptr_t kVtableRva = 0x25B53E0;
+    inline constexpr uintptr_t kFactoryRva = 0x1ECB2E0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"downgrade_starbase_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t starbase = 0x20;  // tok 0x3a7e ref<CStarbase>
@@ -7049,56 +7070,65 @@ namespace downgrade_starbase_command {  // CDowngradeStarbaseCommand (token-name
 }
 namespace defensive_platforms_upgrade_design {  // CDefensivePlatformsUpgradeDesignCommand (token-name)
     inline constexpr uint32_t kToken = 0x3C06;
-    inline constexpr uintptr_t kVtableRva = 0x25AB0C0;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC2B40;
+    inline constexpr uintptr_t kVtableRva = 0x25B5498;
+    inline constexpr uintptr_t kFactoryRva = 0x1ECB450;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"defensive_platforms_upgrade_design", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t starbase = 0x24;  // tok 0x3a7e ref<CStarbase>
 }
-namespace cancel_ideology_action_command {  // ?
-    inline constexpr uint32_t kToken = 0x46F6;
-    inline constexpr uintptr_t kVtableRva = 0x25AB178;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC84A0;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"cancel_ideology_action_command", kToken, kVtableRva, kFactoryRva, kSize};
-}
-namespace ideology_action_command {  // ?
-    inline constexpr uint32_t kToken = 0x46F5;
-    inline constexpr uintptr_t kVtableRva = 0x25AB230;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC8440;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"ideology_action_command", kToken, kVtableRva, kFactoryRva, kSize};
-}
-namespace select_active_tenet {  // ?
-    inline constexpr uint32_t kToken = 0x4705;
-    inline constexpr uintptr_t kVtableRva = 0x25AB2E8;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC8610;
-    inline constexpr std::size_t kSize = 0x38;
-    inline constexpr CmdSpec kSpec{"select_active_tenet", kToken, kVtableRva, kFactoryRva, kSize};
-}
-namespace market_sell_resource_command {  // CMarketSellResourceCommand (token-name)
-    inline constexpr uint32_t kToken = 0x33F7;
-    inline constexpr uintptr_t kVtableRva = 0x25AB3A0;
-    inline constexpr uintptr_t kFactoryRva = 0x1ECC630;
-    inline constexpr std::size_t kSize = 0x40;
-    inline constexpr CmdSpec kSpec{"market_sell_resource_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t multiplier = 0x38;  // tok 0x2d88 i32
-    inline constexpr std::ptrdiff_t trade_data = 0x20;  // tok 0x3401 persistent
-}
 namespace dismantle_megastructure_command {  // CDismantleMegastructureCommand (token-name)
     inline constexpr uint32_t kToken = 0x3A96;
-    inline constexpr uintptr_t kVtableRva = 0x25AB458;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC2B90;
+    inline constexpr uintptr_t kVtableRva = 0x25B5550;
+    inline constexpr uintptr_t kFactoryRva = 0x1ECB4A0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"dismantle_megastructure_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t megastructure = 0x20;  // tok 0x37e1 writer
     inline constexpr std::ptrdiff_t actor = 0x24;  // tok 0x2d84 ref<CCountry>
 }
+namespace change_leader_name_command {  // CChangeLeaderNameCommand (token-name)
+    inline constexpr uint32_t kToken = 0x368B;
+    inline constexpr uintptr_t kVtableRva = 0x25B5718;
+    inline constexpr uintptr_t kFactoryRva = 0xCFB600;
+    inline constexpr std::size_t kSize = 0x80;
+    inline constexpr CmdSpec kSpec{"change_leader_name_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t leader = 0x24;  // tok 0x4086 ref<CLeader>
+    inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
+}
+namespace add_experience_command {  // CAddExperienceCommand (token-name)
+    inline constexpr uint32_t kToken = 0x30B1;
+    inline constexpr uintptr_t kVtableRva = 0x25B57D0;
+    inline constexpr uintptr_t kFactoryRva = 0xCFB5B0;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"add_experience_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t leader = 0x20;  // tok 0x4086 ref<CLeader>
+    inline constexpr std::ptrdiff_t level = 0x28;  // tok 0x3f4f u64
+}
+namespace assign_leader_command {  // CAssignLeaderCommand (token-name)
+    inline constexpr uint32_t kToken = 0x40F7;
+    inline constexpr uintptr_t kVtableRva = 0x25B5888;
+    inline constexpr uintptr_t kFactoryRva = 0xCFB550;
+    inline constexpr std::size_t kSize = 0x38;
+    inline constexpr CmdSpec kSpec{"assign_leader_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t leader = 0x20;  // tok 0x4086 ref<CLeader>
+    inline constexpr std::ptrdiff_t location = 0x24;  // tok 0x4026 persistent
+    inline constexpr std::ptrdiff_t reset_cooldown = 0x34;  // tok 0x3e76 other
+}
+namespace update_species_mod_template_command {  // CCountryUpdateSpeciesModTemplate (serializer)
+    inline constexpr uint32_t kToken = 0x39D4;
+    inline constexpr uintptr_t kVtableRva = 0x25B5940;
+    inline constexpr uintptr_t kFactoryRva = 0xCFB4F0;
+    inline constexpr std::size_t kSize = 0x568;
+    inline constexpr CmdSpec kSpec{"update_species_mod_template_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t species = 0x24;  // tok 0x2b74 ref<CSpecies>
+    inline constexpr std::ptrdiff_t template_ = 0x28;  // tok 0x2cd persistent
+}
 namespace add_trait_from_pool_command {  // CAddTraitFromPoolCommand (token-name)
     inline constexpr uint32_t kToken = 0x30B2;
-    inline constexpr uintptr_t kVtableRva = 0x25AB620;
-    inline constexpr uintptr_t kFactoryRva = 0xCF9E50;
+    inline constexpr uintptr_t kVtableRva = 0x25B59F8;
+    inline constexpr uintptr_t kFactoryRva = 0xCFB810;
     inline constexpr std::size_t kSize = 0x58;
     inline constexpr CmdSpec kSpec{"add_trait_from_pool_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t leader = 0x20;  // tok 0x4086 ref<CLeader>
@@ -7107,8 +7137,8 @@ namespace add_trait_from_pool_command {  // CAddTraitFromPoolCommand (token-name
 }
 namespace change_council_position_titles_command {  // CChangeCouncilPositionTitlesCommand (token-name)
     inline constexpr uint32_t kToken = 0x3C71;
-    inline constexpr uintptr_t kVtableRva = 0x25AB6D8;
-    inline constexpr uintptr_t kFactoryRva = 0xCF9DD0;
+    inline constexpr uintptr_t kVtableRva = 0x25B5AB0;
+    inline constexpr uintptr_t kFactoryRva = 0xCFB790;
     inline constexpr std::size_t kSize = 0x88;
     inline constexpr CmdSpec kSpec{"change_council_position_titles_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t council_position = 0x20;  // tok 0x2a98 ref<CCouncilPosition>
@@ -7117,8 +7147,8 @@ namespace change_council_position_titles_command {  // CChangeCouncilPositionTit
 }
 namespace change_ruler_titles_command {  // CChangeRulerTitlesCommand (token-name)
     inline constexpr uint32_t kToken = 0x3C70;
-    inline constexpr uintptr_t kVtableRva = 0x25AB790;
-    inline constexpr uintptr_t kFactoryRva = 0xCF9CE0;
+    inline constexpr uintptr_t kVtableRva = 0x25B5B68;
+    inline constexpr uintptr_t kFactoryRva = 0xCFB6A0;
     inline constexpr std::size_t kSize = 0xE0;
     inline constexpr CmdSpec kSpec{"change_ruler_titles_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7128,8 +7158,8 @@ namespace change_ruler_titles_command {  // CChangeRulerTitlesCommand (token-nam
 }
 namespace delete_species_mod_template_command {  // ?
     inline constexpr uint32_t kToken = 0x39D3;
-    inline constexpr uintptr_t kVtableRva = 0x25AB848;
-    inline constexpr uintptr_t kFactoryRva = 0xCF9AE0;
+    inline constexpr uintptr_t kVtableRva = 0x25B5C20;
+    inline constexpr uintptr_t kFactoryRva = 0xCFB4A0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"delete_species_mod_template_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7137,8 +7167,8 @@ namespace delete_species_mod_template_command {  // ?
 }
 namespace create_species_mod_template_command {  // CCountryCreateSpeciesModTemplate (serializer)
     inline constexpr uint32_t kToken = 0x39D2;
-    inline constexpr uintptr_t kVtableRva = 0x25AB900;
-    inline constexpr uintptr_t kFactoryRva = 0xCF9A80;
+    inline constexpr uintptr_t kVtableRva = 0x25B5CD8;
+    inline constexpr uintptr_t kFactoryRva = 0xCFB440;
     inline constexpr std::size_t kSize = 0x570;
     inline constexpr CmdSpec kSpec{"create_species_mod_template_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7146,59 +7176,18 @@ namespace create_species_mod_template_command {  // CCountryCreateSpeciesModTemp
     inline constexpr std::ptrdiff_t species = 0x24;  // tok 0x2b74 ref<CSpecies>
     inline constexpr std::ptrdiff_t apply_template = 0x568;  // tok 0x446c other
 }
-namespace change_leader_name_command {  // CChangeLeaderNameCommand (token-name)
-    inline constexpr uint32_t kToken = 0x368B;
-    inline constexpr uintptr_t kVtableRva = 0x25AB9B8;
-    inline constexpr uintptr_t kFactoryRva = 0xCF9C40;
-    inline constexpr std::size_t kSize = 0x80;
-    inline constexpr CmdSpec kSpec{"change_leader_name_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t leader = 0x24;  // tok 0x4086 ref<CLeader>
-    inline constexpr std::ptrdiff_t name = 0x28;  // tok 0x1b persistent
-}
-namespace add_experience_command {  // CAddExperienceCommand (token-name)
-    inline constexpr uint32_t kToken = 0x30B1;
-    inline constexpr uintptr_t kVtableRva = 0x25ABA70;
-    inline constexpr uintptr_t kFactoryRva = 0xCF9BF0;
+namespace auto_ship_design_command {  // CAutoGenerateShipDesignCommand (serializer)
+    inline constexpr uint32_t kToken = 0x3419;
+    inline constexpr uintptr_t kVtableRva = 0x25B6260;
+    inline constexpr uintptr_t kFactoryRva = 0x1EC75E0;
     inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"add_experience_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t leader = 0x20;  // tok 0x4086 ref<CLeader>
-    inline constexpr std::ptrdiff_t level = 0x28;  // tok 0x3f4f u64
-}
-namespace assign_leader_command {  // CAssignLeaderCommand (token-name)
-    inline constexpr uint32_t kToken = 0x40F7;
-    inline constexpr uintptr_t kVtableRva = 0x25ABB28;
-    inline constexpr uintptr_t kFactoryRva = 0xCF9B90;
-    inline constexpr std::size_t kSize = 0x38;
-    inline constexpr CmdSpec kSpec{"assign_leader_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t leader = 0x20;  // tok 0x4086 ref<CLeader>
-    inline constexpr std::ptrdiff_t location = 0x24;  // tok 0x4026 persistent
-    inline constexpr std::ptrdiff_t reset_cooldown = 0x34;  // tok 0x3e76 other
-}
-namespace update_species_mod_template_command {  // CCountryUpdateSpeciesModTemplate (serializer)
-    inline constexpr uint32_t kToken = 0x39D4;
-    inline constexpr uintptr_t kVtableRva = 0x25ABBE0;
-    inline constexpr uintptr_t kFactoryRva = 0xCF9B30;
-    inline constexpr std::size_t kSize = 0x568;
-    inline constexpr CmdSpec kSpec{"update_species_mod_template_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t species = 0x24;  // tok 0x2b74 ref<CSpecies>
-    inline constexpr std::ptrdiff_t template_ = 0x28;  // tok 0x2cd persistent
-}
-namespace retrofit_design_from_fleet_template {  // CRetrofitDesignInFleetTemplateCommand (serializer)
-    inline constexpr uint32_t kToken = 0x3C03;
-    inline constexpr uintptr_t kVtableRva = 0x25AC2C8;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED1580;
-    inline constexpr std::size_t kSize = 0xAA0;
-    inline constexpr CmdSpec kSpec{"retrofit_design_from_fleet_template", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet_template = 0x20;  // tok 0x3b85 ref<CFleetTemplate>
-    inline constexpr std::ptrdiff_t from_design = 0x28;  // tok 0x3c04 persistent
-    inline constexpr std::ptrdiff_t to_design = 0x560;  // tok 0x3c05 persistent
-    inline constexpr std::ptrdiff_t is_human_request = 0xA98;  // tok 0x2b3b other
+    inline constexpr CmdSpec kSpec{"auto_ship_design_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t setting = 0x24;  // tok 0x28d6 bool_cond
+    inline constexpr std::ptrdiff_t ship_owner_type = 0x28;  // tok 0x3efa other
 }
 namespace create_or_update_ship_design {  // CCreateOrUpdateShipDesignCommand (token-name)
     inline constexpr uint32_t kToken = 0x2E2D;
-    inline constexpr uintptr_t kVtableRva = 0x25AC380;
+    inline constexpr uintptr_t kVtableRva = 0x25B6318;
     // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
     inline constexpr uintptr_t kFactoryRva = 0x0;
     inline constexpr std::size_t kSize = 0x238;
@@ -7209,28 +7198,30 @@ namespace create_or_update_ship_design {  // CCreateOrUpdateShipDesignCommand (t
     inline constexpr std::ptrdiff_t ship_owner_type = 0x230;  // tok 0x3efa other
     inline constexpr std::ptrdiff_t update_upgrade_for_all_variants = 0x235;  // tok 0x4438 bool_cond
 }
+namespace retrofit_design_from_fleet_template {  // CRetrofitDesignInFleetTemplateCommand (serializer)
+    inline constexpr uint32_t kToken = 0x3C03;
+    inline constexpr uintptr_t kVtableRva = 0x25B63D0;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED9E70;
+    inline constexpr std::size_t kSize = 0xAA0;
+    inline constexpr CmdSpec kSpec{"retrofit_design_from_fleet_template", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet_template = 0x20;  // tok 0x3b85 ref<CFleetTemplate>
+    inline constexpr std::ptrdiff_t from_design = 0x28;  // tok 0x3c04 persistent
+    inline constexpr std::ptrdiff_t to_design = 0x560;  // tok 0x3c05 persistent
+    inline constexpr std::ptrdiff_t is_human_request = 0xA98;  // tok 0x2b3b other
+}
 namespace move_army_to_orbit_command {  // CMoveArmyToOrbitCommand (token-name)
     inline constexpr uint32_t kToken = 0x2DF2;
-    inline constexpr uintptr_t kVtableRva = 0x25AC438;
-    inline constexpr uintptr_t kFactoryRva = 0x1ECFE40;
+    inline constexpr uintptr_t kVtableRva = 0x25B65E0;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED8730;
     inline constexpr std::size_t kSize = 0x40;
     inline constexpr CmdSpec kSpec{"move_army_to_orbit_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t army = 0x20;  // tok 0x4024 ref_array<TPdxRef<CArmy>>
     inline constexpr std::ptrdiff_t retreat = 0x38;  // tok 0x2f50 bool_cond
 }
-namespace auto_ship_design_command {  // CAutoGenerateShipDesignCommand (serializer)
-    inline constexpr uint32_t kToken = 0x3419;
-    inline constexpr uintptr_t kVtableRva = 0x25AC4F0;
-    inline constexpr uintptr_t kFactoryRva = 0x1EBECD0;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"auto_ship_design_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t setting = 0x24;  // tok 0x28d6 bool_cond
-    inline constexpr std::ptrdiff_t ship_owner_type = 0x28;  // tok 0x3efa other
-}
 namespace destroy_espionage_operation_command {  // CDestroyEspionageOperationCommand (token-name)
     inline constexpr uint32_t kToken = 0x3EBD;
-    inline constexpr uintptr_t kVtableRva = 0x25AD2E8;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED2F30;
+    inline constexpr uintptr_t kVtableRva = 0x25B73D0;
+    inline constexpr uintptr_t kFactoryRva = 0x1EDB820;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"destroy_espionage_operation_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7239,8 +7230,8 @@ namespace destroy_espionage_operation_command {  // CDestroyEspionageOperationCo
 }
 namespace change_leader_assignment_command {  // CChangeLeaderAssignmentCommand (token-name)
     inline constexpr uint32_t kToken = 0x4318;
-    inline constexpr uintptr_t kVtableRva = 0x25D2D00;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC4780;
+    inline constexpr uintptr_t kVtableRva = 0x25DCDC8;
+    inline constexpr uintptr_t kFactoryRva = 0x1ECD090;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"change_leader_assignment_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t leader = 0x20;  // tok 0x4086 ref<CLeader>
@@ -7248,8 +7239,8 @@ namespace change_leader_assignment_command {  // CChangeLeaderAssignmentCommand 
 }
 namespace assign_leader_in_view_command {  // CAssignLeaderInViewCommand (token-name)
     inline constexpr uint32_t kToken = 0x42FB;
-    inline constexpr uintptr_t kVtableRva = 0x25E1358;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC4730;
+    inline constexpr uintptr_t kVtableRva = 0x25EB438;
+    inline constexpr uintptr_t kFactoryRva = 0x1ECD040;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"assign_leader_in_view_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t leader = 0x20;  // tok 0x4086 ref<CLeader>
@@ -7257,8 +7248,8 @@ namespace assign_leader_in_view_command {  // CAssignLeaderInViewCommand (token-
 }
 namespace disable_autogen_and_save {  // CDisableAutogenAndSaveCommand (token-name)
     inline constexpr uint32_t kToken = 0x44AC;
-    inline constexpr uintptr_t kVtableRva = 0x25E7AC0;
-    inline constexpr uintptr_t kFactoryRva = 0x1EBED20;
+    inline constexpr uintptr_t kVtableRva = 0x25F1B98;
+    inline constexpr uintptr_t kFactoryRva = 0x1EC7630;
     inline constexpr std::size_t kSize = 0x40;
     inline constexpr CmdSpec kSpec{"disable_autogen_and_save", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t owner_type = 0x24;  // tok 0x3acd other
@@ -7266,15 +7257,15 @@ namespace disable_autogen_and_save {  // CDisableAutogenAndSaveCommand (token-na
 }
 namespace chat_request_sync {  // CChatRequestSyncCommand (token-name)
     inline constexpr uint32_t kToken = 0x18C;
-    inline constexpr uintptr_t kVtableRva = 0x25ECB78;
-    inline constexpr uintptr_t kFactoryRva = 0x1209000;
+    inline constexpr uintptr_t kVtableRva = 0x25F6E90;
+    inline constexpr uintptr_t kFactoryRva = 0x120B570;
     inline constexpr std::size_t kSize = 0x20;
     inline constexpr CmdSpec kSpec{"chat_request_sync", kToken, kVtableRva, kFactoryRva, kSize};
 }
 namespace create_new_fleet_template_command {  // CCreateNewFleetTemplateCommand (token-name)
     inline constexpr uint32_t kToken = 0x3BF6;
-    inline constexpr uintptr_t kVtableRva = 0x25F3238;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED13A0;
+    inline constexpr uintptr_t kVtableRva = 0x25FD398;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED9C90;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"create_new_fleet_template_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7282,8 +7273,8 @@ namespace create_new_fleet_template_command {  // CCreateNewFleetTemplateCommand
 }
 namespace set_astral_rift_event_effects_command {  // CSetAstralRiftEventEffectsCommand (token-name)
     inline constexpr uint32_t kToken = 0x42FA;
-    inline constexpr uintptr_t kVtableRva = 0x25F5210;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED6480;
+    inline constexpr uintptr_t kVtableRva = 0x25FF358;
+    inline constexpr uintptr_t kFactoryRva = 0x1EDED70;
     inline constexpr std::size_t kSize = 0x48;
     inline constexpr CmdSpec kSpec{"set_astral_rift_event_effects_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t astral_rift = 0x20;  // tok 0x4272 ref<CAstralRift>
@@ -7291,8 +7282,8 @@ namespace set_astral_rift_event_effects_command {  // CSetAstralRiftEventEffects
 }
 namespace set_waystation_network_name_command {  // CSetWasystationNetworkNameCommand (serializer)
     inline constexpr uint32_t kToken = 0x4634;
-    inline constexpr uintptr_t kVtableRva = 0x25F6CA8;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED6850;
+    inline constexpr uintptr_t kVtableRva = 0x2600DF0;
+    inline constexpr uintptr_t kFactoryRva = 0x1EDF140;
     inline constexpr std::size_t kSize = 0x80;
     inline constexpr CmdSpec kSpec{"set_waystation_network_name_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t waystation_network = 0x20;  // tok 0x460f ref<CWaystationNetwork>
@@ -7301,8 +7292,8 @@ namespace set_waystation_network_name_command {  // CSetWasystationNetworkNameCo
 }
 namespace change_army_name_command {  // CChangeArmyNameCommand (token-name)
     inline constexpr uint32_t kToken = 0x3BFB;
-    inline constexpr uintptr_t kVtableRva = 0x25FA3A0;
-    inline constexpr uintptr_t kFactoryRva = 0x1ECFEA0;
+    inline constexpr uintptr_t kVtableRva = 0x26044E0;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED8790;
     inline constexpr std::size_t kSize = 0x80;
     inline constexpr CmdSpec kSpec{"change_army_name_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7311,8 +7302,8 @@ namespace change_army_name_command {  // CChangeArmyNameCommand (token-name)
 }
 namespace issue_contract_command {  // CIssueContractCommand (token-name)
     inline constexpr uint32_t kToken = 0x45FE;
-    inline constexpr uintptr_t kVtableRva = 0x25FC6A8;
-    inline constexpr uintptr_t kFactoryRva = 0x1ECE4C0;
+    inline constexpr uintptr_t kVtableRva = 0x26067E8;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED6DB0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"issue_contract_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7321,39 +7312,39 @@ namespace issue_contract_command {  // CIssueContractCommand (token-name)
 }
 namespace update_monthly_trade_command {  // CUpdateMonthlyTradeCommand (token-name)
     inline constexpr uint32_t kToken = 0x33FF;
-    inline constexpr uintptr_t kVtableRva = 0x25FCD10;
-    inline constexpr uintptr_t kFactoryRva = 0x1ECC7A0;
+    inline constexpr uintptr_t kVtableRva = 0x2606E50;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED5090;
     inline constexpr std::size_t kSize = 0x50;
     inline constexpr CmdSpec kSpec{"update_monthly_trade_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t monthly_trade_data = 0x20;  // tok 0x3402 persistent
 }
 namespace remove_monthly_trade_command {  // CRemoveMonthlyTradeCommand (token-name)
     inline constexpr uint32_t kToken = 0x33FE;
-    inline constexpr uintptr_t kVtableRva = 0x25FCDC8;
-    inline constexpr uintptr_t kFactoryRva = 0x1ECC720;
+    inline constexpr uintptr_t kVtableRva = 0x2606F08;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED5010;
     inline constexpr std::size_t kSize = 0x50;
     inline constexpr CmdSpec kSpec{"remove_monthly_trade_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t monthly_trade_data = 0x20;  // tok 0x3402 persistent
 }
 namespace add_monthly_trade_command {  // CAddMonthlyTradeCommand (token-name)
     inline constexpr uint32_t kToken = 0x33FD;
-    inline constexpr uintptr_t kVtableRva = 0x25FCE80;
-    inline constexpr uintptr_t kFactoryRva = 0x1ECC6A0;
+    inline constexpr uintptr_t kVtableRva = 0x2606FC0;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED4F90;
     inline constexpr std::size_t kSize = 0x50;
     inline constexpr CmdSpec kSpec{"add_monthly_trade_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t monthly_trade_data = 0x20;  // tok 0x3402 persistent
 }
 namespace encampment_process {  // ?
     inline constexpr uint32_t kToken = 0x464A;
-    inline constexpr uintptr_t kVtableRva = 0x2604A88;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED6AF0;
+    inline constexpr uintptr_t kVtableRva = 0x2609210;
+    inline constexpr uintptr_t kFactoryRva = 0x1EDF3E0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"encampment_process", kToken, kVtableRva, kFactoryRva, kSize};
 }
 namespace abort_dismantle_megastructure_command {  // CAbortDismantleMegastructureCommand (token-name)
     inline constexpr uint32_t kToken = 0x3A97;
-    inline constexpr uintptr_t kVtableRva = 0x26119C0;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC2BE0;
+    inline constexpr uintptr_t kVtableRva = 0x261BAC8;
+    inline constexpr uintptr_t kFactoryRva = 0x1ECB4F0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"abort_dismantle_megastructure_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t megastructure = 0x20;  // tok 0x37e1 writer
@@ -7361,8 +7352,8 @@ namespace abort_dismantle_megastructure_command {  // CAbortDismantleMegastructu
 }
 namespace set_espionage_operation_auto_accept_event_command {  // CSetEspionageOperationAutoAcceptEventCommand (token-name)
     inline constexpr uint32_t kToken = 0x3FAE;
-    inline constexpr uintptr_t kVtableRva = 0x26151D0;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED2FF0;
+    inline constexpr uintptr_t kVtableRva = 0x261F310;
+    inline constexpr uintptr_t kFactoryRva = 0x1EDB8E0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"set_espionage_operation_auto_accept_event_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7371,8 +7362,8 @@ namespace set_espionage_operation_auto_accept_event_command {  // CSetEspionageO
 }
 namespace set_operation_event_expired_command {  // CSetOperationEventExpiredCommand (token-name)
     inline constexpr uint32_t kToken = 0x3F5D;
-    inline constexpr uintptr_t kVtableRva = 0x2615288;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED2F80;
+    inline constexpr uintptr_t kVtableRva = 0x261F3C8;
+    inline constexpr uintptr_t kFactoryRva = 0x1EDB870;
     inline constexpr std::size_t kSize = 0x60;
     inline constexpr CmdSpec kSpec{"set_operation_event_expired_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t espionage_operation = 0x5C;  // tok 0x3eb4 ref<CEspionageOperation>
@@ -7382,8 +7373,8 @@ namespace set_operation_event_expired_command {  // CSetOperationEventExpiredCom
 }
 namespace create_espionage_operation_command {  // CCreateEspionageOperationCommand (token-name)
     inline constexpr uint32_t kToken = 0x3EBE;
-    inline constexpr uintptr_t kVtableRva = 0x2615340;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED2E80;
+    inline constexpr uintptr_t kVtableRva = 0x261F480;
+    inline constexpr uintptr_t kFactoryRva = 0x1EDB770;
     inline constexpr std::size_t kSize = 0x78;
     inline constexpr CmdSpec kSpec{"create_espionage_operation_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t espionage_operation = 0x20;  // tok 0x3eb4 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
@@ -7395,47 +7386,28 @@ namespace create_espionage_operation_command {  // CCreateEspionageOperationComm
 }
 namespace reroll_tenets {  // ?
     inline constexpr uint32_t kToken = 0x2A25;
-    inline constexpr uintptr_t kVtableRva = 0x2616000;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC8660;
+    inline constexpr uintptr_t kVtableRva = 0x2620108;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED0F50;
     inline constexpr std::size_t kSize = 0x38;
     inline constexpr CmdSpec kSpec{"reroll_tenets", kToken, kVtableRva, kFactoryRva, kSize};
 }
 namespace set_ideology_flag_command {  // ?
-    inline constexpr uint32_t kToken = 0x46F8;
-    inline constexpr uintptr_t kVtableRva = 0x26163C0;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC85A0;
+    inline constexpr uint32_t kToken = 0x46F9;
+    inline constexpr uintptr_t kVtableRva = 0x2620558;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED0E90;
     inline constexpr std::size_t kSize = 0x220;
     inline constexpr CmdSpec kSpec{"set_ideology_flag_command", kToken, kVtableRva, kFactoryRva, kSize};
 }
 namespace rename_ideology_command {  // ?
-    inline constexpr uint32_t kToken = 0x46F7;
-    inline constexpr uintptr_t kVtableRva = 0x2616478;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC8500;
+    inline constexpr uint32_t kToken = 0x46F8;
+    inline constexpr uintptr_t kVtableRva = 0x2620610;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED0DF0;
     inline constexpr std::size_t kSize = 0x80;
     inline constexpr CmdSpec kSpec{"rename_ideology_command", kToken, kVtableRva, kFactoryRva, kSize};
 }
-namespace complete_focus_card_command {  // ?
-    inline constexpr uint32_t kToken = 0x4475;
-    inline constexpr uintptr_t kVtableRva = 0x2625018;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED7770;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"complete_focus_card_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t focus_card = 0x24;  // tok 0x4478 ref<CCountryFocusCard>
-}
-namespace complete_focus_card_command_2 {  // ?
-    inline constexpr uint32_t kToken = 0x4475;
-    inline constexpr uintptr_t kVtableRva = 0x26250D0;
-    // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
-    inline constexpr uintptr_t kFactoryRva = 0x0;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"complete_focus_card_command_2", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t focus_card = 0x24;  // tok 0x4478 ref<CCountryFocusCard>
-}
 namespace dismiss_focus_card_command {  // ?
     inline constexpr uint32_t kToken = 0x4476;
-    inline constexpr uintptr_t kVtableRva = 0x2625188;
+    inline constexpr uintptr_t kVtableRva = 0x262F118;
     // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
     inline constexpr uintptr_t kFactoryRva = 0x0;
     inline constexpr std::size_t kSize = 0x28;
@@ -7443,10 +7415,29 @@ namespace dismiss_focus_card_command {  // ?
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t focus_card = 0x24;  // tok 0x4478 ref<CCountryFocusCard>
 }
+namespace complete_focus_card_command {  // ?
+    inline constexpr uint32_t kToken = 0x4475;
+    inline constexpr uintptr_t kVtableRva = 0x262F1D0;
+    // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
+    inline constexpr uintptr_t kFactoryRva = 0x0;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"complete_focus_card_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t focus_card = 0x24;  // tok 0x4478 ref<CCountryFocusCard>
+}
+namespace complete_focus_card_command_2 {  // ?
+    inline constexpr uint32_t kToken = 0x4475;
+    inline constexpr uintptr_t kVtableRva = 0x262F288;
+    inline constexpr uintptr_t kFactoryRva = 0x1EE0060;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"complete_focus_card_command_2", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t focus_card = 0x24;  // tok 0x4478 ref<CCountryFocusCard>
+}
 namespace dismiss_focus_card_command_2 {  // ?
     inline constexpr uint32_t kToken = 0x4476;
-    inline constexpr uintptr_t kVtableRva = 0x2625240;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED77C0;
+    inline constexpr uintptr_t kVtableRva = 0x262F340;
+    inline constexpr uintptr_t kFactoryRva = 0x1EE00B0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"dismiss_focus_card_command_2", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7454,58 +7445,78 @@ namespace dismiss_focus_card_command_2 {  // ?
 }
 namespace track_poi_command {  // ?
     inline constexpr uint32_t kToken = 0x31D3;
-    inline constexpr uintptr_t kVtableRva = 0x2625AE8;
-    inline constexpr uintptr_t kFactoryRva = 0x15347F0;
+    inline constexpr uintptr_t kVtableRva = 0x262FBE8;
+    inline constexpr uintptr_t kFactoryRva = 0x1537470;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"track_poi_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
     inline constexpr std::ptrdiff_t track = 0x28;  // tok 0x8b bool_cond
 }
-namespace track_mission_command {  // CTrackMissionCommand (token-name)
-    inline constexpr uint32_t kToken = 0x43C5;
-    inline constexpr uintptr_t kVtableRva = 0x2625BA0;
-    inline constexpr uintptr_t kFactoryRva = 0x1534930;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"track_mission_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
-    inline constexpr std::ptrdiff_t track = 0x28;  // tok 0x8b bool_cond
-}
-namespace track_project_command {  // ?
-    inline constexpr uint32_t kToken = 0x31C3;
-    inline constexpr uintptr_t kVtableRva = 0x2625C98;
-    inline constexpr uintptr_t kFactoryRva = 0x1534890;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"track_project_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
-    inline constexpr std::ptrdiff_t track = 0x28;  // tok 0x8b bool_cond
-}
 namespace track_event_chain_command {  // ?
     inline constexpr uint32_t kToken = 0x41D6;
-    inline constexpr uintptr_t kVtableRva = 0x2625D50;
-    inline constexpr uintptr_t kFactoryRva = 0x1534840;
+    inline constexpr uintptr_t kVtableRva = 0x262FCA0;
+    inline constexpr uintptr_t kFactoryRva = 0x15374C0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"track_event_chain_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
     inline constexpr std::ptrdiff_t track = 0x28;  // tok 0x8b bool_cond
 }
+namespace track_project_command {  // ?
+    inline constexpr uint32_t kToken = 0x31C3;
+    inline constexpr uintptr_t kVtableRva = 0x262FD58;
+    inline constexpr uintptr_t kFactoryRva = 0x1537510;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"track_project_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
+    inline constexpr std::ptrdiff_t track = 0x28;  // tok 0x8b bool_cond
+}
+namespace track_mission_command {  // CTrackMissionCommand (token-name)
+    inline constexpr uint32_t kToken = 0x43C5;
+    inline constexpr uintptr_t kVtableRva = 0x262FE10;
+    inline constexpr uintptr_t kFactoryRva = 0x15375B0;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"track_mission_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
+    inline constexpr std::ptrdiff_t track = 0x28;  // tok 0x8b bool_cond
+}
 namespace pin_mission_command {  // CPinMissionCommand (token-name)
     inline constexpr uint32_t kToken = 0x2BBF;
-    inline constexpr uintptr_t kVtableRva = 0x2625E08;
-    inline constexpr uintptr_t kFactoryRva = 0x15348E0;
+    inline constexpr uintptr_t kVtableRva = 0x262FEC8;
+    inline constexpr uintptr_t kFactoryRva = 0x1537560;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"pin_mission_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
     inline constexpr std::ptrdiff_t pinned = 0x28;  // tok 0x2bc4 bool_cond
 }
+namespace track_site_command {  // ?
+    inline constexpr uint32_t kToken = 0x3D86;
+    inline constexpr uintptr_t kVtableRva = 0x2630880;
+    inline constexpr uintptr_t kFactoryRva = 0x15477B0;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"track_site_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
+    inline constexpr std::ptrdiff_t track = 0x28;  // tok 0x8b bool_cond
+}
+namespace track_first_contact_command {  // ?
+    inline constexpr uint32_t kToken = 0x41D7;
+    inline constexpr uintptr_t kVtableRva = 0x2630938;
+    inline constexpr uintptr_t kFactoryRva = 0x1547850;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"track_first_contact_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
+    inline constexpr std::ptrdiff_t track = 0x28;  // tok 0x8b bool_cond
+}
 namespace pin_site_command {  // ?
     inline constexpr uint32_t kToken = 0x2BC2;
-    inline constexpr uintptr_t kVtableRva = 0x2627028;
-    inline constexpr uintptr_t kFactoryRva = 0x1544B80;
+    inline constexpr uintptr_t kVtableRva = 0x26309F0;
+    inline constexpr uintptr_t kFactoryRva = 0x1547800;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"pin_site_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7514,38 +7525,38 @@ namespace pin_site_command {  // ?
 }
 namespace pin_first_contact_command {  // ?
     inline constexpr uint32_t kToken = 0x2BBE;
-    inline constexpr uintptr_t kVtableRva = 0x26270E0;
-    inline constexpr uintptr_t kFactoryRva = 0x1544C20;
+    inline constexpr uintptr_t kVtableRva = 0x2630AA8;
+    inline constexpr uintptr_t kFactoryRva = 0x15478A0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"pin_first_contact_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
     inline constexpr std::ptrdiff_t pinned = 0x28;  // tok 0x2bc4 bool_cond
 }
-namespace track_first_contact_command {  // ?
-    inline constexpr uint32_t kToken = 0x41D7;
-    inline constexpr uintptr_t kVtableRva = 0x2627198;
-    inline constexpr uintptr_t kFactoryRva = 0x1544BD0;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"track_first_contact_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
-    inline constexpr std::ptrdiff_t track = 0x28;  // tok 0x8b bool_cond
-}
 namespace track_astral_rift_command {  // ?
     inline constexpr uint32_t kToken = 0x41D8;
-    inline constexpr uintptr_t kVtableRva = 0x2627250;
-    inline constexpr uintptr_t kFactoryRva = 0x1544C70;
+    inline constexpr uintptr_t kVtableRva = 0x2631DB8;
+    inline constexpr uintptr_t kFactoryRva = 0x15478F0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"track_astral_rift_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
     inline constexpr std::ptrdiff_t track = 0x28;  // tok 0x8b bool_cond
 }
+namespace track_situation_command {  // ?
+    inline constexpr uint32_t kToken = 0x41D9;
+    inline constexpr uintptr_t kVtableRva = 0x2631E70;
+    inline constexpr uintptr_t kFactoryRva = 0x1547990;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"track_situation_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
+    inline constexpr std::ptrdiff_t track = 0x28;  // tok 0x8b bool_cond
+}
 namespace pin_astral_rift_command {  // ?
     inline constexpr uint32_t kToken = 0x2BBC;
-    inline constexpr uintptr_t kVtableRva = 0x2627308;
-    inline constexpr uintptr_t kFactoryRva = 0x1544CC0;
+    inline constexpr uintptr_t kVtableRva = 0x2631F28;
+    inline constexpr uintptr_t kFactoryRva = 0x1547940;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"pin_astral_rift_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7554,28 +7565,18 @@ namespace pin_astral_rift_command {  // ?
 }
 namespace pin_situation_command {  // ?
     inline constexpr uint32_t kToken = 0x2BC3;
-    inline constexpr uintptr_t kVtableRva = 0x26273C0;
-    inline constexpr uintptr_t kFactoryRva = 0x1544D60;
+    inline constexpr uintptr_t kVtableRva = 0x2631FE0;
+    inline constexpr uintptr_t kFactoryRva = 0x15479E0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"pin_situation_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
     inline constexpr std::ptrdiff_t pinned = 0x28;  // tok 0x2bc4 bool_cond
 }
-namespace track_situation_command {  // ?
-    inline constexpr uint32_t kToken = 0x41D9;
-    inline constexpr uintptr_t kVtableRva = 0x2627478;
-    inline constexpr uintptr_t kFactoryRva = 0x1544D10;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"track_situation_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
-    inline constexpr std::ptrdiff_t track = 0x28;  // tok 0x8b bool_cond
-}
 namespace pin_event_chain_command {  // ?
     inline constexpr uint32_t kToken = 0x2BBD;
-    inline constexpr uintptr_t kVtableRva = 0x2627530;
-    inline constexpr uintptr_t kFactoryRva = 0x1544DB0;
+    inline constexpr uintptr_t kVtableRva = 0x2632098;
+    inline constexpr uintptr_t kFactoryRva = 0x1547A30;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"pin_event_chain_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7584,44 +7585,34 @@ namespace pin_event_chain_command {  // ?
 }
 namespace pin_project_command {  // ?
     inline constexpr uint32_t kToken = 0x2BC1;
-    inline constexpr uintptr_t kVtableRva = 0x26275E8;
-    inline constexpr uintptr_t kFactoryRva = 0x1544E00;
+    inline constexpr uintptr_t kVtableRva = 0x2632150;
+    inline constexpr uintptr_t kFactoryRva = 0x1547A80;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"pin_project_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
     inline constexpr std::ptrdiff_t pinned = 0x28;  // tok 0x2bc4 bool_cond
 }
-namespace track_site_command {  // ?
-    inline constexpr uint32_t kToken = 0x3D86;
-    inline constexpr uintptr_t kVtableRva = 0x26276B0;
-    inline constexpr uintptr_t kFactoryRva = 0x1544B30;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"track_site_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
-    inline constexpr std::ptrdiff_t track = 0x28;  // tok 0x8b bool_cond
-}
 namespace reject_calling {  // CRejectCallingCommand (token-name)
     inline constexpr uint32_t kToken = 0x43C1;
-    inline constexpr uintptr_t kVtableRva = 0x262C1A0;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC51F0;
+    inline constexpr uintptr_t kVtableRva = 0x26362A8;
+    inline constexpr uintptr_t kFactoryRva = 0x1ECDB00;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"reject_calling", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t patron_relation = 0x20;  // tok 0x44c1 ref<CPatronRelation>
 }
 namespace confirm_calling_completion_command {  // CConfirmCallingCompletionCommand (token-name)
     inline constexpr uint32_t kToken = 0x2F47;
-    inline constexpr uintptr_t kVtableRva = 0x262C258;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC52E0;
+    inline constexpr uintptr_t kVtableRva = 0x2636360;
+    inline constexpr uintptr_t kFactoryRva = 0x1ECDBF0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"confirm_calling_completion_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t relation = 0x20;  // tok 0x4059 ref<CPatronRelation>
 }
 namespace copy_fleet_template_command {  // CCopyFleetTemplateCommand (token-name)
     inline constexpr uint32_t kToken = 0x2AE3;
-    inline constexpr uintptr_t kVtableRva = 0x2637F90;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED13F0;
+    inline constexpr uintptr_t kVtableRva = 0x26420B0;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED9CE0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"copy_fleet_template_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7629,8 +7620,8 @@ namespace copy_fleet_template_command {  // CCopyFleetTemplateCommand (token-nam
 }
 namespace downgrade_designable_starbase_command {  // CDowngradeDesignableStarbaseCommand (token-name)
     inline constexpr uint32_t kToken = 0x4565;
-    inline constexpr uintptr_t kVtableRva = 0x263D188;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC2A20;
+    inline constexpr uintptr_t kVtableRva = 0x26472A8;
+    inline constexpr uintptr_t kFactoryRva = 0x1ECB330;
     inline constexpr std::size_t kSize = 0x568;
     inline constexpr CmdSpec kSpec{"downgrade_designable_starbase_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t starbase = 0x20;  // tok 0x3a7e ref<CStarbase>
@@ -7640,8 +7631,8 @@ namespace downgrade_designable_starbase_command {  // CDowngradeDesignableStarba
 }
 namespace retract_slave_from_market_command {  // CRetractSlaveFromMarketCommand (token-name)
     inline constexpr uint32_t kToken = 0x3C8F;
-    inline constexpr uintptr_t kVtableRva = 0x2643FF0;
-    inline constexpr uintptr_t kFactoryRva = 0x1ECC8C0;
+    inline constexpr uintptr_t kVtableRva = 0x264E120;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED51B0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"retract_slave_from_market_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t pop = 0x20;  // tok 0x2b6c ref<CPopGroup>
@@ -7649,16 +7640,25 @@ namespace retract_slave_from_market_command {  // CRetractSlaveFromMarketCommand
 }
 namespace market_buy_resource_command {  // CMarketBuyResourceCommand (token-name)
     inline constexpr uint32_t kToken = 0x33F6;
-    inline constexpr uintptr_t kVtableRva = 0x2644500;
-    inline constexpr uintptr_t kFactoryRva = 0x1ECC5C0;
+    inline constexpr uintptr_t kVtableRva = 0x264E640;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED4EB0;
     inline constexpr std::size_t kSize = 0x40;
     inline constexpr CmdSpec kSpec{"market_buy_resource_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t multiplier = 0x38;  // tok 0x2d88 i32
     inline constexpr std::ptrdiff_t trade_data = 0x20;  // tok 0x3401 persistent
 }
+namespace remove_unusable_resource_command {  // ?
+    inline constexpr uint32_t kToken = 0x42E7;
+    inline constexpr uintptr_t kVtableRva = 0x264FE50;
+    inline constexpr uintptr_t kFactoryRva = 0x1EE1740;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"remove_unusable_resource_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
+    inline constexpr std::ptrdiff_t resource = 0x28;  // tok 0x4033 ptr (object pointer; serialized as its key string)
+}
 namespace add_unusable_resource_command {  // ?
     inline constexpr uint32_t kToken = 0x42E6;
-    inline constexpr uintptr_t kVtableRva = 0x2645D18;
+    inline constexpr uintptr_t kVtableRva = 0x264FF08;
     // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
     inline constexpr uintptr_t kFactoryRva = 0x0;
     inline constexpr std::size_t kSize = 0x30;
@@ -7668,27 +7668,18 @@ namespace add_unusable_resource_command {  // ?
 }
 namespace add_unusable_resource_command_2 {  // ?
     inline constexpr uint32_t kToken = 0x42E6;
-    inline constexpr uintptr_t kVtableRva = 0x2645DD0;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED8DF0;
+    inline constexpr uintptr_t kVtableRva = 0x264FFC0;
+    inline constexpr uintptr_t kFactoryRva = 0x1EE16E0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"add_unusable_resource_command_2", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t resource = 0x28;  // tok 0x4033 ptr (object pointer; serialized as its key string)
 }
-namespace remove_unusable_resource_command {  // ?
-    inline constexpr uint32_t kToken = 0x42E7;
-    inline constexpr uintptr_t kVtableRva = 0x2645E88;
-    // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
-    inline constexpr uintptr_t kFactoryRva = 0x0;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"remove_unusable_resource_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
-    inline constexpr std::ptrdiff_t resource = 0x28;  // tok 0x4033 ptr (object pointer; serialized as its key string)
-}
 namespace remove_unusable_resource_command_2 {  // ?
     inline constexpr uint32_t kToken = 0x42E7;
-    inline constexpr uintptr_t kVtableRva = 0x2645F40;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED8E50;
+    inline constexpr uintptr_t kVtableRva = 0x2650078;
+    // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
+    inline constexpr uintptr_t kFactoryRva = 0x0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"remove_unusable_resource_command_2", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7696,8 +7687,8 @@ namespace remove_unusable_resource_command_2 {  // ?
 }
 namespace set_current_focus_priority {  // CSetCurrentFocusPriorityCommand (token-name)
     inline constexpr uint32_t kToken = 0x4477;
-    inline constexpr uintptr_t kVtableRva = 0x264B650;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED7720;
+    inline constexpr uintptr_t kVtableRva = 0x2655768;
+    inline constexpr uintptr_t kFactoryRva = 0x1EE0010;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"set_current_focus_priority", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7705,7 +7696,7 @@ namespace set_current_focus_priority {  // CSetCurrentFocusPriorityCommand (toke
 }
 namespace track_poi_command_2 {  // ?
     inline constexpr uint32_t kToken = 0x31D3;
-    inline constexpr uintptr_t kVtableRva = 0x264B9C8;
+    inline constexpr uintptr_t kVtableRva = 0x2655AF0;
     // no engine factory: CommandBuilder allocates kSize (from Clone) and writes the header
     inline constexpr uintptr_t kFactoryRva = 0x0;
     inline constexpr std::size_t kSize = 0x30;
@@ -7714,10 +7705,21 @@ namespace track_poi_command_2 {  // ?
     inline constexpr std::ptrdiff_t id = 0x24;  // tok 0xb u32
     inline constexpr std::ptrdiff_t track = 0x28;  // tok 0x8b bool_cond
 }
+namespace remove_design_from_fleet_template_command {  // CRemoveDesignFromFleetTemplateCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3BD8;
+    inline constexpr uintptr_t kVtableRva = 0x2657908;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED9E00;
+    inline constexpr std::size_t kSize = 0x568;
+    inline constexpr CmdSpec kSpec{"remove_design_from_fleet_template_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t fleet_template = 0x20;  // tok 0x3b85 ref<CFleetTemplate>
+    inline constexpr std::ptrdiff_t ship_design = 0x28;  // tok 0x2c94 persistent
+    inline constexpr std::ptrdiff_t is_human_request = 0x560;  // tok 0x2b3b other
+    inline constexpr std::ptrdiff_t tok_c = 0x564;  // tok 0xc i32
+}
 namespace add_design_to_fleet_template_command {  // CAddDesignToFleetTemplateCommand (token-name)
     inline constexpr uint32_t kToken = 0x3BD7;
-    inline constexpr uintptr_t kVtableRva = 0x264D7E0;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED1490;
+    inline constexpr uintptr_t kVtableRva = 0x26579C0;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED9D80;
     inline constexpr std::size_t kSize = 0x570;
     inline constexpr CmdSpec kSpec{"add_design_to_fleet_template_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t fleet_template = 0x20;  // tok 0x3b85 ref<CFleetTemplate>
@@ -7726,32 +7728,20 @@ namespace add_design_to_fleet_template_command {  // CAddDesignToFleetTemplateCo
     inline constexpr std::ptrdiff_t is_human_request = 0x564;  // tok 0x2b3b other
     inline constexpr std::ptrdiff_t tok_c = 0x568;  // tok 0xc i32
 }
-namespace remove_design_from_fleet_template_command {  // CRemoveDesignFromFleetTemplateCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3BD8;
-    inline constexpr uintptr_t kVtableRva = 0x264D898;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED1510;
-    inline constexpr std::size_t kSize = 0x568;
-    inline constexpr CmdSpec kSpec{"remove_design_from_fleet_template_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t fleet_template = 0x20;  // tok 0x3b85 ref<CFleetTemplate>
-    inline constexpr std::ptrdiff_t ship_design = 0x28;  // tok 0x2c94 persistent
-    inline constexpr std::ptrdiff_t is_human_request = 0x560;  // tok 0x2b3b other
-    inline constexpr std::ptrdiff_t tok_c = 0x564;  // tok 0xc i32
-}
-namespace chunkreceived {  // CChunkReceived (serializer)
-    inline constexpr uint32_t kToken = 0x133;
-    inline constexpr uintptr_t kVtableRva = 0x2758CA8;
-    inline constexpr uintptr_t kFactoryRva = 0x1C109E0;
-    inline constexpr std::size_t kSize = 0x38;
-    inline constexpr CmdSpec kSpec{"chunkreceived", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t user = 0x24;  // tok 0xe2 i32
-    inline constexpr std::ptrdiff_t up = 0x28;  // tok 0x6c u64
-    inline constexpr std::ptrdiff_t announcedone = 0x30;  // tok 0xd5 other
-    inline constexpr std::ptrdiff_t id = 0x20;  // tok 0xb i32
+namespace sendchunk {  // CSendChunk (serializer)
+    inline constexpr uint32_t kToken = 0x132;
+    inline constexpr uintptr_t kVtableRva = 0x2763870;
+    inline constexpr uintptr_t kFactoryRva = 0x1C18080;
+    inline constexpr std::size_t kSize = 0x48;
+    inline constexpr CmdSpec kSpec{"sendchunk", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t data = 0x28;  // tok 0xf0 other
+    inline constexpr std::ptrdiff_t handler = 0x3C;  // tok 0xda ref<CLargeFileHandler>
+    inline constexpr std::ptrdiff_t id = 0x38;  // tok 0xb i32
 }
 namespace starttransfer {  // CStartFileTransfer (serializer)
     inline constexpr uint32_t kToken = 0x131;
-    inline constexpr uintptr_t kVtableRva = 0x2758D60;
-    inline constexpr uintptr_t kFactoryRva = 0x1C108F0;
+    inline constexpr uintptr_t kVtableRva = 0x2763928;
+    inline constexpr uintptr_t kFactoryRva = 0x1C17FF0;
     inline constexpr std::size_t kSize = 0x68;
     inline constexpr CmdSpec kSpec{"starttransfer", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t size = 0x58;  // tok 0x2f i32
@@ -7760,30 +7750,30 @@ namespace starttransfer {  // CStartFileTransfer (serializer)
     inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b string
     inline constexpr std::ptrdiff_t target = 0x5C;  // tok 0x6b i32
 }
-namespace sendchunk {  // CSendChunk (serializer)
-    inline constexpr uint32_t kToken = 0x132;
-    inline constexpr uintptr_t kVtableRva = 0x2758E18;
-    inline constexpr uintptr_t kFactoryRva = 0x1C10980;
-    inline constexpr std::size_t kSize = 0x48;
-    inline constexpr CmdSpec kSpec{"sendchunk", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t data = 0x28;  // tok 0xf0 other
-    inline constexpr std::ptrdiff_t handler = 0x3C;  // tok 0xda ref<CLargeFileHandler>
-    inline constexpr std::ptrdiff_t id = 0x38;  // tok 0xb i32
+namespace chunkreceived {  // CChunkReceived (serializer)
+    inline constexpr uint32_t kToken = 0x133;
+    inline constexpr uintptr_t kVtableRva = 0x27639E0;
+    inline constexpr uintptr_t kFactoryRva = 0x1C180E0;
+    inline constexpr std::size_t kSize = 0x38;
+    inline constexpr CmdSpec kSpec{"chunkreceived", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t user = 0x24;  // tok 0xe2 i32
+    inline constexpr std::ptrdiff_t up = 0x28;  // tok 0x6c u64
+    inline constexpr std::ptrdiff_t announcedone = 0x30;  // tok 0xd5 other
+    inline constexpr std::ptrdiff_t id = 0x20;  // tok 0xb i32
 }
-namespace chat_sync {  // CChatSyncAllCommand (serializer)
-    inline constexpr uint32_t kToken = 0x18B;
-    inline constexpr uintptr_t kVtableRva = 0x275BC68;
-    inline constexpr uintptr_t kFactoryRva = 0x1C52C00;
+namespace chat_user_joined {  // CChatUserJoinedCommand (token-name)
+    inline constexpr uint32_t kToken = 0x185;
+    inline constexpr uintptr_t kVtableRva = 0x27669A0;
+    inline constexpr uintptr_t kFactoryRva = 0x1C5A160;
     inline constexpr std::size_t kSize = 0x88;
-    inline constexpr CmdSpec kSpec{"chat_sync", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t userslist = 0x50;  // tok 0xe4 ref_array<int>
-    inline constexpr std::ptrdiff_t channel = 0x28;  // tok 0xd6 ref_array<CChatSyncAllCommand::SChannelInfo> (ptr; value at +0x0)
-    inline constexpr std::ptrdiff_t id = 0x80;  // tok 0xb i32
+    inline constexpr CmdSpec kSpec{"chat_user_joined", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b string
+    inline constexpr std::ptrdiff_t id = 0x50;  // tok 0xb i32
 }
 namespace chat_message {  // CChatCommand (serializer)
     inline constexpr uint32_t kToken = 0x184;
-    inline constexpr uintptr_t kVtableRva = 0x275BF38;
-    inline constexpr uintptr_t kFactoryRva = 0x1C529F0;
+    inline constexpr uintptr_t kVtableRva = 0x2766A58;
+    inline constexpr uintptr_t kFactoryRva = 0x1C5A0F0;
     inline constexpr std::size_t kSize = 0x68;
     inline constexpr CmdSpec kSpec{"chat_message", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t user = 0x50;  // tok 0xe2 i32
@@ -7792,73 +7782,84 @@ namespace chat_message {  // CChatCommand (serializer)
     inline constexpr std::ptrdiff_t datetime = 0x60;  // tok 0xd9 other
     inline constexpr std::ptrdiff_t receiver = 0x5C;  // tok 0xc6 i32
 }
-namespace chat_user_left {  // CChatUserLeftCommand (token-name)
-    inline constexpr uint32_t kToken = 0x186;
-    inline constexpr uintptr_t kVtableRva = 0x275BFF0;
-    inline constexpr uintptr_t kFactoryRva = 0x1C52B10;
+namespace chat_user_joined_channel {  // CChatUserJoinedChannelCommand (token-name)
+    inline constexpr uint32_t kToken = 0x187;
+    inline constexpr uintptr_t kVtableRva = 0x2766B10;
+    inline constexpr uintptr_t kFactoryRva = 0x1C5A260;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"chat_user_left", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"chat_user_joined_channel", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t id = 0x20;  // tok 0xb i32
-}
-namespace chat_user_joined {  // CChatUserJoinedCommand (token-name)
-    inline constexpr uint32_t kToken = 0x185;
-    inline constexpr uintptr_t kVtableRva = 0x275C0A8;
-    inline constexpr uintptr_t kFactoryRva = 0x1C52A60;
-    inline constexpr std::size_t kSize = 0x88;
-    inline constexpr CmdSpec kSpec{"chat_user_joined", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t name = 0x30;  // tok 0x1b string
-    inline constexpr std::ptrdiff_t id = 0x50;  // tok 0xb i32
+    inline constexpr std::ptrdiff_t channel = 0x24;  // tok 0xd6 i32
 }
 namespace chat_user_left_channel {  // CChatUserLeftChannelCommand (token-name)
     inline constexpr uint32_t kToken = 0x188;
-    inline constexpr uintptr_t kVtableRva = 0x275C160;
-    inline constexpr uintptr_t kFactoryRva = 0x1C52BB0;
+    inline constexpr uintptr_t kVtableRva = 0x2766BC8;
+    inline constexpr uintptr_t kFactoryRva = 0x1C5A2B0;
     inline constexpr std::size_t kSize = 0x30;
     inline constexpr CmdSpec kSpec{"chat_user_left_channel", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t id = 0x20;  // tok 0xb i32
     inline constexpr std::ptrdiff_t channel = 0x24;  // tok 0xd6 i32
     inline constexpr std::ptrdiff_t banuser = 0x28;  // tok 0xd8 i32
 }
-namespace chat_user_joined_channel {  // CChatUserJoinedChannelCommand (token-name)
-    inline constexpr uint32_t kToken = 0x187;
-    inline constexpr uintptr_t kVtableRva = 0x275C218;
-    inline constexpr uintptr_t kFactoryRva = 0x1C52B60;
+namespace chat_user_left {  // CChatUserLeftCommand (token-name)
+    inline constexpr uint32_t kToken = 0x186;
+    inline constexpr uintptr_t kVtableRva = 0x2766C80;
+    inline constexpr uintptr_t kFactoryRva = 0x1C5A210;
     inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"chat_user_joined_channel", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr CmdSpec kSpec{"chat_user_left", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t id = 0x20;  // tok 0xb i32
-    inline constexpr std::ptrdiff_t channel = 0x24;  // tok 0xd6 i32
 }
-namespace chatmessage {  // CChatBuffer::CSendChatMessage (serializer)
-    inline constexpr uint32_t kToken = 0x124;
-    inline constexpr uintptr_t kVtableRva = 0x275C658;
-    inline constexpr uintptr_t kFactoryRva = 0x1C563F0;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"chatmessage", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t chatbuffer = 0x20;  // tok 0x123 ref<CChatBuffer>
+namespace chat_sync {  // CChatSyncAllCommand (serializer)
+    inline constexpr uint32_t kToken = 0x18B;
+    inline constexpr uintptr_t kVtableRva = 0x2766D58;
+    inline constexpr uintptr_t kFactoryRva = 0x1C5A300;
+    inline constexpr std::size_t kSize = 0x88;
+    inline constexpr CmdSpec kSpec{"chat_sync", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t userslist = 0x50;  // tok 0xe4 ref_array<int>
+    inline constexpr std::ptrdiff_t channel = 0x28;  // tok 0xd6 ref_array<CChatSyncAllCommand::SChannelInfo> (ptr; value at +0x0)
+    inline constexpr std::ptrdiff_t id = 0x80;  // tok 0xb i32
 }
 namespace writetochatbuffer {  // CChatBuffer::CWriteToChatBuffer (serializer)
     inline constexpr uint32_t kToken = 0x122;
-    inline constexpr uintptr_t kVtableRva = 0x275C710;
-    inline constexpr uintptr_t kFactoryRva = 0x1C56450;
+    inline constexpr uintptr_t kVtableRva = 0x2767168;
+    inline constexpr uintptr_t kFactoryRva = 0x1C5DB50;
     inline constexpr std::size_t kSize = 0x88;
     inline constexpr CmdSpec kSpec{"writetochatbuffer", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t chatbuffer = 0x20;  // tok 0x123 ref<CChatBuffer>
     inline constexpr std::ptrdiff_t chattext = 0x38;  // tok 0xd7 string
     inline constexpr std::ptrdiff_t user = 0x68;  // tok 0xe2 string
 }
+namespace chatmessage {  // CChatBuffer::CSendChatMessage (serializer)
+    inline constexpr uint32_t kToken = 0x124;
+    inline constexpr uintptr_t kVtableRva = 0x27672A8;
+    inline constexpr uintptr_t kFactoryRva = 0x1C5DAF0;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"chatmessage", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t chatbuffer = 0x20;  // tok 0x123 ref<CChatBuffer>
+}
 namespace remove_ship_design {  // CRemoveShipDesignCommand (token-name)
     inline constexpr uint32_t kToken = 0x31E1;
-    inline constexpr uintptr_t kVtableRva = 0x278AF48;
-    inline constexpr uintptr_t kFactoryRva = 0x1EBEC80;
+    inline constexpr uintptr_t kVtableRva = 0x2795F70;
+    inline constexpr uintptr_t kFactoryRva = 0x1EC7590;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"remove_ship_design", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
     inline constexpr std::ptrdiff_t design = 0x24;  // tok 0x2c90 ref<CShipDesign>
 }
+namespace dismantle_starbase_component_command {  // CDismantleStarbaseComponentCommand (token-name)
+    inline constexpr uint32_t kToken = 0x3AB1;
+    inline constexpr uintptr_t kVtableRva = 0x27961B0;
+    inline constexpr uintptr_t kFactoryRva = 0x1ECB3F0;
+    inline constexpr std::size_t kSize = 0x30;
+    inline constexpr CmdSpec kSpec{"dismantle_starbase_component_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t starbase = 0x20;  // tok 0x3a7e ref<CStarbase>
+    inline constexpr std::ptrdiff_t type = 0x24;  // tok 0xe1 other
+    inline constexpr std::ptrdiff_t slot = 0x28;  // tok 0x2c8e i32
+}
 namespace return_control_of_starbase_command {  // CReturnControlOfStarbaseCommand (token-name)
     inline constexpr uint32_t kToken = 0x3C50;
-    inline constexpr uintptr_t kVtableRva = 0x278B188;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC2980;
+    inline constexpr uintptr_t kVtableRva = 0x2796268;
+    inline constexpr uintptr_t kFactoryRva = 0x1ECB290;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"return_control_of_starbase_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t starbase = 0x20;  // tok 0x3a7e ref<CStarbase>
@@ -7866,27 +7867,17 @@ namespace return_control_of_starbase_command {  // CReturnControlOfStarbaseComma
 }
 namespace dismantle_starbase_command {  // CDismantleStarbaseCommand (token-name)
     inline constexpr uint32_t kToken = 0x3A95;
-    inline constexpr uintptr_t kVtableRva = 0x278B240;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC2A90;
+    inline constexpr uintptr_t kVtableRva = 0x2796320;
+    inline constexpr uintptr_t kFactoryRva = 0x1ECB3A0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"dismantle_starbase_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t starbase = 0x20;  // tok 0x3a7e ref<CStarbase>
     inline constexpr std::ptrdiff_t actor = 0x24;  // tok 0x2d84 ref<CCountry>
 }
-namespace dismantle_starbase_component_command {  // CDismantleStarbaseComponentCommand (token-name)
-    inline constexpr uint32_t kToken = 0x3AB1;
-    inline constexpr uintptr_t kVtableRva = 0x278B2F8;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC2AE0;
-    inline constexpr std::size_t kSize = 0x30;
-    inline constexpr CmdSpec kSpec{"dismantle_starbase_component_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t starbase = 0x20;  // tok 0x3a7e ref<CStarbase>
-    inline constexpr std::ptrdiff_t type = 0x24;  // tok 0xe1 other
-    inline constexpr std::ptrdiff_t slot = 0x28;  // tok 0x2c8e i32
-}
 namespace set_leader_to_be_killed {  // CSetLeaderToBeKilled (token-name)
     inline constexpr uint32_t kToken = 0x43CF;
-    inline constexpr uintptr_t kVtableRva = 0x278B3B0;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC47D0;
+    inline constexpr uintptr_t kVtableRva = 0x27963D8;
+    inline constexpr uintptr_t kFactoryRva = 0x1ECD0E0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"set_leader_to_be_killed", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t leader = 0x20;  // tok 0x4086 ref<CLeader>
@@ -7894,8 +7885,8 @@ namespace set_leader_to_be_killed {  // CSetLeaderToBeKilled (token-name)
 }
 namespace create_species_mod_special_project {  // CCreateSpeciesModSpecialProjectCommand (token-name)
     inline constexpr uint32_t kToken = 0x2E3A;
-    inline constexpr uintptr_t kVtableRva = 0x278B5B0;
-    inline constexpr uintptr_t kFactoryRva = 0x1EC95B0;
+    inline constexpr uintptr_t kVtableRva = 0x27965D0;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED1EA0;
     inline constexpr std::size_t kSize = 0x40;
     inline constexpr CmdSpec kSpec{"create_species_mod_special_project", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t country = 0x20;  // tok 0x2cb0 ref<CCountry>
@@ -7904,55 +7895,55 @@ namespace create_species_mod_special_project {  // CCreateSpeciesModSpecialProje
 }
 namespace disband_army_command {  // CDisbandArmyCommand (token-name)
     inline constexpr uint32_t kToken = 0x2DF0;
-    inline constexpr uintptr_t kVtableRva = 0x278BA78;
-    inline constexpr uintptr_t kFactoryRva = 0x1ECFDE0;
+    inline constexpr uintptr_t kVtableRva = 0x2796A90;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED86D0;
     inline constexpr std::size_t kSize = 0x38;
     inline constexpr CmdSpec kSpec{"disband_army_command", kToken, kVtableRva, kFactoryRva, kSize};
 }
 namespace destroy_fleet_template_command {  // CDestroyFleetTemplateCommand (token-name)
     inline constexpr uint32_t kToken = 0x3C31;
-    inline constexpr uintptr_t kVtableRva = 0x278BB30;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED1440;
+    inline constexpr uintptr_t kVtableRva = 0x2796B48;
+    inline constexpr uintptr_t kFactoryRva = 0x1ED9D30;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"destroy_fleet_template_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t template_ = 0x20;  // tok 0x2cd ref<CFleetTemplate>
     inline constexpr std::ptrdiff_t country = 0x24;  // tok 0x2cb0 ref<CCountry>
 }
+namespace execute_storm_area_placer_callback_command {  // CExecuteStormAreaPlacerCallback (token-name)
+    inline constexpr uint32_t kToken = 0x4373;
+    inline constexpr uintptr_t kVtableRva = 0x2796D40;
+    inline constexpr uintptr_t kFactoryRva = 0x1EDD310;
+    inline constexpr std::size_t kSize = 0x28;
+    inline constexpr CmdSpec kSpec{"execute_storm_area_placer_callback_command", kToken, kVtableRva, kFactoryRva, kSize};
+    inline constexpr std::ptrdiff_t id = 0x20;  // tok 0xb u32
+    inline constexpr std::ptrdiff_t callback_type = 0x24;  // tok 0x289 u32
+}
 namespace destroy_cosmic_storm_command {  // CDestroyCosmicStormCommand (token-name)
     inline constexpr uint32_t kToken = 0x43DA;
-    inline constexpr uintptr_t kVtableRva = 0x278BD28;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED4A70;
+    inline constexpr uintptr_t kVtableRva = 0x2796DF8;
+    inline constexpr uintptr_t kFactoryRva = 0x1EDD360;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"destroy_cosmic_storm_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t cosmic_storm = 0x20;  // tok 0x4371 ref<CCosmicStorm>
 }
 namespace activate_cosmic_storm_command {  // CActivateCosmicStormCommand (token-name)
     inline constexpr uint32_t kToken = 0x43DB;
-    inline constexpr uintptr_t kVtableRva = 0x278BDE0;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED4AC0;
+    inline constexpr uintptr_t kVtableRva = 0x2796EB0;
+    inline constexpr uintptr_t kFactoryRva = 0x1EDD3B0;
     inline constexpr std::size_t kSize = 0x28;
     inline constexpr CmdSpec kSpec{"activate_cosmic_storm_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t cosmic_storm = 0x20;  // tok 0x4371 ref<CCosmicStorm>
 }
 namespace spawn_cosmic_storm_command {  // CSpawnCosmicStormCommand (token-name)
     inline constexpr uint32_t kToken = 0x4372;
-    inline constexpr uintptr_t kVtableRva = 0x278BE98;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED49A0;
+    inline constexpr uintptr_t kVtableRva = 0x2796F68;
+    inline constexpr uintptr_t kFactoryRva = 0x1EDD290;
     inline constexpr std::size_t kSize = 0x50;
     inline constexpr CmdSpec kSpec{"spawn_cosmic_storm_command", kToken, kVtableRva, kFactoryRva, kSize};
     inline constexpr std::ptrdiff_t type = 0x40;  // tok 0xe1 ptr (object pointer; serialized as its key string) (ptr; value at +0x20)
     inline constexpr std::ptrdiff_t path = 0x20;  // tok 0x174 ref_array<TPdxRef<CGalacticObject>>
     inline constexpr std::ptrdiff_t creator = 0x48;  // tok 0x3caa ref<CCountry>
     inline constexpr std::ptrdiff_t immediate = 0x4C;  // tok 0x2cd0 other
-}
-namespace execute_storm_area_placer_callback_command {  // CExecuteStormAreaPlacerCallback (token-name)
-    inline constexpr uint32_t kToken = 0x4373;
-    inline constexpr uintptr_t kVtableRva = 0x278BF50;
-    inline constexpr uintptr_t kFactoryRva = 0x1ED4A20;
-    inline constexpr std::size_t kSize = 0x28;
-    inline constexpr CmdSpec kSpec{"execute_storm_area_placer_callback_command", kToken, kVtableRva, kFactoryRva, kSize};
-    inline constexpr std::ptrdiff_t id = 0x20;  // tok 0xb u32
-    inline constexpr std::ptrdiff_t callback_type = 0x24;  // tok 0x289 u32
 }
 }  // namespace cmd
 }  // namespace sdk

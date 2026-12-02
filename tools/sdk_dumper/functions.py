@@ -1998,6 +1998,9 @@ def match_by_strings(im, spec):
         rvas = [m.start() for m in re.finditer(re.escape(s.encode() + b"\x00"), im.img)
                 if im.rdata0 <= m.start() < im.rdata1]
         hits = np.nonzero(np.isin(target, rvas))[0]
+        # the byte before a rip-relative disp32 is its ModRM (mod 00, r/m 101); without this check a
+        # coincidental 4-byte run elsewhere in the code also "references" the string (4.6.1: three rules)
+        hits = hits[(hits > 0) & ((t[np.maximum(hits - 1, 0)] & 0xC7) == 0x05)]
         sets.append({im.fn_of(im.text0 + int(h)) for h in hits} - {None})
     found = set()
     for f in set.intersection(*sets):

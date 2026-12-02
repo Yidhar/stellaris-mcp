@@ -37,8 +37,10 @@ def main():
     run("functions.py")
     if "--no-live" not in args and game_running():
         run("live_verify.py", check=False)
-    elif "--no-live" not in args:
-        print("\n(stellaris.exe not running: skipped live verification; database picks are static only)")
+    else:
+        if "--no-live" not in args:
+            print("\n(stellaris.exe not running: skipped live verification; database picks are static only)")
+        # a verified file from an earlier run names the previous build's addresses (anchors.py and emit_sdk.py read it first)
         stale = HERE / "out" / "globals_verified.json"
         if stale.exists():
             stale.unlink()
