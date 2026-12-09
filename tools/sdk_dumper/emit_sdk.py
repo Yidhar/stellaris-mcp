@@ -112,6 +112,7 @@ def discover_commands(im, names, layouts, linux_cmd_classes, newline_fn=None):
             by_serializer[lay["win_fn"]].append(key)
 
     out = []
+    stub = wx["purecall_rva"](im)
     for t, vt in sorted(cmds, key=lambda x: x[1]):
         factory = size = None
         best = None
@@ -163,6 +164,33 @@ def discover_commands(im, names, layouts, linux_cmd_classes, newline_fn=None):
             for f in fields:
                 f["win_off"] = f["win_disp"]
             fields = [f for f in fields if f["win_off"] is not None]
+        if lay is None and s20 != stub and s20 not in by_serializer and im.text0 <= s20 < im.text1:
+            # No layout: the Linux classes with these tokens fingerprint-matched another command's
+            # serializer (4.6.2: research_project_command gained a `queue` field the 4.6.0 decompile
+            # lacks, and both special-project classes matched cancel_project's). Take the largest
+            # Linux command class whose every token this serializer writes; offsets come from it.
+            events = wx["extract_fields"](im, s20, known_tokens, newline_fn)[0]
+            wtok = {e["token"] for e in events if e["kind"] == "tok"}
+            cover = [(len(fs), c) for c, fs in linux_cmd_fields.items()
+                     if fs and {f["token"] for f in fs} <= wtok]
+            if cover:
+                top = max(n for n, _ in cover)
+                best_cls = sorted(c for n, c in cover if n == top)
+                # several classes may fit with different tokens: keep the ones whose name shares the most
+                # words with the token name (research_project_command -> CResearchSpecialProjectCommand)
+                words = set((tname or "").split("_")) - {"command", ""}
+                overlap = {c: len(words & {w.lower() for w in re.findall(r"[A-Z][a-z0-9]*", c)}) for c in best_cls}
+                best_cls = [c for c in best_cls if overlap[c] == max(overlap.values()) and overlap[c] > 0]
+                sets = {frozenset(f["token"] for f in linux_cmd_fields[c]) for c in best_cls}
+                # a partial payload under an unrelated class name misleads more than no payload: one new
+                # token at most (the field the decompile's build lacks)
+                if len(sets) == 1 and len(wtok - next(iter(sets))) <= 1:
+                    fields, _ = wx["build_fields"](im, s20, linux_cmd_fields[best_cls[0]], known_tokens, names, newline_fn)
+                    for f in fields:
+                        f["win_off"] = f["win_disp"]
+                    fields = [f for f in fields if f["win_off"] is not None]
+                    if len(best_cls) == 1 and cls is None:
+                        cls, how = best_cls[0], "token-cover"
         out.append({
             "token": t, "token_name": tname, "class": cls, "class_how": how,
             "vtable": vt, "factory": factory, "size": size, "serializer": s20,

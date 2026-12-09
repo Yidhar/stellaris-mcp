@@ -8,10 +8,10 @@
 
 namespace bridge {
 
-// Relics owned by a country: CPdxArray<CRelic*> scanned by CCountry::CanActivateRelic (0x755060).
-// Runtime state, not a serialized member, so the SDK dumper cannot see it.
-constexpr std::ptrdiff_t kCountryOwnedRelics = 0x30F0;       // data (8-byte relic pointers)
-constexpr std::ptrdiff_t kCountryOwnedRelicsCount = 0x30FC;  // element count
+// Relics owned by a country: runtime array object {vtable, data +8, capacity +0x10, size +0x14} that
+// CCountry::AddRelic appends to (sdk::rt::CCountry_relics, located by the SDK dumper).
+constexpr std::ptrdiff_t kCountryOwnedRelics = sdk::rt::CCountry_relics + 0x8;        // data (8-byte relic pointers)
+constexpr std::ptrdiff_t kCountryOwnedRelicsCount = sdk::rt::CCountry_relics + 0x14;  // element count
 
 static bool SafeReadPtr(const void* addr, void** out) {
     __try {

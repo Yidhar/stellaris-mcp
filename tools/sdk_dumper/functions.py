@@ -276,8 +276,9 @@ FUNCTIONS = {
         # rcx = civic, rdx = config, r8w = condition flags (1 = can add, 2 = can remove),
         # r9 = country, [rsp+0x28] = CString* reason (the civic's requirements, with trigger icons)
         "signature": "bool (*)(const void* civic, const void* config, uint16_t flags, const void* country, void* reason)",
-        "pattern": [(r"^movzx esi, r8w", ""), (r"^mov r15, rdx", ""), (r"^mov rbp, rcx", ""),
-                    (r"^lea rcx, \[rbp \+ 0x248\]", "")],
+        # registers vary by build (4.6.2: ebp / rsi instead of esi / rbp)
+        "pattern": [(r"^movzx e(?:si|bp), r8w", ""), (r"^mov r15, rdx", ""), (r"^mov r(?:bp|si), rcx", ""),
+                    (r"^lea rcx, \[r(?:bp|si) \+ 0x248\]", "")],
         "prefilter": [0x248],
         "window": 40,
     },

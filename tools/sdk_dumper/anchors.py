@@ -443,7 +443,9 @@ def game_state_refs(im, linux, known):
     dropped = [p for p in pairs if p not in keep]
     if len(keep) < 10 or len(dropped) > 3:
         raise Fail(f"CGameStateDatabase store order does not follow Linux ({len(keep)} of {len(pairs)} anchors)")
-    out = {}
+    # the in-order anchors are confirmed by the order too: listing them lets emit_sdk.py drop another name
+    # voted onto the same address
+    out = {lin[i]: best[j] for i, j in keep}
     for (i0, j0), (i1, j1) in zip(keep, keep[1:]):
         if i1 - i0 == j1 - j0:
             for k in range(1, i1 - i0):
@@ -453,6 +455,41 @@ def game_state_refs(im, linux, known):
               + (f", the order names it {next(s for s, g in out.items() if g == best[j])}" if best[j] in out.values() else ""))
         out.setdefault(lin[i], None)  # None: the vote is wrong and nothing in the order replaces it
     return out
+
+
+def country_relics(im, result, failures):
+    """CCountry's owned relics (runtime, not serialized): CCountry::AddRelic appends the relic to the array object
+    (`add rcx, R` / `lea rcx, [this + R]`, then the array's push) and stores it as last_received_relic (an SDK field)
+    right after. The array object is {vtable, data +8, capacity +0x10, size +0x14} (the push reads and grows those).
+    The bridge hard-coded this offset before; 4.6.2 moved CCountry's tail by 0x40."""
+    ents = json.loads((OUT / "sdk.json").read_text(encoding="utf-8"))["entities"]
+    lrr = next((f["abs"] for f in ents.get("CCountry", {}).get("fields", []) if f["name"] == "last_received_relic"), None)
+    if lrr is None:
+        failures.append("CCountry_relics: no CCountry::last_received_relic in sdk.json")
+        return
+    text = im.img[im.text0:im.text1]
+    found = set()
+    for m in re.finditer(re.escape(struct.pack("<I", lrr)), text):
+        f = im.fn_of(im.text0 + m.start())
+        if f is None:
+            continue
+        ins = im.disasm_fn(im.primary(f), 0x800)
+        for k, i in enumerate(ins):
+            st = re.fullmatch(rf"qword ptr \[(\w+) \+ {lrr:#x}\], \w+", i.op_str)
+            if i.mnemonic != "mov" or not st:
+                continue
+            this = st.group(1)
+            for p in reversed(ins[max(0, k - 8):k]):
+                a = re.fullmatch(r"rcx, (0x[0-9a-f]+)", p.op_str) if p.mnemonic == "add" else \
+                    re.fullmatch(rf"rcx, \[{this} \+ (0x[0-9a-f]+)\]", p.op_str) if p.mnemonic == "lea" else None
+                if a and lrr - 0x100 < int(a.group(1), 16) < lrr:
+                    found.add(int(a.group(1), 16))
+                    break
+    if len(found) != 1:
+        failures.append(f"CCountry_relics: {[hex(x) for x in found]}")
+        return
+    result["fields"]["CCountry_relics"] = found.pop()
+    print(f"CCountry relics array +0x{result['fields']['CCountry_relics']:X}")
 
 
 def perf_layouts(im, funcs, globs, result, failures):
@@ -1146,7 +1183,7 @@ def main():
         seen = {}
         for m in re.finditer(rb"\xe8", text):
             i = m.start()
-            if im.text0 + i + 5 + struct.unpack_from("<i", text, i + 1)[0] != run_cmd:
+            if i + 5 > len(text) or im.text0 + i + 5 + struct.unpack_from("<i", text, i + 1)[0] != run_cmd:
                 continue
             c = im.text0 + i
             pre = list(im.md.disasm(im.img[c - 0x20:c + 5], im.ib + c - 0x20))
@@ -1806,8 +1843,9 @@ def main():
         known.update(result["globals"])
         refs = game_state_refs(im, linux, known)
         for sym, g in refs.items():
-            if g is not None and known.get(sym) != g:
-                # also corrects a vote: emit_sdk.py keeps the anchor and drops a vote that named this address
+            if g is not None:
+                # also when a vote already agrees: emit_sdk.py keeps the anchor and drops any other vote that
+                # named this address (4.6.2 live: CEspionageOperation's vote sat on CSpyNetwork's database)
                 result["globals"][sym] = g
         print(f"CGameStateDatabase ref databases: {len(refs)}")
     except Fail as e:
@@ -2224,6 +2262,8 @@ def main():
         out = []
         for m in re.finditer(rb"[\xe8\xe9]", text):
             i = m.start()
+            if i + 5 > len(text):
+                break
             if im.text0 + i + 5 + struct.unpack_from("<i", text, i + 1)[0] == target:
                 out.append((im.text0 + i, text[i] == 0xE9))
         return out
@@ -2956,6 +2996,7 @@ def main():
         print(f"SSpeciesColonyPair vtable 0x{pvt:X}")
 
     perf_layouts(im, funcs, globs, result, failures)
+    country_relics(im, result, failures)
 
     have = set(result["globals"]) | set(globs)
     failures += [f"{sym}: not located" for sym in REQUIRED if sym not in have]
