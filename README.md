@@ -73,7 +73,7 @@ The system is engineered around three primary design requirements:
 | `stellaris_get_research_state` | *(none)* | Retrieves current research progress, active tech, and available research options across Physics, Society, and Engineering. |
 | `stellaris_get_situation_log` | *(none)* | Retrieves active situations (progress, stages, approaches), special projects, and scanned anomalies. |
 | `stellaris_get_government` | *(none)* | Retrieves government form, authority, ethics, active civics, council slots/members, and active agenda progress. |
-| `stellaris_get_traditions` | *(none)* | Retrieves adopted tradition trees, unlocked perks, available tradition slots, and adoptable trees. |
+| `stellaris_get_traditions` | *(none)* | Retrieves adopted tradition trees, unlocked perks, adoptable trees, and adopted/available ascension perks. |
 | `stellaris_get_edicts` | *(none)* | Retrieves active and available edicts, current edict fund, and unity upkeep. |
 | `stellaris_get_leaders` | *(none)* | Retrieves hired leaders and current recruitment pool, including classes, levels, traits, and current assignments. |
 | `stellaris_get_species` | `mode` (`"empire"` \| `"galaxy"`), `species_id` *(optional)* | Retrieves species portraits, traits, pop counts, and current 9-category rights configurations alongside the available rights catalog. |
@@ -93,6 +93,7 @@ The system is engineered around three primary design requirements:
 | `stellaris_set_situation_approach` | `situation_id: int`, `approach_index: int` | Modifies the approach/stance for an active situation via `CSetSituationApproachCommand`. |
 | `stellaris_launch_council_agenda` | `agenda_key: string` | Launches or activates a council agenda via native agenda commands. |
 | `stellaris_adopt_tradition` | `tradition_key: string` | Adopts a new tradition tree or unlocks a tradition perk via `CAdoptTraditionCommand`. |
+| `stellaris_adopt_ascension_perk` | `perk_key: string` | Adopts an available Ascension Perk into an open slot via native `CCountryActivateAscensionPerkCommand`. |
 | `stellaris_toggle_edict` | `edict_key: string`, `enabled: boolean` | Toggles an imperial edict on or off via native `CToggleEdictCommand`. |
 | `stellaris_hire_leader` | `candidate_id: int` | Recruits a leader candidate from the active pool via `CHireLeaderCommand`. |
 | `stellaris_dismiss_leader` | `leader_id: int` | Dismisses a hired leader from the empire via `CDismissLeaderCommand`. |
