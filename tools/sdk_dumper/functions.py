@@ -461,9 +461,10 @@ FUNCTIONS = {
         "window": 60,
     },
     "CGameState_UpdateShipParallel": {
-        "linux": "CGameState::MicroUpdate() -- the fleet parallel-for (CFleet::MicroUpdateParallel), split out on Windows",
-        # the parallel-for over every fleet each micro tick; its partition (task count and chunk
-        # size) is inlined here (anchors.py: UpdateShipParallel_GrainClamp)
+        "linux": "(anonymous namespace)::UpdateShipParallel(CPdxArray const&, CPdxUnorderedMap const&), called by CGameState::MicroUpdate",
+        # one random number per ship, then the parallel-for over every SHIP each micro tick (CShip::MicroUpdateParallel
+        # through CShipUpdateParallelFunc); its partition (task count and chunk size) is inlined here (anchors.py:
+        # UpdateShipParallel_GrainClamp). The Windows build has both arguments as statics
         "signature": "void (*)(void* game_state)",
         "strings": ["UpdateShipParallel, created %d random values, last one is %d"],
     },
@@ -1933,6 +1934,164 @@ FUNCTIONS = {
         "prefilter_bytes": [b"\x49\x8B\xD8\x48\x8B\xFA\x4C\x8B\xE9\x48\xC7\xC6\xFF\xFF\xFF\xFF"],
         "window": 14,
         "filters": {"calls": ["CString_Replace"]},
+    },
+    # ---- trigger evaluation (the perf plugin's trigger_eval)
+    "CTrigger_Evaluate": {
+        "linux": "CTrigger::Evaluate(CEventScope&) const",
+        # rcx = trigger, rdx = scope. Every trigger class's Evaluate slot but CContextTrigger's: the script profiler's
+        # switch, then the virtual IsScopeOk and, when that passes, the virtual ActualEvaluate
+        "signature": "uint32_t (*)(const void* trigger, void* scope)",
+        "pattern": [(r"^cmp byte ptr \[rip \+ 0x[0-9a-f]+\], bpl$", ""),
+                    (r"^movsxd rbx, dword ptr \[rcx \+ 0x[0-9a-f]+\]$", ""),
+                    (r"^call qword ptr \[rax \+ 0x[0-9a-f]+\]$", ""), (r"^test al, al$", ""), (r"^jne ", ""), (r"^xor sil, sil$", ""),
+                    (r"^call qword ptr \[rax \+ 0x[0-9a-f]+\]$", "")],
+        "prefilter_bytes": [b"\x40\x38\x2d"],  # cmp byte ptr [rip + x], bpl
+        "window": 70,
+        "filters": {"min_rdata_refs": 1000},  # a slot of every trigger vtable (1183 in 4.6.2)
+    },
+    "CTrigger_IsScopeOk": {
+        "linux": "CTrigger::IsScopeOk(CEventScope const&) const",
+        # the supported-scopes mask (a virtual) against the scope's type, the scope's IsValid, the class's "any scope"
+        # virtual, then the "Wrong scope for trigger" error
+        "signature": "bool (*)(const void* trigger, void* scope)",
+        "vtable_sibling": {"of": "CTrigger_Evaluate", "delta": 21},
+    },
+    "CAndTrigger_ActualEvaluate": {
+        "linux": "CAndTrigger::ActualEvaluate(CEventScope&) const",
+        # every child's Evaluate until one is false; hands the tooltip's user-data map down when the trigger has one
+        "signature": "bool (*)(const void* trigger, void* scope)",
+        "pattern": [(r"^movsxd r15, dword ptr \[rcx \+ 0x[0-9a-f]+\]$", ""), (r"^cmp byte ptr \[rdi \+ 8\], 0$", ""),
+                    (r"^cmp qword ptr \[rdi \+ 0x[0-9a-f]+\], 0$", ""), (r"^call qword ptr \[rax \+ 0x[0-9a-f]+\]$", ""),
+                    (r"^lea rax, \[rdi \+ 0x10\]$", ""), (r"^call qword ptr \[rax \+ 0x[0-9a-f]+\]$", "")],
+        "prefilter_bytes": [b"\x80\x7f\x08\x00"],
+        "window": 60,
+        "filters": {"min_rdata_refs": 5},
+    },
+    "COrTrigger_ActualEvaluate": {
+        "linux": "COrTrigger::ActualEvaluate(CEventScope&) const",
+        "signature": "bool (*)(const void* trigger, void* scope)",
+        "pattern": [(r"^movsxd rdi, dword ptr \[rcx \+ 0x[0-9a-f]+\]$", ""), (r"^mov rbp, rdx$", ""), (r"^mov rsi, rcx$", ""),
+                    (r"^call qword ptr \[rax \+ 0x[0-9a-f]+\]$", ""), (r"^test al, al$", ""), (r"^jne ", ""), (r"^inc rbx$", ""),
+                    (r"^cmp rbx, rdi$", ""), (r"^jl ", ""), (r"^xor al, al$", "")],
+        "prefilter_bytes": [b"\x48\x63\xb9"],
+        "window": 40,
+        "max_len": 40,
+    },
+    "CNorTrigger_ActualEvaluate": {
+        "linux": "CNotTrigger::ActualEvaluate(CEventScope&) const (NOT and NOR)",
+        "signature": "bool (*)(const void* trigger, void* scope)",
+        "pattern": [(r"^movsxd rdi, dword ptr \[rcx \+ 0x[0-9a-f]+\]$", ""), (r"^mov rbp, rdx$", ""), (r"^mov rsi, rcx$", ""),
+                    (r"^call qword ptr \[rax \+ 0x[0-9a-f]+\]$", ""), (r"^cmp al, 1$", ""), (r"^je ", ""), (r"^inc rbx$", ""),
+                    (r"^cmp rbx, rdi$", ""), (r"^jl ", ""), (r"^mov al, 1$", "")],
+        "prefilter_bytes": [b"\x48\x63\xb9"],
+        "window": 40,
+        "max_len": 40,
+    },
+    "CNandTrigger_ActualEvaluate": {
+        "linux": "CNandTrigger::ActualEvaluate(CEventScope&) const",
+        "signature": "bool (*)(const void* trigger, void* scope)",
+        "pattern": [(r"^movsxd rdi, dword ptr \[rcx \+ 0x[0-9a-f]+\]$", ""), (r"^mov rbp, rdx$", ""), (r"^mov rsi, rcx$", ""),
+                    (r"^call qword ptr \[rax \+ 0x[0-9a-f]+\]$", ""), (r"^test al, al$", ""), (r"^je ", ""), (r"^inc rbx$", ""),
+                    (r"^cmp rbx, rdi$", ""), (r"^jl ", ""), (r"^xor al, al$", "")],
+        "prefilter_bytes": [b"\x48\x63\xb9"],
+        "window": 40,
+        "max_len": 40,
+    },
+    "CScriptedTrigger_ActualEvaluate": {
+        "linux": "CScriptedTrigger::ActualEvaluate(CEventScope&) const",
+        # the shared inner trigger of (template, arguments): its result against the expected yes / no, or a value compare
+        "signature": "bool (*)(const void* trigger, void* scope)",
+        "pattern": [(r"^mov rcx, qword ptr \[rcx \+ 0x[0-9a-f]+\]$", ""), (r"^test rcx, rcx$", ""), (r"^jne ", ""), (r"^xor al, al$", ""),
+                    (r"^movzx eax, byte ptr \[rbx \+ 0x[0-9a-f]+\]$", ""), (r"^cmp al, 1$", ""), (r"^jne ", ""),
+                    (r"^call qword ptr \[rax \+ 0x[0-9a-f]+\]$", ""), (r"^cmp byte ptr \[rbx \+ 0x[0-9a-f]+\], 1$", ""),
+                    (r"^cmp byte ptr \[rbx \+ 0x[0-9a-f]+\], al$", "")],
+        "prefilter_bytes": [b"\x3c\x01\x75"],
+        "window": 40,
+    },
+    "CContextTrigger_Evaluate": {
+        "linux": "CContextTrigger::Evaluate(CEventScope&) const",
+        # a scope change (`owner = { }`): the target's scope, its IsValid, then CTrigger::Evaluate with the new scope
+        "signature": "uint32_t (*)(const void* trigger, void* scope)",
+        "caller_of": {"of": "CTrigger_Evaluate", "calls": ["CEventTarget_GetScope"]},
+    },
+    "CContextTrigger_Evaluate_Base": {
+        "linux": "the CTrigger::Evaluate call inside CContextTrigger::Evaluate (the new scope was found valid just before)",
+        "signature": "call CTrigger_Evaluate",
+        "site": {"in": "CContextTrigger_Evaluate", "target": "CTrigger_Evaluate", "index": 0, "count": 1},
+    },
+    # ---- the per-ship part of the micro update (the perf plugin's ship_combat_only)
+    "CShip_MicroUpdateParallel": {
+        "linux": "CShip::MicroUpdateParallel(SCombatParticipants const&, unsigned int)",
+        # rcx = ship, edx = the ship's random number of this tick, r8 = its fleet's combat participants. Hashes the
+        # number with the fixed seed 0x5ea6ba9f, then returns at once unless the ship's fleet is in combat
+        "signature": "void (*)(void* ship, uint32_t rng, const void* combat_participants)",
+        "pattern": [(r"^push rbp$", ""), (r"^push rsi$", ""), (r"^push r13$", ""), (r"^push r15$", ""), (r"^sub rsp, 0x[0-9a-f]+$", ""),
+                    (r"^imul eax, edx, 0x4ad685b3$", ""), (r"^mov r13, rcx$", ""), (r"^mov edx, 0x5ea6ba9f$", ""), (r"^mov r15, r8$", "")],
+        "prefilter": [0x4AD685B3, 0x5EA6BA9F],
+        "window": 20,
+    },
+    "CShipUpdateParallelFunc_operator": {
+        "linux": "(anonymous namespace)::CShipUpdateParallelFunc::operator()(CPdxRange const&)",
+        # rcx = {ship array object*, random array object*, combat participants map*}, rdx = {begin, end}: per index the
+        # ship's fleet, the fleet's entry of the map (copied) and CShip::MicroUpdateParallel(ship, random[i], entry)
+        "signature": "void (*)(void* closure, const int32_t* range)",
+        "caller_of": {"of": "CShip_MicroUpdateParallel", "called_from": "CGameState_UpdateShipParallel"},
+    },
+    "CShipUpdateParallelFunc_RunRange": {
+        "linux": "CPdxParallelFor instantiation for CShipUpdateParallelFunc (range form: builds its own descriptor)",
+        # rcx = the functor's closure, edx = begin, r8d = end, r9d = job type. UpdateShipParallel's path when several
+        # ticks make a turn
+        "signature": "void (*)(void* closure, int begin, int end, int job_type)",
+        "callee_of": {"from": "CGameState_UpdateShipParallel", "calls": ["CShipUpdateParallelFunc_operator", "CPdxParallelForDescriptor_Ctor"]},
+    },
+    "CShipUpdateParallelFunc_Run": {
+        "linux": "CPdxParallelFor instantiation for CShipUpdateParallelFunc (descriptor form)",
+        # rcx = a ready CPdxParallelForDescriptor, rdx = the functor's closure: one task count and chunk size from the
+        # descriptor; with one task the functor runs over the whole range on the calling thread
+        "signature": "void (*)(void* descriptor, void* closure)",
+        "callee_of": {"from": "CGameState_UpdateShipParallel", "calls": ["CShipUpdateParallelFunc_operator"],
+                      "exclude": ["CShipUpdateParallelFunc_RunRange"]},
+    },
+    "CRandom_GetIntegersForMacro": {
+        "linux": "CRandom::GetIntegersForMacro(char const*, unsigned int, int*, unsigned int)",
+        # rcx = file, edx = line (both for the random log), r8 = out, r9d = count. Value k is a hash of (seed, counter + k);
+        # the counter and its shadow (CSystem::_nRandomCount) end at counter + count. Main thread, outside the forbidden zone
+        "signature": "void (*)(const char* file, uint32_t line, int32_t* out, uint32_t count)",
+        "strings": ["Generated %i random numbers, first one is %i"],
+    },
+    "CShip_HasCombat": {
+        "linux": "CShip::HasCombat() const",
+        # the ship's fleet from the fleet database, then CFleetCombatManager::HasCombat inlined (the manager's owner has
+        # ships and the manager has combatants): the test CShip::MicroUpdateParallel returns on
+        "signature": "bool (*)(const void* ship)",
+        "pattern": [(r"^mov rdx, qword ptr \[rip \+ 0x[0-9a-f]+\]$", ""), (r"^test rdx, rdx$", ""), (r"^je ", ""),
+                    (r"^mov r8d, dword ptr \[rcx \+ ", "${ent:CShip::fleet}]"), (r"^mov eax, r8d$", ""), (r"^and eax, 0xffffff$", ""),
+                    (r"^mov rax, qword ptr \[rcx \+ 0x[0-9a-f]+\]$", ""), (r"^cmp dword ptr \[rax \+ 0x[0-9a-f]+\], 0$", ""), (r"^jne ", ""),
+                    (r"^xor al, al$", ""), (r"^ret", ""), (r"^cmp dword ptr \[rcx \+ 0x[0-9a-f]+\], 0$", ""), (r"^setne al$", "")],
+        "prefilter": ["${ent:CShip::fleet}"],
+        "window": 40,
+        "max_len": 40,
+    },
+    # ---- the fleets' serial daily update (the perf plugin's fleet_daily_dead_code)
+    "CFleet_DailyUpdateSerial": {
+        "linux": "CFleet::DailyUpdateSerial()",
+        # rcx = fleet: combat and disengage checks, then the armada, orders, automatic movement and mission handlers,
+        # the origin / leader block and the command limit; main thread, once per fleet and day
+        "signature": "void (*)(void* fleet)",
+        "pattern": [(r"^push rdi$", ""), (r"^sub rsp, 0x30$", ""), (r"^mov rdi, rcx$", ""), (r"^call 0x", ""), (r"^test al, al$", ""), (r"^jne ", ""),
+                    (r"^mov eax, dword ptr \[rdi \+ 0x[0-9a-f]+\]$", ""), (r"^shr eax, 5$", ""), (r"^test al, 1$", ""), (r"^jne ", ""),
+                    (r"^mov rcx, rdi$", ""), (r"^call 0x", ""), (r"^test al, al$", ""), (r"^jne ", ""),
+                    (r"^mov eax, dword ptr \[rdi \+ 0x[0-9a-f]+\]$", ""), (r"^cmp eax, 2$", ""), (r"^jne ", ""),
+                    (r"^lea rcx, \[rdi \+ 0x[0-9a-f]+\]$", "")],
+        "prefilter": [0x40000, 0x2A0],
+        "window": 24,
+    },
+    "CFleet_DeadShipArray": {
+        "linux": "(no counterpart: a dead step GCC removed)",
+        # rcx = fleet: fills a stack array with the fleet's ship pointers and returns; nothing reads the array. The
+        # one callee of DailyUpdateSerial with a single caller, a single call (the stack probe) and an alloca
+        "signature": "void (*)(void* fleet)",
+        "callee_of": {"from": "CFleet_DailyUpdateSerial", "max_callers": 1, "calls_total": 1, "max_instr": 100, "require": [r"sub rsp, rdx"]},
     },
 }
 

@@ -1072,6 +1072,141 @@ def perf_layouts(im, funcs, globs, result, failures):
                 {"TPdxNullObject<CTrait>::_pInstance": null_trait, "TPdxNullObject<CStaticModifier>::_pInstance": null_static,
                  "CReader::_GlobalVariables": one("the global scripted variables", glob)})
 
+    def trigger():
+        # CTrigger::Evaluate: `cmp byte ptr [the script profiler's switch], bpl`, then `call [vt + IsScopeOk]` and
+        # `call [vt + ActualEvaluate]`. IsScopeOk: `call [vt + GetSupportedScopes]`, `test [scope + TYPE], rax`,
+        # `call [scope vt + IsValid]`, `call [vt + AnyScope]` (the class's constant: true = never a wrong scope).
+        # The AND body: `movsxd r15, [trigger + CHILDREN.count]`, `mov rax, [trigger + CHILDREN.data]`,
+        # `cmp byte ptr [trigger + OWNS_MAP], 0`, `cmp qword ptr [trigger + MAP], 0`, `call [vt + Evaluate]` per child;
+        # the OR / NOR / NAND bodies read the same array. The scripted trigger's body: `mov rcx, [trigger + INNER]`,
+        # `movzx eax, byte ptr [trigger + MODE]`, `cmp byte ptr [trigger + EXPECTED], al`.
+        data, count = result["fields"]["CPdxArray_data"], result["fields"]["CPdxArray_count"]
+        vcall = r"^call qword ptr \[rax \+ " + D + r"\]$"
+
+        def vcalls(o):
+            return [num(m.group(1)) // 8 for x in o for m in [re.match(vcall, x)] if m]
+
+        eins, e = ops(fn("CTrigger_Evaluate"), 60, 0x100)
+        profiler = one("the script profiler's switch",
+                       [rip_target(im, i) for i, x in zip(eins, e) if re.match(r"^cmp byte ptr \[rip \+ 0x[0-9a-f]+\], bpl$", x)])
+        ev = vcalls(e)
+        if len(ev) < 2:
+            raise Fail(f"CTrigger::Evaluate: virtual calls {ev}")
+        scope_ok, actual = ev[0], ev[1]
+        _, s = ops(fn("CTrigger_IsScopeOk"), 40, 0x100)
+        k = next((n for n, x in enumerate(s) if re.match(r"^test qword ptr \[r\w+ \+ " + D + r"\], rax$", x)), None)
+        if k is None:
+            raise Fail("IsScopeOk: no `test [scope + type], rax`")
+        scope_type = num(re.match(r"^test qword ptr \[r\w+ \+ " + D + r"\], rax$", s[k]).group(1))
+        supported = one("GetSupportedScopes", vcalls(s[:k]))
+        is_valid = first("the scope's IsValid", r"^call qword ptr \[rdx \+ " + D + r"\]$", s[k:k + 6]) // 8
+        any_scope = vcalls(s[k:])
+        if not any_scope or scope_type != result["fields"].get("CEventScope_type"):
+            raise Fail(f"IsScopeOk: scope type +0x{scope_type:X}, virtual calls after the mask test {any_scope}")
+
+        bodies = {}
+        for name, cnt_rx, data_rx in (("CAndTrigger_ActualEvaluate", r"^movsxd r15, dword ptr \[rcx \+ " + D + r"\]$", r"^mov rax, qword ptr \[rdi \+ " + D + r"\]$"),
+                                      ("COrTrigger_ActualEvaluate", r"^movsxd rdi, dword ptr \[rcx \+ " + D + r"\]$", r"^mov rax, qword ptr \[rsi \+ " + D + r"\]$"),
+                                      ("CNorTrigger_ActualEvaluate", r"^movsxd rdi, dword ptr \[rcx \+ " + D + r"\]$", r"^mov rax, qword ptr \[rsi \+ " + D + r"\]$"),
+                                      ("CNandTrigger_ActualEvaluate", r"^movsxd rdi, dword ptr \[rcx \+ " + D + r"\]$", r"^mov rax, qword ptr \[rsi \+ " + D + r"\]$")):
+            _, o = ops(fn(name), 40, 0x100)
+            c, d = first(name + " count", cnt_rx, o), first(name + " data", data_rx, o)
+            if c - count != d - data:
+                raise Fail(f"{name}: children data +0x{d:X}, count +0x{c:X}")
+            bodies[name] = (d - data, one(name + " child call", vcalls(o)), o)
+        children = one("the children array", [b[0] for b in bodies.values()])
+        a = bodies["CAndTrigger_ActualEvaluate"][2]
+        owns = first("owns a map", r"^cmp byte ptr \[rdi \+ " + D + r"\], 0$", a)
+        map_ptr = first("the map handed down", r"^cmp qword ptr \[rdi \+ " + D + r"\], 0$", a)
+        _, t = ops(fn("CScriptedTrigger_ActualEvaluate"), 30, 0x130)
+        inner = first("scripted inner", r"^mov rcx, qword ptr \[rcx \+ " + D + r"\]$", t)
+        mode = first("scripted mode", r"^movzx eax, byte ptr \[rbx \+ " + D + r"\]$", t)
+        expected = first("scripted expected", r"^cmp byte ptr \[rbx \+ " + D + r"\], al$", t)
+        evaluate = one("the Evaluate slot", [b[1] for b in bodies.values()] + vcalls(t)[:1])
+        # CTrigger_IsScopeOk is the function 21 slots after Evaluate in the vtables (its rule); the calls must agree
+        if scope_ok - evaluate != 21 or len({evaluate, actual, supported, any_scope[0], scope_ok}) != 5:
+            raise Fail(f"trigger slots: Evaluate {evaluate}, ActualEvaluate {actual}, GetSupportedScopes {supported}, "
+                       f"any scope {any_scope[0]}, IsScopeOk {scope_ok}")
+        return ({"CTrigger_children": children, "CTrigger_owns_map": owns, "CTrigger_map": map_ptr,
+                 "CScriptedTrigger_inner": inner, "CScriptedTrigger_mode": mode, "CScriptedTrigger_expected": expected},
+                {"CTrigger_Evaluate": evaluate, "CTrigger_ActualEvaluate": actual, "CTrigger_GetSupportedScopes": supported,
+                 "CTrigger_AnyScope": any_scope[0], "CTrigger_IsScopeOk": scope_ok, "CEventScope_IsValid": is_valid},
+                {"g_ScriptProfiler": profiler})
+
+    def ship_update():
+        # CRandom::GetIntegersForMacro, per value: `mov r8d, [counter]; mov ecx, [seed]; imul eax, r8d, K; inc r8d;
+        # mov [counter], r8d; mov [the count's shadow], r8d` ... `btr R, 31`, then `cmp byte ptr [log enabled], 0` and
+        # `cmp byte ptr [history enabled], 0`.
+        # UpdateShipParallel: `movsxd R, [ship array + count]` first; the functor's closure at [rbp + K] (the
+        # `lea rcx, [rbp + K]` before the serial call of the functor) is filled by `lea rax, [rip + X]; mov [rbp + ..], rax`:
+        # the ship array object at K, the combat participants map at K + 0x10; the first byte it reads is the log switch.
+        # The functor: `mov rax, [r13]` (the ship array object), `mov rax, [r13 + RAND]`, `mov r9, [r13 + MAP]`, and
+        # `mov rax / rdx, [rax + DATA]` for the arrays' data.
+        usp, grn, fc = fn("CGameState_UpdateShipParallel"), fn("CRandom_GetIntegersForMacro"), fn("CShipUpdateParallelFunc_operator")
+        data, count = result["fields"]["CPdxArray_data"], result["fields"]["CPdxArray_count"]
+        ins, o = ops(grn, 140, 0x400)
+        j = one("the counter's increment", [n for n, x in enumerate(o) if x == "inc r8d" and re.match(r"^imul eax, r8d, 0x[0-9a-f]+$", o[n - 1])])
+        counter, seed = rip_target(im, ins[j - 3]), rip_target(im, ins[j - 2])
+        if not (o[j - 3].startswith("mov r8d, dword ptr [rip") and o[j - 2].startswith("mov ecx, dword ptr [rip") and
+                o[j + 1].startswith("mov dword ptr [rip") and o[j + 1].endswith(", r8d") and rip_target(im, ins[j + 1]) == counter and
+                o[j + 2].startswith("mov dword ptr [rip") and o[j + 2].endswith(", r8d") and seed == counter + 4):
+            raise Fail(f"random counter / seed / shadow: {o[j - 3:j + 3]}")
+        shadow = rip_target(im, ins[j + 2])
+        b = one("btr", [n for n, x in enumerate(o) if re.match(r"^btr \w+, 0x1f$", x)])
+        flags = [rip_target(im, ins[n]) for n in range(b + 1, len(o)) if re.match(r"^cmp byte ptr \[rip \+ 0x[0-9a-f]+\], 0$", o[n])]
+        if len(flags) < 2 or flags[0] == flags[1]:
+            raise Fail(f"random log / history switches: {[hex(x) for x in flags]}")
+        log_on, history_on = flags[0], flags[1]
+
+        ins, o = ops(usp, 400, 0x400)
+        k = next((n for n, x in enumerate(o) if re.match(r"^movsxd r\w+, dword ptr \[rip \+ 0x[0-9a-f]+\]$", x)), None)
+        c = one("the functor's serial call", [n for n, i in enumerate(ins) if target(i) == fc])
+        closure = one("the closure", [num(m.group(1)) for x in o[max(c - 4, 0):c] for m in [re.match(r"^lea rcx, \[rbp \+ " + D + r"\]$", x)] if m])
+        stores = {num(m.group(1)): rip_target(im, ins[n - 1]) for n in range(1, len(o))
+                  for m in [re.match(r"^mov qword ptr \[rbp \+ " + D + r"\], rax$", o[n])] if m and o[n - 1].startswith("lea rax, [rip + ")}
+        first_byte = next((rip_target(im, i) for i, x in zip(ins, o) if x.startswith("movzx edi, byte ptr [rip")), None)
+
+        _, f = ops(fc, 400, 0x800)
+        if not any(x == "mov rax, qword ptr [r13]" for x in f):
+            raise Fail("the functor does not read the ship array object at [closure]")
+        rand_at = one("the closure's random array", [num(m.group(1)) for x in f for m in [re.match(r"^mov rax, qword ptr \[r13 \+ " + D + r"\]$", x)] if m])
+        map_at = one("the closure's map", [num(m.group(1)) for x in f for m in [re.match(r"^mov r9, qword ptr \[r13 \+ " + D + r"\]$", x)] if m])
+        fdata = one("the arrays' data", [num(m.group(1)) for x in f[:260] for m in [re.match(r"^mov r(?:ax|dx), qword ptr \[rax \+ " + D + r"\]$", x)] if m])
+        if k is None or closure not in stores or closure + map_at not in stores or first_byte != log_on or fdata != data:
+            raise Fail(f"UpdateShipParallel: closure at rbp+0x{closure:X}, stores {sorted(stores)}, first byte {first_byte}, array data +0x{fdata:X}")
+        ships = stores[closure]
+        if rip_target(im, ins[k]) != ships + count or result["globals"].get("CRandom_Forbidden") is None:
+            raise Fail(f"the ship array object 0x{ships:X} is not the one whose count is read first")
+        # how many ticks make a turn: `mov r8d, [rip + T]` ... `cmp r8d, 1` picks the descriptor form of the parallel-for
+        ticks = one("ticks per turn", [rip_target(im, ins[n]) for n in range(len(o))
+                                        if o[n].startswith("mov r8d, dword ptr [rip") and "cmp r8d, 1" in o[n + 1:n + 60]])
+        # the descriptor's chunk size: the constructor's last stores are `mov [desc + CHUNK], r8d; mov [desc + MODE], esi`
+        _, d = ops(fn("CPdxParallelForDescriptor_Ctor"), 120, 0x200)
+        r = next((n for n, x in enumerate(d) if x.startswith("ret")), None)
+        if r is None:
+            raise Fail("the descriptor's constructor has no ret in 120 instructions")
+        chunk = one("descriptor chunk", [num(m.group(1)) for x in d[r - 8:r] for m in [re.match(r"^mov dword ptr \[r11 \+ " + D + r"\], r8d$", x)] if m])
+        if chunk != result["fields"].get("CPdxParallelForDescriptor_tasks", -1) + 4:
+            raise Fail(f"descriptor chunk +0x{chunk:X} does not follow the task count")
+        return ({"CShipUpdateParallelFunc_ships": 0, "CShipUpdateParallelFunc_rand": rand_at, "CShipUpdateParallelFunc_map": map_at,
+                 "CPdxParallelForDescriptor_chunk": chunk}, {},
+                {"g_nTicksPerTurn": ticks, "CRandom_counter": counter, "CSystem_RandomCount": shadow, "CRandom_LogEnabled": log_on,
+                 "CRandom_HistoryEnabled": history_on, "CGameState_ShipArray": ships, "CombatParticipantsPerFleet": stores[closure + map_at]})
+
+    def fleet_daily():
+        # CFleet::DailyUpdateSerial asks the fleet's leader for nothing: `call [rax + 8]` (the origin's IsValid);
+        # `test al, al; je X`; `mov rcx, fleet; call GetLeader; lea rcx, [rax + D]; mov rax, [rcx]; call [rax + 8]`; X is
+        # the next instruction, where the result is dropped. The site is that `je` (two bytes).
+        ins, o = ops(fn("CFleet_DailyUpdateSerial"), 400, 0x400)
+        sites = []
+        for n in range(1, len(o) - 7):
+            if (o[n - 1] == "call qword ptr [rax + 8]" and o[n] == "test al, al" and o[n + 1].startswith("je 0x") and
+                    re.match(r"^mov rcx, r\w+$", o[n + 2]) and target(ins[n + 3]) and re.match(r"^lea rcx, \[rax \+ " + D + r"\]$", o[n + 4]) and
+                    o[n + 5] == "mov rax, qword ptr [rcx]" and o[n + 6] == "call qword ptr [rax + 8]" and
+                    int(ins[n + 1].op_str, 16) == ins[n + 7].address and ins[n + 1].size == 2):
+                sites.append(rva(im, ins[n + 1]))
+        return {}, {}, {"CFleet_DailyUpdateSerial_LeaderBranch": one("the leader branch", sites)}
+
     group("parallel-for descriptor, AI update slot", parallel_for)
     group("colony modifier node", colony)
     group("modifier node", nodes)
@@ -1085,6 +1220,9 @@ def perf_layouts(im, funcs, globs, result, failures):
     group("design upkeep unit, latest design result", design)
     group("startup lookups (variables, effect instances)", startup)
     group("script reading (traits, argument places, lexer names, static modifiers, global variables)", script)
+    group("trigger evaluation", trigger)
+    group("fleet daily update (the unused leader lookup)", fleet_daily)
+    group("per-ship micro update (random counter, ship array, functor closure)", ship_update)
 
 
 def main():
@@ -1475,11 +1613,11 @@ def main():
     else:
         failures.append("modifier flush fields: CModifierNodeManager_Update / CModifierNodeBase_Update / AddModifierInternal missing")
 
-    # Fleet parallel-for chunk size (inlined CPdxParallelForDescriptor, partition mode 1):
-    # tasks = threads + 1; chunk = max(1, count / tasks / 3):
+    # Ship parallel-for chunk size (inlined CPdxParallelForDescriptor, partition mode 1; the count is
+    # the ship array's): tasks = threads + 1; chunk = max(1, ships / tasks / 3):
     #   idiv ecx; mov ecx, eax; mov eax, 0x55555556; imul ecx; ... mov eax, 1; cmp edx, eax; cmovg eax, edx
-    # The 5-byte `cmp edx, eax; cmovg eax, edx` (3B D0 0F 4F C2) is the clamp stellaris_perf.dll can
-    # turn into NOPs to make every chunk one fleet.
+    # The 5-byte `cmp edx, eax; cmovg eax, edx` (3B D0 0F 4F C2) is the clamp stellaris_perf.dll
+    # replaces by `mov eax, N` (its ship_parallel_chunk: N ships per chunk).
     usp = funcs.get("CGameState_UpdateShipParallel", {}).get("rva")
     if usp:
         ins = im.disasm_fn(usp, 0x800)

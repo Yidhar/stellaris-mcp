@@ -25,13 +25,20 @@ struct CmdSpec {
 namespace glob {
     inline constexpr uintptr_t CConsole_pInstance = 0x339B3E0;  // CConsole::_pInstance  score=anchor live=anchor
     inline constexpr uintptr_t CEmpireDesignDatabase_pInstance = 0x3357808;  // CEmpireDesignDatabase::_pInstance  score=anchor live=anchor
+    inline constexpr uintptr_t CFleet_DailyUpdateSerial_LeaderBranch = 0xD7F351;  // CFleet_DailyUpdateSerial_LeaderBranch  score=anchor live=anchor
+    inline constexpr uintptr_t CGameState_ShipArray = 0x2A357F8;  // CGameState_ShipArray  score=anchor live=anchor
     inline constexpr uintptr_t CModifier_Definitions = 0x2A42D50;  // CModifier::_Definitions  score=anchor live=anchor
     inline constexpr uintptr_t CPdxModifierName_EmptyName = 0x2A357B0;  // CPdxModifierName::_EmptyName  score=anchor live=anchor
     inline constexpr uintptr_t CRandom_Forbidden = 0x2A42688;  // CRandom_Forbidden  score=anchor live=anchor
+    inline constexpr uintptr_t CRandom_HistoryEnabled = 0x339B062;  // CRandom_HistoryEnabled  score=anchor live=anchor
+    inline constexpr uintptr_t CRandom_LogEnabled = 0x339B063;  // CRandom_LogEnabled  score=anchor live=anchor
+    inline constexpr uintptr_t CRandom_counter = 0x33660D8;  // CRandom_counter  score=anchor live=anchor
     inline constexpr uintptr_t CReader_GlobalVariables = 0x2ADC618;  // CReader::_GlobalVariables  score=anchor live=anchor
     inline constexpr uintptr_t CScriptedRule_TokenByIndex = 0x2A61080;  // CScriptedRule_TokenByIndex  score=anchor live=anchor
     inline constexpr uintptr_t CSettings_pInstance = 0x3471440;  // CSettings::_pInstance  score=anchor live=anchor
     inline constexpr uintptr_t CStaticLexer_Instance = 0x384A9C0;  // CStaticLexer_Instance  score=anchor live=anchor
+    inline constexpr uintptr_t CSystem_RandomCount = 0x339AF80;  // CSystem_RandomCount  score=anchor live=anchor
+    inline constexpr uintptr_t CombatParticipantsPerFleet = 0x3747140;  // CombatParticipantsPerFleet  score=anchor live=anchor
     inline constexpr uintptr_t NDefines_DEEPSPACE_CITADEL_INNER_RADIUS_PERCENTAGE = 0x33980B0;  // NDefines::DEEPSPACE_CITADEL_INNER_RADIUS_PERCENTAGE  score=anchor live=anchor
     inline constexpr uintptr_t TGameDatabase_CAIAttitudesDatabase_pInstance = 0x33578A0;  // TGameDatabase<CAIAttitudesDatabase>::_pInstance  score=anchor live=anchor
     inline constexpr uintptr_t TGameDatabase_CAIBudgetEntryDatabase_pInstance = 0x3357898;  // TGameDatabase<CAIBudgetEntryDatabase>::_pInstance  score=anchor live=anchor
@@ -309,8 +316,10 @@ namespace glob {
     inline constexpr uintptr_t g_CurrentIdler = 0x335A3D0;  // g_CurrentIdler  score=anchor live=anchor
     inline constexpr uintptr_t g_CurrentInGameIdler = 0x335A3D8;  // g_CurrentInGameIdler  score=0.81 live=not-checked
     inline constexpr uintptr_t g_QuickStartSave = 0x2A42C18;  // g_QuickStartSave  score=anchor live=anchor
+    inline constexpr uintptr_t g_ScriptProfiler = 0x339B42B;  // g_ScriptProfiler  score=anchor live=anchor
     inline constexpr uintptr_t g_bFrameSmoothing = 0x2A35840;  // g_bFrameSmoothing  score=anchor live=anchor
     inline constexpr uintptr_t g_bQuickStart = 0x335030A;  // g_bQuickStart  score=anchor live=anchor
+    inline constexpr uintptr_t g_nTicksPerTurn = 0x2A35844;  // g_nTicksPerTurn  score=anchor live=anchor
     inline constexpr uintptr_t s_pLoadGameProgress = 0x335A378;  // s_pLoadGameProgress  score=anchor live=anchor
 }  // namespace glob
 // TPdxRefDatabase<T>*: arr at +0x18 (16-byte slots, object at +8), capacity at +0x20; invalid id 0xFFFFFFFF
@@ -508,6 +517,7 @@ namespace rt {
     inline constexpr std::ptrdiff_t CPdxIntegerFlags_count = 0x1C;
     inline constexpr std::ptrdiff_t CPdxIntegerFlags_days = 0x40;
     inline constexpr std::ptrdiff_t CPdxIntegerFlags_ids = 0x10;
+    inline constexpr std::ptrdiff_t CPdxParallelForDescriptor_chunk = 0x18;
     inline constexpr std::ptrdiff_t CPdxParallelForDescriptor_tasks = 0x14;
     inline constexpr std::ptrdiff_t CPlanet_id = 0x18;
     inline constexpr std::ptrdiff_t CPopFaction_approval = 0x58;
@@ -518,6 +528,9 @@ namespace rt {
     inline constexpr std::ptrdiff_t CRandomLog_config = 0x38;
     inline constexpr std::ptrdiff_t CResolution_id = 0x8;
     inline constexpr std::ptrdiff_t CScriptedRule_index = 0x0;
+    inline constexpr std::ptrdiff_t CScriptedTrigger_expected = 0xE0;
+    inline constexpr std::ptrdiff_t CScriptedTrigger_inner = 0xD0;
+    inline constexpr std::ptrdiff_t CScriptedTrigger_mode = 0xE8;
     inline constexpr std::ptrdiff_t CScriptedVariable_size = 0x158;
     inline constexpr std::ptrdiff_t CScriptedVariable_token = 0x30;
     inline constexpr std::ptrdiff_t CSectionTemplate_slot_count = 0x1CC;
@@ -543,6 +556,9 @@ namespace rt {
     inline constexpr std::ptrdiff_t CShipGrowthStage_sections = 0x18;
     inline constexpr std::ptrdiff_t CShipGrowthStage_ship_size = 0x8;
     inline constexpr std::ptrdiff_t CShipSize_flags = 0x100;
+    inline constexpr std::ptrdiff_t CShipUpdateParallelFunc_map = 0x10;
+    inline constexpr std::ptrdiff_t CShipUpdateParallelFunc_rand = 0x8;
+    inline constexpr std::ptrdiff_t CShipUpdateParallelFunc_ships = 0x0;
     inline constexpr std::ptrdiff_t CShip_id = 0x18;
     inline constexpr std::ptrdiff_t CSituation_id = 0x8;
     inline constexpr std::ptrdiff_t CSpeciesRightType_key = 0x20;
@@ -584,6 +600,9 @@ namespace rt {
     inline constexpr std::ptrdiff_t CTraitSet_traits_count = 0x1C;
     inline constexpr std::ptrdiff_t CTraitSet_traits_data = 0x10;
     inline constexpr std::ptrdiff_t CTrait_key = 0x20;
+    inline constexpr std::ptrdiff_t CTrigger_children = 0x78;
+    inline constexpr std::ptrdiff_t CTrigger_map = 0x30;
+    inline constexpr std::ptrdiff_t CTrigger_owns_map = 0x8;
     inline constexpr std::ptrdiff_t CTruce_id = 0x10;
     inline constexpr std::ptrdiff_t CVivariumCritter_id = 0x10;
     inline constexpr std::ptrdiff_t CWar_id = 0x20;
@@ -670,6 +689,7 @@ namespace vt {
     inline constexpr int CDiplomaticAction_IsPossible = 10;
     inline constexpr int CDiplomaticAction_IsPotential = 9;
     inline constexpr int CEmpireDesign_Delete = 0;
+    inline constexpr int CEventScope_IsValid = 7;
     inline constexpr int CFile_GetSize = 16;
     inline constexpr int CFile_WriteCStr = 6;
     inline constexpr int CFile_WriteData = 9;
@@ -681,6 +701,11 @@ namespace vt {
     inline constexpr int CModifierNodeCalc_Call = 2;
     inline constexpr int CPdxModifierName_CalcHash = 5;
     inline constexpr int CShipDesignImplementation_Destroy = 0;
+    inline constexpr int CTrigger_ActualEvaluate = 3;
+    inline constexpr int CTrigger_AnyScope = 19;
+    inline constexpr int CTrigger_Evaluate = 2;
+    inline constexpr int CTrigger_GetSupportedScopes = 14;
+    inline constexpr int CTrigger_IsScopeOk = 23;
 }  // namespace vt
 
 // =============================== enums ================================
@@ -701,6 +726,8 @@ namespace fn {
     inline constexpr uintptr_t Application_Update = 0x1C0FE90;
     // CAlertManager::Click(CGuiObject*)  --  void (*)(void* alert_window, void* banner)
     inline constexpr uintptr_t CAlertIconsWindow_Click = 0xABBA10;
+    // CAndTrigger::ActualEvaluate(CEventScope&) const  --  bool (*)(const void* trigger, void* scope)
+    inline constexpr uintptr_t CAndTrigger_ActualEvaluate = 0x3DE720;
     // CArmyType::CalcMorale(CModifier const*) const  --  int64_t* (*)(const void* army_type, int64_t* out, const void* modifier)
     inline constexpr uintptr_t CArmyType_CalcMorale = 0x4685F0;
     // CArmy::CalcMilitaryPower() const  --  int64_t* (*)(const void* army, int64_t* out)
@@ -729,6 +756,8 @@ namespace fn {
     inline constexpr uintptr_t CComponentTemplate_CanBeBuiltBy = 0x7224E0;
     // CConsole::RunCommandNow(CString const&)  --  void (*)(void* console, const void* command_cstring)
     inline constexpr uintptr_t CConsole_RunCommandNow = 0x1CD6560;
+    // CContextTrigger::Evaluate(CEventScope&) const  --  uint32_t (*)(const void* trigger, void* scope)
+    inline constexpr uintptr_t CContextTrigger_Evaluate = 0x1AFF860;
     // CCouncilAgenda::GetCost(CCountry const*, CString*) const  --  int64_t* (*)(void* agenda, int64_t* out_cost, void* country, void* reason)
     inline constexpr uintptr_t CCouncilAgenda_GetCost = 0x4E6DA0;
     // CCountryRelayNetworkManager::UpdateRelayNetwork() (MSVC passes the country itself)  --  void (*)(void* country)
@@ -829,6 +858,10 @@ namespace fn {
     inline constexpr uintptr_t CFleet_BuildOrdersString = 0xD931D0;
     // CFleet::CalcMilitaryPower(int) const  --  int64_t* (*)(const void* fleet, int64_t* out, int type, bool flag)
     inline constexpr uintptr_t CFleet_CalcMilitaryPower = 0xD9D8A0;
+    // CFleet::DailyUpdateSerial()  --  void (*)(void* fleet)
+    inline constexpr uintptr_t CFleet_DailyUpdateSerial = 0xD7F150;
+    // (no counterpart: a dead step GCC removed)  --  void (*)(void* fleet)
+    inline constexpr uintptr_t CFleet_DeadShipArray = 0xD85830;
     // CFleet::CalcMovementPathFindSettings() const (MSVC: the bool part; settings = flag ? 3 : 2)  --  bool (*)(const void* fleet)
     inline constexpr uintptr_t CFleet_PathFindSettingsFlag = 0xDA5220;
     // CFrontEndIdler::LaunchGame()  --  void (*)(void* front_end_idler)  -- the start button: StartNewGame on the next update
@@ -859,7 +892,7 @@ namespace fn {
     inline constexpr uintptr_t CGameState_OnSavedGameStarted = 0x30FE30;
     // CGameState::ProcessAI() (inlined into HandleTurnTick on Linux)  --  void (*)(void* game_state)
     inline constexpr uintptr_t CGameState_ProcessAI = 0x3015A0;
-    // CGameState::MicroUpdate() -- the fleet parallel-for (CFleet::MicroUpdateParallel), split out on Windows  --  void (*)(void* game_state)
+    // (anonymous namespace)::UpdateShipParallel(CPdxArray const&, CPdxUnorderedMap const&), called by CGameState::MicroUpdate  --  void (*)(void* game_state)
     inline constexpr uintptr_t CGameState_UpdateShipParallel = 0x2EF450;
     // CGameState::YearlyUpdate() (inlined into HandleTurnTick on Linux)  --  void (*)(void* game_state)
     inline constexpr uintptr_t CGameState_YearlyUpdate = 0x2FFD60;
@@ -929,6 +962,12 @@ namespace fn {
     inline constexpr uintptr_t CModifier_ClearEntries = 0x403A70;
     // CModifier::TryAddDynamicModifier(ModifierType&, CString const&, bool, bool, bool, int, bool, bool, ModifierCategory, bool, CFixedPoint, bool)  --  bool (*)(int* out_type, const void* name, ...)
     inline constexpr uintptr_t CModifier_TryAddDynamicModifier = 0x4040C0;
+    // CNandTrigger::ActualEvaluate(CEventScope&) const  --  bool (*)(const void* trigger, void* scope)
+    inline constexpr uintptr_t CNandTrigger_ActualEvaluate = 0x1AFCB70;
+    // CNotTrigger::ActualEvaluate(CEventScope&) const (NOT and NOR)  --  bool (*)(const void* trigger, void* scope)
+    inline constexpr uintptr_t CNorTrigger_ActualEvaluate = 0x1AFC550;
+    // COrTrigger::ActualEvaluate(CEventScope&) const  --  bool (*)(const void* trigger, void* scope)
+    inline constexpr uintptr_t COrTrigger_ActualEvaluate = 0x1AFBE50;
     // COutlinerPlanetStatusController::ShouldShowStatusFrame(EOutlinerPlanetStatusFrame, CColony const&, TPdxRef<CCountry>, EPlanetBuildingOwnerType)  --  bool (*)(void* controller, int frame, void* colony, uint32_t country, int owner_type)
     inline constexpr uintptr_t COutlinerPlanetStatusController_ShouldShowStatusFrame = 0x163F760;
     // CPdxArray<CString, int>::SetSizeAndEmplace<>(int)  --  void (*)(void* array, int size)
@@ -971,6 +1010,8 @@ namespace fn {
     inline constexpr uintptr_t CRT_stdio_printf_options = 0x173C40;
     // CRandomLog::Get() (the random-number log whose config the flush ORs with 2)  --  void* (*)()
     inline constexpr uintptr_t CRandomLog_Get = 0x1D0B8E0;
+    // CRandom::GetIntegersForMacro(char const*, unsigned int, int*, unsigned int)  --  void (*)(const char* file, uint32_t line, int32_t* out, uint32_t count)
+    inline constexpr uintptr_t CRandom_GetIntegersForMacro = 0x1C3E240;
     // (inlined into CReader::ParseAdvancedStatementWithVariables and the readers of @variables) the lookup of a scripted variable by its name's token in one variable array  --  bool (*)(int token, const void* variables, void* out_value)
     inline constexpr uintptr_t CReader_FindVariable = 0x1D74E20;
     // CReader::ParseAdvancedStatementWithVariables(...) (the reader of an @variable reference)  --  void (*)(void* out_token, void* reader, ...)
@@ -985,6 +1026,8 @@ namespace fn {
     inline constexpr uintptr_t CSaveGameTaskManager_WriteSaveFiles = 0xB85D60;
     // CScriptedRule::Evaluate(CEventScope&, CString*, CScriptedRule::EShowTooltip, bool) const  --  bool (*)(const void* rule, void* scope, void* reason, uint8_t show_tooltip, bool flag)
     inline constexpr uintptr_t CScriptedRule_Evaluate = 0x6293F0;
+    // CScriptedTrigger::ActualEvaluate(CEventScope&) const  --  bool (*)(const void* trigger, void* scope)
+    inline constexpr uintptr_t CScriptedTrigger_ActualEvaluate = 0x1B02060;
     // CSession::Update()  --  uint64_t (*)(void* session)
     inline constexpr uintptr_t CSession_Update = 0x1C1BEB0;
     // CShipDesignImplementation::CShipDesignImplementation(TPdxRef<CShipDesign>, int)  --  void* (*)(void* impl, uint32_t design_id, int growth_stage)
@@ -1003,6 +1046,16 @@ namespace fn {
     inline constexpr uintptr_t CShipGrowthStage_IsValidToSaveForCountry = 0xE8EC60;
     // CShipGrowthStage::UpdateResources()  --  void (*)(void* stage)
     inline constexpr uintptr_t CShipGrowthStage_UpdateResources = 0xE8FBD0;
+    // CPdxParallelFor instantiation for CShipUpdateParallelFunc (descriptor form)  --  void (*)(void* descriptor, void* closure)
+    inline constexpr uintptr_t CShipUpdateParallelFunc_Run = 0x352980;
+    // CPdxParallelFor instantiation for CShipUpdateParallelFunc (range form: builds its own descriptor)  --  void (*)(void* closure, int begin, int end, int job_type)
+    inline constexpr uintptr_t CShipUpdateParallelFunc_RunRange = 0x352730;
+    // (anonymous namespace)::CShipUpdateParallelFunc::operator()(CPdxRange const&)  --  void (*)(void* closure, const int32_t* range)
+    inline constexpr uintptr_t CShipUpdateParallelFunc_operator = 0x2EEE00;
+    // CShip::HasCombat() const  --  bool (*)(const void* ship)
+    inline constexpr uintptr_t CShip_HasCombat = 0xDCF570;
+    // CShip::MicroUpdateParallel(SCombatParticipants const&, unsigned int)  --  void (*)(void* ship, uint32_t rng, const void* combat_participants)
+    inline constexpr uintptr_t CShip_MicroUpdateParallel = 0xDBC9A0;
     // CSpecialProjectInstance::IsSpeciesModification() const  --  bool (*)(const void* project)
     inline constexpr uintptr_t CSpecialProjectInstance_IsSpeciesModification = 0x90D660;
     // CSpecialProjectInstance::IsUplift() const  --  bool (*)(const void* project)
@@ -1049,6 +1102,10 @@ namespace fn {
     inline constexpr uintptr_t CTraitSet_SetTraits = 0x4F7420;
     // CTrait::GetCost(CCountry const*) const  --  int (*)(const void* trait, const void* country)
     inline constexpr uintptr_t CTrait_GetCost = 0x555340;
+    // CTrigger::Evaluate(CEventScope&) const  --  uint32_t (*)(const void* trigger, void* scope)
+    inline constexpr uintptr_t CTrigger_Evaluate = 0x3DC8A0;
+    // CTrigger::IsScopeOk(CEventScope const&) const  --  bool (*)(const void* trigger, void* scope)
+    inline constexpr uintptr_t CTrigger_IsScopeOk = 0x3DCFE0;
     // CWriter::Write(CToken(CString const&)) (a string token built from a CString)  --  void (*)(void* writer, const void* cstring)
     inline constexpr uintptr_t CWriter_WriteCString = 0x1D729D0;
     // CWriter::WriteIndent() (the first call of the token writer; in text mode: depth indent tokens, token 0x11)  --  void (*)(void* writer)
@@ -1135,6 +1192,8 @@ namespace site {
     inline constexpr uintptr_t CColony_OnRemovePops_CachedValues = 0xED6444;
     // the colony node's Update in OnRemovePops  --  call CModifierNodeBase_Update
     inline constexpr uintptr_t CColony_OnRemovePops_NodeUpdate = 0xED6435;
+    // the CTrigger::Evaluate call inside CContextTrigger::Evaluate (the new scope was found valid just before)  --  call CTrigger_Evaluate
+    inline constexpr uintptr_t CContextTrigger_Evaluate_Base = 0x1AFF8DC;
     // the relay node's inlined InvalidateChildren call in UpdateRelayNetwork  --  call CModifierNodeBase_InvalidateChildren
     inline constexpr uintptr_t CCountryRelayNetworkManager_UpdateRelayNetwork_InvalidateChildren = 0x82A7D8;
     // the main node's InvalidateChildren call in CCountry::InvalidateModifier  --  call CModifierNodeBase_InvalidateChildren
