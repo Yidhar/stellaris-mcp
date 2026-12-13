@@ -179,10 +179,11 @@ private:
     struct DistrictSlots {
         uint32_t id{ 0xFFFFFFFF };
         std::string type_key;
-        std::vector<uint32_t> zone_ids;  // one per zone slot
+        std::vector<uint32_t> slot_ids;  // 4.6+: TPdxRef<CDistrictZoneSlot> id per zone slot
     };
     std::vector<DistrictSlots> ColonyDistrictSlots(void* colony_obj);
-    void FillZoneBuildable(uint8_t (&obj)[0x20], void* zone_type, uint32_t colony_id, uint32_t district_id, int32_t slot);
+    void FillZoneBuildable(uint8_t (&obj)[0x20], void* zone_type, uint32_t colony_id, uint32_t district_id,
+                           uint32_t zone_slot_id);
     uint32_t PlanetSystemId(void* planet);
     std::string SystemName(uint32_t system_id);
 

@@ -1734,18 +1734,19 @@ nlohmann::json OutlinerManager::ExtractConstructionQueue(uint32_t queue_id) {
     return queue;
 }
 
-// CBuildableZone {vtable, CZoneType* +8, colony +0x10, district +0x14, zone slot +0x18}
-// (CBuildableZone::CSerializer); CDistrict {id +8, CColony* +0x18, CDistrictType* +0x20, zones:
-// CPdxArray of CZone ids, data +0x30, size +0x3C (CBuildableZone::CanBuild only builds into
-// slot < size)}.
+// CBuildableZone {vtable, CZoneType* +8, colony +0x10, district +0x14, TPdxRef<CDistrictZoneSlot> +0x18}
+// (CBuildableZone::CSerializer / CanBuild); CDistrict {id +8, CColony* +0x18, CDistrictType* +0x20,
+// zone_slots: CPdxArray<TPdxRef<CDistrictZoneSlot>>, data +0x30, size +0x3C}.
+// Each CDistrictZoneSlot (db::CDistrictZoneSlot) stores its id at +rt::CDistrictZoneSlot_id and its
+// current TPdxRef<CZone> at +rt::CDistrictZoneSlot_zone (0xFFFFFFFF when empty).
 void OutlinerManager::FillZoneBuildable(uint8_t (&obj)[0x20], void* zone_type, uint32_t colony_id, uint32_t district_id,
-                                        int32_t slot) {
+                                        uint32_t zone_slot_id) {
     memset(obj, 0, sizeof(obj));
     *(void**)(obj + 0x00) = (void*)(base_address_ + sdk::vt::CBuildableZone);
     *(void**)(obj + 0x08) = zone_type;
     *(uint32_t*)(obj + 0x10) = colony_id;
     *(uint32_t*)(obj + 0x14) = district_id;
-    *(int32_t*)(obj + 0x18) = slot;
+    *(uint32_t*)(obj + 0x18) = zone_slot_id;
 }
 
 std::vector<OutlinerManager::DistrictSlots> OutlinerManager::ColonyDistrictSlots(void* colony_obj) {
@@ -1773,14 +1774,14 @@ std::vector<OutlinerManager::DistrictSlots> OutlinerManager::ColonyDistrictSlots
         if (SafeReadPtr((const void*)((uintptr_t)d + kDistrictType), &type) && type) {
             SafeReadPdxString((const void*)((uintptr_t)type + 0x20), ds.type_key);
         }
-        void* zones = nullptr;
+        void* slots_ptr = nullptr;
         int32_t n = 0;
-        if (SafeReadPtr((const void*)((uintptr_t)d + kDistrictZones), &zones) && zones &&
+        if (SafeReadPtr((const void*)((uintptr_t)d + kDistrictZones), &slots_ptr) && slots_ptr &&
             SafeReadU32((const void*)((uintptr_t)d + kDistrictZonesSize), (uint32_t*)&n) && n > 0 && n < 32) {
             for (int32_t k = 0; k < n; ++k) {
-                uint32_t zid = 0xFFFFFFFF;
-                SafeReadU32((const void*)((uintptr_t)zones + k * 4), &zid);
-                ds.zone_ids.push_back(zid);
+                uint32_t sid = 0xFFFFFFFF;
+                SafeReadU32((const void*)((uintptr_t)slots_ptr + k * 4), &sid);
+                ds.slot_ids.push_back(sid);
             }
         }
         out.push_back(ds);
@@ -1810,19 +1811,45 @@ nlohmann::json OutlinerManager::GetAvailableDistrictZonesJson(uint32_t planet_id
 
     nlohmann::json districts = nlohmann::json::array();
     for (const auto& ds : ColonyDistrictSlots(colony_obj)) {
-        if (ds.zone_ids.empty()) continue;  // districts without zone slots
+        if (ds.slot_ids.empty()) continue;  // districts without zone slots
         if (!district_type.empty() && ds.type_key != district_type && ds.type_key != "district_" + district_type) continue;
         nlohmann::json slots = nlohmann::json::array();
-        for (int32_t slot = 0; slot < (int32_t)ds.zone_ids.size(); ++slot) {
-            nlohmann::json sj = { {"slot", slot} };
-            uint32_t zid = ds.zone_ids[slot];
+        for (int32_t slot = 0; slot < (int32_t)ds.slot_ids.size(); ++slot) {
+            uint32_t slot_id = ds.slot_ids[slot];
+            nlohmann::json sj = { {"slot", slot}, {"slot_id", slot_id} };
+            uint32_t zid = 0xFFFFFFFF;
+            if (slot_id != 0xFFFFFFFF) {
+                void* smgr = nullptr;
+                void* sarr = nullptr;
+                uint32_t scap = 0;
+                uint32_t sidx = slot_id & 0xFFFFFFu;
+                if (SafeReadPtr((const void*)(base_address_ + sdk::db::CDistrictZoneSlot), &smgr) && smgr &&
+                    SafeReadPtr((const void*)((uintptr_t)smgr + 0x18), &sarr) && sarr &&
+                    SafeReadU32((const void*)((uintptr_t)smgr + 0x20), &scap) && sidx < scap) {
+                    void* slot_obj = nullptr;
+                    uint32_t stored_sid = 0xFFFFFFFF;
+                    if (SafeReadPtr((const void*)((uintptr_t)sarr + (size_t)sidx * 16 + 8), &slot_obj) && slot_obj &&
+                        SafeReadU32((const void*)((uintptr_t)slot_obj + sdk::rt::CDistrictZoneSlot_id), &stored_sid) &&
+                        stored_sid == slot_id) {
+                        SafeReadU32((const void*)((uintptr_t)slot_obj + sdk::rt::CDistrictZoneSlot_zone), &zid);
+                    }
+                }
+            }
             void* zone = nullptr;
             if (zid != 0xFFFFFFFF) {
                 void* zmgr = nullptr;
                 void* zarr2 = nullptr;
+                uint32_t zcap = 0;
+                uint32_t zidx = zid & 0xFFFFFFu;
                 if (SafeReadPtr((const void*)(base_address_ + sdk::db::CZone), &zmgr) && zmgr &&
-                    SafeReadPtr((const void*)((uintptr_t)zmgr + 0x18), &zarr2) && zarr2) {
-                    SafeReadPtr((const void*)((uintptr_t)zarr2 + (zid & 0xFFFFFF) * 16 + 8), &zone);
+                    SafeReadPtr((const void*)((uintptr_t)zmgr + 0x18), &zarr2) && zarr2 &&
+                    SafeReadU32((const void*)((uintptr_t)zmgr + 0x20), &zcap) && zidx < zcap) {
+                    void* zcand = nullptr;
+                    uint32_t stored_zid = 0xFFFFFFFF;
+                    if (SafeReadPtr((const void*)((uintptr_t)zarr2 + (size_t)zidx * 16 + 8), &zcand) && zcand &&
+                        SafeReadU32((const void*)((uintptr_t)zcand + 8), &stored_zid) && stored_zid == zid) {
+                        zone = zcand;
+                    }
                 }
             }
             if (zone) {
@@ -1847,7 +1874,7 @@ nlohmann::json OutlinerManager::GetAvailableDistrictZonesJson(uint32_t planet_id
                     continue;
                 }
                 uint8_t obj[0x20];
-                FillZoneBuildable(obj, t, cid, ds.id, slot);
+                FillZoneBuildable(obj, t, cid, ds.id, slot_id);
                 std::string why;
                 if (QueueBuildable(obj, sizeof(obj), country_id, queue_id, false, &why)) {
                     nlohmann::json bj = { {"zone", key}, {"name", LocalizeKey(key)} };
@@ -1878,18 +1905,22 @@ nlohmann::json OutlinerManager::SetDistrictZoneJson(uint32_t planet_id, uint32_t
     auto districts = ColonyDistrictSlots(colony_obj);
     auto it = std::find_if(districts.begin(), districts.end(), [&](const DistrictSlots& d) { return d.id == district_id; });
     if (it == districts.end()) return { {"success", false}, {"error", "District " + std::to_string(district_id) + " is not on this planet"} };
-    if (slot < 0 || slot >= (int32_t)it->zone_ids.size()) {
-        return { {"success", false}, {"error", "The district has " + std::to_string(it->zone_ids.size()) + " zone slots"} };
+    if (slot < 0 || slot >= (int32_t)it->slot_ids.size()) {
+        return { {"success", false}, {"error", "The district has " + std::to_string(it->slot_ids.size()) + " zone slots"} };
+    }
+    uint32_t slot_id = it->slot_ids[slot];
+    if (slot_id == 0xFFFFFFFF) {
+        return { {"success", false}, {"error", "Invalid zone slot id at slot " + std::to_string(slot)} };
     }
     void* zone_type = FindDbElementByKey(base_address_, sdk::glob::TGameDatabase_CZoneTypeDatabase_pInstance, zone_key);
     if (!zone_type) return { {"success", false}, {"error", "Unknown zone type: " + zone_key} };
     uint8_t obj[0x20];
-    FillZoneBuildable(obj, zone_type, cid, district_id, slot);
+    FillZoneBuildable(obj, zone_type, cid, district_id, slot_id);
     std::string why;
     if (!QueueBuildable(obj, sizeof(obj), GetPlayerCountryId(), GetPlanetQueueId(planet_id), true, &why)) {
         return { {"success", false}, {"error", why.empty() ? "The game refused the zone" : why} };
     }
-    return { {"success", true}, {"planet_id", planet_id}, {"district_id", district_id}, {"slot", slot},
+    return { {"success", true}, {"planet_id", planet_id}, {"district_id", district_id}, {"slot", slot}, {"slot_id", slot_id},
              {"zone", zone_key}, {"zone_name", LocalizeKey(zone_key)}, {"message", "Zone construction queued"} };
 }
 
