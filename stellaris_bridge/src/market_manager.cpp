@@ -298,9 +298,9 @@ nlohmann::json MarketManager::GetMarketInfo() {
 std::vector<MarketManager::MonthlyOrder> MarketManager::ReadMonthlyOrders(uint32_t country_id) {
     std::vector<MonthlyOrder> out;
 
-    // CGameState::AccessMarket(): the market lives at g_CurrentGameState + 0xAF0
-    // (CAddMonthlyTradeCommand::Execute, 0x1D11B30). Not a serialized member, so not in the SDK.
-    constexpr std::ptrdiff_t kGameStateMarket = 0xAF0;
+    // CGameState::AccessMarket(): the market lives at g_CurrentGameState + 0x950
+    // (4.6.2, verified from CAddMonthlyTradeCommand::Execute 0x1EDD160; was 0xAF0 in 4.5.x).
+    constexpr std::ptrdiff_t kGameStateMarket = 0x950;
     // CPdxArray<SMonthlyTradeData>: data at CMarket::monthly_trades, count 0xC further; 0x30-byte items.
     constexpr std::ptrdiff_t kItemSize = 0x30;
     namespace m = sdk::ent::SMonthlyTradeData;
@@ -340,7 +340,7 @@ nlohmann::json MarketManager::ReadMonthlyTrades(uint32_t country_id) {
     nlohmann::json out = nlohmann::json::array();
     for (const auto& o : ReadMonthlyOrders(country_id)) {
         std::string key;
-        if (o.resource) SafeReadPdxString((const void*)((uintptr_t)o.resource + 0x30), key);
+        if (o.resource) SafeReadPdxString((const void*)((uintptr_t)o.resource + 0x20), key);
         out.push_back({
             {"order_id", o.id},
             {"resource", key},
