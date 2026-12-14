@@ -397,6 +397,12 @@ nlohmann::json SocietyManager::GetEdictsJson() {
     nlohmann::json active_edicts_json = nlohmann::json::array();
     std::unordered_map<std::string, bool> active_map;
 
+    auto localize_edict = [&](const std::string& ek) -> std::string {
+        std::string loc = LocalizeKey("edict_" + ek);
+        if (loc.empty() || loc == "edict_" + ek) loc = LocalizeKey(ek);
+        return loc;
+    };
+
     void* edict_entries = nullptr;
     uint32_t edict_cnt = 0;
     constexpr std::ptrdiff_t kEdicts = sdk::ent::CCountry::edicts;
@@ -415,38 +421,88 @@ nlohmann::json SocietyManager::GetEdictsJson() {
                 active_map[edict_k] = true;
                 active_edicts_json.push_back({
                     {"key", edict_k},
-                    {"name", LocalizeKey(edict_k)}
+                    {"name", localize_edict(edict_k)}
                 });
             }
         }
     }
 
-    // 2. Standard Edicts Catalog
-    static const std::vector<std::string> kKnownEdicts = {
-        "map_the_stars",
-        "subsidize_farming",
-        "subsidize_mining",
-        "subsidize_energy",
-        "subsidize_research",
-        "extended_shifts",
-        "peace_festivals",
-        "information_quarantine",
-        "fortify_the_border",
-        "diplomatic_grants",
-        "tracking_implants",
-        "land_appropriation",
-        "enhanced_surveillance",
-        "evacuation_protocols"
+    // 2. Live Edicts Catalog from TGameDatabase<CEdictsDatabase>
+    // Filter with CEdictsView's exact visibility predicates (4.6.2: CScope init 0x429770,
+    // CEdict::IsPotential 0x4E3A30, CEdict::IsShown 0x4E3DC0) so only edicts genuinely shown
+    // to this empire (plus any already active) are returned.
+    struct EdictVisCtx {
+        uintptr_t base;
+        void* edict;
+        uint32_t country_id;
+        uint8_t visible;
+    };
+    auto check_edict_visible = [&](void* edict_p, uint32_t cid) -> bool {
+        EdictVisCtx ctx{ base_address_, edict_p, cid, 0 };
+        auto fn = [](void* p, void*) {
+            auto* x = (EdictVisCtx*)p;
+            alignas(16) uint8_t scope[0x180]{};
+            ((void (*)(void*))(x->base + 0x429770))(scope);
+            *(uint64_t*)(scope + 0x08) = 4;            // Country scope type
+            *(uint32_t*)(scope + 0x10) = x->country_id;
+            uint8_t ok1 = ((uint8_t (*)(void*, void*))(x->base + 0x4E3A30))(x->edict, scope);
+            if (!ok1) { x->visible = 0; return; }
+            uint8_t ok2 = ((uint8_t (*)(void*, void*))(x->base + 0x4E3DC0))(x->edict, scope);
+            x->visible = ok2;
+        };
+        if (!CommandBuilder::Get().CallGuarded(fn, &ctx)) return false;
+        return ctx.visible != 0;
     };
 
     nlohmann::json all_edicts_json = nlohmann::json::array();
-    for (const auto& ek : kKnownEdicts) {
-        bool active = (active_map.find(ek) != active_map.end());
-        all_edicts_json.push_back({
-            {"key", ek},
-            {"name", LocalizeKey(ek)},
-            {"is_active", active}
-        });
+    uint32_t country_id = GetPlayerCountryId();
+    void* edicts_db = nullptr;
+    void* db_items = nullptr;
+    uint32_t db_count = 0;
+    if (SafeReadPtr((const void*)(base_address_ + sdk::glob::TGameDatabase_CEdictsDatabase_pInstance), &edicts_db) &&
+        edicts_db &&
+        SafeReadPtr((const void*)((uintptr_t)edicts_db + 0x58), &db_items) && db_items &&
+        SafeReadU32((const void*)((uintptr_t)edicts_db + 0x64), &db_count) && db_count <= 2048) {
+        namespace add = sdk::cmd::add_edict_command;
+        for (uint32_t i = 0; i < db_count; ++i) {
+            void* edict_p = nullptr;
+            if (!SafeReadPtr((const void*)((uintptr_t)db_items + i * 8), &edict_p) || !edict_p) {
+                continue;
+            }
+            uint8_t disabled_flag = 0;
+            SafeCopyChars((char*)&disabled_flag, (const char*)((uintptr_t)edict_p + 0x71), 1);
+            if (disabled_flag != 0) continue;
+
+            std::string ek;
+            SafeReadPdxString((const void*)((uintptr_t)edict_p + 0x20), ek);
+            if (ek.empty()) continue;
+
+            bool active = (active_map.find(ek) != active_map.end());
+            if (active) {
+                all_edicts_json.push_back({
+                    {"key", ek},
+                    {"name", localize_edict(ek)},
+                    {"is_active", true},
+                    {"can_enable", false}
+                });
+                continue;
+            }
+
+            if (!check_edict_visible(edict_p, country_id)) continue;
+
+            bool can_enable = false;
+            auto cmd = CommandBuilder::Get().Create(add::kSpec);
+            if (cmd) {
+                cmd.SetString(add::name, ek).Set<uint32_t>(add::country, country_id);
+                can_enable = cmd.IsValid();
+            }
+            all_edicts_json.push_back({
+                {"key", ek},
+                {"name", localize_edict(ek)},
+                {"is_active", false},
+                {"can_enable", can_enable}
+            });
+        }
     }
 
     return {
@@ -571,13 +627,324 @@ nlohmann::json SocietyManager::ToggleEdict(const std::string& edict_key, bool en
     }
 
     LOGF("[SOCIETY] Edict command successfully posted.");
+    std::string loc_name = LocalizeKey("edict_" + edict_key);
+    if (loc_name.empty() || loc_name == "edict_" + edict_key) loc_name = LocalizeKey(edict_key);
     return {
         {"success", true},
         {"edict_key", edict_key},
-        {"edict_name", LocalizeKey(edict_key)},
+        {"edict_name", loc_name},
         {"enabled", enabled},
         {"country_id", country_id},
         {"message", enabled ? "Edict enabled successfully" : "Edict disabled successfully"}
+    };
+}
+
+namespace {
+
+// 4.6.2 verified from CSetPolicyCommand::IsValid (0x7904C0) & ReadCommandMember (0x7906DC)
+constexpr uintptr_t kPolicyDbInstance = 0x33574E8;  // TGameDatabase<CPolicyDatabase>::_pInstance
+constexpr std::ptrdiff_t kPolicyOptionsArr = 0x320; // CPdxArray<CPolicyOption*> (count at +0xC)
+constexpr std::ptrdiff_t kCountryActivePolicies = 0x2038; // CPdxArray<SPolicyData> (count at +0xC, stride 0x20)
+constexpr uintptr_t kFnPolicyIsPotential = 0x560D30;       // bool(CPolicy*, CCountry*)
+constexpr uintptr_t kFnPolicyOptionIsPotential = 0x55DBA0; // bool(CPolicyOption*, CCountry*)
+constexpr uintptr_t kFnPolicyOptionIsValid = 0x55DE00;     // bool(CPolicyOption*, CCountry*, CString* reason)
+constexpr uintptr_t kFnCountryCanChangePolicy = 0x808110;  // bool(CCountry*, CPolicy*, CString* reason)
+
+struct PolicyCall2Ctx {
+    uintptr_t fn;
+    void* a;
+    void* b;
+    uint8_t result;
+};
+
+void CallPolicyBool2(void* c, void*) {
+    auto* x = (PolicyCall2Ctx*)c;
+    x->result = ((uint8_t(*)(void*, void*))x->fn)(x->a, x->b);
+}
+
+struct PolicyCall3Ctx {
+    uintptr_t fn;
+    void* a;
+    void* b;
+    void* c;
+    uint8_t result;
+};
+
+void CallPolicyBool3(void* p, void*) {
+    auto* x = (PolicyCall3Ctx*)p;
+    x->result = ((uint8_t(*)(void*, void*, void*))x->fn)(x->a, x->b, x->c);
+}
+
+bool PolicyPred2(uintptr_t fn, void* a, void* b) {
+    PolicyCall2Ctx ctx{ fn, a, b, 0 };
+    if (!CommandBuilder::Get().CallGuarded(&CallPolicyBool2, &ctx)) return false;
+    return ctx.result != 0;
+}
+
+bool PolicyPred3(uintptr_t fn, void* a, void* b) {
+    PolicyCall3Ctx ctx{ fn, a, b, nullptr, 0 };
+    if (!CommandBuilder::Get().CallGuarded(&CallPolicyBool3, &ctx)) return false;
+    return ctx.result != 0;
+}
+
+} // namespace
+
+nlohmann::json SocietyManager::GetPoliciesJson() {
+    void* country = GetPlayerCountry();
+    if (!country) {
+        return {
+            {"error", {
+                {"code", -32085},
+                {"message", "Player country not found"}
+            }}
+        };
+    }
+
+    // 1. Read active policies from CCountry + 0x2038 (CPdxArray<SPolicyData>, stride 0x20)
+    //    SPolicyData: +0x08 CPolicy*, +0x10 CPolicyOption*, +0x18 uint32_t last_changed_date
+    struct ActivePolicyEntry {
+        void* option_ptr{ nullptr };
+        std::string option_key;
+        uint32_t last_changed{ 0 };
+    };
+    std::unordered_map<void*, ActivePolicyEntry> active_by_policy;
+    void* act_data = nullptr;
+    uint32_t act_cnt = 0;
+    if (SafeReadPtr((const void*)((uintptr_t)country + kCountryActivePolicies), &act_data) && act_data &&
+        SafeReadU32((const void*)((uintptr_t)country + kCountryActivePolicies + 0xC), &act_cnt) && act_cnt <= 256) {
+        for (uint32_t i = 0; i < act_cnt; ++i) {
+            uintptr_t item = (uintptr_t)act_data + i * 0x20;
+            void* pol_p = nullptr;
+            void* opt_p = nullptr;
+            uint32_t dt = 0;
+            SafeReadPtr((const void*)(item + 0x08), &pol_p);
+            SafeReadPtr((const void*)(item + 0x10), &opt_p);
+            SafeReadU32((const void*)(item + 0x18), &dt);
+            if (!pol_p) continue;
+            ActivePolicyEntry e;
+            e.option_ptr = opt_p;
+            e.last_changed = dt;
+            if (opt_p) SafeReadPdxString((const void*)((uintptr_t)opt_p + 0x20), e.option_key);
+            active_by_policy[pol_p] = std::move(e);
+        }
+    }
+
+    // 2. Enumerate TGameDatabase<CPolicyDatabase>
+    nlohmann::json policies_json = nlohmann::json::array();
+    void* pol_db = nullptr;
+    void* pol_items = nullptr;
+    uint32_t pol_cnt = 0;
+    if (!SafeReadPtr((const void*)(base_address_ + kPolicyDbInstance), &pol_db) || !pol_db ||
+        !SafeReadPtr((const void*)((uintptr_t)pol_db + 0x58), &pol_items) || !pol_items ||
+        !SafeReadU32((const void*)((uintptr_t)pol_db + 0x64), &pol_cnt) || pol_cnt > 512) {
+        return {
+            {"error", {
+                {"code", -32086},
+                {"message", "CPolicyDatabase not available"}
+            }}
+        };
+    }
+
+    for (uint32_t i = 0; i < pol_cnt; ++i) {
+        void* pol_p = nullptr;
+        if (!SafeReadPtr((const void*)((uintptr_t)pol_items + i * 8), &pol_p) || !pol_p) continue;
+
+        std::string pol_key;
+        if (!SafeReadPdxString((const void*)((uintptr_t)pol_p + 0x20), pol_key) || pol_key.empty()) continue;
+
+        if (!PolicyPred2(base_address_ + kFnPolicyIsPotential, pol_p, country)) continue;
+
+        bool can_change = PolicyPred3(base_address_ + kFnCountryCanChangePolicy, country, pol_p);
+        auto it_act = active_by_policy.find(pol_p);
+        void* active_opt_ptr = (it_act != active_by_policy.end()) ? it_act->second.option_ptr : nullptr;
+        std::string active_opt_key = (it_act != active_by_policy.end()) ? it_act->second.option_key : "";
+
+        nlohmann::json opts_json = nlohmann::json::array();
+        void* opt_items = nullptr;
+        uint32_t opt_cnt = 0;
+        if (SafeReadPtr((const void*)((uintptr_t)pol_p + kPolicyOptionsArr), &opt_items) && opt_items &&
+            SafeReadU32((const void*)((uintptr_t)pol_p + kPolicyOptionsArr + 0xC), &opt_cnt) && opt_cnt <= 64) {
+            for (uint32_t j = 0; j < opt_cnt; ++j) {
+                void* opt_p = nullptr;
+                if (!SafeReadPtr((const void*)((uintptr_t)opt_items + j * 8), &opt_p) || !opt_p) continue;
+
+                std::string opt_key;
+                if (!SafeReadPdxString((const void*)((uintptr_t)opt_p + 0x20), opt_key) || opt_key.empty()) continue;
+
+                bool is_active = (opt_p == active_opt_ptr);
+                if (!is_active && !PolicyPred2(base_address_ + kFnPolicyOptionIsPotential, opt_p, country)) {
+                    continue;
+                }
+                bool is_valid = PolicyPred3(base_address_ + kFnPolicyOptionIsValid, opt_p, country);
+                std::string opt_loc = LocalizeKey(pol_key + "_" + opt_key);
+                if (opt_loc.empty() || opt_loc == pol_key + "_" + opt_key) {
+                    opt_loc = LocalizeKey(opt_key);
+                }
+                opts_json.push_back({
+                    {"key", opt_key},
+                    {"name", opt_loc},
+                    {"is_active", is_active},
+                    {"can_select", !is_active && can_change && is_valid}
+                });
+            }
+        }
+
+        std::string pol_loc = LocalizeKey("policy_" + pol_key);
+        if (pol_loc.empty() || pol_loc == "policy_" + pol_key) pol_loc = LocalizeKey(pol_key);
+
+        policies_json.push_back({
+            {"key", pol_key},
+            {"name", pol_loc},
+            {"active_option", active_opt_key},
+            {"can_change", can_change},
+            {"options", opts_json}
+        });
+    }
+
+    return {
+        {"policies_count", policies_json.size()},
+        {"policies", policies_json}
+    };
+}
+
+nlohmann::json SocietyManager::SetPolicy(const std::string& policy_key, const std::string& option_key) {
+    if (policy_key.empty() || option_key.empty()) {
+        return {
+            {"error", {
+                {"code", -32087},
+                {"message", "policy_key and option_key must not be empty"}
+            }}
+        };
+    }
+
+    void* country = GetPlayerCountry();
+    if (!country) {
+        return {
+            {"error", {
+                {"code", -32088},
+                {"message", "Player country not found"}
+            }}
+        };
+    }
+    uint32_t country_id = GetPlayerCountryId();
+
+    void* pol_db = nullptr;
+    void* pol_items = nullptr;
+    uint32_t pol_cnt = 0;
+    if (!SafeReadPtr((const void*)(base_address_ + kPolicyDbInstance), &pol_db) || !pol_db ||
+        !SafeReadPtr((const void*)((uintptr_t)pol_db + 0x58), &pol_items) || !pol_items ||
+        !SafeReadU32((const void*)((uintptr_t)pol_db + 0x64), &pol_cnt) || pol_cnt > 512) {
+        return {
+            {"error", {
+                {"code", -32086},
+                {"message", "CPolicyDatabase not available"}
+            }}
+        };
+    }
+
+    void* pol_ptr = nullptr;
+    for (uint32_t i = 0; i < pol_cnt; ++i) {
+        void* p = nullptr;
+        std::string k;
+        if (SafeReadPtr((const void*)((uintptr_t)pol_items + i * 8), &p) && p &&
+            SafeReadPdxString((const void*)((uintptr_t)p + 0x20), k) && k == policy_key) {
+            pol_ptr = p;
+            break;
+        }
+    }
+    if (!pol_ptr) {
+        return {
+            {"error", {
+                {"code", -32089},
+                {"message", "Policy '" + policy_key + "' not found (use stellaris_get_policies)"}
+            }}
+        };
+    }
+
+    void* opt_ptr = nullptr;
+    void* opt_items = nullptr;
+    uint32_t opt_cnt = 0;
+    if (SafeReadPtr((const void*)((uintptr_t)pol_ptr + kPolicyOptionsArr), &opt_items) && opt_items &&
+        SafeReadU32((const void*)((uintptr_t)pol_ptr + kPolicyOptionsArr + 0xC), &opt_cnt) && opt_cnt <= 64) {
+        for (uint32_t j = 0; j < opt_cnt; ++j) {
+            void* o = nullptr;
+            std::string k;
+            if (SafeReadPtr((const void*)((uintptr_t)opt_items + j * 8), &o) && o &&
+                SafeReadPdxString((const void*)((uintptr_t)o + 0x20), k) && k == option_key) {
+                opt_ptr = o;
+                break;
+            }
+        }
+    }
+    if (!opt_ptr) {
+        return {
+            {"error", {
+                {"code", -32090},
+                {"message", "Option '" + option_key + "' not found in policy '" + policy_key + "'"}
+            }}
+        };
+    }
+
+    if (!PolicyPred2(base_address_ + kFnPolicyIsPotential, pol_ptr, country)) {
+        return {
+            {"error", {
+                {"code", -32091},
+                {"message", "Policy '" + policy_key + "' is not available to this empire"}
+            }}
+        };
+    }
+    if (!PolicyPred3(base_address_ + kFnCountryCanChangePolicy, country, pol_ptr)) {
+        return {
+            {"error", {
+                {"code", -32092},
+                {"message", "Policy '" + policy_key + "' cannot currently be changed (likely on 10-year cooldown)"}
+            }}
+        };
+    }
+    if (!PolicyPred2(base_address_ + kFnPolicyOptionIsPotential, opt_ptr, country) ||
+        !PolicyPred3(base_address_ + kFnPolicyOptionIsValid, opt_ptr, country)) {
+        return {
+            {"error", {
+                {"code", -32093},
+                {"message", "Option '" + option_key + "' is not currently valid for policy '" + policy_key + "'"}
+            }}
+        };
+    }
+
+    // CSetPolicyCommand (4.6.2, verified from 0x7904C0):
+    //   +0x20: CPolicy*
+    //   +0x28: CPolicyOption*
+    //   +0x30: uint32_t country_id
+    namespace pol = sdk::cmd::add_policy_command;
+    auto cmd = CommandBuilder::Get().Create(pol::kSpec);
+    if (!cmd) {
+        return {
+            {"error", {
+                {"code", -32094},
+                {"message", cmd.error()}
+            }}
+        };
+    }
+    cmd.Set<void*>(0x20, pol_ptr)
+       .Set<void*>(0x28, opt_ptr)
+       .Set<uint32_t>(0x30, country_id);
+
+    if (!cmd.Post()) {
+        return {
+            {"error", {
+                {"code", -32095},
+                {"message", cmd.error()}
+            }}
+        };
+    }
+
+    LOGF("[SOCIETY] Posted CSetPolicyCommand: %s -> %s (country %u)", policy_key.c_str(), option_key.c_str(), country_id);
+    return {
+        {"success", true},
+        {"policy_key", policy_key},
+        {"option_key", option_key},
+        {"country_id", country_id},
+        {"message", "Policy '" + policy_key + "' changed to '" + option_key + "'"}
     };
 }
 

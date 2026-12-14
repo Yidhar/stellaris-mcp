@@ -1221,14 +1221,14 @@ export function registerTools(server: McpServer, client: PipeClient) {
 
   server.tool(
     "stellaris_assign_leader",
-    "Put a leader in a slot (native CAssignLeaderCommand, as the game's leader views do): a scientist on a science ship, a commander on a fleet or army, an official as planet governor, any leader the council position takes onto the council, an envoy to improve or harm relations with an empire, build a spy network there, or to the galactic community. slot governor: target_id = planet id; ship: fleet id; army: army id; council: council position id (stellaris_get_government council_seats[].position_id); envoy: task + target_id (the empire's country id; none for the galactic community tasks). The game checks it first and refuses with its own reason. Slots the game accepts for a leader: stellaris_get_leader_assignments.",
+    "Put a leader in a slot (native CAssignLeaderCommand, as the game's leader views do): a scientist on a science ship, a commander on a fleet or army, an official as planet governor, any leader the council position takes onto the council, an envoy to improve or harm relations with an empire, build a spy network there, investigate an active first contact, or join the galactic community. slot governor: target_id = planet id; ship: fleet id; army: army id; council: council position id (stellaris_get_government council_seats[].position_id); envoy: task + target_id (the empire's country id, or first_contact_id from stellaris_get_contacts for task='first_contact'; none for the galactic community tasks). The game checks it first and refuses with its own reason. Slots the game accepts for a leader: stellaris_get_leader_assignments.",
     {
       leader_id: z.number().int().nonnegative().describe("The hired leader's id (stellaris_get_leaders)"),
       slot: z.enum(["governor", "ship", "army", "council", "envoy"]).describe("Where: governor, ship, army, council or envoy"),
-      target_id: z.number().int().nonnegative().optional().describe("governor: planet id; ship: fleet id; army: army id; council: council position id; envoy toward an empire: its country id"),
-      task: z.enum(["improve_relations", "harm_relations", "spy_network", "patron_attunement", "galactic_community",
-        "strengthen_imperial_authority", "undermine_imperial_authority"]).optional()
-        .describe("slot envoy: improve_relations / harm_relations / spy_network / patron_attunement toward the empire target_id, or galactic_community / strengthen_ / undermine_imperial_authority (no target)"),
+      target_id: z.number().int().nonnegative().optional().describe("governor: planet id; ship: fleet id; army: army id; council: council position id; envoy toward an empire: its country id; envoy on first_contact: first_contact_id from stellaris_get_contacts"),
+      task: z.enum(["improve_relations", "harm_relations", "spy_network", "patron_attunement", "first_contact",
+        "galactic_community", "strengthen_imperial_authority", "undermine_imperial_authority"]).optional()
+        .describe("slot envoy: improve_relations / harm_relations / spy_network / patron_attunement toward the empire target_id, first_contact toward first_contact_id (from stellaris_get_contacts), or galactic_community / strengthen_ / undermine_imperial_authority (no target)"),
     },
     async ({ leader_id, slot, target_id, task }) => {
       try {
@@ -3165,6 +3165,195 @@ export function registerTools(server: McpServer, client: PipeClient) {
               text: `Error recruiting army ${army_key} on planet ${planet_id}: ${err.message}`,
             },
           ],
+        };
+      }
+    }
+  );
+
+  // Tool 68: stellaris_merge_fleets
+  server.tool(
+    "stellaris_merge_fleets",
+    "Merges two or more owned military fleets into one fleet using native engine command CMergeFleetsCommand. The first fleet in fleet_ids acts as the primary fleet; other fleets move to it and merge once in the same system (respecting fleet command limit).",
+    {
+      fleet_ids: z
+        .array(z.number().int().nonnegative())
+        .min(2)
+        .describe("Ordered list of at least 2 owned fleet IDs to merge (first ID is the primary target fleet)."),
+      cancel_orders: z
+        .boolean()
+        .optional()
+        .describe("Whether to cancel existing orders on the merged fleets (default: true)."),
+    },
+    async ({ fleet_ids, cancel_orders }) => {
+      try {
+        const result = await client.request("merge_fleets", {
+          fleet_ids,
+          ...(cancel_orders !== undefined ? { cancel_orders } : {}),
+        });
+        return {
+          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        };
+      } catch (err: any) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: `Error merging fleets: ${err.message}` }],
+        };
+      }
+    }
+  );
+
+  // Tool 69: stellaris_get_policies
+  server.tool(
+    "stellaris_get_policies",
+    "Lists all empire policies currently available to the player's empire (Layer 2 Progressive Disclosure). Returns each policy's key, localized name, active_option, whether it can currently be changed (can_change, respecting the 10-year cooldown), and all potential options with their can_select status.",
+    {},
+    async () => {
+      try {
+        const result = await client.request("get_policies", {});
+        return {
+          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        };
+      } catch (err: any) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: `Error getting empire policies: ${err.message}` }],
+        };
+      }
+    }
+  );
+
+  // Tool 70: stellaris_set_policy
+  server.tool(
+    "stellaris_set_policy",
+    "Changes an empire policy to a chosen option using native engine command CSetPolicyCommand. Use stellaris_get_policies first to inspect valid policy_key and option_key values and verify can_change / can_select.",
+    {
+      policy_key: z.string().describe("Policy category key from stellaris_get_policies (e.g. 'economic_policy', 'diplomatic_stance', 'war_philosophy', 'trade_policy')."),
+      option_key: z.string().describe("Option key within that policy from stellaris_get_policies (e.g. 'economic_policy_civilian', 'diplo_stance_expansionist')."),
+    },
+    async ({ policy_key, option_key }) => {
+      try {
+        const result = await client.request("set_policy", { policy_key, option_key });
+        return {
+          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        };
+      } catch (err: any) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: `Error setting policy ${policy_key} to ${option_key}: ${err.message}` }],
+        };
+      }
+    }
+  );
+
+  // Tool 71: stellaris_get_starbase
+  server.tool(
+    "stellaris_get_starbase",
+    "Inspects a starbase in detail, or lists all owned upgraded starbases when called with no arguments (Layer 2 Progressive Disclosure). Provide starbase_id or system_id for full details (level, installed modules/buildings, active build & shipyard queues, and engine-validated next upgrade / buildable modules & buildings with costs and build times). Omit both to list every upgraded (or upgrading) starbase in the empire alongside starbase capacity.",
+    {
+      starbase_id: z.number().int().nonnegative().optional().describe("Starbase ID (e.g. from stellaris_get_system starbase.id)."),
+      system_id: z.number().int().nonnegative().optional().describe("System ID containing the starbase (alternative to starbase_id)."),
+    },
+    async ({ starbase_id, system_id }) => {
+      try {
+        const result = await client.request("get_starbase", {
+          ...(starbase_id !== undefined ? { starbase_id } : {}),
+          ...(system_id !== undefined ? { system_id } : {}),
+        });
+        return {
+          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        };
+      } catch (err: any) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: `Error getting starbase details: ${err.message}` }],
+        };
+      }
+    }
+  );
+
+  // Tool 72: stellaris_upgrade_starbase
+  server.tool(
+    "stellaris_upgrade_starbase",
+    "Queues a starbase level upgrade (e.g. Outpost -> Starport -> Starhold -> Starfortress -> Citadel) using native CAddBuildableToQueueCommand with CBuildableStarbaseUpgrade. Omit target_level to automatically pick the next valid upgrade tier.",
+    {
+      starbase_id: z.number().int().nonnegative().optional().describe("Starbase ID to upgrade."),
+      system_id: z.number().int().nonnegative().optional().describe("System ID containing the starbase (alternative to starbase_id)."),
+      target_level: z.string().optional().describe("Optional target level key from stellaris_get_starbase buildable_upgrades (e.g. 'starbase_level_starport'). Auto-detected if omitted."),
+    },
+    async ({ starbase_id, system_id, target_level }) => {
+      try {
+        const result = await client.request("upgrade_starbase", {
+          ...(starbase_id !== undefined ? { starbase_id } : {}),
+          ...(system_id !== undefined ? { system_id } : {}),
+          ...(target_level ? { target_level } : {}),
+        });
+        return {
+          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        };
+      } catch (err: any) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: `Error upgrading starbase: ${err.message}` }],
+        };
+      }
+    }
+  );
+
+  // Tool 73: stellaris_build_starbase_module
+  server.tool(
+    "stellaris_build_starbase_module",
+    "Queues a starbase module (e.g. 'shipyard', 'anchorage', 'solar_panel_network', 'gun_battery', 'missile_battery', 'hangar_bay') using native CAddBuildableToQueueCommand with CBuildableStarbaseModule. Omit slot to automatically use the first open module slot.",
+    {
+      starbase_id: z.number().int().nonnegative().optional().describe("Starbase ID."),
+      system_id: z.number().int().nonnegative().optional().describe("System ID containing the starbase (alternative to starbase_id)."),
+      module_key: z.string().describe("Module key from stellaris_get_starbase buildable_modules (e.g. 'shipyard', 'anchorage', 'solar_panel_network')."),
+      slot: z.number().int().nonnegative().optional().describe("Optional 0-based module slot index (omit to auto-pick the first open slot)."),
+    },
+    async ({ starbase_id, system_id, module_key, slot }) => {
+      try {
+        const result = await client.request("build_starbase_module", {
+          ...(starbase_id !== undefined ? { starbase_id } : {}),
+          ...(system_id !== undefined ? { system_id } : {}),
+          module_key,
+          ...(slot !== undefined ? { slot } : {}),
+        });
+        return {
+          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        };
+      } catch (err: any) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: `Error building starbase module ${module_key}: ${err.message}` }],
+        };
+      }
+    }
+  );
+
+  // Tool 74: stellaris_build_starbase_building
+  server.tool(
+    "stellaris_build_starbase_building",
+    "Queues a starbase building (e.g. 'hydroponics_bay', 'crew_quarters', 'naval_logistics_office', 'deep_space_black_site', 'offworld_trading_company') using native CAddBuildableToQueueCommand with CBuildableStarbaseBuilding. Omit slot to automatically use the first open building slot.",
+    {
+      starbase_id: z.number().int().nonnegative().optional().describe("Starbase ID."),
+      system_id: z.number().int().nonnegative().optional().describe("System ID containing the starbase (alternative to starbase_id)."),
+      building_key: z.string().describe("Building key from stellaris_get_starbase buildable_buildings (e.g. 'hydroponics_bay', 'crew_quarters', 'naval_logistics_office')."),
+      slot: z.number().int().nonnegative().optional().describe("Optional 0-based building slot index (omit to auto-pick the first open slot)."),
+    },
+    async ({ starbase_id, system_id, building_key, slot }) => {
+      try {
+        const result = await client.request("build_starbase_building", {
+          ...(starbase_id !== undefined ? { starbase_id } : {}),
+          ...(system_id !== undefined ? { system_id } : {}),
+          building_key,
+          ...(slot !== undefined ? { slot } : {}),
+        });
+        return {
+          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        };
+      } catch (err: any) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: `Error building starbase building ${building_key}: ${err.message}` }],
         };
       }
     }

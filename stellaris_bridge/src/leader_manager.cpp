@@ -780,9 +780,10 @@ uint32_t FleetLeaderShip(void* fleet) {
 
 struct Slot {
     uint8_t type;
-    uint32_t target;      // what the CLeaderLocation holds (colony, ship, army, council position)
-    uint32_t shown_id;    // what the player knows it by (planet, fleet, army, council position)
+    uint32_t target;      // what the CLeaderLocation holds (colony, ship, army, council position, first contact)
+    uint32_t shown_id;    // what the player knows it by (planet, fleet, army, council position, first_contact_id)
     std::string name;
+    uint32_t kind{ kLocKindDefault };
 };
 
 }  // namespace
@@ -826,6 +827,35 @@ nlohmann::json LeaderManager::GetAssignmentsJson(uint32_t leader_id) {
         void* army = RefObject(base_address_, sdk::db::CArmy, sdk::rt::CArmy_id, aid);
         if (army) slots.push_back({ 3, aid, aid, PersistentNameText((const void*)((uintptr_t)army + sdk::ent::CArmy::name)) });
     }
+    // active first contacts (envoys: CLeaderLocation type 8, kind = EEnvoyAssignment::first_contact)
+    {
+        uint32_t fc_kind = kLocKindDefault;
+        for (uint32_t i = 0; i < std::size(sdk::enums::EnvoyAssignment); ++i) {
+            if (std::string(sdk::enums::EnvoyAssignment[i]) == "first_contact") {
+                fc_kind = i;
+                break;
+            }
+        }
+        void* fcdb = nullptr;
+        void* fcarr = nullptr;
+        uint32_t fccap = 0;
+        if (fc_kind != kLocKindDefault &&
+            SafeReadPtr((const void*)(base_address_ + sdk::db::CFirstContact), &fcdb) && fcdb &&
+            SafeReadPtr((const void*)((uintptr_t)fcdb + 0x18), &fcarr) && fcarr &&
+            SafeReadU32((const void*)((uintptr_t)fcdb + 0x20), &fccap)) {
+            for (uint32_t i = 0; i < fccap && i < 65536; ++i) {
+                void* fc = nullptr;
+                uint32_t owner = 0xFFFFFFFF, fcid = 0xFFFFFFFF;
+                if (!SafeReadPtr((const void*)((uintptr_t)fcarr + i * 16 + 8), &fc) || !fc ||
+                    !SafeReadU32((const void*)((uintptr_t)fc + sdk::ent::CFirstContact::owner), &owner) || owner != country_id ||
+                    !SafeReadU32((const void*)((uintptr_t)fc + sdk::rt::CFirstContact_id), &fcid) || fcid == 0xFFFFFFFF) {
+                    continue;
+                }
+                std::string fc_name = PersistentNameText((const void*)((uintptr_t)fc + sdk::ent::CFirstContact::name));
+                slots.push_back({ 8, fcid, fcid, fc_name, fc_kind });
+            }
+        }
+    }
     // council positions
     std::vector<Slot> council;
     void* cdb = nullptr;
@@ -857,7 +887,7 @@ nlohmann::json LeaderManager::GetAssignmentsJson(uint32_t leader_id) {
         auto cmd = CommandBuilder::Get().Create(assign::kSpec);
         cmd.Set<uint32_t>(assign::leader, leader_id)
            .Set<uint8_t>(assign::location + kLocType, s.type)
-           .Set<uint32_t>(assign::location + kLocKind, kLocKindDefault)
+           .Set<uint32_t>(assign::location + kLocKind, s.kind)
            .Set<uint32_t>(assign::location + kLocTarget, s.target);
         return cmd.IsValid(why);
     };
@@ -913,9 +943,9 @@ nlohmann::json LeaderManager::AssignLeader(uint32_t leader_id, const std::string
     uint32_t kind = kLocKindDefault;
     if (slot == "envoy") {
         // an envoy's location: the EEnvoyAssignment as its sub-kind; toward an empire
-        // (CLeaderLocation type 4, the country's id) or the galactic community (type 5, no target),
-        // as CLeaderLocation::CanHaveEnvoyAssignment allows them
-        constexpr uint8_t kLocationEmpire = 4, kLocationCommunity = 5;
+        // (CLeaderLocation type 4, the country's id), the galactic community (type 5, no target),
+        // or an active first contact (type 8, the CFirstContact id from stellaris_get_contacts)
+        constexpr uint8_t kLocationEmpire = 4, kLocationCommunity = 5, kLocationFirstContact = 8;
         uint32_t n = 0xFFFFFFFF;
         for (uint32_t i = 0; i < std::size(sdk::enums::EnvoyAssignment); ++i) {
             if (task == sdk::enums::EnvoyAssignment[i]) n = i;
@@ -927,10 +957,17 @@ nlohmann::json LeaderManager::AssignLeader(uint32_t leader_id, const std::string
             target = target_id;
         } else if (n != 0xFFFFFFFF && std::find(std::begin(community_tasks), std::end(community_tasks), task) != std::end(community_tasks)) {
             type = kLocationCommunity;
+        } else if (n != 0xFFFFFFFF && task == "first_contact") {
+            if (target_id == 0xFFFFFFFF) {
+                return { {"error", {{"code", -32082}, {"message", "first_contact requires target_id (first_contact_id from stellaris_get_contacts)"}}} };
+            }
+            type = kLocationFirstContact;
+            target = target_id;
         } else {
             return { {"error", {{"code", -32082}, {"message", "envoy task is one of improve_relations, harm_relations, spy_network, "
-                                                              "patron_attunement (target_id: the country), galactic_community, "
-                                                              "strengthen_imperial_authority, undermine_imperial_authority"}}} };
+                                                              "patron_attunement (target_id: the country), first_contact "
+                                                              "(target_id: first_contact_id from stellaris_get_contacts), "
+                                                              "galactic_community, strengthen_imperial_authority, undermine_imperial_authority"}}} };
         }
         kind = n;
     } else if (slot == "governor") {

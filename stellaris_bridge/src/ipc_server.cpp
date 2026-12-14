@@ -803,6 +803,52 @@ nlohmann::json IPCServer::ProcessRequest(const nlohmann::json& req) {
         fut = TaskQueue::Get().Enqueue([planet_id, army_key, species_id]() {
             return OutlinerManager::Get().RecruitArmyJson(planet_id, army_key, species_id);
         });
+    }
+    // third dispatch chain (avoid MSVC C1061 else-if nesting limit)
+    if (fut.valid()) {
+    } else if (method == "merge_fleets") {
+        fut = TaskQueue::Get().Enqueue([params]() {
+            return FleetManager::Get().MergeFleetsJson(params);
+        });
+    } else if (method == "get_policies") {
+        fut = TaskQueue::Get().Enqueue([]() {
+            return SocietyManager::Get().GetPoliciesJson();
+        });
+    } else if (method == "set_policy") {
+        std::string policy_key = params.value("policy_key", "");
+        std::string option_key = params.value("option_key", "");
+        fut = TaskQueue::Get().Enqueue([policy_key, option_key]() {
+            return SocietyManager::Get().SetPolicy(policy_key, option_key);
+        });
+    } else if (method == "get_starbase") {
+        uint32_t starbase_id = params.value("starbase_id", 0xFFFFFFFFu);
+        uint32_t system_id = params.value("system_id", 0xFFFFFFFFu);
+        fut = TaskQueue::Get().Enqueue([starbase_id, system_id]() {
+            return OutlinerManager::Get().GetStarbaseDetailsJson(starbase_id, system_id);
+        });
+    } else if (method == "upgrade_starbase") {
+        uint32_t starbase_id = params.value("starbase_id", 0xFFFFFFFFu);
+        uint32_t system_id = params.value("system_id", 0xFFFFFFFFu);
+        std::string target_level = params.value("target_level", "");
+        fut = TaskQueue::Get().Enqueue([starbase_id, system_id, target_level]() {
+            return OutlinerManager::Get().UpgradeStarbaseJson(starbase_id, system_id, target_level);
+        });
+    } else if (method == "build_starbase_module") {
+        uint32_t starbase_id = params.value("starbase_id", 0xFFFFFFFFu);
+        uint32_t system_id = params.value("system_id", 0xFFFFFFFFu);
+        std::string module_key = params.value("module_key", "");
+        int32_t slot = params.value("slot", -1);
+        fut = TaskQueue::Get().Enqueue([starbase_id, system_id, module_key, slot]() {
+            return OutlinerManager::Get().BuildStarbaseModuleJson(starbase_id, system_id, module_key, slot);
+        });
+    } else if (method == "build_starbase_building") {
+        uint32_t starbase_id = params.value("starbase_id", 0xFFFFFFFFu);
+        uint32_t system_id = params.value("system_id", 0xFFFFFFFFu);
+        std::string building_key = params.value("building_key", "");
+        int32_t slot = params.value("slot", -1);
+        fut = TaskQueue::Get().Enqueue([starbase_id, system_id, building_key, slot]() {
+            return OutlinerManager::Get().BuildStarbaseBuildingJson(starbase_id, system_id, building_key, slot);
+        });
     } else {
         return {
             {"jsonrpc", "2.0"},

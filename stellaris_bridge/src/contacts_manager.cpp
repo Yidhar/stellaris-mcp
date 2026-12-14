@@ -6,7 +6,9 @@
 #include "alert_manager.hpp"
 #include <windows.h>
 #include <cstring>
+#include <cmath>
 #include <algorithm>
+#include <unordered_set>
 
 namespace bridge {
 
@@ -22,6 +24,24 @@ static bool SafeReadPtr(const void* addr, void** out) {
 static bool SafeReadU32(const void* addr, uint32_t* out) {
     __try {
         *out = *(const uint32_t*)addr;
+        return true;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+}
+
+static bool SafeReadI32(const void* addr, int32_t* out) {
+    __try {
+        *out = *(const int32_t*)addr;
+        return true;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+}
+
+static bool SafeReadU64(const void* addr, uint64_t* out) {
+    __try {
+        *out = *(const uint64_t*)addr;
         return true;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return false;
@@ -254,6 +274,8 @@ nlohmann::json ContactsManager::GetContactsInfo(const std::string& mode) {
 
     nlohmann::json empires = nlohmann::json::array();
     nlohmann::json first_contacts = nlohmann::json::array();
+    std::unordered_set<uint32_t> known_country_ids;
+    std::unordered_set<uint32_t> seen_fc_country_ids;
 
     uint32_t known_count = 0;
 
@@ -304,6 +326,7 @@ nlohmann::json ContactsManager::GetContactsInfo(const std::string& mode) {
 
         if (has_comm) {
             known_count++;
+            known_country_ids.insert(other_id);
             empires.push_back({
                 {"country_id", other_id},
                 {"name", loc_name},
@@ -316,8 +339,8 @@ nlohmann::json ContactsManager::GetContactsInfo(const std::string& mode) {
                     {"migration_pact", mig_pact}
                 }}
             });
-        } else if (has_contact) {
-            // First contact in progress
+        } else if (has_contact && seen_fc_country_ids.insert(other_id).second) {
+            // First contact in progress (deduplicated per target country)
             first_contacts.push_back({
                 {"country_id", other_id},
                 {"name", loc_name},
@@ -325,6 +348,94 @@ nlohmann::json ContactsManager::GetContactsInfo(const std::string& mode) {
                 {"status", "first_contact_in_progress"}
             });
         }
+    }
+
+    // Read live CFirstContact entities owned by the player (provides first_contact_id for envoy assignment)
+    struct FirstContactData {
+        uint32_t id{ 0xFFFFFFFF };
+        uint32_t country_id{ 0xFFFFFFFF };
+        uint32_t system_id{ 0xFFFFFFFF };
+        uint32_t leader_id{ 0xFFFFFFFF };
+        std::string stage_key;
+        std::string name;
+        int32_t clues{ 0 };
+        int32_t difficulty{ 0 };
+        uint64_t days_left{ 0 };
+        bool matched{ false };
+    };
+    std::vector<FirstContactData> fc_list;
+    {
+        void* fcdb = nullptr;
+        void* fcslots = nullptr;
+        uint32_t fccap = 0;
+        if (SafeReadPtr((const void*)(base_address_ + sdk::db::CFirstContact), &fcdb) && fcdb &&
+            SafeReadPtr((const void*)((uintptr_t)fcdb + 0x18), &fcslots) && fcslots &&
+            SafeReadU32((const void*)((uintptr_t)fcdb + 0x20), &fccap)) {
+            namespace fc_ent = sdk::ent::CFirstContact;
+            for (uint32_t i = 0; i < fccap && i < 65536; ++i) {
+                void* fc = nullptr;
+                uint32_t fc_owner = 0xFFFFFFFF, fc_id = 0xFFFFFFFF;
+                if (!SafeReadPtr((const void*)((uintptr_t)fcslots + i * 16 + 8), &fc) || !fc ||
+                    !SafeReadU32((const void*)((uintptr_t)fc + fc_ent::owner), &fc_owner) || fc_owner != own_id ||
+                    !SafeReadU32((const void*)((uintptr_t)fc + sdk::rt::CFirstContact_id), &fc_id) || fc_id == 0xFFFFFFFF) {
+                    continue;
+                }
+                FirstContactData d;
+                d.id = fc_id;
+                uint32_t target_ref = 0xFFFFFFFF;
+                if (SafeReadU32((const void*)((uintptr_t)fc + fc_ent::country), &target_ref) && target_ref != 0xFFFFFFFF) {
+                    d.country_id = target_ref & 0xFFFFFF;
+                }
+                SafeReadU32((const void*)((uintptr_t)fc + fc_ent::location), &d.system_id);
+                SafeReadU32((const void*)((uintptr_t)fc + fc_ent::leader), &d.leader_id);
+                void* stage_p = nullptr;
+                if (SafeReadPtr((const void*)((uintptr_t)fc + fc_ent::stage), &stage_p) && stage_p) {
+                    SafeReadPdxString((const void*)((uintptr_t)stage_p + 0x20), d.stage_key);
+                }
+                SafeReadI32((const void*)((uintptr_t)fc + fc_ent::clues), &d.clues);
+                SafeReadI32((const void*)((uintptr_t)fc + fc_ent::difficulty), &d.difficulty);
+                SafeReadU64((const void*)((uintptr_t)fc + fc_ent::days_left), &d.days_left);
+                d.name = PersistentNameText((const void*)((uintptr_t)fc + fc_ent::name));
+                fc_list.push_back(std::move(d));
+            }
+        }
+    }
+
+    auto attach_fc = [](nlohmann::json& row, const FirstContactData& d) {
+        row["first_contact_id"] = d.id;
+        if (d.system_id != 0xFFFFFFFF) row["system_id"] = d.system_id;
+        if (d.leader_id != 0xFFFFFFFF) row["assigned_envoy_id"] = d.leader_id;
+        else row["assigned_envoy_id"] = nullptr;
+        if (!d.stage_key.empty()) row["stage"] = d.stage_key;
+        if (!d.name.empty()) row["first_contact_name"] = d.name;
+        row["clues"] = d.clues;
+        row["difficulty"] = d.difficulty;
+        // CFirstContact::days_left is a CFixedPoint (scaled by 100000)
+        double days = (d.days_left >= 1000ULL) ? (std::round((double)d.days_left / 1000.0) / 100.0) : (double)d.days_left;
+        row["days_left"] = days;
+    };
+
+    for (auto& row : first_contacts) {
+        uint32_t cid = row.value("country_id", 0xFFFFFFFFu);
+        for (auto& d : fc_list) {
+            if (!d.matched && d.country_id == cid) {
+                attach_fc(row, d);
+                d.matched = true;
+                break;
+            }
+        }
+    }
+    for (const auto& d : fc_list) {
+        if (d.matched) continue;
+        // Skip stale CFirstContact entries for empires we already have communications with
+        if (d.country_id != 0xFFFFFFFF && known_country_ids.count(d.country_id)) continue;
+        nlohmann::json row = {
+            {"country_id", d.country_id},
+            {"name", d.name},
+            {"status", "first_contact_in_progress"}
+        };
+        attach_fc(row, d);
+        first_contacts.push_back(std::move(row));
     }
 
     nlohmann::json resp = {
