@@ -71,7 +71,7 @@ The system is engineered around three primary design requirements:
 | `stellaris_get_notifications` | *(none)* | Retrieves active top-bar message notifications queue (badges awaiting acknowledgment). |
 | `stellaris_get_alerts` | *(none)* | Retrieves active top-bar alert banners (`CAlertIconsWindow`), alert IDs (0..65), titles, and tooltips. |
 | `stellaris_get_research_state` | *(none)* | Retrieves current research progress, active tech, and available research options across Physics, Society, and Engineering. |
-| `stellaris_get_situation_log` | *(none)* | Retrieves active situations (progress, stages, approaches), special projects, and scanned anomalies. |
+| `stellaris_get_situation_log` | *(none)* | Retrieves active situations (progress, stages, approaches), special projects with their key, location, status, route and country research eligibility, and scanned anomalies. |
 | `stellaris_get_government` | *(none)* | Retrieves government form, authority, ethics, active civics, council slots/members, and active agenda progress. |
 | `stellaris_get_traditions` | *(none)* | Retrieves adopted tradition trees, unlocked perks, available tradition slots, and adoptable trees. |
 | `stellaris_get_edicts` | *(none)* | Retrieves active and available edicts, current edict fund, and unity upkeep. |
@@ -90,6 +90,7 @@ The system is engineered around three primary design requirements:
 | `stellaris_open_alert` | `alert_id: int` | Triggers a click on a top-bar alert banner to open its corresponding subsystem view. |
 | `stellaris_select_research` | `slot: string`, `tech_key: string` | Assigns a technology to research via native `CSelectResearchCommand`. |
 | `stellaris_cancel_research` | `slot: string` | Cancels current technology research in the specified physics/society/engineering slot. |
+| `stellaris_start_special_project` | `project_id: int`, `expected_key: string` | Use the id and key from a situation log entry with `can_start=true`. Confirms that country research started. For fleet projects use `stellaris_collect_data` with an eligible fleet. |
 | `stellaris_set_situation_approach` | `situation_id: int`, `approach_index: int` | Modifies the approach/stance for an active situation via `CSetSituationApproachCommand`. |
 | `stellaris_launch_council_agenda` | `agenda_key: string` | Launches or activates a council agenda via native agenda commands. |
 | `stellaris_adopt_tradition` | `tradition_key: string` | Adopts a new tradition tree or unlocks a tradition perk via `CAdoptTraditionCommand`. |
@@ -100,6 +101,8 @@ The system is engineered around three primary design requirements:
 | `stellaris_set_species_rights` | `species_id: int`, `category: string`, `right_value: string` | Configures species rights (citizenship, living standards, military service, slavery, purge, etc.) via `CSetSpeciesRightCommand`. |
 | `stellaris_reinforce_fleet` | `fleet_id: int` | Dispatches shipbuilding orders to available shipyards to fulfill fleet template deficits via `CReinforceFleetCommand`. |
 | `stellaris_set_fleet_template_quota` | `fleet_id: int`, `design_id: int`, `target_quota: int` | Modifies the target quota for a ship design within a fleet template (`CFleetTemplate::AddDesign`). |
+
+Check `can_unlock_tradition` for availability. The estimated cost includes the default empire size penalty and may differ under modifiers. After a purchase, `stellaris_adopt_tradition` checks for the chosen key in the unlocked list.
 
 ---
 
