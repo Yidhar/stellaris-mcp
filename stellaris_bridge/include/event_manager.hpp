@@ -17,6 +17,7 @@ struct EventInfo {
     std::string description;
     std::string event_key;                 // script id, e.g. "colony.1"
     uint32_t open_event_id{ 0xFFFFFFFF };  // COpenPlayerEvent id behind a standard event window
+    uint32_t site_id{ 0xFFFFFFFF };
     std::vector<EventOptionInfo> options;
 };
 
@@ -41,7 +42,10 @@ public:
 
 private:
     void ReadEventData(void* win, EventInfo& info);
-    void ReadShownOptions(void* win, void* event, EventInfo& info);
+    void ReadOpenEvent(void* win, void* ope, void* event, EventInfo& info);
+    void AppendSiteEvents(std::vector<EventInfo>& events, bool compact);
+    nlohmann::json ResolveSiteEvent(uint32_t window_id, int option_index);
+    void ReadShownOptions(void* win, void* event, EventInfo& info, const void* site_scope);
 public:
 
     using FnFindChild = void*(*)(void* container, void* pdx_string);
