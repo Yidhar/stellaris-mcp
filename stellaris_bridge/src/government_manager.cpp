@@ -614,7 +614,7 @@ std::string GovernmentManager::AgendaName(const std::string& key) {
 
 // ---- civics -------------------------------------------------------------------------------
 // CGovernment (CCountry::government): civics CPdxArray<CGovernmentCivicType const*> with data at
-// +0x28 and size at +0x34. CGovernmentCivicType: key at +0x20, civic point cost at +0x48 (what
+// +0x28 and size at +0x34. CGovernmentCivicType: key at +0x20, civic point cost at +0x80 (what
 // CGovernmentCivicType::CalcCivicCosts sums). CChangeGovernmentCommand: +0x20 country, +0x28
 // authority, +0x30 CPdxArray of civic pointers (data +0x38, capacity +0x40, size +0x44), owned by
 // the command. Its IsValid checks CanChangeGovernment and each civic's IsPossible/CanRemove, but
@@ -623,7 +623,7 @@ namespace {
 constexpr std::ptrdiff_t kGovCivicsData = 0x28;
 constexpr std::ptrdiff_t kGovCivicsSize = 0x34;
 constexpr std::ptrdiff_t kCivicKey = 0x20;
-constexpr std::ptrdiff_t kCivicCost = 0x48;
+constexpr std::ptrdiff_t kCivicCost = 0x80;
 constexpr std::ptrdiff_t kCmdCivics = 0x30;
 
 struct CivicPointsCtx {

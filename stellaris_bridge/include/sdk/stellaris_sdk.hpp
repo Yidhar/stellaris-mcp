@@ -416,7 +416,7 @@ namespace rt {
     inline constexpr std::ptrdiff_t CDistrictZoneSlot_id = 0x10;
     inline constexpr std::ptrdiff_t CDistrictZoneSlot_zone = 0x20;
     inline constexpr std::ptrdiff_t CDistrict_id = 0x8;
-    inline constexpr std::ptrdiff_t CEmpireDesignDatabase_prescripted = 0xD68;
+    inline constexpr std::ptrdiff_t CEmpireDesignDatabase_prescripted = 0x50;
     inline constexpr std::ptrdiff_t CEmpireDesignDatabase_user = 0xD50;
     inline constexpr std::ptrdiff_t CEspionageAsset_id = 0x8;
     inline constexpr std::ptrdiff_t CEventOption_name = 0x0;
@@ -811,7 +811,7 @@ namespace fn {
     // CEmpireDesignDatabase::SaveUserFile()  --  void (*)(void* db)  -- rewrites the whole newest UserDesignsFileNames from memory: drops what unloaded mods defined
     inline constexpr uintptr_t CEmpireDesignDatabase_SaveUserFile = 0x589B00;
     // CEmpireDesign::IsPlayable() const  --  bool (*)(const void* design)  -- the design's playable trigger
-    inline constexpr uintptr_t CEmpireDesign_IsPlayable = 0x586030;
+    inline constexpr uintptr_t CEmpireDesign_IsPlayable = 0x586A80;
     // CEmpireDesign::PostReadInit()  --  bool (*)(void* design)  -- the fix-ups the game runs on every design after reading; true when it changed one
     inline constexpr uintptr_t CEmpireDesign_PostReadInit = 0x585B60;
     // CEventOption::FindMatchingPotentialExclusiveOptionIndex(CEventScope const&, bool, CPdxArray<...> const&)  --  int (*)(const void* scope, bool flag, const void* options)
@@ -1164,7 +1164,7 @@ namespace fn {
     inline constexpr uintptr_t SEthicGovernmentConfiguration_ctor_country = 0xB268B0;
     // SEthicGovernmentConfiguration::~SEthicGovernmentConfiguration()  --  void (*)(void* config)
     inline constexpr uintptr_t SEthicGovernmentConfiguration_dtor = 0x501F40;
-    // NGameUtil::SScopedFakeCountry::SScopedFakeCountry (creates the country)  --  void (*)(void* fake_country)  -- country id at +0
+    // NGameUtil::SScopedFakeCountry::SScopedFakeCountry (creates the country)  --  void (*)(void* fake_country)  -- country id at +8 (4.6.2)
     inline constexpr uintptr_t SScopedFakeCountry_Create = 0x626410;
     // NGameUtil::SScopedFakeCountry::~SScopedFakeCountry  --  void (*)(void* fake_country)
     inline constexpr uintptr_t SScopedFakeCountry_Destroy = 0x626620;
