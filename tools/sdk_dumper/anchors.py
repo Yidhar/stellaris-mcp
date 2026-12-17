@@ -40,6 +40,26 @@ import struct
 import sys
 from pathlib import Path
 
+
+def prescripted_design_array(ins, playable_index):
+    """Use the array whose elements feed the menu's IsPlayable loop.
+
+    In 4.6.2 the constructor's trailing arrays include the user designs
+    and another list, while the prescripted designs live much earlier.
+    """
+    before = ins[max(0, playable_index - 24):playable_index]
+    for n, load in reversed(list(enumerate(before))):
+        m = re.fullmatch(r"(r\w+), qword ptr \[(r\w+) \+ (0x[0-9a-f]+)\]", load.op_str)
+        if load.mnemonic != "mov" or not m:
+            continue
+        data, db, disp = m.groups()
+        base = int(disp, 16) - 8
+        if base < 0 or not any(f"[{data} + " in i.op_str and "*8]" in i.op_str for i in before[n+1:]):
+            continue
+        if any(f"dword ptr [{db} + {base + 0x14:#x}]" in i.op_str for i in before[:n]):
+            return base
+    return None
+
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 
@@ -2645,9 +2665,10 @@ def main():
 
     # the list: among the functions that load the design database, the one with that sequence
     refresh, got = [], {}
+    prescripted = None
     if design_db is not None:
         text = im.img[im.text0:im.text1]
-        for m in re.finditer(rb"\x48\x8B(.)(....)", text, re.S):
+        for m in re.finditer(rb"[\x48\x4C]\x8B(.)(....)", text, re.S):
             at = im.text0 + m.start()
             if (m.group(1)[0] & 0xC7) == 0x05 and at + 7 + struct.unpack("<i", m.group(2))[0] == design_db:
                 f = im.fn_of(at)
@@ -2677,14 +2698,22 @@ def main():
                 # regeneration also passes as rdx
                 design_reg = next((m.group(1) for k in range(max(0, regen[1] - 5), regen[1])
                                    for m in [re.match(r"^rdx, (r\w+)$", ins[k].op_str)] if ins[k].mnemonic == "mov" and m), None)
-                playable = next(((tgt(i), n) for n, i in reversed(calls) if n < regen[1]
+                # A copy assignment can also take the design in RCX. The empire
+                # list checks the boolean result and skips unplayable entries.
+                playable = next(((tgt(i), n) for n, i in reversed(calls)
+                                 if ctor and ctor[1] < n < regen[1] and n + 2 < len(ins)
+                                 and (ins[n + 1].mnemonic, ins[n + 1].op_str) in
+                                     (("test", "al, al"), ("cmp", "al, 0"))
+                                 and ins[n + 2].mnemonic in ("je", "jne")
                                  and (re.match(r"^rcx, qword ptr \[rax \+ r\w+\*8\]$", ins[n - 1].op_str)
                                       or (design_reg and ins[n - 1].mnemonic == "mov" and ins[n - 1].op_str == f"rcx, {design_reg}"))), None)
                 if ctor: got["ctor"] = ctor
                 if dtor: got["dtor"] = dtor
                 if playable: got["playable"] = playable
         if set(got) == {"valid", "regen", "ctor", "dtor", "playable"}:
-            break
+            prescripted = prescripted_design_array(ins, got["playable"][1])
+            if prescripted is not None:
+                break
     if set(got) != {"valid", "regen", "ctor", "dtor", "playable"}:
         failures.append(f"empire design validation: {sorted(got)} from {len(refresh)} functions")
     else:
@@ -2696,7 +2725,7 @@ def main():
             "signature": "bool (*)(const void* design)  -- the design's playable trigger"}
         result["functions"]["SScopedFakeCountry_Create"] = {
             "rva": got["ctor"][0], "linux": "NGameUtil::SScopedFakeCountry::SScopedFakeCountry (creates the country)",
-            "signature": "void (*)(void* fake_country)  -- country id at +0"}
+            "signature": "void (*)(void* fake_country)  -- country id at +8 (4.6.2)"}
         result["functions"]["SScopedFakeCountry_SetDesign"] = {
             "rva": got["regen"][0], "linux": "NGameUtil::SScopedFakeCountry: regenerate the country from a design",
             "signature": "void (*)(void* fake_country, const void* design, bool)"}
@@ -2780,7 +2809,10 @@ def main():
         else:
             result["globals"]["UserDesignsFileNames"] = got["names"]
             result["fields"]["CEmpireDesignDatabase_user"] = got["user"]
-            result["fields"]["CEmpireDesignDatabase_prescripted"] = next(x for x in arrays if x != got["user"])
+            if prescripted is None or prescripted == got["user"]:
+                failures.append("empire design list: no distinct prescripted array feeding IsPlayable")
+            else:
+                result["fields"]["CEmpireDesignDatabase_prescripted"] = prescripted
             result["functions"]["CEmpireDesignDatabase_InitFromFile"] = {
                 "rva": got["init_from_file"], "linux": "CEmpireDesignDatabase::InitFromFile (unnamed in 4.6.0)",
                 "signature": "void (*)(void* db, const char* vfs_path, void* unused, bool suffixed)  -- appends each design "

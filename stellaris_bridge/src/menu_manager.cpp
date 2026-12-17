@@ -217,10 +217,16 @@ nlohmann::json MenuManager::StartNewGame(const std::string& design_key) {
         design = EmpireDesignManager::Get().Find(design_key, &type);
         if (!design) return { {"success", false}, {"error", "No empire design with key " + design_key + " (stellaris_list_empire_designs)"} };
         nlohmann::json check = EmpireDesignManager::Get().DetailJson(design_key);
-        if (check.value("playable", false) == false) {
+        if (!check["playable"].is_boolean()) {
+            return { {"success", false}, {"error", check.value("playable_error", std::string("Unable to check playability"))} };
+        }
+        if (!check["playable"].get<bool>()) {
             return { {"success", false}, {"error", "\"" + design_key + "\" is not playable (its playable condition)"} };
         }
-        if (!check["valid"].is_boolean() || !check["valid"].get<bool>()) {
+        if (!check["valid"].is_boolean()) {
+            return { {"success", false}, {"error", check.value("validation_error", std::string("Unable to validate design"))} };
+        }
+        if (!check["valid"].get<bool>()) {
             return { {"success", false}, {"error", "The game refuses \"" + design_key + "\": " + check.value("invalid_reason", std::string("validation failed"))} };
         }
     }

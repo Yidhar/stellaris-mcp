@@ -200,14 +200,16 @@ nlohmann::json EmpireDesignManager::Summary(void* design, const std::string& typ
     for (void* e : Array(d + kEthics)) ethics.push_back(SafeLocalize(base_address_, Text((uintptr_t)e + kTypeKey)));
     std::string origin = KeyOfPtr(d + ed::origin);
     Call1 playable{ base_address_ + sdk::fn::CEmpireDesign_IsPlayable, design, 0 };
-    const bool can_play = CommandBuilder::Get().CallGuarded(&CallBool1, &playable) && playable.result;
-    return { {"key", Text(d + ed::key)},
+    const bool checked = CommandBuilder::Get().CallGuarded(&CallBool1, &playable);
+    nlohmann::json summary = { {"key", Text(d + ed::key)},
              {"name", PersistentNameText((const void*)(d + ed::name))},
              {"type", type},
              {"species", PersistentNameText((const void*)(d + ed::species + sd::species_name))},
              {"ethics", ethics},
              {"origin", origin.empty() ? "" : SafeLocalize(base_address_, origin)},
-             {"playable", can_play} };
+             {"playable", checked ? nlohmann::json(playable.result != 0) : nlohmann::json(nullptr)} };
+    if (!checked) summary["playable_error"] = "IsPlayable failed; check the bridge SDK against the installed game version";
+    return summary;
 }
 
 nlohmann::json EmpireDesignManager::ListJson() {
@@ -240,7 +242,7 @@ nlohmann::json EmpireDesignManager::ListJson() {
 }
 
 std::vector<int> EmpireDesignManager::ValidateAll(const std::vector<void*>& designs, std::vector<std::string>* reasons) {
-    // SScopedFakeCountry: a scratch country (its id at +0) rebuilt from each design before the
+    // SScopedFakeCountry: a scratch country (the TPdxRef follows the first pointer at +8) rebuilt from each design before the
     // check, as the empire list validates every design; destroyed at the end
     std::vector<int> out(designs.size(), -1);
     if (reasons) reasons->assign(designs.size(), "");
@@ -251,7 +253,7 @@ std::vector<int> EmpireDesignManager::ValidateAll(const std::vector<void*>& desi
         SetDesignCtx set{ base_address_ + sdk::fn::SScopedFakeCountry_SetDesign, fake, designs[i] };
         if (!CommandBuilder::Get().CallGuarded(&CallSetDesign, &set)) continue;
         uint32_t id = 0xFFFFFFFF;
-        ReadVal((uintptr_t)fake, &id);
+        if (!ReadVal((uintptr_t)fake + 8, &id) || id == 0xFFFFFFFF) continue;
         void* country = nullptr;
         void* cdb = nullptr;
         void* slots = nullptr;
@@ -260,7 +262,9 @@ std::vector<int> EmpireDesignManager::ValidateAll(const std::vector<void*>& desi
             ReadVal((uintptr_t)cdb + 0x20, &cap) && (id & 0xFFFFFF) < cap) {
             ReadVal((uintptr_t)slots + (id & 0xFFFFFF) * 16 + 8, &country);
         }
-        if (!country) ReadVal(base_address_ + sdk::glob::TPdxNullObject_CCountry_pInstance, &country);
+        // Check the generation too. Validating against the null country loses origin modifiers.
+        uint32_t actual = 0xFFFFFFFF;
+        if (!country || !ReadVal((uintptr_t)country + sdk::rt::CCountry_id, &actual) || actual != id) continue;
         ValidCtx v{ base_address_ + sdk::fn::IsEmpireDesignValid, designs[i], country, 0 };
         std::string why;
         if (CommandBuilder::Get().CallForText(&CallValid, &v, &why)) out[i] = v.result != 0;
