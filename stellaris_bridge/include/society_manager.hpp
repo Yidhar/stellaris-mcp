@@ -33,6 +33,7 @@ public:
 
     // Layer 3: Action command execution
     nlohmann::json AdoptTradition(const std::string& tradition_key);
+    nlohmann::json AdoptAscensionPerk(const std::string& perk_key);
     nlohmann::json ToggleEdict(const std::string& edict_key, bool enabled);
 
 private:
@@ -42,9 +43,10 @@ private:
 
 
 
-    // Cached pointers for all CTradition* definitions indexed by key
+    // Cached pointers for all CTradition* and CAscensionPerk* definitions indexed by key
     std::unordered_map<std::string, void*> tradition_cache_;
     std::unordered_map<std::string, void*> category_cache_;
+    std::unordered_map<std::string, void*> ascension_perk_cache_;
 
     void* GetPlayerCountry();
     uint32_t GetPlayerCountryId();
@@ -52,6 +54,8 @@ private:
 
     void RefreshTraditionCache();
     void* FindTraditionPtr(const std::string& key);
+    void RefreshAscensionPerkCache();
+    void* FindAscensionPerkPtr(const std::string& key);
 };
 
 } // namespace bridge
