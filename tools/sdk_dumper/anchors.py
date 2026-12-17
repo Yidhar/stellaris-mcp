@@ -1193,6 +1193,57 @@ def perf_layouts(im, funcs, globs, result, failures):
                 {"g_nTicksPerTurn": ticks, "CRandom_counter": counter, "CSystem_RandomCount": shadow, "CRandom_LogEnabled": log_on,
                  "CRandom_HistoryEnabled": history_on, "CGameState_ShipArray": ships, "CombatParticipantsPerFleet": stores[closure + map_at]})
 
+    def frame_pacing():
+        # IsRenderNeeded loads graphics from the idler, settings from graphics and subtracts
+        # the last-present time from the system clock. PresentScene must write that same field.
+        _, test = ops(fn("CInGameIdler_IsRenderNeeded"), 64, 0x100)
+        graphics = first("idler graphics", r"^mov r9, qword ptr \[rbx \+ " + D + r"\]$", test)
+        settings = first("graphics settings", r"^mov rax, qword ptr \[r9 \+ " + D + r"\]$", test)
+        last = first("last present", r"^subsd xmm\d+, qword ptr \[r9 \+ " + D + r"\]$", test)
+        # The two dword displacements belong to the serialized CGraphicsSettings fields
+        # refreshRate and refreshCap (sdk::ent). The minimum is a separate engine constant.
+        floor = first("refresh floor", r"^mov r8d, " + D + r"$", test)
+        if not floor or not re.search(
+                r"mov edx, dword ptr \[rax \+ " + D + r"\] \| mov ecx, dword ptr \[rax \+ " + D +
+                r"\] \| mov eax, r8d \| cmp ecx, eax \| cmovg eax, ecx \| cmp edx, r8d \| cmovg r8d, edx"
+                r" \| cmp eax, r8d \| cmovl r8d, eax \| movd xmm0, r8d", " | ".join(test)):
+            raise Fail("unexpected refreshRate / refreshCap calculation")
+        _, present = ops(fn("CGraphics_PresentScene"), 300, 0x400)
+        if not any(re.match(r"^movsd qword ptr \[r\w+ \+ " + hex(last) + r"\], xmm0$", x) for x in present):
+            raise Fail("PresentScene does not update the timestamp used by IsRenderNeeded")
+        # The same byte tested by the non-inlined predicate is saved and set in RenderFrame.
+        _, render = ops(fn("CGameState_RenderFrame"), 120, 0x200)
+        scope = first("nested frame scope", r"^mov byte ptr \[rax \+ " + D + r"\], 1$", render)
+        _, pred = ops(fn("CGameState_IsRenderFrameNeeded"), 64, 0x100)
+        flags = [num(m.group(1)) for x in pred for m in [re.match(r"^cmp byte ptr \[r(?!ip)\w+ \+ " + D + r"\], 0$", x)] if m]
+        if len(flags) != 3 or flags[1] != scope:
+            raise Fail(f"unexpected render predicate flags: {flags}")
+        return ({"CGameIdler_graphics": graphics, "CGraphics_settings": settings, "CGraphics_last_present": last,
+                 "CInGameIdler_render_rate_floor": floor,
+                 "CInGameIdler_render_blocked": flags[0], "CInGameIdler_frame_scope": scope,
+                 "CGameState_render_enabled": flags[2]}, {}, {})
+
+    def frame_guards():
+        # CheckTick closes two permissions while advancing the session. A nested frame
+        # reopens both; GetPlayerCountry independently identifies the player permission.
+        def stores(name, size, value):
+            ins, o = ops(fn(name), 800, 0x1000)
+            return {rip_target(im, i) for i, x in zip(ins, o)
+                    if re.match(r"^mov " + size + r" ptr \[rip \+ 0x[0-9a-f]+\], " + value + r"$", x)}
+
+        permissions = stores("CGameState_RenderFrame", "byte", "1") & stores("CInGameIdler_CheckTick", "byte", "0")
+        player = one("player access", permissions & stores("GetPlayerCountry", "byte", "1"))
+        post = one("post to session", permissions - {player})
+        access = one("global game state access", stores("CGameState_ProcessAI", "byte", "0") &
+                     stores("UpdateAIParallel", "byte", "1") & stores("CInGameIdler_CheckTick", "byte", "1"))
+        for key, address in (("g_AllowGetPlayer", player), ("g_AllowGlobalGameStateAccess", access)):
+            if globs.get(key, {}).get("rva") != address:
+                raise Fail(f"{key} does not agree with the scoped stores")
+        # Both the main-thread work-stealing loop and RenderInternal save and restore this word.
+        safety = one("thread safety state", stores("CInGameIdler_RenderInternal", "dword", "1") &
+                     stores("CShipUpdateParallelFunc_Run", "dword", r"\w+d?"))
+        return {}, {}, {"g_AllowPostCommandToSession": post, "g_nThreadSafetyState": safety}
+
     def fleet_daily():
         # CFleet::DailyUpdateSerial asks the fleet's leader for nothing: `call [rax + 8]` (the origin's IsValid);
         # `test al, al; je X`; `mov rcx, fleet; call GetLeader; lea rcx, [rax + D]; mov rax, [rcx]; call [rax + 8]`; X is
@@ -1223,6 +1274,8 @@ def perf_layouts(im, funcs, globs, result, failures):
     group("trigger evaluation", trigger)
     group("fleet daily update (the unused leader lookup)", fleet_daily)
     group("per-ship micro update (random counter, ship array, functor closure)", ship_update)
+    group("frame pacing and presentation", frame_pacing)
+    group("nested frame permissions", frame_guards)
 
 
 def main():

@@ -311,6 +311,7 @@ namespace glob {
     inline constexpr uintptr_t UserDesignsFileNames = 0x335B8A8;  // UserDesignsFileNames  score=anchor live=anchor
     inline constexpr uintptr_t g_AllowGetPlayer = 0x2A35848;  // g_AllowGetPlayer  score=0.923 live=not-checked
     inline constexpr uintptr_t g_AllowGlobalGameStateAccess = 0x335A3A0;  // g_AllowGlobalGameStateAccess  score=0.95 live=not-checked
+    inline constexpr uintptr_t g_AllowPostCommandToSession = 0x2A359C0;  // g_AllowPostCommandToSession  score=anchor live=anchor
     inline constexpr uintptr_t g_CurrentFrontEndIdler = 0x335A3B8;  // g_CurrentFrontEndIdler  score=0.875 live=not-checked
     inline constexpr uintptr_t g_CurrentGameState = 0x3359B98;  // g_CurrentGameState  score=0.765 live=not-checked
     inline constexpr uintptr_t g_CurrentIdler = 0x335A3D0;  // g_CurrentIdler  score=anchor live=anchor
@@ -319,6 +320,7 @@ namespace glob {
     inline constexpr uintptr_t g_ScriptProfiler = 0x339B42B;  // g_ScriptProfiler  score=anchor live=anchor
     inline constexpr uintptr_t g_bFrameSmoothing = 0x2A35840;  // g_bFrameSmoothing  score=anchor live=anchor
     inline constexpr uintptr_t g_bQuickStart = 0x335030A;  // g_bQuickStart  score=anchor live=anchor
+    inline constexpr uintptr_t g_nThreadSafetyState = 0x2A4268C;  // g_nThreadSafetyState  score=anchor live=anchor
     inline constexpr uintptr_t g_nTicksPerTurn = 0x2A35844;  // g_nTicksPerTurn  score=anchor live=anchor
     inline constexpr uintptr_t s_pLoadGameProgress = 0x335A378;  // s_pLoadGameProgress  score=anchor live=anchor
 }  // namespace glob
@@ -452,11 +454,15 @@ namespace rt {
     inline constexpr std::ptrdiff_t CGameDatabaseObject_key = 0x10;
     inline constexpr std::ptrdiff_t CGameDatabaseObject_removed = 0x71;
     inline constexpr std::ptrdiff_t CGameDatabase_objects = 0x50;
+    inline constexpr std::ptrdiff_t CGameIdler_graphics = 0xE8;
     inline constexpr std::ptrdiff_t CGameIdler_gui = 0xF0;
     inline constexpr std::ptrdiff_t CGameIdler_input = 0xF8;
     inline constexpr std::ptrdiff_t CGameIdler_is_multiplayer = 0x180;
     inline constexpr std::ptrdiff_t CGameState_date_hours = 0xC0;
+    inline constexpr std::ptrdiff_t CGameState_render_enabled = 0xA0;
     inline constexpr std::ptrdiff_t CGoMIACommand_mia_type = 0x38;
+    inline constexpr std::ptrdiff_t CGraphics_last_present = 0xD8;
+    inline constexpr std::ptrdiff_t CGraphics_settings = 0x70;
     inline constexpr std::ptrdiff_t CGroundCombat_id = 0x10;
     inline constexpr std::ptrdiff_t CGui_hovered_object = 0x180;
     inline constexpr std::ptrdiff_t CHasFlagTrigger_dynamic_size = 0x248;
@@ -468,7 +474,10 @@ namespace rt {
     inline constexpr std::ptrdiff_t CInGameIdler_CStartScreenWindow = 0xC78;
     inline constexpr std::ptrdiff_t CInGameIdler_auto_paused_by_popup = 0x5C8;
     inline constexpr std::ptrdiff_t CInGameIdler_busy = 0x5D0;
+    inline constexpr std::ptrdiff_t CInGameIdler_frame_scope = 0x5D0;
     inline constexpr std::ptrdiff_t CInGameIdler_paused = 0x594;
+    inline constexpr std::ptrdiff_t CInGameIdler_render_blocked = 0xAF0;
+    inline constexpr std::ptrdiff_t CInGameIdler_render_rate_floor = 0x1E;
     inline constexpr std::ptrdiff_t CInGameIdler_resign_pending = 0xAF1;
     inline constexpr std::ptrdiff_t CInGameIdler_resigned = 0xAF0;
     inline constexpr std::ptrdiff_t CInGameIdler_save_manager = 0x1080;
@@ -728,6 +737,10 @@ namespace fn {
     inline constexpr uintptr_t CAlertIconsWindow_Click = 0xABBA10;
     // CAndTrigger::ActualEvaluate(CEventScope&) const  --  bool (*)(const void* trigger, void* scope)
     inline constexpr uintptr_t CAndTrigger_ActualEvaluate = 0x3DE720;
+    // CApplication::Run()  --  void (*)(void* application)
+    inline constexpr uintptr_t CApplication_Run = 0x1C0EEC0;
+    // CApplication::UpdateOneFrame(bool)  --  void (*)(void* application, bool outer)
+    inline constexpr uintptr_t CApplication_UpdateOneFrame = 0x1C0E8C0;
     // CArmyType::CalcMorale(CModifier const*) const  --  int64_t* (*)(const void* army_type, int64_t* out, const void* modifier)
     inline constexpr uintptr_t CArmyType_CalcMorale = 0x4685F0;
     // CArmy::CalcMilitaryPower() const  --  int64_t* (*)(const void* army, int64_t* out)
@@ -882,6 +895,8 @@ namespace fn {
     inline constexpr uintptr_t CGameState_DailyUpdate = 0x2F9AC0;
     // CGameState::HandleTurnTick(CPdxArray<unsigned long long, int> const&)  --  void (*)(void* game_state, void* commands)
     inline constexpr uintptr_t CGameState_HandleTurnTick = 0x2EE290;
+    // CGameState::IsRenderFrameNeeded(bool, double) const  --  bool (*)(const void* state, bool force)
+    inline constexpr uintptr_t CGameState_IsRenderFrameNeeded = 0x2E8390;
     // CGameState::MicroUpdate()  --  void (*)(void* game_state)
     inline constexpr uintptr_t CGameState_MicroUpdate = 0x2EF750;
     // CGameState::MonthlyUpdate()  --  void (*)(void* game_state)
@@ -892,18 +907,50 @@ namespace fn {
     inline constexpr uintptr_t CGameState_OnSavedGameStarted = 0x30FE30;
     // CGameState::ProcessAI() (inlined into HandleTurnTick on Linux)  --  void (*)(void* game_state)
     inline constexpr uintptr_t CGameState_ProcessAI = 0x3015A0;
+    // CGameState::RenderFrame(char const*, int)  --  (not called by the plugin)
+    inline constexpr uintptr_t CGameState_RenderFrame = 0x2E8420;
+    // CGameState::RenderFrameIfNeeded(bool, char const*, int)  --  void (*)(void* state, bool force)
+    inline constexpr uintptr_t CGameState_RenderFrameIfNeeded = 0x2E8540;
     // (anonymous namespace)::UpdateShipParallel(CPdxArray const&, CPdxUnorderedMap const&), called by CGameState::MicroUpdate  --  void (*)(void* game_state)
     inline constexpr uintptr_t CGameState_UpdateShipParallel = 0x2EF450;
     // CGameState::YearlyUpdate() (inlined into HandleTurnTick on Linux)  --  void (*)(void* game_state)
     inline constexpr uintptr_t CGameState_YearlyUpdate = 0x2FFD60;
     // CGovernmentCivicType::IsPossible(SEthicGovernmentConfiguration const&, EModdableCivicCondition, CCountry const*, CString*) const  --  bool (*)(const void* civic, const void* config, uint16_t flags, const void* country, void* reason)
     inline constexpr uintptr_t CGovernmentCivicType_IsPossible = 0x59DD20;
+    // CGraphicalMap::PostRender(CCamera const&)  --  void (*)(void* map, const void* camera)
+    inline constexpr uintptr_t CGraphicalMap_PostRender = 0x1083330;
+    // CGraphicalMap::PreRender light-index update (MSVC chooses the scale in the caller)  --  (not called by the plugin)
+    inline constexpr uintptr_t CGraphicalMap_PreRenderLights = 0x1082840;
+    // CGraphicalMap::Render(CGameCamera const&, EGraphicalMapRenderPass)  --  void (*)(void* map, const void* camera, int pass)
+    inline constexpr uintptr_t CGraphicalMap_Render = 0x1082970;
+    // CGraphics::EndScene()  --  void (*)(void* graphics)
+    inline constexpr uintptr_t CGraphics_EndScene = 0x1C39440;
+    // CGraphics::PresentScene()  --  void (*)(void* graphics)
+    inline constexpr uintptr_t CGraphics_PresentScene = 0x1C395B0;
+    // CGraphics::Render2dObjectsToScreen()  --  void (*)(void* graphics)
+    inline constexpr uintptr_t CGraphics_Render2dObjectsToScreen = 0x1C391F0;
+    // CGraphics::RenderAlwaysInFrontObjectsToScreen()  --  void (*)(void* graphics)
+    inline constexpr uintptr_t CGraphics_RenderAlwaysInFrontObjectsToScreen = 0x1C39340;
+    // CGuiGraphics::Render2dTree (recursive traversal for the normal and always-in-front layers)  --  (not called by the plugin)
+    inline constexpr uintptr_t CGuiGraphics_Render2dTree = 0x1DCBCA0;
+    // CGuiGraphics::RenderGfx2dList(CPdxArray<CGraphicalObject*, int> const&)  --  void (*)(void* gui_graphics, const void* list)
+    inline constexpr uintptr_t CGuiGraphics_RenderGfx2dList = 0x1DCC0C0;
+    // CGui::PerFrameUpdate(float)  --  void (*)(void* gui, float delta)
+    inline constexpr uintptr_t CGui_PerFrameUpdate = 0x1DCFAB0;
     // CHasFlagTrigger::ActualEvaluate(CEventScope&) const  --  bool (*)(const void* trigger, void* scope)
     inline constexpr uintptr_t CHasFlagTrigger_ActualEvaluate = 0x1B108C0;
     // CHuman::SetDesign(CEmpireDesign const&)  --  void (*)(void* human, const void* design)  -- copies the design into the human's setup
     inline constexpr uintptr_t CHuman_SetDesign = 0x619D70;
+    // CInGameIdler::CheckTick(float)  --  bool (*)(void* idler, float delta)
+    inline constexpr uintptr_t CInGameIdler_CheckTick = 0xA44A00;
     // CInGameIdler::DoResign()  --  void (*)(void* in_game_idler)  -- leaves for the main menu (the resign dialog's accept)
     inline constexpr uintptr_t CInGameIdler_DoResign = 0xA444B0;
+    // CInGameIdler::IsRenderNeeded(double) const  --  bool (*)(const void* in_game_idler, double margin_seconds)
+    inline constexpr uintptr_t CInGameIdler_IsRenderNeeded = 0xA44970;
+    // CInGameIdler::RenderInternal(bool)  --  void (*)(void* in_game_idler, bool check_refresh)
+    inline constexpr uintptr_t CInGameIdler_RenderInternal = 0xA3B140;
+    // CInGameIdler::RenderObjects()  --  void (*)(void* in_game_idler)
+    inline constexpr uintptr_t CInGameIdler_RenderObjects = 0xA3BBE0;
     // CInGameIdler::SaveGame(CString const&, bool, bool)  --  int (*)(void* in_game_idler, const void* name_cstring, bool cloud, bool overwrite)
     inline constexpr uintptr_t CInGameIdler_SaveGame = 0xA43E20;
     // CInGameIdler::Select(CSelectable const*)  --  void (*)(void* idler, const void* selectable)
@@ -1106,6 +1153,8 @@ namespace fn {
     inline constexpr uintptr_t CTrigger_Evaluate = 0x3DC8A0;
     // CTrigger::IsScopeOk(CEventScope const&) const  --  bool (*)(const void* trigger, void* scope)
     inline constexpr uintptr_t CTrigger_IsScopeOk = 0x3DCFE0;
+    // CTurnTickCommand::Execute()  --  void (*)(void* command)
+    inline constexpr uintptr_t CTurnTickCommand_Execute = 0xA707D0;
     // CWriter::Write(CToken(CString const&)) (a string token built from a CString)  --  void (*)(void* writer, const void* cstring)
     inline constexpr uintptr_t CWriter_WriteCString = 0x1D729D0;
     // CWriter::WriteIndent() (the first call of the token writer; in text mode: depth indent tokens, token 0x11)  --  void (*)(void* writer)
@@ -1122,6 +1171,10 @@ namespace fn {
     inline constexpr uintptr_t GetLocalizedLeaderName = 0x505EF0;
     // GetPlayerCountry()  --  void* (*)()
     inline constexpr uintptr_t GetPlayerCountry = 0x160F320;
+    // (Windows only: DX11 master context creation and context array initialization)  --  (not called by the plugin)
+    inline constexpr uintptr_t GfxCreateMasterContextDX11 = 0x1EB4CC0;
+    // (Windows DX11 counterpart of GfxPresentOpenGL: finish/execute optional command lists, then Present)  --  (not called by the plugin)
+    inline constexpr uintptr_t GfxPresentDX11 = 0x1EB5520;
     // the GUI update (mouse deltas from the input's virtual position getter, then the window tree's update)  --  void (*)(void* gui, void* input, void*, void*)
     inline constexpr uintptr_t Gui_Update = 0x1DCF320;
     // IsEmpireDesignValid(EEmpireDesignValidationReason, CEmpireDesign const&, CCountry const*, CString*)  --  bool (*)(uint8_t reason /*3 = game setup*/, const void* design, const void* country, void* reason_cstring)
@@ -1204,6 +1257,10 @@ namespace site {
     inline constexpr uintptr_t CFleetActionUpgradeButton_IsValid_CanAffordUpgrade = 0x16D6681;
     // the CalcCanMoveTo call inside CGalacticObjectMapIcon::UpdateHoverIndicator (only the indicator depends on it)  --  call CFleetMovementManager_CalcCanMoveTo
     inline constexpr uintptr_t CGalacticObjectMapIcon_UpdateHoverIndicator_CalcCanMoveTo = 0x1797003;
+    // the frame smoothing refresh check in CGameState::IsRenderFrameNeeded  --  call CInGameIdler_IsRenderNeeded
+    inline constexpr uintptr_t CGameState_IsRenderFrameNeeded_CheckRefresh = 0x2E83C5;
+    // the optional refresh check in CInGameIdler::RenderInternal  --  call CInGameIdler_IsRenderNeeded
+    inline constexpr uintptr_t CInGameIdler_RenderInternal_CheckRefresh = 0xA3B194;
     // the CalcCanMoveTo call inside CInGameIdler::UpdateCursor (no cache, no reason: only the cursor depends on it)  --  call CFleetMovementManager_CalcCanMoveTo
     inline constexpr uintptr_t CInGameIdler_UpdateCursor_CalcCanMoveTo = 0xA378E3;
     // the replace(pos, 1, "\r\n", 2) call of the line writer's newline loop (memchr for '\n', replace, skip 2)  --  call CString_Replace

@@ -2093,6 +2093,165 @@ FUNCTIONS = {
         "signature": "void (*)(void* fleet)",
         "callee_of": {"from": "CFleet_DailyUpdateSerial", "max_callers": 1, "calls_total": 1, "max_instr": 100, "require": [r"sub rsp, rdx"]},
     },
+    # The outer loop and the nested, smoothing-only path. Both drive the same UpdateOneFrame.
+    "CGameState_RenderFrame": {
+        "linux": "CGameState::RenderFrame(char const*, int)",
+        # The release build has discarded the file/line arguments. Of the calls shared by
+        # micro updates, AI and the colony pass, only this one directly calls UpdateOneFrame.
+        "signature": "(not called by the plugin)",
+        "common_callee": {"of": ["CGameState_MicroUpdate", "UpdateAIParallel", "NColonyUpdate_MonthlyUpdate"],
+                          "calls_total": 1, "min_callers": 20,
+                          "require": [r"xor edx, edx \| mov rcx, r\w+ \| call 0x"]},
+    },
+    "CApplication_UpdateOneFrame": {
+        "linux": "CApplication::UpdateOneFrame(bool)",
+        "signature": "void (*)(void* application, bool outer)",
+        "callee_of": {"from": "CGameState_RenderFrame", "min_instr": 100},
+    },
+    "CApplication_Run": {
+        "linux": "CApplication::Run()",
+        "signature": "void (*)(void* application)",
+        "caller_of": {"of": "CApplication_UpdateOneFrame", "exclude": ["CGameState_RenderFrame"],
+                      "require": [r"mov dl, 1 \| mov rcx, r\w+ \| call ${CApplication_UpdateOneFrame}"]},
+    },
+    "CInGameIdler_CheckTick": {
+        "linux": "CInGameIdler::CheckTick(float)",
+        "signature": "bool (*)(void* idler, float delta)",
+        "callee_of": {"from": "CInGameIdler_Update", "calls": ["CSession_Update"]},
+    },
+    "CTurnTickCommand_Execute": {
+        "linux": "CTurnTickCommand::Execute()",
+        "signature": "void (*)(void* command)",
+        "caller_of": {"of": "CGameState_HandleTurnTick", "via_jmp": True, "min_rdata_refs": 1},
+    },
+    "CGameState_IsRenderFrameNeeded": {
+        "linux": "CGameState::IsRenderFrameNeeded(bool, double) const",
+        # Only the state and the boolean are live; the time allowance is a constant here.
+        "signature": "bool (*)(const void* state, bool force)",
+        "common_callee": {"of": ["CGameState_HandleTurnTick", "CGameState_MicroUpdate", "CGameState_DailyUpdate"],
+                          "calls_total": 1, "max_instr": 65, "require": [r"cmp dword ptr \[rip [^\]]+\], 1 \| jne "]},
+    },
+    # --- in-game draw path (profiling boundaries, not a second-thread rendering API)
+    "CInGameIdler_RenderInternal": {
+        "linux": "CInGameIdler::RenderInternal(bool)",
+        # A screenshot notification after the two map passes. The same map and camera are
+        # passed to the same target twice, with pass 0 and pass 1 around the object buckets.
+        "signature": "void (*)(void* in_game_idler, bool check_refresh)",
+        "strings": ["SCREENSHOT_TAKEN"],
+        "filters": {"min_rdata_refs": 1, "require": [
+            r"test dl, dl \| je 0x[0-9a-f]+ \| movsd xmm1, qword ptr \[rip [^|]+\| call 0x[0-9a-f]+ \| test al, al",
+            r"xor r8d, r8d \| (mov rdx, r\w+ \| mov rcx, qword ptr \[r\w+ \+ 0x[0-9a-f]+\] \| call 0x[0-9a-f]+) \| "
+            r"cmp byte ptr \[rip [^|]+\| je 0x[0-9a-f]+ \| mov rcx, r\w+ \| call 0x[0-9a-f]+ \| mov r8d, 1 \| \1 \|"]},
+    },
+    "CInGameIdler_IsRenderNeeded": {
+        "linux": "CInGameIdler::IsRenderNeeded(double) const",
+        # Check elapsed time against 1 / min(max(30,refresh),max(30,cap)) - margin.
+        "signature": "bool (*)(const void* in_game_idler, double margin_seconds)",
+        "callee_of": {"from": "CInGameIdler_RenderInternal", "max_instr": 64, "require": [
+            r"mov \w+, 0x1e \| .*cmovg .*cmovg .*cmovl .*divss .*subsd .*comisd .*setbe al"]},
+    },
+    # Both paths must reach the same predicate. These are verification sites, not two separate hooks.
+    "CInGameIdler_RenderInternal_CheckRefresh": {
+        "linux": "the optional refresh check in CInGameIdler::RenderInternal",
+        "signature": "call CInGameIdler_IsRenderNeeded",
+        "site": {"in": "CInGameIdler_RenderInternal", "target": "CInGameIdler_IsRenderNeeded", "index": 0, "count": 1},
+    },
+    "CGameState_IsRenderFrameNeeded_CheckRefresh": {
+        "linux": "the frame smoothing refresh check in CGameState::IsRenderFrameNeeded",
+        "signature": "call CInGameIdler_IsRenderNeeded",
+        "site": {"in": "CGameState_IsRenderFrameNeeded", "target": "CInGameIdler_IsRenderNeeded", "index": 0, "count": 1},
+    },
+    "CGraphicalMap_Render": {
+        "linux": "CGraphicalMap::Render(CGameCamera const&, EGraphicalMapRenderPass)",
+        "signature": "void (*)(void* map, const void* camera, int pass)",
+        "call_in": {"from": "CInGameIdler_RenderInternal", "anchor": r"^mov edx, 3$", "occurrence": 0,
+                    "pick": "first_call_after", "preceded_by": r"^xor r8d, r8d \| mov rdx, r\w+ \| mov rcx, qword ptr "},
+    },
+    "CGraphicalMap_PreRenderLights": {
+        "linux": "CGraphicalMap::PreRender light-index update (MSVC chooses the scale in the caller)",
+        # PreRender lights, SetRenderTarget, indirect Clear, first map pass.
+        "signature": "(not called by the plugin)",
+        "call_in": {"from": "CInGameIdler_RenderInternal", "anchor": r"^call ${CGraphicalMap_Render}$",
+                    "occurrence": 0, "pick": "last_call_before", "skip": 1},
+    },
+    "CInGameIdler_RenderObjects": {
+        "linux": "CInGameIdler::RenderObjects()",
+        "signature": "void (*)(void* in_game_idler)",
+        "call_in": {"from": "CInGameIdler_RenderInternal", "anchor": r"^call ${CGraphicalMap_Render}$",
+                    "occurrence": 0, "pick": "first_call_after"},
+    },
+    "CGraphicalMap_PostRender": {
+        "linux": "CGraphicalMap::PostRender(CCamera const&)",
+        "signature": "void (*)(void* map, const void* camera)",
+        "call_in": {"from": "CInGameIdler_RenderInternal", "anchor": r"^call ${CGraphicalMap_Render}$",
+                    "occurrence": 1, "pick": "first_call_after"},
+    },
+    "CGraphics_Render2dObjectsToScreen": {
+        "linux": "CGraphics::Render2dObjectsToScreen()",
+        # GUI batch and particle debug info; restores depth and rasterizer state through
+        # the backend dispatch table. The always-in-front pass omits particle debug info.
+        "signature": "void (*)(void* graphics)",
+        "callee_of": {"from": "CInGameIdler_RenderInternal", "calls_total": 4, "require": [
+            r"call r8 \| .*call qword ptr \[rip .*call r8 \| .*jmp qword ptr \[rip "]},
+    },
+    "CGraphics_RenderAlwaysInFrontObjectsToScreen": {
+        "linux": "CGraphics::RenderAlwaysInFrontObjectsToScreen()",
+        "signature": "void (*)(void* graphics)",
+        "call_in": {"from": "CInGameIdler_RenderInternal", "anchor": r"^call ${CGraphics_Render2dObjectsToScreen}$",
+                    "occurrence": 0, "pick": "first_call_after"},
+    },
+    "CGraphics_EndScene": {
+        "linux": "CGraphics::EndScene()",
+        # DebugDraw inlined: debug texture bounds at -0.75 and +0.75 before backend EndScene.
+        "signature": "void (*)(void* graphics)",
+        "callee_of": {"from": "CInGameIdler_RenderInternal", "require": [
+            r"0xbf400000 \| .*0x3f400000 \| .*call qword ptr \[rip "]},
+    },
+    "CGraphics_PresentScene": {
+        "linux": "CGraphics::PresentScene()",
+        # Stores the backend's success flag and the elapsed time in g_vPresentGfxTime.
+        "signature": "void (*)(void* graphics)",
+        "callee_of": {"from": "CInGameIdler_RenderInternal", "require": [
+            r"call rax \| mov byte ptr \[r\w+ \+ 0x[0-9a-f]+\], al \| .*divsd .*movsd qword ptr \[rip "]},
+    },
+    "GfxCreateMasterContextDX11": {
+        "linux": "(Windows only: DX11 master context creation and context array initialization)",
+        "signature": "(not called by the plugin)",
+        "strings": ["Failed to create D3D11 device"],
+        # Unlike the adapter probe, this allocates and walks a context array with a common stride.
+        "filters": {"require": [r"mov ecx, (0x[0-9a-f]+) \| call .*lea rcx, \[rcx \+ \1\] \| .*0xb000 \| .*0xa100 \| .*0xa000 \| .*call qword ptr \[rip "]},
+    },
+    "GfxPresentDX11": {
+        "linux": "(Windows DX11 counterpart of GfxPresentOpenGL: finish/execute optional command lists, then Present)",
+        "signature": "(not called by the plugin)",
+        "strings": ["Present failed"],
+        "filters": {"require": [r"call qword ptr \[r\w+ \+ 0x[0-9a-f]+\] \| test eax, eax \| js .*setne .*call qword ptr .*setns "]},
+    },
+    "CGameState_RenderFrameIfNeeded": {
+        "linux": "CGameState::RenderFrameIfNeeded(bool, char const*, int)",
+        "signature": "void (*)(void* state, bool force)",
+        "caller_of": {"of": "CGameState_RenderFrame", "via_jmp": True, "max_instr": 12, "calls": ["CGameState_IsRenderFrameNeeded"]},
+    },
+    "CGuiGraphics_Render2dTree": {
+        "linux": "CGuiGraphics::Render2dTree (recursive traversal for the normal and always-in-front layers)",
+        "signature": "(not called by the plugin)",
+        "common_callee": {"of": ["CGraphics_Render2dObjectsToScreen", "CGraphics_RenderAlwaysInFrontObjectsToScreen"],
+                          "calls_total": 4, "min_instr": 80},
+    },
+    "CGuiGraphics_RenderGfx2dList": {
+        "linux": "CGuiGraphics::RenderGfx2dList(CPdxArray<CGraphicalObject*, int> const&)",
+        "signature": "void (*)(void* gui_graphics, const void* list)",
+        "common_callee": {"of": ["CGraphics_Render2dObjectsToScreen", "CGraphics_RenderAlwaysInFrontObjectsToScreen"],
+                          "calls_total": 0, "min_instr": 80},
+    },
+    "CGui_PerFrameUpdate": {
+        "linux": "CGui::PerFrameUpdate(float)",
+        # The last part of SubsystemUpdate: clear the pending reference, update animations,
+        # then walk the GUI lists. Separate from mouse/keyboard input and 2D drawing.
+        "signature": "void (*)(void* gui, float delta)",
+        "callee_of": {"from": "Application_Update", "calls_total": 1, "require": [
+            r"movaps xmm1, xmm6 \| mov rcx, rbx \| call 0x[0-9a-f]+ \| mov byte ptr \[rbx \+ 0x[0-9a-f]+\], 1"]},
+    },
 }
 
 
