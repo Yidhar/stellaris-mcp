@@ -27,6 +27,7 @@ namespace glob {
     inline constexpr uintptr_t CEmpireDesignDatabase_pInstance = 0x3357808;  // CEmpireDesignDatabase::_pInstance  score=anchor live=anchor
     inline constexpr uintptr_t CFleet_DailyUpdateSerial_LeaderBranch = 0xD7F351;  // CFleet_DailyUpdateSerial_LeaderBranch  score=anchor live=anchor
     inline constexpr uintptr_t CGameState_ShipArray = 0x2A357F8;  // CGameState_ShipArray  score=anchor live=anchor
+    inline constexpr uintptr_t CGuiGraphics_VisitNode = 0x1DCBD00;  // CGuiGraphics_VisitNode  score=anchor live=anchor
     inline constexpr uintptr_t CModifier_Definitions = 0x2A42D50;  // CModifier::_Definitions  score=anchor live=anchor
     inline constexpr uintptr_t CPdxModifierName_EmptyName = 0x2A357B0;  // CPdxModifierName::_EmptyName  score=anchor live=anchor
     inline constexpr uintptr_t CRandom_Forbidden = 0x2A42688;  // CRandom_Forbidden  score=anchor live=anchor
@@ -461,6 +462,7 @@ namespace rt {
     inline constexpr std::ptrdiff_t CGameState_date_hours = 0xC0;
     inline constexpr std::ptrdiff_t CGameState_render_enabled = 0xA0;
     inline constexpr std::ptrdiff_t CGoMIACommand_mia_type = 0x38;
+    inline constexpr std::ptrdiff_t CGraphicalObject_first_child = 0x80;
     inline constexpr std::ptrdiff_t CGraphics_last_present = 0xD8;
     inline constexpr std::ptrdiff_t CGraphics_settings = 0x70;
     inline constexpr std::ptrdiff_t CGroundCombat_id = 0x10;
@@ -528,6 +530,9 @@ namespace rt {
     inline constexpr std::ptrdiff_t CPdxIntegerFlags_ids = 0x10;
     inline constexpr std::ptrdiff_t CPdxParallelForDescriptor_chunk = 0x18;
     inline constexpr std::ptrdiff_t CPdxParallelForDescriptor_tasks = 0x14;
+    inline constexpr std::ptrdiff_t CPdxTaskHandle_task = 0x10;
+    inline constexpr std::ptrdiff_t CPdxTask_first_terminal = 0x2;
+    inline constexpr std::ptrdiff_t CPdxTask_state = 0x4C;
     inline constexpr std::ptrdiff_t CPlanet_id = 0x18;
     inline constexpr std::ptrdiff_t CPopFaction_approval = 0x58;
     inline constexpr std::ptrdiff_t CPopFaction_id = 0x8;
@@ -704,6 +709,7 @@ namespace vt {
     inline constexpr int CFile_WriteData = 9;
     inline constexpr int CFleet_GetCoordinate = 1;
     inline constexpr int CGameIdler_BuildToolTip = 32;
+    inline constexpr int CGraphicalObject_visible = 15;
     inline constexpr int CGuiObject_GetToolTipHandler = 70;
     inline constexpr int CGuiView_Hide = 7;
     inline constexpr int CInput_GetMousePosition = 25;
@@ -745,6 +751,8 @@ namespace fn {
     inline constexpr uintptr_t CArmyType_CalcMorale = 0x4685F0;
     // CArmy::CalcMilitaryPower() const  --  int64_t* (*)(const void* army, int64_t* out)
     inline constexpr uintptr_t CArmy_CalcMilitaryPower = 0x8F59C0;
+    // CBlob::GetString() const  --  void* (*)(const void* blob, void* result)
+    inline constexpr uintptr_t CBlob_GetString = 0x1D0F200;
     // CColony::AddSizeToPopGroup (finds or creates the pop group, adds the size; a new group's node is refreshed at once)  --  void* (*)(void* colony, const void* key, int amount, void* extra)
     inline constexpr uintptr_t CColony_AddSizeToPopGroup = 0xED77F0;
     // CColony::CalcColonizationProgressPerc() const  --  int64_t* (*)(const void* colony, int64_t* out)
@@ -839,6 +847,8 @@ namespace fn {
     inline constexpr uintptr_t CEventOption_IsPotentialIgnoreExclusive = 0xB2DE40;
     // CEventScope::Copy(CEventScope const&)  --  void (*)(void* dst, const void* src)
     inline constexpr uintptr_t CEventScope_Copy = 0x42D000;
+    // CEventScope::WriteMembers(CWriter&)  --  void (*)(const void* scope, void* writer)
+    inline constexpr uintptr_t CEventScope_WriteMembers = 0x429CB0;
     // CEventTarget::GetScope(CEventScope const&, char const*) const  --  void* (*)(const void* target, void* out_scope, const void* in_scope, const char* location)
     inline constexpr uintptr_t CEventTarget_GetScope = 0x66F6A0;
     // CEventWindow::Setup()::$_4 (creates one option button)  --  void (*)(void* callback, int index, const void* option)
@@ -923,6 +933,8 @@ namespace fn {
     inline constexpr uintptr_t CGraphicalMap_PreRenderLights = 0x1082840;
     // CGraphicalMap::Render(CGameCamera const&, EGraphicalMapRenderPass)  --  void (*)(void* map, const void* camera, int pass)
     inline constexpr uintptr_t CGraphicalMap_Render = 0x1082970;
+    // CGraphicalMap::UpdateShips(float, float)  --  void (*)(void* map, float, float)
+    inline constexpr uintptr_t CGraphicalMap_UpdateShips = 0x1082370;
     // CGraphics::EndScene()  --  void (*)(void* graphics)
     inline constexpr uintptr_t CGraphics_EndScene = 0x1C39440;
     // CGraphics::PresentScene()  --  void (*)(void* graphics)
@@ -971,6 +983,10 @@ namespace fn {
     inline constexpr uintptr_t CLeader_CalcCostTable = 0x84F840;
     // the logger's line writer behind CPdxLogFileAndLine / CLogStream (no symbol: inlined into the sinks' caller)  --  void (*)(void* logger, ...)
     inline constexpr uintptr_t CLogger_FormatLine = 0x1D03430;
+    // optional duplicate key: hash of source or message, called twice on that path  --  unsigned (*)(unsigned seed, const void* bytes, unsigned count)
+    inline constexpr uintptr_t CLogger_HashText = 0x1D06850;
+    // log file byte sink after the optional duplicate test  --  uint64_t (*)(void* sink, const char* data, unsigned bytes)
+    inline constexpr uintptr_t CLogger_WriteBytes = 0x1CFE430;
     // CMeanTimeToHappen::GetRawFactor(CFixedPoint*, CEventScope const&) const  --  int64_t* (*)(const void* mtth, int64_t* out, const void* scope)
     inline constexpr uintptr_t CMeanTimeToHappen_GetRawFactor = 0x3D8EB0;
     // CEconomicUnit<CStandardEconomicUnit<CMegaStructureType, CCountry, CEconomicUnitScopeRef<CCountry, void>>>::CalcTable<0>(CResourceTable&, CFixedPoint, bool) const  --  void (*)(const void* unit, void* cost, int64_t multiplier, bool flag)
@@ -983,8 +999,12 @@ namespace fn {
     inline constexpr uintptr_t CMegaStructureType_IsPotentiallyBuildable = 0xE6C610;
     // CMegaStructureType::IsPotentiallyUpgradableFrom(CCountry const*, CMegaStructure const*) const  --  bool (*)(const void* type, const void* country, const void* megastructure)
     inline constexpr uintptr_t CMegaStructureType_IsPotentiallyUpgradableFrom = 0xE6CFD0;
+    // CMemoryFile::~CMemoryFile()  --  void (*)(void* file)
+    inline constexpr uintptr_t CMemoryFile_CloseBlob = 0x1D0D280;
     // CMemoryFile::GetSize() (vtable slot 16: the blob's size when there is a blob)  --  int (*)(void* file)
     inline constexpr uintptr_t CMemoryFile_GetSize = 0x1D0D550;
+    // CMemoryFile::CMemoryFile(CBlob&, ..., ..., bool)  --  void* (*)(void* file, void* blob, int, int, bool)
+    inline constexpr uintptr_t CMemoryFile_OpenBlob = 0x1D0D160;
     // CMemoryFile::WriteData(void const*, int) (vtable slot 9)  --  void (*)(void* file, const void* data, int n)
     inline constexpr uintptr_t CMemoryFile_WriteData = 0x1D0D630;
     // CMessage::LeftClick()  --  void (*)(void* message)
@@ -1021,6 +1041,8 @@ namespace fn {
     inline constexpr uintptr_t CPdxArray_CString_SetSize = 0x41F290;
     // CPdxIntegerFlags::UpdateFlags()  --  void (*)(void* flags)
     inline constexpr uintptr_t CPdxIntegerFlags_UpdateFlags = 0x1C3FE00;
+    // CPdxLogFileAndLine::operator()(char const*, ...) const  --  (diagnostic boundary; do not forward variable arguments)
+    inline constexpr uintptr_t CPdxLogFileAndLine_Print = 0x1CFA680;
     // CPdxModifier<...>::AddModifierInternal(CModifier const&, CPdxPooledModifierAllocator<CModifier>&, CFixedPoint, ModifierCategory, ModifierCategory, CPdxModifierName const*)  --  void (*)(void* dst, const void* src, void* alloc, int64_t mult, uint32_t incl, uint32_t excl, const void* const* name)
     inline constexpr uintptr_t CPdxModifier_AddModifierInternal = 0x2CA070;
     // CPdxModifier<CModifier, ...>::Clear()  --  void (*)(void* modifier)
@@ -1029,6 +1051,8 @@ namespace fn {
     inline constexpr uintptr_t CPdxModifier_TryReadMember = 0x2D4990;
     // CPdxParallelForDescriptor::CPdxParallelForDescriptor(int, int, int, int, std::pair<CPdxTaskScheduler*, int>*)  --  void* (*)(void* descriptor, int begin, int end, int job_type, int max_tasks, const void* scheduler_priority)
     inline constexpr uintptr_t CPdxParallelForDescriptor_Ctor = 0x1D13A90;
+    // the task handle's wait for a terminal state (pause, then yield)  --  void (*)(void* handle)
+    inline constexpr uintptr_t CPdxTask_Wait = 0x171E40;
     // CPersistentName::BuildString() const  --  void* (*)(const void* persistent_name, void* out_cstring)
     inline constexpr uintptr_t CPersistentName_BuildString = 0x3EA390;
     // CPlacementRules::IsPossible(CPlanet const*, CCountry const*, CString*) const  --  bool (*)(const void* rules, const void* planet, const void* country, void* reason)
@@ -1051,6 +1075,8 @@ namespace fn {
     inline constexpr uintptr_t CRT_snprintf = 0x1D261A0;
     // sprintf(char*, char const*, ...) (the UCRT inline: _vsprintf_l with the legacy null-termination option)  --  int (*)(char* buf, const char* fmt, ...)
     inline constexpr uintptr_t CRT_sprintf = 0xE59240;
+    // bounded message formatter used by CPdxLogFileAndLine::operator() (Windows CRT)  --  int (*)(uint64_t, char*, size_t, size_t, const char*, void*, va_list)
+    inline constexpr uintptr_t CRT_stdio_common_vsnprintf_s = 0x21FFF78;
     // __stdio_common_vsprintf(unsigned __int64, char*, size_t, char const*, __crt_locale_pointers*, char*) (the jump thunk)  --  int (*)(uint64_t options, char* buf, size_t count, const char* fmt, void* locale, va_list args)
     inline constexpr uintptr_t CRT_stdio_common_vsprintf = 0x22000C4;
     // __local_stdio_printf_options()  --  uint64_t* (*)()
@@ -1087,6 +1113,8 @@ namespace fn {
     inline constexpr uintptr_t CShipDesignerBase_ComponentIsAllowedOnSlot = 0x11D4630;
     // CShipDesignerBase::SetComponentOnSlot(int, CComponentTemplate const*, CComponentSlot const*, int)  --  void (*)(void* designer, int stage, const void* component, const void* slot, int section_slot)
     inline constexpr uintptr_t CShipDesignerBase_SetComponentOnSlot = 0x11D4750;
+    // CShipGraphicsManager::Update(float, float, CGalacticObject const*)  --  void (*)(void* manager, float, float, const void* system)
+    inline constexpr uintptr_t CShipGraphicsManager_Update = 0x10B5E80;
     // CFixedPoint CEconomicUnitCollection<CShipGrowthStageEconomicUnit>::CalcResource<(NEconomicUnitTable::EEconomicUnitTableType)2>(CStrategicResource const&, CFixedPoint, STooltipFormatConfig*) const  --  int64_t* (*)(const void* unit, int64_t* out, const void* resource, int64_t mult, void* tooltip)
     inline constexpr uintptr_t CShipGrowthStageEconomicUnit_CalcUpkeepResource = 0x84AD30;
     // CShipGrowthStage::IsValidToSaveForCountry(EDesignOwner, CCountry const&, CString*) const  --  bool (*)(const void* stage, uint32_t owner, const void* country, void* reason)
@@ -1207,6 +1235,8 @@ namespace fn {
     inline constexpr uintptr_t NSpeciesModification_CalcFreeTraitPoints = 0xA04E20;
     // NSpeciesModification::HasFreeSpeciesTraitPoints(CCountry const*, CSpecies const*, int*, int*)  --  bool (*)(const void* country, const void* species, int* points, int* picks)
     inline constexpr uintptr_t NSpeciesModification_HasFreeSpeciesTraitPoints = 0xA04D90;
+    // main-thread frame check between two parallel-for chunk claims  --  (not called by the plugin)
+    inline constexpr uintptr_t ParallelFor_AfterChunk = 0x2DB4B0;
     // PdxLocalize(std::string_view) -> CString (return slot)  --  void* (*)(void* out_cstring, const void* key_view)
     inline constexpr uintptr_t PdxLocalize = 0x185DE0;
     // PdxLocalize<char const(&)[N], CString const&>(key, param_name, value)  --  void* (*)(void* out_cstring, const void* key_view, const char* param, const void* value_cstring)
@@ -1225,6 +1255,8 @@ namespace fn {
     inline constexpr uintptr_t SScopedFakeCountry_SetDesign = 0x6268B0;
     // UpdateAIParallel(CCountryAI* const*, int)  --  void (*)(void* const* country_ais, int count)
     inline constexpr uintptr_t UpdateAIParallel = 0xC9A3A0;
+    // parallel-for over countries: the descriptor runner which can draw while joining  --  void (*)(void* descriptor, void* closure)
+    inline constexpr uintptr_t UpdateAIParallel_Run = 0xC9A6E0;
 }  // namespace fn
 
 // ============================== call sites ============================
@@ -1245,6 +1277,12 @@ namespace site {
     inline constexpr uintptr_t CColony_OnRemovePops_CachedValues = 0xED6444;
     // the colony node's Update in OnRemovePops  --  call CModifierNodeBase_Update
     inline constexpr uintptr_t CColony_OnRemovePops_NodeUpdate = 0xED6435;
+    // CContextTrigger::Evaluate: close scope diagnostic buffer  --  call CMemoryFile_CloseBlob
+    inline constexpr uintptr_t CContextTrigger_ErrorClose = 0x1AFFACD;
+    // CContextTrigger::Evaluate: open scope diagnostic buffer  --  call CMemoryFile_OpenBlob
+    inline constexpr uintptr_t CContextTrigger_ErrorOpen = 0x1AFF92A;
+    // CContextTrigger::Evaluate: read back serialized scope  --  call CBlob_GetString
+    inline constexpr uintptr_t CContextTrigger_ErrorText = 0x1AFF989;
     // the CTrigger::Evaluate call inside CContextTrigger::Evaluate (the new scope was found valid just before)  --  call CTrigger_Evaluate
     inline constexpr uintptr_t CContextTrigger_Evaluate_Base = 0x1AFF8DC;
     // the relay node's inlined InvalidateChildren call in UpdateRelayNetwork  --  call CModifierNodeBase_InvalidateChildren
@@ -1259,18 +1297,28 @@ namespace site {
     inline constexpr uintptr_t CGalacticObjectMapIcon_UpdateHoverIndicator_CalcCanMoveTo = 0x1797003;
     // the frame smoothing refresh check in CGameState::IsRenderFrameNeeded  --  call CInGameIdler_IsRenderNeeded
     inline constexpr uintptr_t CGameState_IsRenderFrameNeeded_CheckRefresh = 0x2E83C5;
+    // the first virtual visibility test of each sibling in CGuiGraphics::Render2dTree  --  bool (*)(const void* graphical_object)
+    inline constexpr uintptr_t CGuiGraphics_Render2dTree_Visible = 0x1DCBD06;
     // the optional refresh check in CInGameIdler::RenderInternal  --  call CInGameIdler_IsRenderNeeded
     inline constexpr uintptr_t CInGameIdler_RenderInternal_CheckRefresh = 0xA3B194;
     // the CalcCanMoveTo call inside CInGameIdler::UpdateCursor (no cache, no reason: only the cursor depends on it)  --  call CFleetMovementManager_CalcCanMoveTo
     inline constexpr uintptr_t CInGameIdler_UpdateCursor_CalcCanMoveTo = 0xA378E3;
     // the replace(pos, 1, "\r\n", 2) call of the line writer's newline loop (memchr for '\n', replace, skip 2)  --  call CString_Replace
     inline constexpr uintptr_t CLogger_FormatLine_NewlineReplace = 0x1D03738;
+    // second of the two string hash calls, before the three-field key lookup  --  call CLogger_HashText
+    inline constexpr uintptr_t CLogger_HashMessage = 0x1D037E1;
+    // CLogger: write a nonempty log line  --  call CLogger_WriteBytes
+    inline constexpr uintptr_t CLogger_WriteLine = 0x1D038C3;
     // the AddInvalid call inside CModifierNodeBase::Invalidate (its return address marks a cascaded invalidation)  --  call CModifierNodeManager_AddInvalid
     inline constexpr uintptr_t CModifierNodeBase_Invalidate_AddInvalid = 0x2D408E;
+    // bounded printf before dispatch to the sinks (including the literal format fallback)  --  call CRT_stdio_common_vsnprintf_s
+    inline constexpr uintptr_t CPdxLogFileAndLine_Format = 0x1CFA734;
     // the ApplyEconomicGlobalMultModifiers call inside a design's CalcResource<upkeep> (once per table with a value)  --  call CEconomicUnitBase_ApplyGlobalMultModifiers_Upkeep
     inline constexpr uintptr_t CShipGrowthStageEconomicUnit_CalcUpkeepResource_GlobalMult = 0x84B261;
     // the ApplyEconomicPerResourceMultModifiers call that follows it  --  call CEconomicUnitBase_ApplyPerResourceMultModifiers_Upkeep
     inline constexpr uintptr_t CShipGrowthStageEconomicUnit_CalcUpkeepResource_PerResourceMult = 0x84B28B;
+    // refresh test after stealing a task or finding no work in the ship runner  --  call CInGameIdler_IsRenderNeeded
+    inline constexpr uintptr_t CShipUpdateParallelFunc_Poll = 0x352DB5;
     // the idler's BuildToolTip(CGuiObject*, CToolTip&) (virtual) called by CTooltipManager::Update  --  call qword ptr [rax + sdk::vt::CGameIdler_BuildToolTip * 8]
     inline constexpr uintptr_t CTooltipManager_Update_BuildToolTip = 0x114C376;
     // the hovered object's tooltip handler getter (a CGuiObject virtual) called by CTooltipManager::Update  --  call qword ptr [rax + sdk::vt::CGuiObject_GetToolTipHandler * 8]
@@ -1289,6 +1337,10 @@ namespace site {
     inline constexpr uintptr_t NPlanetJobs_AssignPopsToJobs_NodeUpdate_1 = 0xC487D4;
     // the colony node refresh in UpdatePopJobs' opening loop over the colonies  --  call CModifierNodeBase_Update
     inline constexpr uintptr_t NPlanetJobs_UpdatePopJobs_ColonyNodeUpdate = 0xC37DDD;
+    // refresh test in the main-thread chunk callback (not a wait)  --  call CInGameIdler_IsRenderNeeded
+    inline constexpr uintptr_t ParallelFor_ChunkPoll = 0x2DB510;
+    // refresh test after stealing a task or finding no work in the AI runner  --  call CInGameIdler_IsRenderNeeded
+    inline constexpr uintptr_t UpdateAIParallel_Poll = 0xC9AB25;
 }  // namespace site
 
 // ============================== entities ==============================

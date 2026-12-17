@@ -1223,6 +1223,40 @@ def perf_layouts(im, funcs, globs, result, failures):
                  "CInGameIdler_render_blocked": flags[0], "CInGameIdler_frame_scope": scope,
                  "CGameState_render_enabled": flags[2]}, {}, {})
 
+    def frame_walks():
+        # Each iteration begins with a vptr load from RBX and a copy to RCX.
+        # Verify the loop back edge as well as the call and following child test.
+        site = fn("CGuiGraphics_Render2dTree_Visible")
+        ins, o = ops(fn("CGuiGraphics_Render2dTree"), 600, 0x1000)
+        k = next((i for i, op in enumerate(ins) if rva(im, op) == site), None)
+        if k is None or k < 2 or o[k-2:k] != ["mov rax, qword ptr [rbx]", "mov rcx, rbx"]:
+            raise Fail("unexpected 2D sibling visibility test")
+        head = rva(im, ins[k - 2])
+        if f"jne {hex(im.ib + head)}" not in o[k + 1:]:
+            raise Fail("no sibling loop back edge")
+        slot = first("visibility slot", r"^call qword ptr \[rax \+ " + D + r"\]$", o[k:k+1])
+        child = first("first child", r"^cmp qword ptr \[rbx \+ " + D + r"\], 0$", o[k+1:k+2])
+        if slot % 8 or site - head != 6:
+            raise Fail("unsupported visibility call layout")
+        return ({"CGraphicalObject_first_child": child}, {"CGraphicalObject_visible": slot // 8},
+                {"CGuiGraphics_VisitNode": head})
+
+
+    def task_wait():
+        # Cross-check the two loads in the non-rendering join against the inline
+        # loop's status scan. The two terminal values are tested by subtraction.
+        _, wait = ops(fn("CPdxTask_Wait"), 80, 0x100)
+        task = first("handle task", r"^mov rbx, qword ptr \[rcx \+ " + D + r"\]$", wait)
+        state = first("task state", r"^movzx eax, byte ptr \[rbx \+ " + D + r"\]$", wait)
+        terminal = first("terminal state", r"^sub al, " + D + r"$", wait)
+        for runner in ("UpdateAIParallel_Run", "CShipUpdateParallelFunc_Run"):
+            _, block = ops(fn(runner), 900, 0x900)
+            if not re.search(r"mov rdx, qword ptr \[rax \+ " + hex(task) + r"\] \| test rdx, rdx \| je 0x\w+ \| "
+                             r"movzx eax, byte ptr \[rdx \+ " + hex(state) + r"\] \| sub al, " + str(terminal) +
+                             r" \| cmp al, 1 \| ja ", " | ".join(block)):
+                raise Fail(f"task state reads do not match {runner}")
+        return {"CPdxTaskHandle_task": task, "CPdxTask_state": state, "CPdxTask_first_terminal": terminal}, {}, {}
+
     def frame_guards():
         # CheckTick closes two permissions while advancing the session. A nested frame
         # reopens both; GetPlayerCountry independently identifies the player permission.
@@ -1275,6 +1309,8 @@ def perf_layouts(im, funcs, globs, result, failures):
     group("fleet daily update (the unused leader lookup)", fleet_daily)
     group("per-ship micro update (random counter, ship array, functor closure)", ship_update)
     group("frame pacing and presentation", frame_pacing)
+    group("display object walks", frame_walks)
+    group("parallel task wait", task_wait)
     group("nested frame permissions", frame_guards)
 
 

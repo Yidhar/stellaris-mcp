@@ -1726,8 +1726,10 @@ FUNCTIONS = {
     },
     # --- perf startup (perf_startup.cpp): the stretch between the full loading bar and the main menu
     "CLogger_FormatLine": {
+        # Keep the generated SDK declaration stable. The 4.6 symbol is
+        # CFileLogger::Log(int, CString const&, int, CString const&).
         "linux": "the logger's line writer behind CPdxLogFileAndLine / CLogStream (no symbol: inlined into the sinks' caller)",
-        # rcx = logger, r8 = the message CString, r9d = line. Builds "[hh:mm:ss][file:line]: message" in a CString on
+        # rcx = logger, r8 = source CString, r9d = line, fifth argument = message. Builds "[hh:mm:ss][file:line]: message" on
         # its stack, then replaces every "\n" by "\r\n" one std::string::replace at a time (quadratic in the length:
         # CModifier::LogDefinitions' one 4 MB message), then hands the text to the sinks
         "signature": "void (*)(void* logger, ...)",
@@ -2232,17 +2234,165 @@ FUNCTIONS = {
         "signature": "void (*)(void* state, bool force)",
         "caller_of": {"of": "CGameState_RenderFrame", "via_jmp": True, "max_instr": 12, "calls": ["CGameState_IsRenderFrameNeeded"]},
     },
+    # Wait diagnostics. The AI wrapper itself can draw *after* the join; only
+    # the descriptor runner contains the work-stealing loop.
+    "CPdxTask_Wait": {
+        "linux": "the task handle's wait for a terminal state (pause, then yield)",
+        "signature": "void (*)(void* handle)",
+        "callee_of": {"from": "CShipUpdateParallelFunc_Run", "max_instr": 80, "require": [
+            r"mov rbx, qword ptr \[rcx \+ 0x[0-9a-f]+\] \| test rbx, rbx .*movzx eax, byte ptr \[rbx \+ 0x[0-9a-f]+\] \| cmp al, 2",
+            r"pause .*sub al, 2 \| cmp al, 1 \| jbe .*call 0x"]},
+    },
+    "UpdateAIParallel_Run": {
+        "linux": "parallel-for over countries: the descriptor runner which can draw while joining",
+        "signature": "void (*)(void* descriptor, void* closure)",
+        "callee_of": {"from": "UpdateAIParallel", "calls": ["CPdxTask_Wait", "CGameState_RenderFrame", "CInGameIdler_IsRenderNeeded"],
+                      "require": [r"lock cmpxchg .*pause .*movaps xmm1, xmm6"]},
+    },
+    "UpdateAIParallel_Poll": {
+        "linux": "refresh test after stealing a task or finding no work in the AI runner",
+        "signature": "call CInGameIdler_IsRenderNeeded",
+        "site": {"in": "UpdateAIParallel_Run", "target": "CInGameIdler_IsRenderNeeded", "count": 1, "index": 0},
+    },
+    "CShipUpdateParallelFunc_Poll": {
+        "linux": "refresh test after stealing a task or finding no work in the ship runner",
+        "signature": "call CInGameIdler_IsRenderNeeded",
+        "site": {"in": "CShipUpdateParallelFunc_Run", "target": "CInGameIdler_IsRenderNeeded", "count": 1, "index": 0},
+    },
+    "ParallelFor_AfterChunk": {
+        "linux": "main-thread frame check between two parallel-for chunk claims",
+        "signature": "(not called by the plugin)",
+        "caller_of": {"of": "CGameState_RenderFrame", "calls": ["CInGameIdler_IsRenderNeeded"], "calls_total": 2,
+                      "max_instr": 64, "require": [r"movsd qword ptr \[rsp \+ 8\], xmm0 .*mov ebx, dword ptr \[rip "]},
+    },
+    "ParallelFor_ChunkPoll": {
+        "linux": "refresh test in the main-thread chunk callback (not a wait)",
+        "signature": "call CInGameIdler_IsRenderNeeded",
+        "site": {"in": "ParallelFor_AfterChunk", "target": "CInGameIdler_IsRenderNeeded", "count": 1, "index": 0},
+    },
+    "CGraphicalMap_UpdateShips": {
+        "linux": "CGraphicalMap::UpdateShips(float, float)",
+        "signature": "void (*)(void* map, float, float)",
+        # Called with two deltas from the idler, scans the map's graphics array and
+        # dispatches the normal or empty-system update of the same ship manager.
+        "callee_of": {"from": "CInGameIdler_Update", "require": [
+            r"imul r8, rax, (0x[0-9a-f]+) \| add r8, rdx .*add rdx, \1 \| cmp rdx, r8 \| jne .*"
+            r"call 0x[0-9a-f]+ \| jmp 0x[0-9a-f]+ \| mov rcx, qword ptr \[r14 \+ 0x[0-9a-f]+\] \| call 0x"]},
+    },
+    "CShipGraphicsManager_Update": {
+        "linux": "CShipGraphicsManager::Update(float, float, CGalacticObject const*)",
+        "signature": "void (*)(void* manager, float, float, const void* system)",
+        "callee_of": {"from": "CGraphicalMap_UpdateShips", "require": [
+            r"mov eax, dword ptr \[r15\] \| mov r8, qword ptr \[rip .*mov rax, qword ptr \[rsi\] \| mov rcx, rsi \| "
+            r"call qword ptr \[rax \+ 0x[0-9a-f]+\] \| test al, al .*add r15, 4 \| cmp r15, r12 \| jne "]},
+    },
     "CGuiGraphics_Render2dTree": {
         "linux": "CGuiGraphics::Render2dTree (recursive traversal for the normal and always-in-front layers)",
         "signature": "(not called by the plugin)",
         "common_callee": {"of": ["CGraphics_Render2dObjectsToScreen", "CGraphics_RenderAlwaysInFrontObjectsToScreen"],
                           "calls_total": 4, "min_instr": 80},
     },
+    "CGuiGraphics_Render2dTree_Visible": {
+        "linux": "the first virtual visibility test of each sibling in CGuiGraphics::Render2dTree",
+        "signature": "bool (*)(const void* graphical_object)",
+        "site": {"in": "CGuiGraphics_Render2dTree", "before": 2, "after": 3,
+                 "indirect": r"^mov rax, qword ptr \[rbx\] \| mov rcx, rbx @ call qword ptr \[rax \+ 0x[0-9a-f]+\] \| "
+                             r"cmp qword ptr \[rbx \+ 0x[0-9a-f]+\], 0 \| mov byte ptr .+?, al \| je "},
+    },
     "CGuiGraphics_RenderGfx2dList": {
         "linux": "CGuiGraphics::RenderGfx2dList(CPdxArray<CGraphicalObject*, int> const&)",
         "signature": "void (*)(void* gui_graphics, const void* list)",
         "common_callee": {"of": ["CGraphics_Render2dObjectsToScreen", "CGraphics_RenderAlwaysInFrontObjectsToScreen"],
                           "calls_total": 0, "min_instr": 80},
+    },
+    # Diagnostic boundaries only. Time the lifetime of this in-memory scope
+    # dump, not every CContextTrigger::Evaluate (most switches succeed).
+    "CEventScope_WriteMembers": {
+        "linux": "CEventScope::WriteMembers(CWriter&)",
+        # The context error dumps the input scope through its virtual. Three
+        # self-checked object links (ROOT / FROM / PREV), then event targets.
+        "signature": "void (*)(const void* scope, void* writer)",
+        "caller_of": {"of": "CWriter_WriteIndent", "calls": ["CWriter_WriteTokenText"],
+                      "min_rdata_refs": 1, "require": [
+            r"mov rbx, rdx \| mov rsi, rcx \| call .*mov edx, 3 \| mov rcx, rbx \| call ${CWriter_WriteTokenText}",
+            r"(?:mov rdi, qword ptr \[rsi \+ \w+\] \| cmp rdi, rsi .*?call qword ptr \[rax \+ 8\] \| ){3}"
+            r"cmp rsi, qword ptr \[rsi \+ \w+\] \| jne .*mov rcx, qword ptr \[rsi \+ \w+\]"]},
+    },
+    "CMemoryFile_OpenBlob": {
+        "linux": "CMemoryFile::CMemoryFile(CBlob&, ..., ..., bool)",
+        "signature": "void* (*)(void* file, void* blob, int, int, bool)",
+        "callee_of": {"from": "CContextTrigger_Evaluate", "calls": ["CString_Assign"], "require": [
+            r"mov rdi, rdx \| mov rbx, rcx .*mov dword ptr \[rcx \+ \w+\], r8d \| mov dword ptr \[rcx \+ \w+\], r9d",
+            r"mov qword ptr \[rbx \+ \w+\], rdi .*movzx eax, byte ptr \[rsp \+ \w+\]"]},
+    },
+    "CMemoryFile_CloseBlob": {
+        "linux": "CMemoryFile::~CMemoryFile()",
+        "signature": "void (*)(void* file)",
+        "callee_of": {"from": "CContextTrigger_Evaluate", "require": [
+            r"cmp byte ptr \[rcx \+ \w+\], 0 \| lea rax, \[rip .*mov qword ptr \[rcx\], rax \| mov rbx, rcx \| je .*mov rcx, qword ptr \[rcx \+ \w+\]"]},
+    },
+    "CBlob_GetString": {
+        "linux": "CBlob::GetString() const",
+        "signature": "void* (*)(const void* blob, void* result)",
+        "callee_of": {"from": "CContextTrigger_Evaluate", "require": [
+            r"mov rsi, rdx \| mov rbx, rcx .*mov r14d, dword ptr \[rcx \+ \w+\] \| test r14d, r14d",
+            r"mov ecx, r14d \| call .*movsxd r8, dword ptr .*call .*call qword ptr \[rax \+ \w+\]"]},
+    },
+    "CPdxLogFileAndLine_Print": {
+        "linux": "CPdxLogFileAndLine::operator()(char const*, ...) const",
+        "signature": "(diagnostic boundary; do not forward variable arguments)",
+        "callee_of": {"from": "CContextTrigger_Evaluate", "calls": ["CRT_stdio_printf_options"], "require": [
+            r"mov qword ptr \[rsp \+ 0x10\], rdx \| mov qword ptr \[rsp \+ 0x18\], r8 \| mov qword ptr \[rsp \+ 0x20\], r9",
+            r"mov r9d, 0x1fff \| lea r8d, \[r9 \+ 1\]"]},
+    },
+    "CRT_stdio_common_vsnprintf_s": {
+        "linux": "bounded message formatter used by CPdxLogFileAndLine::operator() (Windows CRT)",
+        "signature": "int (*)(uint64_t, char*, size_t, size_t, const char*, void*, va_list)",
+        "callee_of": {"from": "CPdxLogFileAndLine_Print", "require": [
+            r"cmp qword ptr \[rsp \+ 0x70\], 0 \| mov rbp, r9 \| mov rsi, r8 \| mov rdi, rdx \| mov r12, rcx",
+            r"test r9, r9 \| jne .*test rdx, rdx .*test r8, r8"]},
+    },
+    "CPdxLogFileAndLine_Format": {
+        "linux": "bounded printf before dispatch to the sinks (including the literal format fallback)",
+        "signature": "call CRT_stdio_common_vsnprintf_s",
+        "site": {"in": "CPdxLogFileAndLine_Print", "target": "CRT_stdio_common_vsnprintf_s", "count": 1, "index": 0},
+    },
+    "CContextTrigger_ErrorOpen": {
+        "linux": "CContextTrigger::Evaluate: open scope diagnostic buffer",
+        "signature": "call CMemoryFile_OpenBlob",
+        "site": {"in": "CContextTrigger_Evaluate", "target": "CMemoryFile_OpenBlob", "count": 1, "index": 0},
+    },
+    "CContextTrigger_ErrorClose": {
+        "linux": "CContextTrigger::Evaluate: close scope diagnostic buffer",
+        "signature": "call CMemoryFile_CloseBlob",
+        "site": {"in": "CContextTrigger_Evaluate", "target": "CMemoryFile_CloseBlob", "count": 1, "index": 0},
+    },
+    "CContextTrigger_ErrorText": {
+        "linux": "CContextTrigger::Evaluate: read back serialized scope",
+        "signature": "call CBlob_GetString",
+        "site": {"in": "CContextTrigger_Evaluate", "target": "CBlob_GetString", "count": 1, "index": 0},
+    },
+    "CLogger_WriteBytes": {
+        "linux": "log file byte sink after the optional duplicate test",
+        "signature": "uint64_t (*)(void* sink, const char* data, unsigned bytes)",
+        "callee_of": {"from": "CLogger_FormatLine", "calls_total": 1, "require": [
+            r"mov ebx, r8d \| mov r8d, r8d \| mov rcx, qword ptr \[rax\] \| call .*idiv rbx .*cmove rax, rbx"]},
+    },
+    "CLogger_WriteLine": {
+        "linux": "CLogger: write a nonempty log line",
+        "signature": "call CLogger_WriteBytes",
+        "site": {"in": "CLogger_FormatLine", "target": "CLogger_WriteBytes", "count": 1, "index": 0},
+    },
+    "CLogger_HashText": {
+        "linux": "optional duplicate key: hash of source or message, called twice on that path",
+        "signature": "unsigned (*)(unsigned seed, const void* bytes, unsigned count)",
+        "callee_of": {"from": "CLogger_FormatLine", "calls_total": 1, "require": [
+            r"mov ebx, r8d .*mov r9d, r8d .*mov r8, rdx .*call .*xor ecx, ebx"]},
+    },
+    "CLogger_HashMessage": {
+        "linux": "second of the two string hash calls, before the three-field key lookup",
+        "signature": "call CLogger_HashText",
+        "site": {"in": "CLogger_FormatLine", "target": "CLogger_HashText", "count": 2, "index": 1},
     },
     "CGui_PerFrameUpdate": {
         "linux": "CGui::PerFrameUpdate(float)",
