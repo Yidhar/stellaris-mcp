@@ -54,6 +54,9 @@ public:
     bool SetFleetTemplateQuota(uint32_t fleet_id, uint32_t design_id, uint32_t target_quota, std::string& out_message);
     nlohmann::json SetFleetTemplateQuotaJson(const nlohmann::json& params);
 
+    bool MergeFleets(const std::vector<uint32_t>& fleet_ids, bool cancel_orders, std::string& out_message);
+    nlohmann::json MergeFleetsJson(const nlohmann::json& params);
+
 private:
     FleetManager() = default;
     ~FleetManager() = default;

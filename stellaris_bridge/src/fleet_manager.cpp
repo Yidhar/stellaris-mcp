@@ -426,6 +426,115 @@ bool FleetManager::SetFleetTemplateQuota(uint32_t fleet_id, uint32_t design_id, 
     return false;
 }
 
+bool FleetManager::MergeFleets(const std::vector<uint32_t>& fleet_ids, bool cancel_orders, std::string& out_message) {
+    if (!base_address_) {
+        out_message = "FleetManager not initialized";
+        return false;
+    }
+
+    // Deduplicate while preserving caller order (first fleet becomes the primary fleet)
+    std::vector<uint32_t> unique_ids;
+    unique_ids.reserve(fleet_ids.size());
+    for (uint32_t fid : fleet_ids) {
+        if (fid == 0xFFFFFFFF) continue;
+        bool seen = false;
+        for (uint32_t prev : unique_ids) {
+            if (prev == fid) { seen = true; break; }
+        }
+        if (!seen) unique_ids.push_back(fid);
+    }
+    if (unique_ids.size() < 2) {
+        out_message = "At least 2 distinct fleet IDs are required to merge";
+        return false;
+    }
+
+    void* country = GetPlayerCountry();
+    if (!country) {
+        out_message = "Player country not found";
+        return false;
+    }
+    uint32_t country_id = 0xFFFFFFFF;
+    if (!SafeReadU32((const void*)((uintptr_t)country + sdk::rt::CCountry_id), &country_id) || country_id == 0xFFFFFFFF) {
+        out_message = "Failed to read player country ID";
+        return false;
+    }
+
+    for (uint32_t fid : unique_ids) {
+        if (!FindFleet(fid)) {
+            out_message = "Fleet " + std::to_string(fid) + " not found";
+            return false;
+        }
+    }
+
+    // CMergeFleetsCommand (4.6.2, verified from factory 0xB6DC90 & Execute 0xB5C4C0):
+    //   +0x20: uint32_t country (TPdxRef<CCountry>)
+    //   +0x28: CPersistentArray<TPdxRef<CFleet>> (vtable at +0x28 set by factory;
+    //          data ptr +0x30, capacity +0x38, count +0x3C)
+    //   +0x40: bool mia_reinforce
+    //   +0x41: bool cancel_orders
+    namespace mf = sdk::cmd::merge_fleets_command;
+    constexpr std::ptrdiff_t kCountryOff = 0x20;
+    constexpr std::ptrdiff_t kArrayOff = 0x28;
+    constexpr std::ptrdiff_t kMiaReinforceOff = 0x40;
+    constexpr std::ptrdiff_t kCancelOrdersOff = 0x41;
+
+    auto cmd = CommandBuilder::Get().Create(mf::kSpec);
+    if (!cmd) {
+        out_message = cmd.error();
+        return false;
+    }
+
+    void* data = CommandBuilder::Get().EngineAlloc(unique_ids.size() * sizeof(uint32_t));
+    if (!data) {
+        out_message = "Engine allocation for fleet ID array failed";
+        return false;
+    }
+    memcpy(data, unique_ids.data(), unique_ids.size() * sizeof(uint32_t));
+
+    cmd.Set<uint32_t>(kCountryOff, country_id)
+       .Set<void*>(kArrayOff + 0x08, data)
+       .Set<uint32_t>(kArrayOff + 0x10, (uint32_t)unique_ids.size())
+       .Set<uint32_t>(kArrayOff + 0x14, (uint32_t)unique_ids.size())
+       .Set<uint8_t>(kMiaReinforceOff, 0)
+       .Set<uint8_t>(kCancelOrdersOff, cancel_orders ? 1 : 0);
+
+    if (!cmd.Post()) {
+        out_message = cmd.error();
+        return false;
+    }
+
+    LOGF("[FLEET_MGR] Posted CMergeFleetsCommand for %zu fleets (primary=%u, cancel_orders=%d)",
+         unique_ids.size(), unique_ids[0], cancel_orders ? 1 : 0);
+    out_message = "Merge command posted for " + std::to_string(unique_ids.size()) +
+                  " fleets into fleet " + std::to_string(unique_ids[0]);
+    return true;
+}
+
+nlohmann::json FleetManager::MergeFleetsJson(const nlohmann::json& params) {
+    if (!params.contains("fleet_ids") || !params["fleet_ids"].is_array()) {
+        return {
+            {"success", false},
+            {"error", "Missing or invalid 'fleet_ids' array parameter"}
+        };
+    }
+    std::vector<uint32_t> fleet_ids;
+    for (const auto& item : params["fleet_ids"]) {
+        if (item.is_number_unsigned() || item.is_number_integer()) {
+            fleet_ids.push_back(item.get<uint32_t>());
+        }
+    }
+    bool cancel_orders = params.value("cancel_orders", true);
+    std::string msg;
+    bool ok = MergeFleets(fleet_ids, cancel_orders, msg);
+    nlohmann::json resp = {
+        {"success", ok},
+        {"fleet_ids", fleet_ids},
+        {"message", msg}
+    };
+    if (!ok) resp["error"] = msg;
+    return resp;
+}
+
 nlohmann::json FleetManager::GetSummaryJson() {
     auto summary = GetFleetSummary();
     return {

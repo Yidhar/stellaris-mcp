@@ -228,7 +228,7 @@ namespace glob {
     inline constexpr uintptr_t TPdxNullObject_CColony_pInstance = 0x3359B88;  // TPdxNullObject<CColony>::_pInstance  score=0.833 live=not-checked
     inline constexpr uintptr_t TPdxNullObject_CColonyType_pInstance = 0x3358148;  // TPdxNullObject<CColonyType>::_pInstance  score=anchor live=anchor
     inline constexpr uintptr_t TPdxNullObject_CConstructionQueue_pInstance = 0x3359338;  // TPdxNullObject<CConstructionQueue>::_pInstance  score=1.0 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CConstructionQueueItem_pInstance = 0x335A148;  // TPdxNullObject<CConstructionQueueItem>::_pInstance  score=1.0 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CConstructionQueueItem_pInstance = 0x3359320;  // 4.6.2 verified from CRemoveBuildableFromQueueCommand::IsValid (0xBDE257)
     inline constexpr uintptr_t TPdxNullObject_CCouncilPosition_pInstance = 0x3359590;  // TPdxNullObject<CCouncilPosition>::_pInstance  score=1.0 live=not-checked
     inline constexpr uintptr_t TPdxNullObject_CCountry_pInstance = 0x3358118;  // TPdxNullObject<CCountry>::_pInstance  score=0.667 live=not-checked
     inline constexpr uintptr_t TPdxNullObject_CEdict_pInstance = 0x33589A0;  // TPdxNullObject<CEdict>::_pInstance  score=1.0 live=not-checked
@@ -263,7 +263,7 @@ namespace glob {
     inline constexpr uintptr_t TPdxRef_CBypass_pDatabase = 0x335A228;  // TPdxRef<CBypass>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_CColony_pDatabase = 0x335A388;  // TPdxRef<CColony>::_pDatabase  score=0.833 live=ok
     inline constexpr uintptr_t TPdxRef_CConstructionQueue_pDatabase = 0x335A118;  // TPdxRef<CConstructionQueue>::_pDatabase  score=1.0 live=ok
-    inline constexpr uintptr_t TPdxRef_CConstructionQueueItem_pDatabase = 0x3359320;  // TPdxRef<CConstructionQueueItem>::_pDatabase  score=1.0 live=unverified
+    inline constexpr uintptr_t TPdxRef_CConstructionQueueItem_pDatabase = 0x335A148;  // 4.6.2 verified from CRemoveBuildableFromQueueCommand::IsValid (0xBDE225)
     inline constexpr uintptr_t TPdxRef_CCosmicStorm_pDatabase = 0x335A338;  // TPdxRef<CCosmicStorm>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_CCouncilPosition_pDatabase = 0x335A150;  // TPdxRef<CCouncilPosition>::_pDatabase  score=1.0 live=ok
     inline constexpr uintptr_t TPdxRef_CCountry_pDatabase = 0x335A1E8;  // TPdxRef<CCountry>::_pDatabase  score=0.661 live=ok
@@ -335,7 +335,7 @@ namespace db {
     inline constexpr uintptr_t CBypass = 0x335A228;
     inline constexpr uintptr_t CColony = 0x335A388;
     inline constexpr uintptr_t CConstructionQueue = 0x335A118;
-    inline constexpr uintptr_t CConstructionQueueItem = 0x3359320;
+    inline constexpr uintptr_t CConstructionQueueItem = 0x335A148;
     inline constexpr uintptr_t CCosmicStorm = 0x335A338;
     inline constexpr uintptr_t CCouncilPosition = 0x335A150;
     inline constexpr uintptr_t CCountry = 0x335A1E8;

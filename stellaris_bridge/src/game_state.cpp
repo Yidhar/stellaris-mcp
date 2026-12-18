@@ -418,6 +418,36 @@ EmpireStats GameState::ReadEmpireStats(void* country) {
     void* idler = GetInGameIdler();
     if (!idler) return stats;
 
+    // Direct memory read of CCountry::empire_size, starbase_capacity, and used_naval_capacity
+    // (authoritative even when topbar UI layout shifts across Stellaris versions).
+    int32_t direct_empire_size = 0;
+    bool has_direct_empire_size = false;
+    if (country && SafeReadU32((const void*)((uintptr_t)country + sdk::ent::CCountry::empire_size),
+                               (uint32_t*)&direct_empire_size) && direct_empire_size > 0) {
+        stats.empire_size = (uint32_t)direct_empire_size;
+        has_direct_empire_size = true;
+    }
+    auto decode_cap_val = [](uint64_t raw) -> uint32_t {
+        // CCountry stores starbase/naval capacities as CFixedPoint (scaled by 100000) in 4.6.2
+        if (raw >= 100000ULL) return (uint32_t)((raw + 50000ULL) / 100000ULL);
+        return (uint32_t)raw;
+    };
+    bool has_direct_sb = false;
+    if (country) {
+        uint64_t sb_used = 0, sb_cap = 0, nav_used = 0;
+        if (SafeReadU64((const void*)((uintptr_t)country + sdk::ent::CCountry::starbase_capacity_used), &sb_used) &&
+            SafeReadU64((const void*)((uintptr_t)country + sdk::ent::CCountry::starbase_capacity), &sb_cap) &&
+            sb_cap > 0) {
+            stats.starbases.used = decode_cap_val(sb_used);
+            stats.starbases.capacity = decode_cap_val(sb_cap);
+            has_direct_sb = true;
+        }
+        if (SafeReadU64((const void*)((uintptr_t)country + sdk::ent::CCountry::used_naval_capacity), &nav_used) &&
+            nav_used > 0) {
+            stats.naval_capacity.used = decode_cap_val(nav_used);
+        }
+    }
+
     void* topbar = nullptr;
     if (!SafeReadPtr((const void*)((uintptr_t)idler + 0xAC8), &topbar) || !topbar) {
         return stats;
@@ -511,11 +541,18 @@ EmpireStats GameState::ReadEmpireStats(void* country) {
         }
 
         if (strcmp(gname, "empire_size_group") == 0) {
-            stats.empire_size = ParseU32(amt_str);
+            uint32_t ui_size = ParseU32(amt_str);
+            if (!has_direct_empire_size || ui_size > 0) {
+                if (ui_size > 0) stats.empire_size = ui_size;
+            }
         } else if (strcmp(gname, "starbase_group") == 0) {
-            stats.starbases = ParseCapacity(amt_str);
+            auto ui_sb = ParseCapacity(amt_str);
+            if (!has_direct_sb || ui_sb.capacity > 0) {
+                if (ui_sb.capacity > 0) stats.starbases = ui_sb;
+            }
         } else if (strcmp(gname, "navy_group") == 0) {
-            stats.naval_capacity = ParseCapacity(amt_str);
+            auto ui_nav = ParseCapacity(amt_str);
+            if (ui_nav.capacity > 0) stats.naval_capacity = ui_nav;
         }
     }
 

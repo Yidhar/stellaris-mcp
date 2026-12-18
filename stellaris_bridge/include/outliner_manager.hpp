@@ -161,6 +161,12 @@ public:
     nlohmann::json RecruitArmyJson(uint32_t planet_id, const std::string& army_key, std::optional<uint32_t> species_id = std::nullopt);
     nlohmann::json ExtractArmiesSummary(void* planet_obj, void* colony_obj);
 
+    // Starbase Management (4.6.2)
+    nlohmann::json GetStarbaseDetailsJson(uint32_t starbase_id, uint32_t system_id);
+    nlohmann::json UpgradeStarbaseJson(uint32_t starbase_id, uint32_t system_id, const std::string& target_level_key = "");
+    nlohmann::json BuildStarbaseModuleJson(uint32_t starbase_id, uint32_t system_id, const std::string& module_key, int32_t slot = -1);
+    nlohmann::json BuildStarbaseBuildingJson(uint32_t starbase_id, uint32_t system_id, const std::string& building_key, int32_t slot = -1);
+
 private:
     // Fills the CPdxArray<TPdxRef<CArmy>> at array_off of a command with engine-heap data.
     bool SetArmyRefs(NativeCommand& cmd, std::ptrdiff_t array_off, const std::vector<uint32_t>& ids, std::string* why);

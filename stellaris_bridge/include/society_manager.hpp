@@ -30,10 +30,12 @@ public:
     // Layer 2: Detailed domain query
     nlohmann::json GetTraditionsJson();
     nlohmann::json GetEdictsJson();
+    nlohmann::json GetPoliciesJson();
 
     // Layer 3: Action command execution
     nlohmann::json AdoptTradition(const std::string& tradition_key);
     nlohmann::json ToggleEdict(const std::string& edict_key, bool enabled);
+    nlohmann::json SetPolicy(const std::string& policy_key, const std::string& option_key);
 
 private:
     SocietyManager() = default;

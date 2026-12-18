@@ -1706,7 +1706,24 @@ nlohmann::json OutlinerManager::ExtractConstructionQueue(uint32_t queue_id) {
                 if (def_obj) {
                     SafeReadPdxString((const void*)((uintptr_t)def_obj + 0x20), key);
                 }
-                if (key.rfind("district_", 0) == 0) item_type = "district";
+                if (act_vt == (void*)(base_address_ + 0x2532F98)) {
+                    item_type = "starbase_upgrade";
+                    void* ship_size = nullptr;
+                    if (def_obj && SafeReadPtr((const void*)((uintptr_t)def_obj + 0x130), &ship_size) && ship_size) {
+                        std::string sz_key;
+                        if (SafeReadPdxString((const void*)((uintptr_t)ship_size + 0x20), sz_key) && !sz_key.empty()) {
+                            ship_name = LocalizeKey(sz_key);
+                        }
+                    }
+                } else if (act_vt == (void*)(base_address_ + 0x2532EE8)) {
+                    item_type = "starbase_module";
+                    std::string loc = LocalizeKey("sm_" + key);
+                    if (!loc.empty() && loc != "sm_" + key) ship_name = loc;
+                } else if (act_vt == (void*)(base_address_ + 0x2532E38)) {
+                    item_type = "starbase_building";
+                    std::string loc = LocalizeKey("sm_" + key);
+                    if (!loc.empty() && loc != "sm_" + key) ship_name = loc;
+                } else if (key.rfind("district_", 0) == 0) item_type = "district";
                 else if (key.rfind("building_", 0) == 0) item_type = "building";
                 else if (key.rfind("zone_", 0) == 0) item_type = "zone_specialization";
             }
@@ -5077,6 +5094,735 @@ bool OutlinerManager::SetArmyRefs(NativeCommand& cmd, std::ptrdiff_t array_off, 
        .Set<uint32_t>(array_off + 0x10, (uint32_t)ids.size())
        .Set<uint32_t>(array_off + 0x14, (uint32_t)ids.size());
     return true;
+}
+
+namespace {
+
+// 4.6.2 verified from stellaris.exe (.rdata vtables + slot 0 deleting destructors + slot 4 Execute):
+//   CBuildableStarbaseUpgrade  (tok 0x3E4C, size 0x18): { vt, CStarbaseLevelType* +0x08, uint32_t starbase_id +0x10 }
+//   CBuildableStarbaseModule   (tok 0x3E4B, size 0x20): { vt, CStarbaseModule*    +0x08, uint32_t starbase_id +0x10, int32_t slot +0x14 }
+//   CBuildableStarbaseBuilding (tok 0x3E4A, size 0x20): { vt, CStarbaseBuilding*  +0x08, uint32_t starbase_id +0x10, int32_t slot +0x14 }
+constexpr uintptr_t kBuildableStarbaseUpgradeVt  = 0x2532F98;
+constexpr uintptr_t kBuildableStarbaseModuleVt   = 0x2532EE8;
+constexpr uintptr_t kBuildableStarbaseBuildingVt = 0x2532E38;
+constexpr uintptr_t kNullStarbaseModulePtr       = 0x3359000;
+constexpr uintptr_t kNullStarbaseBuildingPtr     = 0x3359008;
+constexpr uintptr_t kNullStarbaseLevelPtr        = 0x3358298; // verified at 0x5AA995
+constexpr std::ptrdiff_t kStarbaseModulesArr     = 0x5E0; // CPdxArray<CStarbaseModule*>, count at +0xC
+constexpr std::ptrdiff_t kStarbaseBuildingsArr   = 0x5F8; // CPdxArray<CStarbaseBuilding*>, count at +0xC
+constexpr std::ptrdiff_t kStarbaseLevelShipSize  = 0x130; // CShipSize* (verified at 0x5AA983)
+constexpr std::ptrdiff_t kStarbaseLevelNextLevel = 0x138; // CStarbaseLevelType* next_level (verified at 0x5AA9F3)
+
+void* LookupStarbaseObj(uintptr_t base, uint32_t sb_id) {
+    if (sb_id == 0xFFFFFFFF) return nullptr;
+    void* db = nullptr;
+    void* slots = nullptr;
+    uint32_t cap = 0;
+    if (!SafeReadPtr((const void*)(base + sdk::db::CStarbase), &db) || !db ||
+        !SafeReadPtr((const void*)((uintptr_t)db + 0x18), &slots) || !slots ||
+        !SafeReadU32((const void*)((uintptr_t)db + 0x20), &cap)) {
+        return nullptr;
+    }
+    uint32_t idx = sb_id & 0xFFFFFF;
+    if (idx >= cap) return nullptr;
+    void* obj = nullptr;
+    uint32_t check = 0xFFFFFFFF;
+    if (!SafeReadPtr((const void*)((uintptr_t)slots + idx * 16 + 8), &obj) || !obj ||
+        !SafeReadU32((const void*)((uintptr_t)obj + sdk::rt::CStarbase_id), &check) || check != sb_id) {
+        return nullptr;
+    }
+    return obj;
+}
+
+std::vector<void*> ReadGameDbItems(uintptr_t base, uintptr_t db_global_rva) {
+    std::vector<void*> out;
+    void* db = nullptr;
+    void* items = nullptr;
+    uint32_t cnt = 0;
+    if (!SafeReadPtr((const void*)(base + db_global_rva), &db) || !db ||
+        !SafeReadPtr((const void*)((uintptr_t)db + 0x58), &items) || !items ||
+        !SafeReadU32((const void*)((uintptr_t)db + 0x64), &cnt) || cnt > 2048) {
+        return out;
+    }
+    out.reserve(cnt);
+    for (uint32_t i = 0; i < cnt; ++i) {
+        void* p = nullptr;
+        if (SafeReadPtr((const void*)((uintptr_t)items + i * 8), &p) && p) out.push_back(p);
+    }
+    return out;
+}
+
+void* AllocStarbaseUpgradeBuildable(uintptr_t base, void* level_ptr, uint32_t sb_id) {
+    void* heap = CommandBuilder::Get().EngineAlloc(0x18);
+    if (!heap) return nullptr;
+    memset(heap, 0, 0x18);
+    *(uintptr_t*)heap = base + kBuildableStarbaseUpgradeVt;
+    *(void**)((uintptr_t)heap + 0x08) = level_ptr;
+    *(uint32_t*)((uintptr_t)heap + 0x10) = sb_id;
+    return heap;
+}
+
+void* AllocStarbaseSlotBuildable(uintptr_t base, uintptr_t vt_rva, void* def_ptr, uint32_t sb_id, int32_t slot) {
+    void* heap = CommandBuilder::Get().EngineAlloc(0x20);
+    if (!heap) return nullptr;
+    memset(heap, 0, 0x20);
+    *(uintptr_t*)heap = base + vt_rva;
+    *(void**)((uintptr_t)heap + 0x08) = def_ptr;
+    *(uint32_t*)((uintptr_t)heap + 0x10) = sb_id;
+    *(int32_t*)((uintptr_t)heap + 0x14) = slot;
+    return heap;
+}
+
+} // namespace
+
+nlohmann::json OutlinerManager::GetStarbaseDetailsJson(uint32_t starbase_id, uint32_t system_id) {
+    void* country = GetPlayerCountry();
+    if (!country) {
+        return { {"error", {{"code", -32100}, {"message", "Player country not found"}}} };
+    }
+    uint32_t country_id = GetPlayerCountryId();
+
+    uint32_t resolved_sb_id = starbase_id;
+    uint32_t resolved_sys_id = system_id;
+
+    auto localize_level = [&](void* lvl_ptr, const std::string& lvl_key) -> std::string {
+        void* ship_size = nullptr;
+        if (lvl_ptr && SafeReadPtr((const void*)((uintptr_t)lvl_ptr + kStarbaseLevelShipSize), &ship_size) && ship_size) {
+            std::string sz_key;
+            if (SafeReadPdxString((const void*)((uintptr_t)ship_size + 0x20), sz_key) && !sz_key.empty()) {
+                std::string loc = LocalizeKey(sz_key);
+                if (!loc.empty()) return loc;
+            }
+        }
+        return LocalizeKey(lvl_key);
+    };
+
+    // Overview mode: when neither starbase_id nor system_id is supplied, list all owned upgraded starbases.
+    if (resolved_sb_id == 0xFFFFFFFF && resolved_sys_id == 0xFFFFFFFF) {
+        nlohmann::json list = nlohmann::json::array();
+        void* null_mod = nullptr;
+        void* null_bldg = nullptr;
+        SafeReadPtr((const void*)(base_address_ + kNullStarbaseModulePtr), &null_mod);
+        SafeReadPtr((const void*)(base_address_ + kNullStarbaseBuildingPtr), &null_bldg);
+
+        void* gdb = nullptr;
+        void* gslots = nullptr;
+        uint32_t gcap = 0;
+        if (SafeReadPtr((const void*)(base_address_ + sdk::db::CGalacticObject), &gdb) && gdb &&
+            SafeReadPtr((const void*)((uintptr_t)gdb + 0x18), &gslots) && gslots &&
+            SafeReadU32((const void*)((uintptr_t)gdb + 0x20), &gcap)) {
+            for (uint32_t i = 0; i < gcap && i < 16384; ++i) {
+                void* sys_obj = nullptr;
+                if (!SafeReadPtr((const void*)((uintptr_t)gslots + i * 16 + 8), &sys_obj) || !sys_obj) continue;
+                void* sb_arr = nullptr;
+                uint32_t sb_cnt = 0;
+                if (!SafeReadPtr((const void*)((uintptr_t)sys_obj + sdk::ent::CGalacticObject::starbases + 0x08), &sb_arr) || !sb_arr ||
+                    !SafeReadU32((const void*)((uintptr_t)sys_obj + sdk::ent::CGalacticObject::starbases + 0x14), &sb_cnt) || sb_cnt == 0 || sb_cnt > 16) {
+                    continue;
+                }
+                for (uint32_t j = 0; j < sb_cnt; ++j) {
+                    uint32_t sb_id = 0xFFFFFFFF;
+                    if (!SafeReadU32((const void*)((uintptr_t)sb_arr + j * 4), &sb_id) || sb_id == 0xFFFFFFFF) continue;
+                    void* sb_obj = LookupStarbaseObj(base_address_, sb_id);
+                    if (!sb_obj) continue;
+                    // Check starbase owner via its build_queue owner (CConstructionQueue::owner = 0x30)
+                    uint32_t bq_id = 0xFFFFFFFF;
+                    SafeReadU32((const void*)((uintptr_t)sb_obj + sdk::ent::CStarbase::build_queue), &bq_id);
+                    if (bq_id == 0xFFFFFFFF) continue;
+                    void* qdb = nullptr;
+                    void* qslots = nullptr;
+                    uint32_t qcap = 0;
+                    uint32_t q_owner = 0xFFFFFFFF;
+                    if (SafeReadPtr((const void*)(base_address_ + sdk::db::CConstructionQueue), &qdb) && qdb &&
+                        SafeReadPtr((const void*)((uintptr_t)qdb + 0x18), &qslots) && qslots &&
+                        SafeReadU32((const void*)((uintptr_t)qdb + 0x20), &qcap) && (bq_id & 0xFFFFFF) < qcap) {
+                        void* qobj = nullptr;
+                        if (SafeReadPtr((const void*)((uintptr_t)qslots + (bq_id & 0xFFFFFF) * 16 + 8), &qobj) && qobj) {
+                            SafeReadU32((const void*)((uintptr_t)qobj + sdk::ent::CConstructionQueue::owner), &q_owner);
+                        }
+                    }
+                    if (q_owner != country_id) continue;
+
+                    std::string lvl_k, type_k;
+                    void* lvl_p = nullptr;
+                    void* tp_p = nullptr;
+                    if (SafeReadPtr((const void*)((uintptr_t)sb_obj + sdk::ent::CStarbase::level), &lvl_p) && lvl_p) {
+                        SafeReadPdxString((const void*)((uintptr_t)lvl_p + 0x20), lvl_k);
+                    }
+                    if (SafeReadPtr((const void*)((uintptr_t)sb_obj + sdk::ent::CStarbase::type), &tp_p) && tp_p) {
+                        SafeReadPdxString((const void*)((uintptr_t)tp_p + 0x20), type_k);
+                    }
+                    nlohmann::json q = ExtractConstructionQueue(bq_id);
+                    bool is_outpost = (lvl_k == "starbase_level_outpost");
+                    if (is_outpost && q.empty()) continue; // list upgraded starbases and outposts currently upgrading
+
+                    uint32_t used_mods = 0, used_bldgs = 0;
+                    void* m_arr = nullptr; uint32_t m_cnt = 0;
+                    if (SafeReadPtr((const void*)((uintptr_t)sb_obj + kStarbaseModulesArr), &m_arr) && m_arr &&
+                        SafeReadU32((const void*)((uintptr_t)sb_obj + kStarbaseModulesArr + 0xC), &m_cnt) && m_cnt <= 32) {
+                        for (uint32_t k = 0; k < m_cnt; ++k) {
+                            void* m = nullptr; std::string mk;
+                            if (SafeReadPtr((const void*)((uintptr_t)m_arr + k * 8), &m) && m && m != null_mod &&
+                                SafeReadPdxString((const void*)((uintptr_t)m + 0x20), mk) && !mk.empty() && mk != "empty") {
+                                used_mods++;
+                            }
+                        }
+                    }
+                    void* b_arr = nullptr; uint32_t b_cnt = 0;
+                    if (SafeReadPtr((const void*)((uintptr_t)sb_obj + kStarbaseBuildingsArr), &b_arr) && b_arr &&
+                        SafeReadU32((const void*)((uintptr_t)sb_obj + kStarbaseBuildingsArr + 0xC), &b_cnt) && b_cnt <= 32) {
+                        for (uint32_t k = 0; k < b_cnt; ++k) {
+                            void* b = nullptr; std::string bk;
+                            if (SafeReadPtr((const void*)((uintptr_t)b_arr + k * 8), &b) && b && b != null_bldg &&
+                                SafeReadPdxString((const void*)((uintptr_t)b + 0x20), bk) && !bk.empty() && bk != "empty") {
+                                used_bldgs++;
+                            }
+                        }
+                    }
+                    uint32_t sy_q = 0xFFFFFFFF;
+                    SafeReadU32((const void*)((uintptr_t)sb_obj + sdk::ent::CStarbase::shipyard_build_queue), &sy_q);
+                    uint32_t sys_id = 0xFFFFFFFF;
+                    SafeReadU32((const void*)((uintptr_t)sys_obj + sdk::rt::CGalacticObject_id), &sys_id);
+
+                    list.push_back({
+                        {"starbase_id", sb_id},
+                        {"system_id", sys_id},
+                        {"system_name", sys_id != 0xFFFFFFFF ? SystemName(sys_id) : ""},
+                        {"level", lvl_k},
+                        {"level_name", localize_level(lvl_p, lvl_k)},
+                        {"type", type_k},
+                        {"modules_count", used_mods},
+                        {"buildings_count", used_bldgs},
+                        {"queue_count", q.size()},
+                        {"has_shipyard", sy_q != 0xFFFFFFFF}
+                    });
+                }
+            }
+        }
+
+        uint64_t sb_used = 0, sb_cap = 0;
+        SafeReadU64((const void*)((uintptr_t)country + sdk::ent::CCountry::starbase_capacity_used), &sb_used);
+        SafeReadU64((const void*)((uintptr_t)country + sdk::ent::CCountry::starbase_capacity), &sb_cap);
+        auto dec = [](uint64_t v) -> uint32_t { return v >= 100000ULL ? (uint32_t)((v + 50000ULL) / 100000ULL) : (uint32_t)v; };
+
+        return {
+            {"mode", "overview"},
+            {"starbase_capacity", { {"used", dec(sb_used)}, {"capacity", dec(sb_cap)} }},
+            {"upgraded_starbases_count", list.size()},
+            {"starbases", list},
+            {"hint", "Pass starbase_id or system_id to inspect modules, buildings, queues, and buildables"}
+        };
+    }
+
+    if (resolved_sb_id == 0xFFFFFFFF && resolved_sys_id != 0xFFFFFFFF) {
+        void* sys_obj = FindSystem(resolved_sys_id);
+        if (!sys_obj) {
+            return { {"error", {{"code", -32101}, {"message", "System " + std::to_string(resolved_sys_id) + " not found"}}} };
+        }
+        // CGalacticObject::starbases is CPdxArray<TPdxRef<CStarbase>>: data at +0x08, size at +0x14
+        void* sb_arr = nullptr;
+        uint32_t sb_cnt = 0;
+        if (SafeReadPtr((const void*)((uintptr_t)sys_obj + sdk::ent::CGalacticObject::starbases + 0x08), &sb_arr) && sb_arr &&
+            SafeReadU32((const void*)((uintptr_t)sys_obj + sdk::ent::CGalacticObject::starbases + 0x14), &sb_cnt) && sb_cnt <= 16) {
+            for (uint32_t i = 0; i < sb_cnt; ++i) {
+                uint32_t id = 0xFFFFFFFF;
+                if (SafeReadU32((const void*)((uintptr_t)sb_arr + i * 4), &id) && id != 0xFFFFFFFF) {
+                    if (LookupStarbaseObj(base_address_, id)) {
+                        resolved_sb_id = id;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    void* sb = LookupStarbaseObj(base_address_, resolved_sb_id);
+    if (!sb) {
+        return { {"error", {{"code", -32102}, {"message", "Starbase not found (provide a valid starbase_id or owned system_id)"}}} };
+    }
+
+    std::string level_key, type_key;
+    void* level_p = nullptr;
+    void* type_p = nullptr;
+    if (SafeReadPtr((const void*)((uintptr_t)sb + sdk::ent::CStarbase::level), &level_p) && level_p) {
+        SafeReadPdxString((const void*)((uintptr_t)level_p + 0x20), level_key);
+    }
+    if (SafeReadPtr((const void*)((uintptr_t)sb + sdk::ent::CStarbase::type), &type_p) && type_p) {
+        SafeReadPdxString((const void*)((uintptr_t)type_p + 0x20), type_key);
+    }
+
+    uint32_t build_queue_id = 0xFFFFFFFF, shipyard_queue_id = 0xFFFFFFFF;
+    SafeReadU32((const void*)((uintptr_t)sb + sdk::ent::CStarbase::build_queue), &build_queue_id);
+    SafeReadU32((const void*)((uintptr_t)sb + sdk::ent::CStarbase::shipyard_build_queue), &shipyard_queue_id);
+
+    void* null_mod = nullptr;
+    void* null_bldg = nullptr;
+    SafeReadPtr((const void*)(base_address_ + kNullStarbaseModulePtr), &null_mod);
+    SafeReadPtr((const void*)(base_address_ + kNullStarbaseBuildingPtr), &null_bldg);
+
+    // Installed modules
+    nlohmann::json modules_json = nlohmann::json::array();
+    std::vector<bool> mod_occupied;
+    void* mod_arr = nullptr;
+    uint32_t mod_cnt = 0;
+    if (SafeReadPtr((const void*)((uintptr_t)sb + kStarbaseModulesArr), &mod_arr) && mod_arr &&
+        SafeReadU32((const void*)((uintptr_t)sb + kStarbaseModulesArr + 0xC), &mod_cnt) && mod_cnt <= 32) {
+        mod_occupied.assign(mod_cnt, false);
+        for (uint32_t i = 0; i < mod_cnt; ++i) {
+            void* m = nullptr;
+            std::string k;
+            if (SafeReadPtr((const void*)((uintptr_t)mod_arr + i * 8), &m) && m && m != null_mod) {
+                SafeReadPdxString((const void*)((uintptr_t)m + 0x20), k);
+            }
+            bool empty = k.empty() || k == "empty";
+            mod_occupied[i] = !empty;
+            if (empty) {
+                modules_json.push_back({ {"slot", (int32_t)i}, {"empty", true} });
+            } else {
+                std::string loc = LocalizeKey("sm_" + k);
+                if (loc.empty() || loc == "sm_" + k) loc = LocalizeKey(k);
+                modules_json.push_back({ {"slot", (int32_t)i}, {"empty", false}, {"key", k}, {"name", loc} });
+            }
+        }
+    }
+
+    // Installed buildings
+    nlohmann::json buildings_json = nlohmann::json::array();
+    std::vector<bool> bldg_occupied;
+    void* bldg_arr = nullptr;
+    uint32_t bldg_cnt = 0;
+    if (SafeReadPtr((const void*)((uintptr_t)sb + kStarbaseBuildingsArr), &bldg_arr) && bldg_arr &&
+        SafeReadU32((const void*)((uintptr_t)sb + kStarbaseBuildingsArr + 0xC), &bldg_cnt) && bldg_cnt <= 32) {
+        bldg_occupied.assign(bldg_cnt, false);
+        for (uint32_t i = 0; i < bldg_cnt; ++i) {
+            void* b = nullptr;
+            std::string k;
+            if (SafeReadPtr((const void*)((uintptr_t)bldg_arr + i * 8), &b) && b && b != null_bldg) {
+                SafeReadPdxString((const void*)((uintptr_t)b + 0x20), k);
+            }
+            bool empty = k.empty() || k == "empty";
+            bldg_occupied[i] = !empty;
+            if (empty) {
+                buildings_json.push_back({ {"slot", (int32_t)i}, {"empty", true} });
+            } else {
+                std::string loc = LocalizeKey("sm_" + k);
+                if (loc.empty() || loc == "sm_" + k) loc = LocalizeKey(k);
+                buildings_json.push_back({ {"slot", (int32_t)i}, {"empty", false}, {"key", k}, {"name", loc} });
+            }
+        }
+    }
+
+    // Probe ONLY the direct next upgrade tier via CStarbaseLevelType::next_level (+0x138)
+    nlohmann::json buildable_upgrades = nlohmann::json::array();
+    if (build_queue_id != 0xFFFFFFFF && level_p) {
+        void* null_lvl = nullptr;
+        SafeReadPtr((const void*)(base_address_ + kNullStarbaseLevelPtr), &null_lvl);
+        void* next_lvl = nullptr;
+        if (SafeReadPtr((const void*)((uintptr_t)level_p + kStarbaseLevelNextLevel), &next_lvl) &&
+            next_lvl && next_lvl != null_lvl) {
+            std::string k;
+            if (SafeReadPdxString((const void*)((uintptr_t)next_lvl + 0x20), k) && !k.empty()) {
+                void* heap = AllocStarbaseUpgradeBuildable(base_address_, next_lvl, resolved_sb_id);
+                if (heap && QueueOwnedBuildable(heap, country_id, build_queue_id, false, nullptr)) {
+                    alignas(8) uint8_t stack_obj[0x18]{};
+                    *(uintptr_t*)stack_obj = base_address_ + kBuildableStarbaseUpgradeVt;
+                    *(void**)(stack_obj + 0x08) = next_lvl;
+                    *(uint32_t*)(stack_obj + 0x10) = resolved_sb_id;
+                    nlohmann::json cost = BuildableCostJsonPtr(stack_obj);
+                    nlohmann::json row = { {"key", k}, {"name", localize_level(next_lvl, k)} };
+                    if (cost.contains("cost")) row["cost"] = cost["cost"];
+                    if (cost.contains("build_days")) row["build_days"] = cost["build_days"];
+                    buildable_upgrades.push_back(std::move(row));
+                }
+            }
+        }
+    }
+
+    // Helper to find the first open slot (not occupied and not blocked by an already-queued item)
+    auto find_open_slot_and_buildables = [&](uintptr_t db_rva, uintptr_t vt_rva, const std::vector<bool>& occupied,
+                                             int32_t max_probe_slots, int32_t& out_slot) -> nlohmann::json {
+        nlohmann::json out = nlohmann::json::array();
+        out_slot = -1;
+        if (build_queue_id == 0xFFFFFFFF) return out;
+        auto items = ReadGameDbItems(base_address_, db_rva);
+        if (items.empty()) return out;
+
+        int32_t limit = std::max<int32_t>((int32_t)occupied.size() + 1, max_probe_slots);
+        if (limit > 16) limit = 16;
+
+        // Pick first non-occupied slot where at least one definition is valid
+        for (int32_t s = 0; s < limit; ++s) {
+            if (s < (int32_t)occupied.size() && occupied[s]) continue;
+            for (void* def : items) {
+                std::string k;
+                if (!SafeReadPdxString((const void*)((uintptr_t)def + 0x20), k) || k.empty() || k == "empty") continue;
+                void* heap = AllocStarbaseSlotBuildable(base_address_, vt_rva, def, resolved_sb_id, s);
+                if (!heap) continue;
+                if (QueueOwnedBuildable(heap, country_id, build_queue_id, false, nullptr)) {
+                    out_slot = s;
+                    break;
+                }
+            }
+            if (out_slot >= 0) break;
+        }
+        if (out_slot < 0) return out;
+
+        for (void* def : items) {
+            std::string k;
+            if (!SafeReadPdxString((const void*)((uintptr_t)def + 0x20), k) || k.empty() || k == "empty") continue;
+            void* heap = AllocStarbaseSlotBuildable(base_address_, vt_rva, def, resolved_sb_id, out_slot);
+            if (!heap) continue;
+            if (QueueOwnedBuildable(heap, country_id, build_queue_id, false, nullptr)) {
+                alignas(8) uint8_t stack_obj[0x20]{};
+                *(uintptr_t*)stack_obj = base_address_ + vt_rva;
+                *(void**)(stack_obj + 0x08) = def;
+                *(uint32_t*)(stack_obj + 0x10) = resolved_sb_id;
+                *(int32_t*)(stack_obj + 0x14) = out_slot;
+                nlohmann::json cost = BuildableCostJsonPtr(stack_obj);
+                std::string loc = LocalizeKey("sm_" + k);
+                if (loc.empty() || loc == "sm_" + k) loc = LocalizeKey(k);
+                nlohmann::json row = { {"key", k}, {"name", loc}, {"slot", out_slot} };
+                if (cost.contains("cost")) row["cost"] = cost["cost"];
+                if (cost.contains("build_days")) row["build_days"] = cost["build_days"];
+                out.push_back(std::move(row));
+            }
+        }
+        return out;
+    };
+
+    int32_t next_mod_slot = -1;
+    int32_t next_bldg_slot = -1;
+    nlohmann::json buildable_modules = find_open_slot_and_buildables(
+        sdk::glob::TGameDatabase_CStarbaseModuleDatabase_pInstance, kBuildableStarbaseModuleVt, mod_occupied, 6, next_mod_slot);
+    nlohmann::json buildable_buildings = find_open_slot_and_buildables(
+        sdk::glob::TGameDatabase_CStarbaseBuildingDatabase_pInstance, kBuildableStarbaseBuildingVt, bldg_occupied, 4, next_bldg_slot);
+
+    nlohmann::json resp = {
+        {"starbase_id", resolved_sb_id},
+        {"level", level_key},
+        {"level_name", localize_level(level_p, level_key)},
+        {"type", type_key},
+        {"build_queue_id", build_queue_id},
+        {"shipyard_queue_id", shipyard_queue_id},
+        {"modules", modules_json},
+        {"buildings", buildings_json},
+        {"build_queue", ExtractConstructionQueue(build_queue_id)},
+        {"shipyard_queue", ExtractConstructionQueue(shipyard_queue_id)},
+        {"buildable_upgrades", buildable_upgrades},
+        {"buildable_modules", buildable_modules},
+        {"buildable_buildings", buildable_buildings}
+    };
+    if (resolved_sys_id != 0xFFFFFFFF) {
+        resp["system_id"] = resolved_sys_id;
+        resp["system_name"] = SystemName(resolved_sys_id);
+    }
+    if (next_mod_slot >= 0) resp["next_module_slot"] = next_mod_slot;
+    if (next_bldg_slot >= 0) resp["next_building_slot"] = next_bldg_slot;
+    return resp;
+}
+
+nlohmann::json OutlinerManager::UpgradeStarbaseJson(uint32_t starbase_id, uint32_t system_id, const std::string& target_level_key) {
+    void* country = GetPlayerCountry();
+    if (!country) {
+        return { {"error", {{"code", -32100}, {"message", "Player country not found"}}} };
+    }
+    uint32_t country_id = GetPlayerCountryId();
+
+    uint32_t resolved_sb_id = starbase_id;
+    if (resolved_sb_id == 0xFFFFFFFF && system_id != 0xFFFFFFFF) {
+        void* sys_obj = FindSystem(system_id);
+        if (sys_obj) {
+            void* sb_arr = nullptr;
+            uint32_t sb_cnt = 0;
+            if (SafeReadPtr((const void*)((uintptr_t)sys_obj + sdk::ent::CGalacticObject::starbases + 0x08), &sb_arr) && sb_arr &&
+                SafeReadU32((const void*)((uintptr_t)sys_obj + sdk::ent::CGalacticObject::starbases + 0x14), &sb_cnt) && sb_cnt <= 16) {
+                for (uint32_t i = 0; i < sb_cnt; ++i) {
+                    uint32_t id = 0xFFFFFFFF;
+                    if (SafeReadU32((const void*)((uintptr_t)sb_arr + i * 4), &id) && id != 0xFFFFFFFF &&
+                        LookupStarbaseObj(base_address_, id)) {
+                        resolved_sb_id = id;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    void* sb = LookupStarbaseObj(base_address_, resolved_sb_id);
+    if (!sb) {
+        return { {"error", {{"code", -32102}, {"message", "Starbase not found"}}} };
+    }
+    uint32_t build_queue_id = 0xFFFFFFFF;
+    SafeReadU32((const void*)((uintptr_t)sb + sdk::ent::CStarbase::build_queue), &build_queue_id);
+    if (build_queue_id == 0xFFFFFFFF) {
+        return { {"error", {{"code", -32103}, {"message", "Starbase has no build queue"}}} };
+    }
+
+    void* chosen_lvl = nullptr;
+    std::string chosen_key;
+    auto levels = ReadGameDbItems(base_address_, sdk::glob::TGameDatabase_CStarbaseLevelTypeDatabase_pInstance);
+    if (!target_level_key.empty()) {
+        for (void* lvl : levels) {
+            std::string k;
+            if (SafeReadPdxString((const void*)((uintptr_t)lvl + 0x20), k) && k == target_level_key) {
+                chosen_lvl = lvl;
+                chosen_key = k;
+                break;
+            }
+        }
+        if (!chosen_lvl) {
+            return { {"error", {{"code", -32104}, {"message", "Starbase level '" + target_level_key + "' not found"}}} };
+        }
+    } else {
+        // Automatically follow CStarbaseLevelType::next_level (+0x138)
+        void* cur_lvl = nullptr;
+        void* null_lvl = nullptr;
+        void* next_lvl = nullptr;
+        SafeReadPtr((const void*)(base_address_ + kNullStarbaseLevelPtr), &null_lvl);
+        if (SafeReadPtr((const void*)((uintptr_t)sb + sdk::ent::CStarbase::level), &cur_lvl) && cur_lvl &&
+            SafeReadPtr((const void*)((uintptr_t)cur_lvl + kStarbaseLevelNextLevel), &next_lvl) &&
+            next_lvl && next_lvl != null_lvl) {
+            std::string k;
+            if (SafeReadPdxString((const void*)((uintptr_t)next_lvl + 0x20), k) && !k.empty()) {
+                void* probe = AllocStarbaseUpgradeBuildable(base_address_, next_lvl, resolved_sb_id);
+                if (probe && QueueOwnedBuildable(probe, country_id, build_queue_id, false, nullptr)) {
+                    chosen_lvl = next_lvl;
+                    chosen_key = k;
+                }
+            }
+        }
+        if (!chosen_lvl) {
+            return { {"error", {{"code", -32105}, {"message", "Next starbase upgrade tier is not currently available (check tech, alloys, or existing queue)"}}} };
+        }
+    }
+
+    void* heap = AllocStarbaseUpgradeBuildable(base_address_, chosen_lvl, resolved_sb_id);
+    if (!heap) {
+        return { {"error", {{"code", -32106}, {"message", "Engine allocation for starbase upgrade failed"}}} };
+    }
+    std::string why;
+    if (!QueueOwnedBuildable(heap, country_id, build_queue_id, true, &why)) {
+        return { {"error", {{"code", -32107}, {"message", why.empty() ? "Engine rejected starbase upgrade" : why}}} };
+    }
+
+    LOGF("[OUTLINER] Queued starbase %u upgrade to '%s'", resolved_sb_id, chosen_key.c_str());
+    return {
+        {"success", true},
+        {"starbase_id", resolved_sb_id},
+        {"target_level", chosen_key},
+        {"build_queue_id", build_queue_id},
+        {"message", "Starbase upgrade to '" + chosen_key + "' queued successfully"}
+    };
+}
+
+nlohmann::json OutlinerManager::BuildStarbaseModuleJson(uint32_t starbase_id, uint32_t system_id,
+                                                        const std::string& module_key, int32_t slot) {
+    if (module_key.empty()) {
+        return { {"error", {{"code", -32108}, {"message", "module_key must not be empty"}}} };
+    }
+    void* country = GetPlayerCountry();
+    if (!country) {
+        return { {"error", {{"code", -32100}, {"message", "Player country not found"}}} };
+    }
+    uint32_t country_id = GetPlayerCountryId();
+
+    uint32_t resolved_sb_id = starbase_id;
+    if (resolved_sb_id == 0xFFFFFFFF && system_id != 0xFFFFFFFF) {
+        void* sys_obj = FindSystem(system_id);
+        if (sys_obj) {
+            void* sb_arr = nullptr;
+            uint32_t sb_cnt = 0;
+            if (SafeReadPtr((const void*)((uintptr_t)sys_obj + sdk::ent::CGalacticObject::starbases + 0x08), &sb_arr) && sb_arr &&
+                SafeReadU32((const void*)((uintptr_t)sys_obj + sdk::ent::CGalacticObject::starbases + 0x14), &sb_cnt) && sb_cnt <= 16) {
+                for (uint32_t i = 0; i < sb_cnt; ++i) {
+                    uint32_t id = 0xFFFFFFFF;
+                    if (SafeReadU32((const void*)((uintptr_t)sb_arr + i * 4), &id) && id != 0xFFFFFFFF &&
+                        LookupStarbaseObj(base_address_, id)) {
+                        resolved_sb_id = id;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    void* sb = LookupStarbaseObj(base_address_, resolved_sb_id);
+    if (!sb) {
+        return { {"error", {{"code", -32102}, {"message", "Starbase not found"}}} };
+    }
+    uint32_t build_queue_id = 0xFFFFFFFF;
+    SafeReadU32((const void*)((uintptr_t)sb + sdk::ent::CStarbase::build_queue), &build_queue_id);
+    if (build_queue_id == 0xFFFFFFFF) {
+        return { {"error", {{"code", -32103}, {"message", "Starbase has no build queue"}}} };
+    }
+
+    void* def = nullptr;
+    for (void* m : ReadGameDbItems(base_address_, sdk::glob::TGameDatabase_CStarbaseModuleDatabase_pInstance)) {
+        std::string k;
+        if (SafeReadPdxString((const void*)((uintptr_t)m + 0x20), k) && k == module_key) {
+            def = m;
+            break;
+        }
+    }
+    if (!def) {
+        return { {"error", {{"code", -32109}, {"message", "Starbase module '" + module_key + "' not found"}}} };
+    }
+
+    int32_t target_slot = slot;
+    std::string last_why;
+    if (target_slot < 0) {
+        void* null_mod = nullptr;
+        SafeReadPtr((const void*)(base_address_ + kNullStarbaseModulePtr), &null_mod);
+        void* mod_arr = nullptr;
+        uint32_t mod_cnt = 0;
+        SafeReadPtr((const void*)((uintptr_t)sb + kStarbaseModulesArr), &mod_arr);
+        SafeReadU32((const void*)((uintptr_t)sb + kStarbaseModulesArr + 0xC), &mod_cnt);
+        if (mod_cnt > 32) mod_cnt = 0;
+        int32_t limit = std::min<int32_t>(16, std::max<int32_t>((int32_t)mod_cnt + 1, 6));
+        for (int32_t s = 0; s < limit; ++s) {
+            if (mod_arr && s < (int32_t)mod_cnt) {
+                void* cur = nullptr;
+                std::string k;
+                if (SafeReadPtr((const void*)((uintptr_t)mod_arr + s * 8), &cur) && cur && cur != null_mod &&
+                    SafeReadPdxString((const void*)((uintptr_t)cur + 0x20), k) && !k.empty() && k != "empty") {
+                    continue;
+                }
+            }
+            void* probe = AllocStarbaseSlotBuildable(base_address_, kBuildableStarbaseModuleVt, def, resolved_sb_id, s);
+            if (!probe) continue;
+            if (QueueOwnedBuildable(probe, country_id, build_queue_id, false, &last_why)) {
+                target_slot = s;
+                break;
+            }
+        }
+        if (target_slot < 0) {
+            return { {"error", {{"code", -32110}, {"message", last_why.empty() ? "No open module slot accepts '" + module_key + "'" : last_why}}} };
+        }
+    }
+
+    void* heap = AllocStarbaseSlotBuildable(base_address_, kBuildableStarbaseModuleVt, def, resolved_sb_id, target_slot);
+    if (!heap) {
+        return { {"error", {{"code", -32106}, {"message", "Engine allocation for starbase module failed"}}} };
+    }
+    std::string why;
+    if (!QueueOwnedBuildable(heap, country_id, build_queue_id, true, &why)) {
+        return { {"error", {{"code", -32111}, {"message", why.empty() ? "Engine rejected starbase module" : why}}} };
+    }
+
+    LOGF("[OUTLINER] Queued starbase %u module '%s' at slot %d", resolved_sb_id, module_key.c_str(), target_slot);
+    return {
+        {"success", true},
+        {"starbase_id", resolved_sb_id},
+        {"module_key", module_key},
+        {"slot", target_slot},
+        {"build_queue_id", build_queue_id},
+        {"message", "Starbase module '" + module_key + "' queued at slot " + std::to_string(target_slot)}
+    };
+}
+
+nlohmann::json OutlinerManager::BuildStarbaseBuildingJson(uint32_t starbase_id, uint32_t system_id,
+                                                          const std::string& building_key, int32_t slot) {
+    if (building_key.empty()) {
+        return { {"error", {{"code", -32112}, {"message", "building_key must not be empty"}}} };
+    }
+    void* country = GetPlayerCountry();
+    if (!country) {
+        return { {"error", {{"code", -32100}, {"message", "Player country not found"}}} };
+    }
+    uint32_t country_id = GetPlayerCountryId();
+
+    uint32_t resolved_sb_id = starbase_id;
+    if (resolved_sb_id == 0xFFFFFFFF && system_id != 0xFFFFFFFF) {
+        void* sys_obj = FindSystem(system_id);
+        if (sys_obj) {
+            void* sb_arr = nullptr;
+            uint32_t sb_cnt = 0;
+            if (SafeReadPtr((const void*)((uintptr_t)sys_obj + sdk::ent::CGalacticObject::starbases + 0x08), &sb_arr) && sb_arr &&
+                SafeReadU32((const void*)((uintptr_t)sys_obj + sdk::ent::CGalacticObject::starbases + 0x14), &sb_cnt) && sb_cnt <= 16) {
+                for (uint32_t i = 0; i < sb_cnt; ++i) {
+                    uint32_t id = 0xFFFFFFFF;
+                    if (SafeReadU32((const void*)((uintptr_t)sb_arr + i * 4), &id) && id != 0xFFFFFFFF &&
+                        LookupStarbaseObj(base_address_, id)) {
+                        resolved_sb_id = id;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    void* sb = LookupStarbaseObj(base_address_, resolved_sb_id);
+    if (!sb) {
+        return { {"error", {{"code", -32102}, {"message", "Starbase not found"}}} };
+    }
+    uint32_t build_queue_id = 0xFFFFFFFF;
+    SafeReadU32((const void*)((uintptr_t)sb + sdk::ent::CStarbase::build_queue), &build_queue_id);
+    if (build_queue_id == 0xFFFFFFFF) {
+        return { {"error", {{"code", -32103}, {"message", "Starbase has no build queue"}}} };
+    }
+
+    void* def = nullptr;
+    for (void* b : ReadGameDbItems(base_address_, sdk::glob::TGameDatabase_CStarbaseBuildingDatabase_pInstance)) {
+        std::string k;
+        if (SafeReadPdxString((const void*)((uintptr_t)b + 0x20), k) && k == building_key) {
+            def = b;
+            break;
+        }
+    }
+    if (!def) {
+        return { {"error", {{"code", -32113}, {"message", "Starbase building '" + building_key + "' not found"}}} };
+    }
+
+    int32_t target_slot = slot;
+    std::string last_why;
+    if (target_slot < 0) {
+        void* null_bldg = nullptr;
+        SafeReadPtr((const void*)(base_address_ + kNullStarbaseBuildingPtr), &null_bldg);
+        void* bldg_arr = nullptr;
+        uint32_t bldg_cnt = 0;
+        SafeReadPtr((const void*)((uintptr_t)sb + kStarbaseBuildingsArr), &bldg_arr);
+        SafeReadU32((const void*)((uintptr_t)sb + kStarbaseBuildingsArr + 0xC), &bldg_cnt);
+        if (bldg_cnt > 32) bldg_cnt = 0;
+        int32_t limit = std::min<int32_t>(16, std::max<int32_t>((int32_t)bldg_cnt + 1, 4));
+        for (int32_t s = 0; s < limit; ++s) {
+            if (bldg_arr && s < (int32_t)bldg_cnt) {
+                void* cur = nullptr;
+                std::string k;
+                if (SafeReadPtr((const void*)((uintptr_t)bldg_arr + s * 8), &cur) && cur && cur != null_bldg &&
+                    SafeReadPdxString((const void*)((uintptr_t)cur + 0x20), k) && !k.empty() && k != "empty") {
+                    continue;
+                }
+            }
+            void* probe = AllocStarbaseSlotBuildable(base_address_, kBuildableStarbaseBuildingVt, def, resolved_sb_id, s);
+            if (!probe) continue;
+            if (QueueOwnedBuildable(probe, country_id, build_queue_id, false, &last_why)) {
+                target_slot = s;
+                break;
+            }
+        }
+        if (target_slot < 0) {
+            return { {"error", {{"code", -32114}, {"message", last_why.empty() ? "No open building slot accepts '" + building_key + "'" : last_why}}} };
+        }
+    }
+
+    void* heap = AllocStarbaseSlotBuildable(base_address_, kBuildableStarbaseBuildingVt, def, resolved_sb_id, target_slot);
+    if (!heap) {
+        return { {"error", {{"code", -32106}, {"message", "Engine allocation for starbase building failed"}}} };
+    }
+    std::string why;
+    if (!QueueOwnedBuildable(heap, country_id, build_queue_id, true, &why)) {
+        return { {"error", {{"code", -32115}, {"message", why.empty() ? "Engine rejected starbase building" : why}}} };
+    }
+
+    LOGF("[OUTLINER] Queued starbase %u building '%s' at slot %d", resolved_sb_id, building_key.c_str(), target_slot);
+    return {
+        {"success", true},
+        {"starbase_id", resolved_sb_id},
+        {"building_key", building_key},
+        {"slot", target_slot},
+        {"build_queue_id", build_queue_id},
+        {"message", "Starbase building '" + building_key + "' queued at slot " + std::to_string(target_slot)}
+    };
 }
 
 } // namespace bridge
