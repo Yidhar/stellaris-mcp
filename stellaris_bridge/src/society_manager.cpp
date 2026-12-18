@@ -196,23 +196,52 @@ SocietySummary SocietyManager::GetSummary() {
     // CCountry::edicts is a CPdxArray<SCountryActiveEdict>: data at +0, count at +0xC.
     SafeReadU32((const void*)((uintptr_t)country + sdk::ent::CCountry::edicts + 0xC), &summary.active_edicts_count);
 
-    // Tradition cost: standard Stellaris defines formula
-    // Base 300.0, scaling with unlocked count
-    if (summary.unlocked_traditions_count == 0) {
-        summary.next_tradition_cost = 300.0;
-    } else {
-        double exp_factor = std::pow((double)summary.unlocked_traditions_count * 8.0, 1.8);
-        summary.next_tradition_cost = std::round((300.0 + exp_factor) * 100.0) / 100.0;
-    }
+    // Vanilla 4.6 defaults. Modifiers can change the cost, so do not use this
+    // estimate to decide whether a purchase is legal.
+    uint32_t size = 0;
+    SafeReadU32((const void*)((uintptr_t)country + sdk::ent::CCountry::empire_size), &size);
+    const double base = 300.0 + std::pow(summary.unlocked_traditions_count * 8.0, 1.8);
+    const double penalty = size > 100 ? (size - 100) * 0.002 : 0.0;
+    summary.next_tradition_cost = std::round(base * (1.0 + penalty) * 100.0) / 100.0;
 
-    // Check can_unlock_tradition:
-    // 1. Check if Alert 17 (alert_unlock_tradition) is currently active
-    auto alerts = AlertManager::Get().GetAlerts();
-    for (const auto& a : alerts) {
-        if (a.alert_id == 17) {
-            summary.can_unlock_tradition = true;
-            break;
+    // Alert 17 may be dismissed or absent between trees. Ask the engine about
+    // actual choices, including opening another tree. Never post a probe.
+    if (CommandBuilder::Get().SdkMatchesExe()) {
+        if (tradition_cache_.empty()) RefreshTraditionCache();
+        namespace tr = sdk::cmd::activate_tradition_command;
+        const uint32_t cid = GameState::Get().GetPlayerCountryId();
+        if (cid == 0xFFFFFFFF) return summary;
+        // Only adoption is possible outside an owned tree. Avoid building
+        // a command for every unavailable node on every get_status call.
+        void* categories = nullptr;
+        const bool haveTrees = summary.adopted_trees_count <= 16 &&
+            SafeReadPtr((const void*)((uintptr_t)country + sdk::ent::CCountry::last_picked_tradition + 0x10), &categories) && categories;
+        void* trees[16]{};
+        if (haveTrees) {
+            for (uint32_t i = 0; i < summary.adopted_trees_count; ++i)
+                SafeReadPtr((const void*)((uintptr_t)categories + i * sizeof(void*)), &trees[i]);
         }
+        for (const auto& [key, ptr] : tradition_cache_) {
+            if (key.rfind("tr_", 0) != 0 || key.find("_finish") != std::string::npos) continue;
+            if (haveTrees && key.find("_adopt") == std::string::npos) {
+                void* tree = nullptr;
+                if (SafeReadPtr((const void*)((uintptr_t)ptr + 0x88), &tree) && tree) {
+                    bool owned = false;
+                    for (uint32_t i = 0; i < summary.adopted_trees_count; ++i)
+                        if (trees[i] == tree) owned = true;
+                    if (!owned) continue;
+                }
+            }
+            auto cmd = CommandBuilder::Get().Create(tr::kSpec);
+            cmd.Set<uint32_t>(tr::country, cid).Set<void*>(tr::object, ptr);
+            if (cmd.IsValid()) {
+                summary.can_unlock_tradition = true;
+                break;
+            }
+        }
+    } else {
+        for (const auto& a : AlertManager::Get().GetAlerts())
+            if (a.alert_id == 17) summary.can_unlock_tradition = true;
     }
 
     return summary;
@@ -223,6 +252,7 @@ nlohmann::json SocietyManager::GetSummaryJson() {
     return {
         {"can_unlock_tradition", s.can_unlock_tradition},
         {"next_tradition_cost", s.next_tradition_cost},
+        {"next_tradition_cost_is_estimate", true},
         {"adopted_trees_count", s.adopted_trees_count},
         {"unlocked_traditions_count", s.unlocked_traditions_count},
         {"active_edicts_count", s.active_edicts_count},
@@ -365,6 +395,7 @@ nlohmann::json SocietyManager::GetTraditionsJson() {
         {"summary", {
             {"can_unlock_tradition", summary.can_unlock_tradition},
             {"next_tradition_cost", summary.next_tradition_cost},
+            {"next_tradition_cost_is_estimate", true},
             {"adopted_trees_count", summary.adopted_trees_count},
             {"max_trees_count", 7},
             {"unlocked_traditions_count", summary.unlocked_traditions_count},
