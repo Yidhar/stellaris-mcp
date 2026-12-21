@@ -387,6 +387,15 @@ namespace db {
 // ============================ runtime fields ============================
 // Offsets of runtime (not serialized) members, read from located engine code by anchors.py.
 namespace rt {
+    inline constexpr std::ptrdiff_t AStarNode_cost = 0x10;
+    inline constexpr std::ptrdiff_t AStarNode_method = 0x18;
+    inline constexpr std::ptrdiff_t AStarNode_prev = 0x8;
+    inline constexpr std::ptrdiff_t AStarNode_system = 0x0;
+    inline constexpr std::ptrdiff_t BypassIds_count = 0x14;
+    inline constexpr std::ptrdiff_t BypassIds_data = 0x8;
+    inline constexpr std::ptrdiff_t BypassPredicate_checksum = 0x2557F4E4;
+    inline constexpr std::ptrdiff_t BypassPredicate_prefix = 0x9;
+    inline constexpr std::ptrdiff_t BypassPredicate_size = 0x4C;
     inline constexpr std::ptrdiff_t CAmbientObject_id = 0x8;
     inline constexpr std::ptrdiff_t CArchaeologicalSite_id = 0x8;
     inline constexpr std::ptrdiff_t CArmy_id = 0x10;
@@ -639,6 +648,9 @@ namespace rt {
     inline constexpr std::ptrdiff_t SArgumentData_start = 0x30;
     inline constexpr std::ptrdiff_t SDatabaseObjectReference_owner = 0x60;
     inline constexpr std::ptrdiff_t SDatabaseObjectReference_size = 0xA8;
+    inline constexpr std::ptrdiff_t SDistanceJumpInfo_cost = 0x0;
+    inline constexpr std::ptrdiff_t SDistanceJumpInfo_jumps = 0x8;
+    inline constexpr std::ptrdiff_t SFleetPathfindData_bytes = 0x20;
     inline constexpr std::ptrdiff_t SGalaxyConfigSettings_colonizable_planet_odds = 0x98;
     inline constexpr std::ptrdiff_t SGalaxyConfigSettings_command_limit_galaxy_mult = 0xD0;
     inline constexpr std::ptrdiff_t SGalaxyConfigSettings_cosmic_storm_devastation = 0x168;
@@ -745,6 +757,8 @@ namespace enums {
 namespace fn {
     // the frame's engine-side update (task scheduler, audio, ...; it builds a parallel-for descriptor)  --  void (*)(void* app, ...)
     inline constexpr uintptr_t Application_Update = 0x1C0FE90;
+    // CPdxArray<TPdxRef<CBypass>>::ContainsSorted (unsigned lower bound)  --  bool (*)(const void* array, const uint32_t* id)
+    inline constexpr uintptr_t BypassIds_Contains = 0x6F3040;
     // CAlertManager::Click(CGuiObject*)  --  void (*)(void* alert_window, void* banner)
     inline constexpr uintptr_t CAlertIconsWindow_Click = 0xABBA10;
     // CAndTrigger::ActualEvaluate(CEventScope&) const  --  bool (*)(const void* trigger, void* scope)
@@ -791,8 +805,12 @@ namespace fn {
     inline constexpr uintptr_t CContextTrigger_Evaluate = 0x1AFF860;
     // CCouncilAgenda::GetCost(CCountry const*, CString*) const  --  int64_t* (*)(void* agenda, int64_t* out_cost, void* country, void* reason)
     inline constexpr uintptr_t CCouncilAgenda_GetCost = 0x4E6DA0;
+    // CCountryBorderManager::CalcBorderDistance(CCountry const*, bool) const  --  int (*)(void*, const void*, bool)
+    inline constexpr uintptr_t CCountryBorderManager_CalcBorderDistance = 0xBBB420;
     // CCountryRelayNetworkManager::UpdateRelayNetwork() (MSVC passes the country itself)  --  void (*)(void* country)
     inline constexpr uintptr_t CCountryRelayNetworkManager_UpdateRelayNetwork = 0x82A640;
+    // CCountry::GetBypassPathInfoInternal (distance, cache lookup first)  --  void* (*)(void* country, void* out, const void* from, const void* to)
+    inline constexpr uintptr_t CCountry_BypassDistance = 0x83C920;
     // CCountry::CalcAllPops() const  --  int (*)(const void* country)
     inline constexpr uintptr_t CCountry_CalcAllPops = 0x811110;
     // CCountry::CalcGovernmentReformCost() const  --  int64_t* (*)(const void* country, int64_t* out)
@@ -821,6 +839,8 @@ namespace fn {
     inline constexpr uintptr_t CCountry_InvalidateModifier = 0x2DAB90;
     // the relay network node's InvalidateModifier (the node UpdateRelayNetwork invalidates inline)  --  void (*)(void* country)
     inline constexpr uintptr_t CCountry_InvalidateRelayNetworkModifier = 0x5D7A00;
+    // NDiplomacyUtil::CalcBorderDistanceBetween and update both relations (inlined)  --  void (*)(void*, void*, void*, void*)
+    inline constexpr uintptr_t CCountry_UpdateBorderDistancePair = 0x76BA20;
     // CCreateOrUpdateShipDesignCommand::CCreateOrUpdateShipDesignCommand(CShipDesign const*, TPdxRef<CCountry>)  --  void* (*)(void* command, const void* design, uint32_t country)
     inline constexpr uintptr_t CCreateOrUpdateShipDesignCommand_CtorCountry = 0x1ECF0A0;
     // CGlobalDeferredDatabaseObjectResolver::Register_Internal(CGlobalDeferredDatabaseObject const*, CString const&, CString const&, std::function<bool (CString const&)>&&)  --  void (*)(void* resolver, const void* owner, const void* key, const void* database, void* resolve)
@@ -911,6 +931,8 @@ namespace fn {
     inline constexpr uintptr_t CGameIdler_Idle = 0x3CFB90;
     // CGameState::AccessLocalHuman()  --  void* (*)(void* game_state)  -- the local CHuman
     inline constexpr uintptr_t CGameState_AccessLocalHuman = 0x2E8BD0;
+    // CGameState::CalcBorders(bool, bool, bool)  --  void (*)(void*, bool, bool, bool)
+    inline constexpr uintptr_t CGameState_CalcBorders = 0x2F0B40;
     // CGameState::DailyUpdate()  --  void (*)(void* game_state)
     inline constexpr uintptr_t CGameState_DailyUpdate = 0x2F9AC0;
     // CGameState::HandleTurnTick(CPdxArray<unsigned long long, int> const&)  --  void (*)(void* game_state, void* commands)
@@ -927,6 +949,8 @@ namespace fn {
     inline constexpr uintptr_t CGameState_OnSavedGameStarted = 0x30FE30;
     // CGameState::ProcessAI() (inlined into HandleTurnTick on Linux)  --  void (*)(void* game_state)
     inline constexpr uintptr_t CGameState_ProcessAI = 0x3015A0;
+    // CGameState::RecalculateCachedData()  --  void (*)(void*)
+    inline constexpr uintptr_t CGameState_RecalculateCachedData = 0x2F45A0;
     // CGameState::RenderFrame(char const*, int)  --  (not called by the plugin)
     inline constexpr uintptr_t CGameState_RenderFrame = 0x2E8420;
     // CGameState::RenderFrameIfNeeded(bool, char const*, int)  --  void (*)(void* state, bool force)
@@ -1201,8 +1225,26 @@ namespace fn {
     inline constexpr uintptr_t CWriter_WriteString = 0x1D711C0;
     // CWriter::Write(CToken(id, CStaticLexer::GetString(id))) (the text-mode token write; the token writer's second call)  --  void (*)(void* writer, int token_id)
     inline constexpr uintptr_t CWriter_WriteTokenText = 0x183130;
+    // country distance A* solution: materialize path and populate country cache  --  void* (*)(void*, const void* goal, void*, void* path, void*, void* cache, void* lock)
+    inline constexpr uintptr_t CountryBypass_Finish = 0x84D920;
+    // CAStarAlgorithm<SCountryBypassValidator, distance>::FindPath  --  void* (*)(void* result, void* from, void* to, void* path, void** country, void* cache, void* lock)
+    inline constexpr uintptr_t CountryBypass_Search = 0x841CF0;
+    // CAStarHyperlaneWithBypassConfigPolicy<SCountryBypassValidator,...>::ValidateAdjacency  --  int (*)(const void*, const void*, int, void*)
+    inline constexpr uintptr_t CountryBypass_ValidateEdge = 0x84DF90;
+    // NDiplomacyUtil::CalcBorderDistanceBetween(CCountry const*, CCountry const*)  --  int (*)(void*, void*)
+    inline constexpr uintptr_t Diplomacy_CalcBorderDistanceBetween = 0xBC5940;
     // DrawMovementDebugLines()  --  void (*)()
     inline constexpr uintptr_t DrawMovementDebugLines = 0xA2EBA0;
+    // FindPath(SFleetData const&, SPathfindingParameters const&, CPath*)  --  bool (*)(void*, void*, void*)
+    inline constexpr uintptr_t FleetBypass_FindPath = 0xB714D0;
+    // fleet A* solution: prepend each system and method, return goal cost  --  const void* (*)(const void* goal, void*, void* path)
+    inline constexpr uintptr_t FleetBypass_Finish = 0xF89740;
+    // FindPathHyperlane(SFleetData const&, SPathfindingParameters const&, CPath*)  --  bool (*)(void*, void*, uint32_t, void*)
+    inline constexpr uintptr_t FleetBypass_Hyperlane = 0xB71350;
+    // CAStarAlgorithm<SFindFleetPathValidatorFuncEvasiveContested,...>::FindPath  --  void* (*)(void* result, void* from, void* to, void* path, const void* data, void** country)
+    inline constexpr uintptr_t FleetBypass_Search = 0xF83CF0;
+    // CAStarHyperlaneWithBypassConfigPolicy<SFindFleetPathValidatorFuncEvasiveContested,...>::ValidateAdjacency  --  int (*)(const void*, const void*, int, void*, void*)
+    inline constexpr uintptr_t FleetBypass_ValidateEdge = 0xF897F0;
     // GetDynamicFlag(CEventScope&, CEventTarget const&, CString const&, CString const&, bool)  --  uint16_t* (*)(uint16_t* out, void* scope, const void* target, const void* base, const void* where, bool log)
     inline constexpr uintptr_t GetDynamicFlag = 0xB06B00;
     // SLeaderName::GetLocalizedName (the %LEADER_1% / %LEADER_2% formatter)  --  void (*)(void* out_cstring, const void* name, int mode)
@@ -1333,6 +1375,18 @@ namespace site {
     inline constexpr uintptr_t CTooltipManager_Update_BuildToolTip = 0x114C376;
     // the hovered object's tooltip handler getter (a CGuiObject virtual) called by CTooltipManager::Update  --  call qword ptr [rax + sdk::vt::CGuiObject_GetToolTipHandler * 8]
     inline constexpr uintptr_t CTooltipManager_Update_GetHandler = 0x114C306;
+    // source's active connections contain the destination  --  call BypassIds_Contains
+    inline constexpr uintptr_t CountryBypass_Connected = 0x84E097;
+    // distance A* builds the path and commits subpath costs (argument slots six and seven)  --  call CountryBypass_Finish
+    inline constexpr uintptr_t CountryBypass_Materialize = 0x84271F;
+    // country can use the source  --  call BypassIds_Contains
+    inline constexpr uintptr_t CountryBypass_SourceUsable = 0x84E0B7;
+    // country can use the destination  --  call BypassIds_Contains
+    inline constexpr uintptr_t CountryBypass_TargetUsable = 0x84E0D1;
+    // connection check only; fleet restrictions are evaluated separately  --  call BypassIds_Contains
+    inline constexpr uintptr_t FleetBypass_Connected = 0xF89931;
+    // fleet A* prepends the chosen path and reads the cost  --  call FleetBypass_Finish
+    inline constexpr uintptr_t FleetBypass_Materialize = 0xF8470E;
     // the first pop-job pass of the daily (cheat-mode) variant  --  call NPlanetJobs_UpdatePopJobs
     inline constexpr uintptr_t NColonyUpdate_DailyUpdatePopJobs_UpdatePopJobs_0 = 0xF6F80E;
     // the second pop-job pass of the daily (cheat-mode) variant  --  call NPlanetJobs_UpdatePopJobs

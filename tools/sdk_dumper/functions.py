@@ -2409,6 +2409,148 @@ FUNCTIONS = {
         "signature": "call CLogger_HashText",
         "site": {"in": "CLogger_FormatLine", "target": "CLogger_HashText", "count": 2, "index": 1},
     },
+    # Distance queries and fleet routing use different A* policies. Only the four
+    # checked membership calls below can be replaced, never the general ID lookup.
+    "BypassIds_Contains": {
+        "linux": "CPdxArray<TPdxRef<CBypass>>::ContainsSorted (unsigned lower bound)",
+        "signature": "bool (*)(const void* array, const uint32_t* id)",
+        "prefilter_bytes": [b"\x41\x39\x1c\x90", b"\x4c\x0f\x42\xc1"],
+        "window": 42,
+        "pattern": [(r"mov r10, qword ptr \[rcx \+ \w+\]", ""), (r"mov r11, rdx", ""),
+                    (r"movsxd r9, dword ptr \[rcx \+ \w+\]", ""), (r"mov ebx, dword ptr \[rdx\]", ""),
+                    (r"shr rdx, 1", ""), (r"cmp dword ptr \[r8 \+ rdx\*4\], ebx", ""),
+                    (r"cmovb r8, rcx", ""), (r"cmp dword ptr \[r11\], ecx", ""), (r"setne al", "")],
+    },
+    "CGameState_RecalculateCachedData": {
+        "linux": "CGameState::RecalculateCachedData()",
+        "signature": "void (*)(void*)",
+        "strings": ["Recalc cached data real time: "],
+    },
+    "CCountry_UpdateBorderDistancePair": {
+        "linux": "NDiplomacyUtil::CalcBorderDistanceBetween and update both relations (inlined)",
+        "signature": "void (*)(void*, void*, void*, void*)",
+        "prefilter_bytes": [b"\x48\x8b\xce\x0f\x4c\xeb"],
+        "window": 48,
+        "pattern": [(r"lea rcx, \[rbp \+ \w+\]", ""), (r"mov rdx, r14", ""), (r"call ", ""),
+                    (r"lea rcx, \[r14 \+ \w+\]", ""), (r"mov rdx, rbp", ""), (r"call ", ""),
+                    (r"cmovl ebp, ebx", ""), (r"mov dword ptr \[rsi \+ \w+\], ebp", ""),
+                    (r"mov dword ptr \[rdi \+ \w+\], ebp", "")],
+        "filters": {"calls_total": 2, "calls_distinct": 1},
+    },
+    "CCountryBorderManager_CalcBorderDistance": {
+        "linux": "CCountryBorderManager::CalcBorderDistance(CCountry const*, bool) const",
+        "signature": "int (*)(void*, const void*, bool)",
+        "callee_of": {"from": "CCountry_UpdateBorderDistancePair", "min_instr": 70},
+    },
+    "CGameState_CalcBorders": {
+        "linux": "CGameState::CalcBorders(bool, bool, bool)",
+        "signature": "void (*)(void*, bool, bool, bool)",
+        "caller_of": {"of": "CGameState_RenderFrame", "called_from": "CGameState_DailyUpdate",
+                      "calls": ["CInGameIdler_IsRenderNeeded"],
+                      "require": [r"mov byte ptr \[rsp \+ \w+\], r9b \| mov byte ptr \[rsp \+ \w+\], r8b \| "
+                                  r"mov byte ptr \[rsp \+ \w+\], dl .*movzx esi, r8b .*test r8b, r8b"]},
+    },
+    "Diplomacy_CalcBorderDistanceBetween": {
+        "linux": "NDiplomacyUtil::CalcBorderDistanceBetween(CCountry const*, CCountry const*)",
+        "signature": "int (*)(void*, void*)",
+        "caller_of": {"of": "CCountryBorderManager_CalcBorderDistance", "calls_total": 2,
+                      "calls": {"CCountryBorderManager_CalcBorderDistance": 2}, "max_instr": 32},
+    },
+    "CCountry_BypassDistance": {
+        "linux": "CCountry::GetBypassPathInfoInternal (distance, cache lookup first)",
+        "signature": "void* (*)(void* country, void* out, const void* from, const void* to)",
+        "callee_of": {"from": "CCountryBorderManager_CalcBorderDistance", "calls_total": 3,
+                      "require": [r"lock xadd .*call 0x[0-9a-f]+.*lock bts"]},
+    },
+    "FleetBypass_FindPath": {
+        "linux": "FindPath(SFleetData const&, SPathfindingParameters const&, CPath*)",
+        "signature": "bool (*)(void*, void*, void*)",
+        "callee_of": {"from": "CFleetPath_Create", "calls_total": 3, "calls_distinct": 2,
+                      "require": [r"call qword ptr \[rax \+ \w+\] \| test al, al .*call qword ptr \[rax \+ \w+\] \| test al, al .*cmp dword ptr \[rbx \+ \w+\], 0"]},
+    },
+    "FleetBypass_Hyperlane": {
+        "linux": "FindPathHyperlane(SFleetData const&, SPathfindingParameters const&, CPath*)",
+        "signature": "bool (*)(void*, void*, uint32_t, void*)",
+        "callee_of": {"from": "FleetBypass_FindPath", "calls_total": 4, "calls_distinct": 4,
+                      "require": [r"shr eax, 3 \| test al, 1 .*test r9b, 1 .*call .*call .*cmp dword ptr \[rdi \+ \w+\], 0"]},
+    },
+    "CountryBypass_ValidateEdge": {
+        "linux": "CAStarHyperlaneWithBypassConfigPolicy<SCountryBypassValidator,...>::ValidateAdjacency",
+        "signature": "int (*)(const void*, const void*, int, void*)",
+        "caller_of": {"of": "BypassIds_Contains", "min_callers": 2, "calls": {"BypassIds_Contains": 3}, "require": [
+            r"mov r14, qword ptr \[rcx\].*cmp r14, rdx.*mov edi, dword ptr \[r14 \+ \w+\].*cmp ebx, edi",
+            r"lea rcx, \[rbx \+ \w+\] \| lea rdx, \[rsp \+ \w+\] \| call ${BypassIds_Contains}.*"
+            r"mov rbx, qword ptr \[r12\].*call ${BypassIds_Contains}.*call ${BypassIds_Contains}"]},
+    },
+    "FleetBypass_ValidateEdge": {
+        "linux": "CAStarHyperlaneWithBypassConfigPolicy<SFindFleetPathValidatorFuncEvasiveContested,...>::ValidateAdjacency",
+        "signature": "int (*)(const void*, const void*, int, void*, void*)",
+        "caller_of": {"of": "BypassIds_Contains", "min_callers": 2, "calls": {"BypassIds_Contains": 1}, "require": [
+            r"mov rbx, qword ptr \[rcx\].*cmp rbx, rdx.*mov esi, dword ptr \[rbx \+ \w+\].*cmp r8d, esi",
+            r"call ${BypassIds_Contains}.*mov rdx, rbx \| call .*mov rdx, r15 \| call .*cmp eax, 1"]},
+    },
+    "CountryBypass_Search": {
+        "linux": "CAStarAlgorithm<SCountryBypassValidator, distance>::FindPath",
+        "signature": "void* (*)(void* result, void* from, void* to, void* path, void** country, void* cache, void* lock)",
+        "caller_of": {"of": "CountryBypass_ValidateEdge", "called_from": "CCountry_BypassDistance", "require": [
+            r"mov qword ptr \[rsp \+ \w+\], r9 \| mov qword ptr \[rsp \+ \w+\], r8.*"
+            r"mov rcx, r13 \| call ${CountryBypass_ValidateEdge}.*"
+            r"mov rdx, r13.*mov rcx, rbx \| call 0x[0-9a-f]+"]},
+    },
+    "FleetBypass_Search": {
+        "linux": "CAStarAlgorithm<SFindFleetPathValidatorFuncEvasiveContested,...>::FindPath",
+        "signature": "void* (*)(void* result, void* from, void* to, void* path, const void* data, void** country)",
+        "caller_of": {"of": "FleetBypass_ValidateEdge", "called_from": "FleetBypass_Hyperlane", "require": [
+            r"mov qword ptr \[rsp \+ \w+\], r9 \| mov qword ptr \[rsp \+ \w+\], r8.*"
+            r"mov rcx, r13 \| call ${FleetBypass_ValidateEdge}.*"
+            r"mov rcx, r13 \| call 0x[0-9a-f]+ \| mov rcx, qword ptr \[rax\]"]},
+    },
+    "CountryBypass_Finish": {
+        "linux": "country distance A* solution: materialize path and populate country cache",
+        # The hidden result parameter and the two unused argument slots matter:
+        # the two cache arguments are at caller RSP+28h/+30h, NOT +20h/+28h.
+        "signature": "void* (*)(void*, const void* goal, void*, void* path, void*, void* cache, void* lock)",
+        "callee_of": {"from": "CountryBypass_Search", "require": [
+            r"mov rsi, r9 \| mov rdi, rdx.*mov ecx, dword ptr \[rdi \+ \w+\].*mov rdi, qword ptr \[rdi \+ \w+\].*"
+            r"dec cx.*mov qword ptr \[r13\], rax \| mov word ptr \[r13 \+ \w+\], cx"]},
+    },
+    "FleetBypass_Finish": {
+        "linux": "fleet A* solution: prepend each system and method, return goal cost",
+        "signature": "const void* (*)(const void* goal, void*, void* path)",
+        "callee_of": {"from": "FleetBypass_Search", "require": [
+            r"mov rdi, r8 \| mov rbp, rcx \| mov rbx, rcx.*mov edx, dword ptr \[rbx \+ \w+\].*"
+            r"mov rbx, qword ptr \[rbx \+ \w+\] \| test rbx, rbx .*lea rax, \[rbp \+ \w+\]"]},
+    },
+    "CountryBypass_Materialize": {
+        "linux": "distance A* builds the path and commits subpath costs (argument slots six and seven)",
+        "signature": "call CountryBypass_Finish",
+        "site": {"in": "CountryBypass_Search", "target": "CountryBypass_Finish", "index": 0, "count": 1},
+    },
+    "FleetBypass_Materialize": {
+        "linux": "fleet A* prepends the chosen path and reads the cost",
+        "signature": "call FleetBypass_Finish",
+        "site": {"in": "FleetBypass_Search", "target": "FleetBypass_Finish", "index": 0, "count": 1},
+    },
+    "CountryBypass_Connected": {
+        "linux": "source's active connections contain the destination",
+        "signature": "call BypassIds_Contains",
+        "site": {"in": "CountryBypass_ValidateEdge", "target": "BypassIds_Contains", "index": 0, "count": 3},
+    },
+    "CountryBypass_SourceUsable": {
+        "linux": "country can use the source",
+        "signature": "call BypassIds_Contains",
+        "site": {"in": "CountryBypass_ValidateEdge", "target": "BypassIds_Contains", "index": 1, "count": 3},
+    },
+    "CountryBypass_TargetUsable": {
+        "linux": "country can use the destination",
+        "signature": "call BypassIds_Contains",
+        "site": {"in": "CountryBypass_ValidateEdge", "target": "BypassIds_Contains", "index": 2, "count": 3},
+    },
+    "FleetBypass_Connected": {
+        "linux": "connection check only; fleet restrictions are evaluated separately",
+        "signature": "call BypassIds_Contains",
+        "site": {"in": "FleetBypass_ValidateEdge", "target": "BypassIds_Contains", "index": 0, "count": 1},
+    },
     "CGui_PerFrameUpdate": {
         "linux": "CGui::PerFrameUpdate(float)",
         # The last part of SubsystemUpdate: clear the pending reference, update animations,

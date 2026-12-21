@@ -1292,6 +1292,87 @@ def perf_layouts(im, funcs, globs, result, failures):
                 sites.append(rva(im, ins[n + 1]))
         return {}, {}, {"CFleet_DailyUpdateSerial_LeaderBranch": one("the leader branch", sites)}
 
+    def gateway_paths():
+        # The country and fleet A* instantiations both create a linked result
+        # from the predecessor chain. Verify can inspect it without committing
+        # a second solution to the path or to the country's distance cache.
+        _, c = ops(fn("CountryBypass_Finish"), 422, 0x1000)
+        _, f = ops(fn("FleetBypass_Finish"), 49, 0x200)
+        _, table = ops(fn("BypassIds_Contains"), 41, 0x100)
+        _, find = ops(fn("FleetBypass_FindPath"), 101, 0x300)
+        # Both policies have large dynamic stack allocations. Check the
+        # caller's x64 argument locations rather than inferring arity from
+        # the last register load or the number of non-dead parameters.
+        before, _ = around(fn("CountryBypass_Materialize"), 8, 1)
+        if (before[1] != "mov qword ptr [rsp + 0x30], rax" or
+                before[3] != "mov qword ptr [rsp + 0x28], rax" or
+                before[5] != "mov rdx, r13" or before[-1] != "mov rcx, rbx"):
+            raise Fail("country path/cache/lock ABI changed")
+        before, after = around(fn("FleetBypass_Materialize"), 2, 1)
+        if (not before[0].startswith("mov r8, qword ptr [rbp + ") or
+                before[1] != "mov rcx, r13" or after[0] != "mov rcx, qword ptr [rax]"):
+            raise Fail("fleet path/goal/result ABI changed")
+        fields = {}
+        def agree(key, left, right):
+            fields[key] = one(key, (left, right))
+        agree("AStarNode_method",
+              first("country method", r"mov ecx, dword ptr \[rdi \+ " + D + r"\]$", c),
+              first("fleet method", r"mov edx, dword ptr \[rbx \+ " + D + r"\]$", f))
+        agree("AStarNode_prev",
+              first("country predecessor", r"mov rdi, qword ptr \[rdi \+ " + D + r"\]$", c),
+              first("fleet predecessor", r"mov rbx, qword ptr \[rbx \+ " + D + r"\]$", f))
+        pos = next((i for i, x in enumerate(c) if x == "dec cx"), None)
+        if pos is None or "mov rax, qword ptr [rdi]" not in c or "mov rax, qword ptr [rbx]" not in f:
+            raise Fail("missing hop count or system pointer")
+        fields["AStarNode_system"] = 0  # the two [reg] loads checked above
+        agree("AStarNode_cost",
+              first("country distance", r"mov rax, qword ptr \[rax \+ " + D + r"\]$", c[pos:pos+6]),
+              first("fleet distance", r"lea rax, \[rbp \+ " + D + r"\]$", f))
+        fields["SDistanceJumpInfo_jumps"] = first("jumps", r"mov word ptr \[r13 \+ " + D + r"\], cx$", c[pos:pos+6])
+        if c[pos+3] != "mov qword ptr [r13], rax":
+            raise Fail("distance is not the first result member")
+        fields["SDistanceJumpInfo_cost"] = 0
+        fields["BypassIds_data"] = first("sorted ids data", r"mov r10, qword ptr \[rcx \+ " + D + r"\]$", table)
+        fields["BypassIds_count"] = first("sorted ids count", r"movsxd r9, dword ptr \[rcx \+ " + D + r"\]$", table)
+        # The two xmmword loads that copy SFleetPathfindData from its constructor.
+        if "movups xmm0, xmmword ptr [rax]" not in find:
+            raise Fail("missing first half of fleet search data")
+        fields["SFleetPathfindData_bytes"] = 16 + first("fleet search data", r"movups xmm1, xmmword ptr \[rax \+ " + D + r"\]$", find)
+        # The optimized arm folds three pure tests into a single predicate.
+        # It receives the original arguments plus RBX (source) and R12 (owner
+        # address). Refuse a build unless the two short-circuits have a shared
+        # failure continuation and the compiler still uses these registers.
+        link = fn("CountryBypass_Connected")
+        src = fn("CountryBypass_SourceUsable")
+        dst = fn("CountryBypass_TargetUsable")
+        ins, ops_edge = ops(fn("CountryBypass_ValidateEdge"), 120, 0x300)
+        callpos = [j for j, i in enumerate(ins) if target(i) == fn("BypassIds_Contains")]
+        if len(callpos) != 3 or [rva(im, ins[j]) for j in callpos] != [link, src, dst]:
+            raise Fail("not the expected three member tests")
+        a, b, d = callpos
+        fixed = [
+            "test al, al", "je", "mov eax, dword ptr [rbx + ", "lea rdx, [rsp + ",
+            "mov rbx, qword ptr [r12]", "mov dword ptr [rsp + ", "lea rcx, [rbx + ",
+            "call ", "test al, al", "je", "lea rdx, [rsp + ", "mov dword ptr [rsp + ",
+            "lea rcx, [rbx + ", "call ", "test al, al", "jne"]
+        seq = ops_edge[a+1:d+3]
+        if (len(seq) != len(fixed) or not all(x.startswith(y) for x, y in zip(seq, fixed))
+                or ins[a+2].op_str != ins[b+2].op_str
+                or int(ins[a+2].op_str, 16) - im.ib != rva(im, ins[d+3])
+                or "mov r12, r9" not in ops_edge[:a] or not seq[11].endswith(", r15d")
+                or not ops_edge[a-2].startswith("lea rcx, [rbx + ")):
+            raise Fail("country endpoint predicate changed")
+        # Hash the exact instructions from the first array LEA through the
+        # last conditional branch (all relative displacements are image-local).
+        beg, end = rva(im, ins[a-2]), rva(im, ins[d+3])
+        fingerprint = 2166136261
+        for byte in im.img[beg:end]:
+            fingerprint = ((fingerprint ^ byte) * 16777619) & 0xffffffff
+        fields.update(BypassPredicate_prefix=link-beg, BypassPredicate_size=end-beg,
+                      BypassPredicate_checksum=fingerprint)
+        return fields, {}, {}
+
+    group("gateway path membership and validation", gateway_paths)
     group("parallel-for descriptor, AI update slot", parallel_for)
     group("colony modifier node", colony)
     group("modifier node", nodes)
