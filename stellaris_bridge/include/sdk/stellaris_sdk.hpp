@@ -228,7 +228,7 @@ namespace glob {
     inline constexpr uintptr_t TPdxNullObject_CColony_pInstance = 0x3359B88;  // TPdxNullObject<CColony>::_pInstance  score=0.833 live=not-checked
     inline constexpr uintptr_t TPdxNullObject_CColonyType_pInstance = 0x3358148;  // TPdxNullObject<CColonyType>::_pInstance  score=anchor live=anchor
     inline constexpr uintptr_t TPdxNullObject_CConstructionQueue_pInstance = 0x3359338;  // TPdxNullObject<CConstructionQueue>::_pInstance  score=1.0 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CConstructionQueueItem_pInstance = 0x335A148;  // TPdxNullObject<CConstructionQueueItem>::_pInstance  score=1.0 live=not-checked
+    inline constexpr uintptr_t TPdxNullObject_CConstructionQueueItem_pInstance = 0x3359320;  // TPdxNullObject<CConstructionQueueItem>::_pInstance  score=1.0 live=swapped with its database
     inline constexpr uintptr_t TPdxNullObject_CCouncilPosition_pInstance = 0x3359590;  // TPdxNullObject<CCouncilPosition>::_pInstance  score=1.0 live=not-checked
     inline constexpr uintptr_t TPdxNullObject_CCountry_pInstance = 0x3358118;  // TPdxNullObject<CCountry>::_pInstance  score=0.667 live=not-checked
     inline constexpr uintptr_t TPdxNullObject_CEdict_pInstance = 0x33589A0;  // TPdxNullObject<CEdict>::_pInstance  score=1.0 live=not-checked
@@ -251,7 +251,6 @@ namespace glob {
     inline constexpr uintptr_t TPdxNullObject_CSector_pInstance = 0x33591A0;  // TPdxNullObject<CSector>::_pInstance  score=1.0 live=not-checked
     inline constexpr uintptr_t TPdxNullObject_CShip_pInstance = 0x33587A8;  // TPdxNullObject<CShip>::_pInstance  score=0.857 live=not-checked
     inline constexpr uintptr_t TPdxNullObject_CSpecies_pInstance = 0x33580A8;  // TPdxNullObject<CSpecies>::_pInstance  score=0.571 live=not-checked
-    inline constexpr uintptr_t TPdxNullObject_CSpyNetwork_pInstance = 0x335A110;  // TPdxNullObject<CSpyNetwork>::_pInstance  score=0.5 live=not-checked
     inline constexpr uintptr_t TPdxNullObject_CStarbase_pInstance = 0x3358FD8;  // TPdxNullObject<CStarbase>::_pInstance  score=0.889 live=not-checked
     inline constexpr uintptr_t TPdxNullObject_CStaticModifier_pInstance = 0x3359AF0;  // TPdxNullObject<CStaticModifier>::_pInstance  score=anchor live=anchor
     inline constexpr uintptr_t TPdxNullObject_CTrait_pInstance = 0x3357F20;  // TPdxNullObject<CTrait>::_pInstance  score=anchor live=anchor
@@ -263,8 +262,9 @@ namespace glob {
     inline constexpr uintptr_t TPdxRef_CBypass_pDatabase = 0x335A228;  // TPdxRef<CBypass>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_CColony_pDatabase = 0x335A388;  // TPdxRef<CColony>::_pDatabase  score=0.833 live=ok
     inline constexpr uintptr_t TPdxRef_CConstructionQueue_pDatabase = 0x335A118;  // TPdxRef<CConstructionQueue>::_pDatabase  score=1.0 live=ok
-    inline constexpr uintptr_t TPdxRef_CConstructionQueueItem_pDatabase = 0x3359320;  // TPdxRef<CConstructionQueueItem>::_pDatabase  score=1.0 live=unverified
+    inline constexpr uintptr_t TPdxRef_CConstructionQueueItem_pDatabase = 0x335A148;  // TPdxRef<CConstructionQueueItem>::_pDatabase  score=1.0 live=ok
     inline constexpr uintptr_t TPdxRef_CCosmicStorm_pDatabase = 0x335A338;  // TPdxRef<CCosmicStorm>::_pDatabase  score=anchor live=anchor
+    inline constexpr uintptr_t TPdxRef_CCosmicStormInfluenceField_pDatabase = 0x335A0F0;  // TPdxRef<CCosmicStormInfluenceField>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_CCouncilPosition_pDatabase = 0x335A150;  // TPdxRef<CCouncilPosition>::_pDatabase  score=1.0 live=ok
     inline constexpr uintptr_t TPdxRef_CCountry_pDatabase = 0x335A1E8;  // TPdxRef<CCountry>::_pDatabase  score=0.661 live=ok
     inline constexpr uintptr_t TPdxRef_CCountryFocusCard_pDatabase = 0x335A180;  // TPdxRef<CCountryFocusCard>::_pDatabase  score=anchor live=anchor
@@ -273,8 +273,9 @@ namespace glob {
     inline constexpr uintptr_t TPdxRef_CDistrict_pDatabase = 0x335A278;  // TPdxRef<CDistrict>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_CDistrictZoneSlot_pDatabase = 0x335A128;  // TPdxRef<CDistrictZoneSlot>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_CEspionageAsset_pDatabase = 0x335A248;  // TPdxRef<CEspionageAsset>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CExhibit_pDatabase = 0x335A230;  // TPdxRef<CExhibit>::_pDatabase  score=1.0 live=unverified
-    inline constexpr uintptr_t TPdxRef_CFederation_pDatabase = 0x335A218;  // TPdxRef<CFederation>::_pDatabase  score=1.0 live=unverified
+    inline constexpr uintptr_t TPdxRef_CEspionageOperation_pDatabase = 0x335A110;  // TPdxRef<CEspionageOperation>::_pDatabase  score=1.0 live=ok
+    inline constexpr uintptr_t TPdxRef_CExhibit_pDatabase = 0x335A230;  // TPdxRef<CExhibit>::_pDatabase  score=1.0 live=ok
+    inline constexpr uintptr_t TPdxRef_CFederation_pDatabase = 0x335A218;  // TPdxRef<CFederation>::_pDatabase  score=1.0 live=ok
     inline constexpr uintptr_t TPdxRef_CFirstContact_pDatabase = 0x335A108;  // TPdxRef<CFirstContact>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_CFleet_pDatabase = 0x3357BA0;  // TPdxRef<CFleet>::_pDatabase  score=0.817 live=ok
     inline constexpr uintptr_t TPdxRef_CFleetTemplate_pDatabase = 0x335A290;  // TPdxRef<CFleetTemplate>::_pDatabase  score=0.8 live=ok
@@ -284,15 +285,15 @@ namespace glob {
     inline constexpr uintptr_t TPdxRef_CLeader_pDatabase = 0x335A358;  // TPdxRef<CLeader>::_pDatabase  score=0.846 live=ok
     inline constexpr uintptr_t TPdxRef_CMegaStructure_pDatabase = 0x335A1F0;  // TPdxRef<CMegaStructure>::_pDatabase  score=0.75 live=ok
     inline constexpr uintptr_t TPdxRef_CMissile_pDatabase = 0x335A318;  // TPdxRef<CMissile>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CMission_pDatabase = 0x335A260;  // TPdxRef<CMission>::_pDatabase  score=0.4 live=unverified
+    inline constexpr uintptr_t TPdxRef_CMission_pDatabase = 0x335A260;  // TPdxRef<CMission>::_pDatabase  score=0.4 live=ok
     inline constexpr uintptr_t TPdxRef_CNaturalWormhole_pDatabase = 0x335A2A8;  // TPdxRef<CNaturalWormhole>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_COrbitalLine_pDatabase = 0x335A130;  // TPdxRef<COrbitalLine>::_pDatabase  score=anchor live=anchor
     inline constexpr uintptr_t TPdxRef_CPatronRelation_pDatabase = 0x335A158;  // TPdxRef<CPatronRelation>::_pDatabase  score=1.0 live=ok
     inline constexpr uintptr_t TPdxRef_CPlanet_pDatabase = 0x335A360;  // TPdxRef<CPlanet>::_pDatabase  score=0.643 live=ok
-    inline constexpr uintptr_t TPdxRef_CPopFaction_pDatabase = 0x335A210;  // TPdxRef<CPopFaction>::_pDatabase  score=1.0 live=unverified
+    inline constexpr uintptr_t TPdxRef_CPopFaction_pDatabase = 0x335A210;  // TPdxRef<CPopFaction>::_pDatabase  score=1.0 live=ok
     inline constexpr uintptr_t TPdxRef_CPopGroup_pDatabase = 0x335A1D0;  // TPdxRef<CPopGroup>::_pDatabase  score=0.5 live=ok
     inline constexpr uintptr_t TPdxRef_CPopJob_pDatabase = 0x335A238;  // TPdxRef<CPopJob>::_pDatabase  score=anchor live=anchor
-    inline constexpr uintptr_t TPdxRef_CResolution_pDatabase = 0x335A2B0;  // TPdxRef<CResolution>::_pDatabase  score=0.909 live=unverified
+    inline constexpr uintptr_t TPdxRef_CResolution_pDatabase = 0x335A2B0;  // TPdxRef<CResolution>::_pDatabase  score=0.909 live=ok
     inline constexpr uintptr_t TPdxRef_CSector_pDatabase = 0x335A208;  // TPdxRef<CSector>::_pDatabase  score=1.0 live=ok
     inline constexpr uintptr_t TPdxRef_CShip_pDatabase = 0x335A1C8;  // TPdxRef<CShip>::_pDatabase  score=0.857 live=ok
     inline constexpr uintptr_t TPdxRef_CShipDesign_pDatabase = 0x3359B10;  // TPdxRef<CShipDesign>::_pDatabase  score=anchor live=anchor
@@ -335,8 +336,9 @@ namespace db {
     inline constexpr uintptr_t CBypass = 0x335A228;
     inline constexpr uintptr_t CColony = 0x335A388;
     inline constexpr uintptr_t CConstructionQueue = 0x335A118;
-    inline constexpr uintptr_t CConstructionQueueItem = 0x3359320;
+    inline constexpr uintptr_t CConstructionQueueItem = 0x335A148;
     inline constexpr uintptr_t CCosmicStorm = 0x335A338;
+    inline constexpr uintptr_t CCosmicStormInfluenceField = 0x335A0F0;
     inline constexpr uintptr_t CCouncilPosition = 0x335A150;
     inline constexpr uintptr_t CCountry = 0x335A1E8;
     inline constexpr uintptr_t CCountryFocusCard = 0x335A180;
@@ -345,6 +347,7 @@ namespace db {
     inline constexpr uintptr_t CDistrict = 0x335A278;
     inline constexpr uintptr_t CDistrictZoneSlot = 0x335A128;
     inline constexpr uintptr_t CEspionageAsset = 0x335A248;
+    inline constexpr uintptr_t CEspionageOperation = 0x335A110;
     inline constexpr uintptr_t CExhibit = 0x335A230;
     inline constexpr uintptr_t CFederation = 0x335A218;
     inline constexpr uintptr_t CFirstContact = 0x335A108;
@@ -406,7 +409,9 @@ namespace rt {
     inline constexpr std::ptrdiff_t CComponentTemplate_component_set = 0x7F0;
     inline constexpr std::ptrdiff_t CComponentTemplate_size_kind = 0x228;
     inline constexpr std::ptrdiff_t CComponentTemplate_type_kind = 0x229;
+    inline constexpr std::ptrdiff_t CConstructionQueueItem_id = 0x8;
     inline constexpr std::ptrdiff_t CConstructionQueue_id = 0x8;
+    inline constexpr std::ptrdiff_t CCosmicStormInfluenceField_id = 0x10;
     inline constexpr std::ptrdiff_t CCosmicStorm_id = 0x20;
     inline constexpr std::ptrdiff_t CCouncilPosition_id = 0x8;
     inline constexpr std::ptrdiff_t CCountryFocusCard_id = 0x10;
@@ -422,6 +427,7 @@ namespace rt {
     inline constexpr std::ptrdiff_t CEmpireDesignDatabase_prescripted = 0xD68;
     inline constexpr std::ptrdiff_t CEmpireDesignDatabase_user = 0xD50;
     inline constexpr std::ptrdiff_t CEspionageAsset_id = 0x8;
+    inline constexpr std::ptrdiff_t CEspionageOperation_id = 0x8;
     inline constexpr std::ptrdiff_t CEventOption_name = 0x0;
     inline constexpr std::ptrdiff_t CEventScope_event_targets = 0x48;
     inline constexpr std::ptrdiff_t CEventScope_from = 0x38;
@@ -761,12 +767,16 @@ namespace fn {
     inline constexpr uintptr_t CColony_CalcMaxBuildings = 0xED1CD0;
     // CColony::CalculateModifier(CModifier*) (the colony node's rebuild delegate: only referenced by address)  --  void (*)(void* colony, void* modifier)
     inline constexpr uintptr_t CColony_CalculateModifier = 0xED3F00;
+    // CColony::DailyUpdateSerial(CGameDate)  --  void (*)(void* colony, const void* date)
+    inline constexpr uintptr_t CColony_DailyUpdateSerial = 0xEEB080;
     // CColony::InvalidateModifier()  --  void (*)(void* colony)
     inline constexpr uintptr_t CColony_InvalidateModifier = 0xED35F0;
     // CColony::MicroUpdateCachedValues(CModifier*)  --  bool (*)(void* colony, void* modifier)
     inline constexpr uintptr_t CColony_MicroUpdateCachedValues = 0xEFEBE0;
+    // (inlined) CColony::MonthlyUpdateSerial's CRandomLog::Log("MonthlySerial", ..., "IsUnderColonization")  --  void (*)(...)
+    inline constexpr uintptr_t CColony_MonthlySerialRandomLog = 0xF089C0;
     // CColony::MonthlyUpdateSerial(CColonyDemographyCalculator::SDemographySafePrivate const&, int const*)  --  void (*)(void* colony, const void* demography, const int* counts)
-    inline constexpr uintptr_t CColony_MonthlyUpdateSerial = 0xEEB080;
+    inline constexpr uintptr_t CColony_MonthlyUpdateSerial = 0xEEB840;
     // CColony::MoveSizeToPopGroup (finds or creates the destination group, moves the size; both nodes are refreshed for a new group)  --  void* (*)(void* colony, const void* key, void* src, int amount, void* extra)
     inline constexpr uintptr_t CColony_MoveSizeToPopGroup = 0xED78A0;
     // CColony::OnAddPops(...) (the lower-addressed of the two colony callbacks of CPopGroup::AddSize, as in the source order; both refresh the node, recompute the cached values and invalidate)  --  void (*)(void* colony, ...)

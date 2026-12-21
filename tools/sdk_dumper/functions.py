@@ -1586,18 +1586,33 @@ FUNCTIONS = {
         "signature": "void (*)(void* data, void* colony)",
         "caller_of": {"of": "NPlanetJobs_UpdatePopJobs", "calls": {"NPlanetJobs_UpdatePopJobs": 1}},
     },
+    "CColony_DailyUpdateSerial": {
+        "linux": "CColony::DailyUpdateSerial(CGameDate)",
+        # rcx = colony: the serial part of a colony's daily update (the modifier invalidation, the pop-job pass,
+        # the job events). Up to 4.6.2 this was emitted as CColony_MonthlyUpdateSerial: since 4.6.0 the monthly
+        # function no longer runs the pop-job pass, and this, its only long caller, is the daily one
+        "signature": "void (*)(void* colony, const void* date)",
+        "caller_of": {"of": "NColonyUpdate_MonthlyOrDailyUpdatePopJobsInColony", "min_instr": 150},
+    },
+    "CColony_MonthlySerialRandomLog": {
+        "linux": "(inlined) CColony::MonthlyUpdateSerial's CRandomLog::Log(\"MonthlySerial\", ..., \"IsUnderColonization\")",
+        # the random-log helper MonthlyUpdateSerial calls first; it alone references both log keys
+        "signature": "void (*)(...)",
+        "strings": ["MonthlySerial", "IsUnderColonization"],
+    },
     "CColony_MonthlyUpdateSerial": {
         "linux": "CColony::MonthlyUpdateSerial(CColonyDemographyCalculator::SDemographySafePrivate const&, int const*)",
         # rcx = colony, rdx = the demography pass's private data, r8 = counts: the serial part of a colony's
-        # monthly update (the modifier invalidation, the pop-job pass, the demography results)
+        # monthly update (the random log, GrowColonists, then ApplyMonthlyGrowth / Assembly / Decline, OR'd, and
+        # the modifier invalidation when one of them changed something)
         "signature": "void (*)(void* colony, const void* demography, const int* counts)",
-        "caller_of": {"of": "NColonyUpdate_MonthlyOrDailyUpdatePopJobsInColony", "min_instr": 150},
+        "caller_of": "CColony_MonthlySerialRandomLog",
     },
     "CColony_InvalidateModifier": {
         "linux": "CColony::InvalidateModifier()",
-        # rcx = colony: marks the colony node dirty and registers it (its first use in MonthlyUpdateSerial)
+        # rcx = colony: marks the colony node dirty and registers it (its first use in DailyUpdateSerial)
         "signature": "void (*)(void* colony)",
-        "call_in": {"from": "CColony_MonthlyUpdateSerial", "call_index": 0},
+        "call_in": {"from": "CColony_DailyUpdateSerial", "call_index": 0},
     },
     "CColony_MicroUpdateCachedValues": {
         "linux": "CColony::MicroUpdateCachedValues(CModifier*)",
