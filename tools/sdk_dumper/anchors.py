@@ -1372,7 +1372,61 @@ def perf_layouts(im, funcs, globs, result, failures):
                       BypassPredicate_checksum=fingerprint)
         return fields, {}, {}
 
+    def border_prefix():
+        # At a successful country search, R12, R14 and R15 hold the node array,
+        # visited-state array and slot count. This is NOT true of fleet A*.
+        entry = fn("CountryBypass_Search")
+        ins, o = ops(entry, 1000, 0x1000)
+        index = next((i for i, x in enumerate(ins) if rva(im, x) == fn("CountryBypass_Materialize")), None)
+        if index is None:
+            raise Fail("missing materialization call")
+        body = o[:index]
+        def sequence(seq):
+            if not any(body[i:i+len(seq)] == seq for i in range(len(body))):
+                raise Fail("border source layout changed: " + str(seq))
+        mask = first("country source index", r"and esi, " + D + r"$", body)
+        shift = first("settled node index", r"shl r13, " + D + r"$", body)
+        flags = first("state element size", r"lea rax, \[rbx\*" + D + r"\]$", body)
+        closed = first("settled flag", r"mov byte ptr \[r14 \+ r8\*4\], " + D + r"$", body)
+        if (flags, shift, closed) != (4, 5, 2):
+            raise Fail("unexpected node/state geometry")
+        sequence(["inc r15d", "mov dword ptr [rbp + 0x30], r15d", "movsxd rbx, r15d"])
+        sequence(["sub rsp, rax", "lea r14, [rsp + 0x40]"])
+        sequence(["lea r12, [rsp + 0x40]", "mov qword ptr [rbp + 0x48], r12"])
+        sequence(["mov r15d, dword ptr [rbp + 0x30]", "mov r12, qword ptr [rbp + 0x48]"])
+        sequence(["mov byte ptr [r14 + r8*4], 2", "shl r13, 5", "add r13, r12", "mov rcx, qword ptr [r13]",
+                  "cmp rcx, qword ptr [rbp + 0xd0]"])
+        # No reference to the goal outside the post-pop exit test.
+        if (body[1] != "mov qword ptr [rsp + 0x18], r8" or
+                sum("[rbp + 0xd0]" in x for x in body) != 1 or
+                sum(target(i) == fn("CountryBypass_Cost") for i in ins[:index]) != 2):
+            raise Fail("goal or edge-cost dataflow changed")
+        cmp_at = body.index("cmp rcx, qword ptr [rbp + 0xd0]")
+        if ins[cmp_at+1].mnemonic != "je" or int(ins[cmp_at+1].op_str, 16) != ins[index-8].address:
+            raise Fail("goal no longer exits at materialization")
+        _, finish = ops(fn("CountryBypass_Finish"), 422, 0x1000)
+        if ("sub rcx, rbx" not in finish or "sub r11w, r14w" not in finish or
+                "cmovb edx, r9d" not in finish or "cmove r9d, r8d" not in finish or
+                "shl rdx, 0x20" not in finish or "or rdx, rax" not in finish):
+            raise Fail("subpath sequence or key changed")
+        result = dict(AStarNode_stride=1 << shift, AStarState_stride=flags,
+                      AStarState_closed=closed, AStarSystem_index_mask=mask)
+        for which in ["Search", "Finish", "ValidateEdge", "Cost"]:
+            start = fn("CountryBypass_" + which)
+            end = im.fend[start]
+            while end in im.fend and im.primary(end) == start:
+                end = im.fend[end]
+            if not 0 < end-start < 0x4000:
+                raise Fail("invalid country function extent")
+            fingerprint = 2166136261
+            for byte in im.img[start:end]:
+                fingerprint = ((fingerprint ^ byte) * 16777619) & 0xffffffff
+            result["Border" + which + "_size"] = end-start
+            result["Border" + which + "_checksum"] = fingerprint
+        return result, {}, {}
+
     group("gateway path membership and validation", gateway_paths)
+    group("country search settled prefixes", border_prefix)
     group("parallel-for descriptor, AI update slot", parallel_for)
     group("colony modifier node", colony)
     group("modifier node", nodes)

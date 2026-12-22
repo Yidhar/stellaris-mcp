@@ -2521,6 +2521,38 @@ FUNCTIONS = {
             r"mov rdi, r8 \| mov rbp, rcx \| mov rbx, rcx.*mov edx, dword ptr \[rbx \+ \w+\].*"
             r"mov rbx, qword ptr \[rbx \+ \w+\] \| test rbx, rbx .*lea rax, \[rbp \+ \w+\]"]},
     },
+    "CountryBypass_Cost": {
+        "linux": "SAStarHyperlaneWithBypassCostFuncBase::Eval (country policy only)",
+        "signature": "int64_t* (*)(int64_t*, void*, void*, int)",
+        "callee_of": {"from": "CountryBypass_Search", "min_instr": 75,
+                      "require": [r"movsxd rbx, r9d .*idiv .*add ecx, dword ptr .*inc rax .*imul rax, rax, 0x186a0"]},
+    },
+    "CountryBypass_Emplace": {
+        "linux": "CPdxRobinHoodTable<distance>::EmplaceWithHash",
+        "signature": "void* (*)(void*, void*, uint32_t, const uint64_t*, const void*)",
+        "callee_of": {"from": "CCountry_BypassDistance", "min_instr": 100,
+                      "require": [r"movsxd r14, r8d .*mov rsi, r9 .*shl r10, 5 .*cmp byte ptr \[r10 \+ 4\], r9b"]},
+    },
+    "BorderBypass_Query": {
+        "linux": "CCountryBorderManager::CalcBorderDistance country bypass query",
+        "signature": "call CCountry_BypassDistance",
+        "site": {"in": "CCountryBorderManager_CalcBorderDistance", "target": "CCountry_BypassDistance", "index": 0, "count": 1},
+    },
+    "BorderBypass_Miss": {
+        "linux": "CCountry::GetBypassPathInfoInternal cache miss",
+        "signature": "call CountryBypass_Search",
+        "site": {"in": "CCountry_BypassDistance", "target": "CountryBypass_Search", "index": 0, "count": 1},
+    },
+    "BorderBypass_Insert": {
+        "linux": "CBypassPathResultPolicy::BuildResult subpath insertion",
+        "signature": "call CountryBypass_Emplace",
+        "site": {"in": "CountryBypass_Finish", "target": "CountryBypass_Emplace", "index": 0, "count": 1},
+    },
+    "BorderBypass_NoPath": {
+        "linux": "CCountry::GetBypassPathInfoInternal negative result insertion",
+        "signature": "call CountryBypass_Emplace",
+        "site": {"in": "CCountry_BypassDistance", "target": "CountryBypass_Emplace", "index": 0, "count": 1},
+    },
     "CountryBypass_Materialize": {
         "linux": "distance A* builds the path and commits subpath costs (argument slots six and seven)",
         "signature": "call CountryBypass_Finish",

@@ -390,7 +390,19 @@ namespace rt {
     inline constexpr std::ptrdiff_t AStarNode_cost = 0x10;
     inline constexpr std::ptrdiff_t AStarNode_method = 0x18;
     inline constexpr std::ptrdiff_t AStarNode_prev = 0x8;
+    inline constexpr std::ptrdiff_t AStarNode_stride = 0x20;
     inline constexpr std::ptrdiff_t AStarNode_system = 0x0;
+    inline constexpr std::ptrdiff_t AStarState_closed = 0x2;
+    inline constexpr std::ptrdiff_t AStarState_stride = 0x4;
+    inline constexpr std::ptrdiff_t AStarSystem_index_mask = 0xFFFFFF;
+    inline constexpr std::ptrdiff_t BorderCost_checksum = 0x379AF77D;
+    inline constexpr std::ptrdiff_t BorderCost_size = 0x1E6;
+    inline constexpr std::ptrdiff_t BorderFinish_checksum = 0xBBCAFC00;
+    inline constexpr std::ptrdiff_t BorderFinish_size = 0x66F;
+    inline constexpr std::ptrdiff_t BorderSearch_checksum = 0xFF784889;
+    inline constexpr std::ptrdiff_t BorderSearch_size = 0xAC4;
+    inline constexpr std::ptrdiff_t BorderValidateEdge_checksum = 0x83A1114B;
+    inline constexpr std::ptrdiff_t BorderValidateEdge_size = 0x177;
     inline constexpr std::ptrdiff_t BypassIds_count = 0x14;
     inline constexpr std::ptrdiff_t BypassIds_data = 0x8;
     inline constexpr std::ptrdiff_t BypassPredicate_checksum = 0x2557F4E4;
@@ -1225,6 +1237,10 @@ namespace fn {
     inline constexpr uintptr_t CWriter_WriteString = 0x1D711C0;
     // CWriter::Write(CToken(id, CStaticLexer::GetString(id))) (the text-mode token write; the token writer's second call)  --  void (*)(void* writer, int token_id)
     inline constexpr uintptr_t CWriter_WriteTokenText = 0x183130;
+    // SAStarHyperlaneWithBypassCostFuncBase::Eval (country policy only)  --  int64_t* (*)(int64_t*, void*, void*, int)
+    inline constexpr uintptr_t CountryBypass_Cost = 0x854040;
+    // CPdxRobinHoodTable<distance>::EmplaceWithHash  --  void* (*)(void*, void*, uint32_t, const uint64_t*, const void*)
+    inline constexpr uintptr_t CountryBypass_Emplace = 0x852000;
     // country distance A* solution: materialize path and populate country cache  --  void* (*)(void*, const void* goal, void*, void* path, void*, void* cache, void* lock)
     inline constexpr uintptr_t CountryBypass_Finish = 0x84D920;
     // CAStarAlgorithm<SCountryBypassValidator, distance>::FindPath  --  void* (*)(void* result, void* from, void* to, void* path, void** country, void* cache, void* lock)
@@ -1315,6 +1331,14 @@ namespace fn {
 // RVAs of `call rel32` instructions inside located functions (tools/sdk_dumper/functions.py `site`
 // rules). A return address is the site + 5; a site is patched by rewriting its rel32.
 namespace site {
+    // CBypassPathResultPolicy::BuildResult subpath insertion  --  call CountryBypass_Emplace
+    inline constexpr uintptr_t BorderBypass_Insert = 0x84DE6F;
+    // CCountry::GetBypassPathInfoInternal cache miss  --  call CountryBypass_Search
+    inline constexpr uintptr_t BorderBypass_Miss = 0x83CAD1;
+    // CCountry::GetBypassPathInfoInternal negative result insertion  --  call CountryBypass_Emplace
+    inline constexpr uintptr_t BorderBypass_NoPath = 0x83CB9D;
+    // CCountryBorderManager::CalcBorderDistance country bypass query  --  call CCountry_BypassDistance
+    inline constexpr uintptr_t BorderBypass_Query = 0xBBB586;
     // the new pop group's node Update in CColony::AddSizeToPopGroup  --  call CModifierNodeBase_Update
     inline constexpr uintptr_t CColony_AddSizeToPopGroup_NodeUpdate = 0xED7874;
     // the source group's node Update in CColony::MoveSizeToPopGroup  --  call CModifierNodeBase_Update
