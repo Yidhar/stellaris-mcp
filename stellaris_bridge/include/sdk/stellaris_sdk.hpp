@@ -23,6 +23,7 @@ struct CmdSpec {
 // RVAs of pointer-sized engine globals, resolved by name from the Linux build.
 // live=ok: the database's objects were type-checked in a running game.
 namespace glob {
+    inline constexpr uintptr_t AutoWeight_profiler = 0x339B42B;  // AutoWeight_profiler  score=anchor live=anchor
     inline constexpr uintptr_t CConsole_pInstance = 0x339B3E0;  // CConsole::_pInstance  score=anchor live=anchor
     inline constexpr uintptr_t CEmpireDesignDatabase_pInstance = 0x3357808;  // CEmpireDesignDatabase::_pInstance  score=anchor live=anchor
     inline constexpr uintptr_t CFleet_DailyUpdateSerial_LeaderBranch = 0xD7F351;  // CFleet_DailyUpdateSerial_LeaderBranch  score=anchor live=anchor
@@ -395,6 +396,57 @@ namespace rt {
     inline constexpr std::ptrdiff_t AStarState_closed = 0x2;
     inline constexpr std::ptrdiff_t AStarState_stride = 0x4;
     inline constexpr std::ptrdiff_t AStarSystem_index_mask = 0xFFFFFF;
+    inline constexpr std::ptrdiff_t AutoAnd_data = 0x10;
+    inline constexpr std::ptrdiff_t AutoAnd_n = 0x1C;
+    inline constexpr std::ptrdiff_t AutoLevel_count = 0x1AE4;
+    inline constexpr std::ptrdiff_t AutoLevel_index = 0x1AD8;
+    inline constexpr std::ptrdiff_t AutoLevel_stride = 0x28;
+    inline constexpr std::ptrdiff_t AutoLevel_table = 0x1AC0;
+    inline constexpr std::ptrdiff_t AutoLevel_value = 0x8;
+    inline constexpr std::ptrdiff_t AutoTech_id = 0x8;
+    inline constexpr std::ptrdiff_t AutoTech_level = 0x10;
+    inline constexpr std::ptrdiff_t AutoTech_tech = 0x18;
+    inline constexpr std::ptrdiff_t AutoWeight_base = 0x10;
+    inline constexpr std::ptrdiff_t AutoWeight_factor = 0x860;
+    inline constexpr std::ptrdiff_t AutoWeight_n = 0x2C;
+    inline constexpr std::ptrdiff_t Auto_Add_bytes = 0x222;
+    inline constexpr std::ptrdiff_t Auto_Add_fingerprint = 0x7C103CD0;
+    inline constexpr std::ptrdiff_t Auto_AltSlots_bytes = 0xAA0;
+    inline constexpr std::ptrdiff_t Auto_AltSlots_fingerprint = 0x7B508679;
+    inline constexpr std::ptrdiff_t Auto_And_bytes = 0x4BD;
+    inline constexpr std::ptrdiff_t Auto_And_fingerprint = 0x7DA4DB9A;
+    inline constexpr std::ptrdiff_t Auto_Available_bytes = 0x28D;
+    inline constexpr std::ptrdiff_t Auto_Available_fingerprint = 0xDD1329B5;
+    inline constexpr std::ptrdiff_t Auto_Candidates_bytes = 0x7D9;
+    inline constexpr std::ptrdiff_t Auto_Candidates_fingerprint = 0x5ED49D0C;
+    inline constexpr std::ptrdiff_t Auto_Commit_bytes = 0x766;
+    inline constexpr std::ptrdiff_t Auto_Commit_fingerprint = 0x382C16D1;
+    inline constexpr std::ptrdiff_t Auto_Create_bytes = 0x3A3;
+    inline constexpr std::ptrdiff_t Auto_Create_fingerprint = 0xD35B1FD4;
+    inline constexpr std::ptrdiff_t Auto_Defaults_bytes = 0x1F0;
+    inline constexpr std::ptrdiff_t Auto_Defaults_fingerprint = 0x494DF0D3;
+    inline constexpr std::ptrdiff_t Auto_Filter_bytes = 0x9F;
+    inline constexpr std::ptrdiff_t Auto_Filter_fingerprint = 0x8E9844DD;
+    inline constexpr std::ptrdiff_t Auto_MainSlots_bytes = 0x631;
+    inline constexpr std::ptrdiff_t Auto_MainSlots_fingerprint = 0x8425C21;
+    inline constexpr std::ptrdiff_t Auto_Name_bytes = 0x302;
+    inline constexpr std::ptrdiff_t Auto_Name_fingerprint = 0x89ACA722;
+    inline constexpr std::ptrdiff_t Auto_Populate_bytes = 0x136;
+    inline constexpr std::ptrdiff_t Auto_Populate_fingerprint = 0xE3A34412;
+    inline constexpr std::ptrdiff_t Auto_Possible_bytes = 0x74D;
+    inline constexpr std::ptrdiff_t Auto_Possible_fingerprint = 0x6B30991F;
+    inline constexpr std::ptrdiff_t Auto_Potential_bytes = 0x3F0;
+    inline constexpr std::ptrdiff_t Auto_Potential_fingerprint = 0x11BFF775;
+    inline constexpr std::ptrdiff_t Auto_Random_bytes = 0x107;
+    inline constexpr std::ptrdiff_t Auto_Random_fingerprint = 0x1E45D163;
+    inline constexpr std::ptrdiff_t Auto_Sections_bytes = 0x506;
+    inline constexpr std::ptrdiff_t Auto_Sections_fingerprint = 0x274FA2D7;
+    inline constexpr std::ptrdiff_t Auto_Tech_bytes = 0x304;
+    inline constexpr std::ptrdiff_t Auto_Tech_fingerprint = 0xC926A8D9;
+    inline constexpr std::ptrdiff_t Auto_Valid_bytes = 0x1CC;
+    inline constexpr std::ptrdiff_t Auto_Valid_fingerprint = 0x7DDE45AD;
+    inline constexpr std::ptrdiff_t Auto_Weight_bytes = 0x1A1;
+    inline constexpr std::ptrdiff_t Auto_Weight_fingerprint = 0x5B0C9985;
     inline constexpr std::ptrdiff_t BorderCost_checksum = 0x379AF77D;
     inline constexpr std::ptrdiff_t BorderCost_size = 0x1E6;
     inline constexpr std::ptrdiff_t BorderFinish_checksum = 0xBBCAFC00;
@@ -655,6 +707,16 @@ namespace rt {
     inline constexpr std::ptrdiff_t CWriter_token_fixed_point = 0x167;
     inline constexpr std::ptrdiff_t CWriter_token_indent = 0x11;
     inline constexpr std::ptrdiff_t CZone_id = 0x8;
+    inline constexpr std::ptrdiff_t GateType_capacity = 0x40;
+    inline constexpr std::ptrdiff_t GateType_inline = 0x10;
+    inline constexpr std::ptrdiff_t GateType_key = 0x28;
+    inline constexpr std::ptrdiff_t GateType_scale = 0x186A0;
+    inline constexpr std::ptrdiff_t GateType_time_a = 0x644;
+    inline constexpr std::ptrdiff_t GateType_time_b = 0x640;
+    inline constexpr std::ptrdiff_t Gate_Append_bytes = 0x143;
+    inline constexpr std::ptrdiff_t Gate_Append_fingerprint = 0x612DBB02;
+    inline constexpr std::ptrdiff_t Gate_Collect_bytes = 0xDC;
+    inline constexpr std::ptrdiff_t Gate_Collect_fingerprint = 0x165ACEC8;
     inline constexpr std::ptrdiff_t SArgumentData_end = 0x34;
     inline constexpr std::ptrdiff_t SArgumentData_size = 0x68;
     inline constexpr std::ptrdiff_t SArgumentData_start = 0x30;
@@ -724,6 +786,7 @@ namespace vt {
     inline constexpr uintptr_t CShipDesignImplementation = 0x25340B8;
     inline constexpr uintptr_t CStartScreenWindow = 0x26262E0;
     inline constexpr uintptr_t NSpeciesModification_SSpeciesColonyPair = 0x2523AA0;
+    inline constexpr int AutoPrereq_check = 1;
     inline constexpr int CBuildableBase_CalcCost = 9;
     inline constexpr int CBuildableBase_CalcProgressionSpeed = 10;
     inline constexpr int CBuildableBase_CalcProgressionTimeNeeded = 11;
@@ -769,6 +832,44 @@ namespace enums {
 namespace fn {
     // the frame's engine-side update (task scheduler, audio, ...; it builds a parallel-for descriptor)  --  void (*)(void* app, ...)
     inline constexpr uintptr_t Application_Update = 0x1C0FE90;
+    // CCountry::CreateAndAddDefaultShipDesign  --  Win64 integer ABI / 6 args
+    inline constexpr uintptr_t Auto_Add = 0x7B6C80;
+    // alternate section pass  --  Win64 integer ABI / 5 args
+    inline constexpr uintptr_t Auto_AltSlots = 0x7E3FF0;
+    // CTechnologyPrereqNodeAnd::IsValidFor  --  Win64 integer ABI / 4 args
+    inline constexpr uintptr_t Auto_And = 0xB21530;
+    // CComponentTemplate::CanBeBuiltBy  --  Win64 integer ABI / 3 args
+    inline constexpr uintptr_t Auto_Available = 0x7224E0;
+    // component slot candidate enumeration  --  Win64 integer ABI / 10 args
+    inline constexpr uintptr_t Auto_Candidates = 0xE5D3C0;
+    // CCountry::ReplaceAutoGenDesign  --  Win64 integer ABI / 4 args
+    inline constexpr uintptr_t Auto_Commit = 0x7B6510;
+    // CCountry::CreateShipDesign  --  Win64 integer ABI / 7 args
+    inline constexpr uintptr_t Auto_Create = 0x7E2F20;
+    // CCountry::SetDefaultShipDesigns  --  Win64 integer ABI / 3 args
+    inline constexpr uintptr_t Auto_Defaults = 0x7B73B0;
+    // component slot availability filter  --  Win64 integer ABI / 6 args
+    inline constexpr uintptr_t Auto_Filter = 0x5E3860;
+    // section component pass  --  Win64 integer ABI / 5 args
+    inline constexpr uintptr_t Auto_MainSlots = 0x7E37E0;
+    // CShipDesign::CalcLongName  --  Win64 integer ABI / 2 args
+    inline constexpr uintptr_t Auto_Name = 0xF3AB50;
+    // CCountry::populate ship components  --  Win64 integer ABI / 3 args
+    inline constexpr uintptr_t Auto_Populate = 0x7E1B70;
+    // CComponentTemplate::IsAllowed  --  Win64 integer ABI / 5 args
+    inline constexpr uintptr_t Auto_Possible = 0x723A90;
+    // CComponentTemplate::IsValidForCountry  --  Win64 integer ABI / 2 args
+    inline constexpr uintptr_t Auto_Potential = 0x7220F0;
+    // CRandom::GetIntegerForMacro  --  Win64 integer ABI / 2 args
+    inline constexpr uintptr_t Auto_Random = 0x1C3E010;
+    // CCountry::AddRandomSectionsToShipDesign  --  Win64 integer ABI / 3 args
+    inline constexpr uintptr_t Auto_Sections = 0x7E32D0;
+    // CTechnologyPrereqNodeTech::IsValidFor  --  Win64 integer ABI / 4 args
+    inline constexpr uintptr_t Auto_Tech = 0xB20AF0;
+    // CShipDesign::IsValidToSaveForCountry  --  Win64 integer ABI / 3 args
+    inline constexpr uintptr_t Auto_Valid = 0xF3B8D0;
+    // CComponentTemplate::CalcAIWeight  --  Win64 integer ABI / 3 args
+    inline constexpr uintptr_t Auto_Weight = 0x7246D0;
     // CPdxArray<TPdxRef<CBypass>>::ContainsSorted (unsigned lower bound)  --  bool (*)(const void* array, const uint32_t* id)
     inline constexpr uintptr_t BypassIds_Contains = 0x6F3040;
     // CAlertManager::Click(CGuiObject*)  --  void (*)(void* alert_window, void* banner)
@@ -1261,6 +1362,12 @@ namespace fn {
     inline constexpr uintptr_t FleetBypass_Search = 0xF83CF0;
     // CAStarHyperlaneWithBypassConfigPolicy<SFindFleetPathValidatorFuncEvasiveContested,...>::ValidateAdjacency  --  int (*)(const void*, const void*, int, void*, void*)
     inline constexpr uintptr_t FleetBypass_ValidateEdge = 0xF897F0;
+    // append bypass ID range  --  void (*)(void*,int,const uint32_t*,int)
+    inline constexpr uintptr_t Gate_Append = 0x21D6C0;
+    // country bypass scratch-array builder  --  Win64 integer ABI / 1 args
+    inline constexpr uintptr_t Gate_Collect = 0xC09A80;
+    // CBypass::WriteMembers (serializer subobject)  --  Win64 integer ABI / 2 args
+    inline constexpr uintptr_t Gate_Write = 0x6F0380;
     // GetDynamicFlag(CEventScope&, CEventTarget const&, CString const&, CString const&, bool)  --  uint16_t* (*)(uint16_t* out, void* scope, const void* target, const void* base, const void* where, bool log)
     inline constexpr uintptr_t GetDynamicFlag = 0xB06B00;
     // SLeaderName::GetLocalizedName (the %LEADER_1% / %LEADER_2% formatter)  --  void (*)(void* out_cstring, const void* name, int mode)
@@ -1331,6 +1438,8 @@ namespace fn {
 // RVAs of `call rel32` instructions inside located functions (tools/sdk_dumper/functions.py `site`
 // rules). A return address is the site + 5; a site is patched by rewriting its rel32.
 namespace site {
+    // Auto_CheckTech  --  call Auto_And
+    inline constexpr uintptr_t Auto_CheckTech = 0x72255A;
     // CBypassPathResultPolicy::BuildResult subpath insertion  --  call CountryBypass_Emplace
     inline constexpr uintptr_t BorderBypass_Insert = 0x84DE6F;
     // CCountry::GetBypassPathInfoInternal cache miss  --  call CountryBypass_Search
@@ -1411,6 +1520,10 @@ namespace site {
     inline constexpr uintptr_t FleetBypass_Connected = 0xF89931;
     // fleet A* prepends the chosen path and reads the cost  --  call FleetBypass_Finish
     inline constexpr uintptr_t FleetBypass_Materialize = 0xF8470E;
+    // Gate_CopyRow  --  call Gate_Append
+    inline constexpr uintptr_t Gate_CopyRow = 0xC09B33;
+    // Gate_CountryRows  --  call Gate_Collect
+    inline constexpr uintptr_t Gate_CountryRows = 0x842152;
     // the first pop-job pass of the daily (cheat-mode) variant  --  call NPlanetJobs_UpdatePopJobs
     inline constexpr uintptr_t NColonyUpdate_DailyUpdatePopJobs_UpdatePopJobs_0 = 0xF6F80E;
     // the second pop-job pass of the daily (cheat-mode) variant  --  call NPlanetJobs_UpdatePopJobs

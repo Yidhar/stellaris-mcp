@@ -1427,6 +1427,77 @@ def perf_layouts(im, funcs, globs, result, failures):
 
     group("gateway path membership and validation", gateway_paths)
     group("country search settled prefixes", border_prefix)
+
+    def auto_design():
+        # Never cache a generic scripted predicate. These offsets implement
+        # only the non-tooltip, direct technology leaf in the AND visitor.
+        _, tech = ops(fn("Auto_Tech"), 46)
+        _, root = ops(fn("Auto_And"), 60)
+        _, available = ops(fn("Auto_Available"), 45)
+        _, weight = ops(fn("Auto_Weight"), 120)
+        _, factor = ops(fn("CMeanTimeToHappen_GetRawFactor"), 31)
+        if ("lea rcx, [rdx + rdx*4]" not in tech or "movsxd rdx, dword ptr [rax + rcx*4]" not in tech
+                or "setge dil" not in tech or "test r14, r14" not in tech
+                or "test rsi, rsi" not in root or "lea r15, [rbx + rax*8]" not in root):
+            raise Fail("technology lookup or prerequisite traversal changed")
+        p, _ = around(fn("Auto_CheckTech"), 4, 1)
+        if p[-3:] != ["xor r9d, r9d", "xor r8d, r8d", "mov rdx, rbx"]:
+            raise Fail("tooltip or nonzero depth at component eligibility")
+        fields = dict(
+            AutoAnd_data=first("AND children", r"mov rbx, qword ptr \[r12 \+ " + D + r"\]",root),
+            AutoAnd_n=first("AND size",r"movsxd rax, dword ptr \[r12 \+ " + D + r"\]",root),
+            AutoTech_level=first("required level",r"mov r8d, dword ptr \[rcx \+ " + D + r"\]",tech),
+            AutoTech_tech=first("technology",r"mov rax, qword ptr \[rcx \+ " + D + r"\]",tech),
+            AutoTech_id=first("tech id",r"movsxd rax, dword ptr \[rax \+ " + D + r"\]",tech),
+            AutoLevel_count=first("index size",r"mov ecx, dword ptr \[rdx \+ " + D + r"\]",tech),
+            AutoLevel_index=first("index",r"mov rax, qword ptr \[rdx \+ " + D + r"\]",tech),
+            AutoLevel_table=first("levels",r"mov rax, qword ptr \[rbx \+ " + D + r"\]",tech),
+            AutoLevel_value=first("level",r"cmp dword ptr \[rax \+ rcx\*8 \+ " + D + r"\], r8d",tech),
+            AutoLevel_stride=(1+4)*8,
+            AutoWeight_factor=first("ai factor",r"lea rcx, \[r14 \+ " + D + r"\]",weight),
+            AutoWeight_base=first("base",r"mov rax, qword ptr \[rcx \+ " + D + r"\]",factor),
+            AutoWeight_n=first("modifier count",r"movsxd rax, dword ptr \[rcx \+ " + D + r"\]",factor))
+        check = first("tech visitor", r"call qword ptr \[rax \+ " + D + r"\]",root)
+        ins,_ = ops(fn("Auto_Weight"),24)
+        prof = one("weight profiling flag", [im.rip_target(i) for i in ins if i.mnemonic=="cmp" and i.op_str.endswith(", dil")])
+        return fields, {"AutoPrereq_check":check//8}, {"AutoWeight_profiler":prof}
+
+    def row_layout():
+        _, write = ops(fn("Gate_Write"), 24)
+        _, collect = ops(fn("Gate_Collect"), 56)
+        _, search = ops(fn("CountryBypass_Search"), 380,0x800)
+        if ("mov rcx, qword ptr [r13]" not in search or "mov r9d, dword ptr [rbx + 0x4c]" not in collect
+                or "mov r8, qword ptr [rbx + 0x40]" not in collect or "mov rcx, rbp" not in collect):
+            raise Fail("country row or source register changed")
+        k = first("bypass type key",r"lea rdx, \[rbx \+ "+D+r"\]",write)
+        cap = first("key capacity",r"cmp qword ptr \[rbx \+ "+D+r"\], 0x10",write)
+        if cap-k != 24: raise Fail("type key storage changed")
+        _, cost = ops(fn("CountryBypass_Cost"),160,0x400)
+        tail = next((i for i,x in enumerate(cost) if x.startswith("add ecx, dword ptr [rax + ")),None)
+        if not tail or "imul rax, rax, 0x186a0" not in cost: raise Fail("bypass cost changed")
+        return dict(GateType_key=k, GateType_capacity=cap, GateType_inline=16,
+                    GateType_time_a=first("gate time",r"mov ecx, dword ptr \[rax \+ "+D+r"\]",cost[tail-1:tail]),
+                    GateType_time_b=first("gate time",r"add ecx, dword ptr \[rax \+ "+D+r"\]",cost[tail:]),
+                    GateType_scale=first("fixed unit",r"imul rax, rax, "+D+r"$",cost[tail:])), {}, {}
+
+    def guard_bodies():
+        fields={}
+        for key in sorted(k for k in funcs if k.startswith("Auto_") and k!="Auto_CheckTech" or k in ("Gate_Collect","Gate_Append")):
+            start=fn(key)
+            end=im.fend[start]
+            while end in im.fend and im.primary(end)==start:
+                end=im.fend[end]
+            if not 0 < end-start < 0x8000: raise Fail("unexpected extent "+key)
+            value=2166136261
+            for byte in im.img[start:end]:
+                value=((value^byte)*16777619)&0xffffffff
+            fields[key+"_bytes"]=end-start
+            fields[key+"_fingerprint"]=value
+        return fields,{},{}
+
+    group("design generation technology leaves",auto_design)
+    group("country row geometry",row_layout)
+    group("automatic design and gateway guards",guard_bodies)
     group("parallel-for descriptor, AI update slot", parallel_for)
     group("colony modifier node", colony)
     group("modifier node", nodes)
