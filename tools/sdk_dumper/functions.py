@@ -2672,6 +2672,96 @@ FUNCTIONS = {
                     ('mov qword ptr \\[rsp \\+ 0x30\\], rax$', ''),
                     ('mov edi, edx$', '')],
     },
+    # Micro-tick: verify each boundary by its own data flow, not its ordinal in the game loop.
+    "Micro_ShipSerial": {
+        "linux": "CShip::MicroUpdateSerial()",
+        "signature": "void (*)(void*)",
+        "callee_of": {"from": "CGameState_MicroUpdate", "require": [
+            r"cmp dword ptr \[rax \+ .*setne al .*movsxd rsi, dword ptr \[r13",
+            r"movsxd rdi, dword ptr \[r14 .*lea rdx, \[rsp .*mov rcx, qword ptr \[rcx \+ rbx\*8\]"]},
+    },
+    "Micro_Craft": {
+        "linux": "CStrikeCraftComponent::MicroUpdateSerial",
+        "signature": "void (*)(void*, const void*)",
+        "callee_of": {"from": "Micro_ShipSerial", "require": [
+            r"call qword ptr \[rax \+ .*cmp dword ptr \[rdx\], 0x1bf",
+            r"add qword ptr \[rdi .* -0x186a0 .*add rax, 0x2710"]},
+    },
+    "Micro_CraftLimit": {
+        "linux": "strike craft cap (multiplicative + additive)",
+        "signature": "int (*)(int, const void*)",
+        "callee_of": {"from": "Micro_Craft", "calls_total": 0, "require": [
+            r"cmp dword ptr \[r9 \+ rdx\*4\], 0x1c1 .*cmp dword ptr \[r9 \+ rdx\*4\], 0x1c0"]},
+    },
+    "Micro_AddCraft": {
+        "linux": "CStrikeCraftManager::AddCraft",
+        "signature": "void (*)(void*, void*, void*)",
+        "callee_of": {"from": "Micro_Craft", "require": [
+            r"mov r14, rcx .*movsxd rbx, dword ptr \[r14 .*mul rcx .*mov dword ptr \[r14"]},
+    },
+    "Micro_CraftSweep": {
+        "linux": "CStrikeCraftManager::MicroUpdateSerial",
+        "signature": "void (*)(void*)",
+        "callee_of": {"from": "CGameState_MicroUpdate", "require": [
+            r"mov r8d, dword ptr \[rcx .*movzx eax, byte ptr \[rbx .*mov dword ptr \[r13 \+ r12\], 0xffffffff"]},
+    },
+    "Micro_ShipCtor": {
+        "linux": "CShip::CShip()",
+        "signature": "CShip* (*)(CShip*)",
+        "vtable_ref": {"layout": "CShip::WriteMembers", "pattern": [
+            r"mov dword ptr \[rcx .*0xffffffff", r"add rcx, 0x40", r"mov qword ptr \[rdi\], rax", r"mov dword ptr \[rdi .*0x10884"]},
+    },
+    "Micro_Insert": {
+        "linux": "CombatParticipantsPerFleet::EmplaceWithHash",
+        "signature": "void* (*)(void*,void*,unsigned,const void*,void*)",
+        "callee_of": {"from": "CGameState_MicroUpdate", "require": [
+            r"movsxd r15, r8d .*inc bl .*divss xmm1, xmm0 .*comiss xmm1, dword ptr \[rip",
+            r"mov byte ptr \[rdi .* bl .*mov eax, dword ptr \[r9\].*mov byte ptr \[rsi .* 1"]},
+    },
+    "Micro_Move": {
+        "linux": "SCombatParticipants::SCombatParticipants(SCombatParticipants&&)",
+        "signature": "void* (*)(void*,void*)",
+        "common_callee": {"of": ["CGameState_MicroUpdate", "Micro_Insert"], "require": [
+            r"(call qword ptr \[rax \+ 0x10\] .*?){7}movzx eax, word ptr \[rbx"]},
+    },
+    "Micro_Destroy": {
+        "linux": "SCombatParticipants::~SCombatParticipants",
+        "signature": "void (*)(void*)",
+        "common_callee": {"of": ["CGameState_MicroUpdate", "Micro_Insert"], "require": [
+            r"mov dword ptr \[rcx .* edi .*mov rcx, qword ptr \[rcx .*mov dword ptr \[rbx .* edi"]},
+    },
+    "Micro_Find": {
+        "linux": "CombatParticipantsPerFleet::Find",
+        "signature": "void* (*)(const void*,void*,const unsigned*)",
+        "callee_of": {"from": "CGameState_MicroUpdate", "require": [
+            r"movzx eax, byte ptr \[r8\] .*xor eax, 0x811c9dc5 .*imul .*0x1000193 .*inc cl .*mov qword ptr \[r10\], rax"]},
+    },
+    "Micro_CraftCall": {
+        "linux": "serial component loop", "signature": "call Micro_Craft",
+        "site": {"in": "Micro_ShipSerial", "target": "Micro_Craft", "index": 0, "count": 1},
+    },
+    "Micro_InsertCall": {
+        "linux": "serial fleet loop", "signature": "call Micro_Insert",
+        "site": {"in": "CGameState_MicroUpdate", "target": "Micro_Insert", "index": 0, "count": 1},
+    },
+    "Micro_FindCall": {
+        "linux": "fleet consumer", "signature": "call Micro_Find",
+        "site": {"in": "CGameState_MicroUpdate", "target": "Micro_Find", "index": 0, "count": 1},
+    },
+    "Micro_ClearCall": {
+        "linux": "previous tick's occupied slots", "signature": "call Micro_Destroy",
+        "site": {"in": "CGameState_MicroUpdate", "target": "Micro_Destroy", "index": 0, "count": 2},
+    },
+    "Micro_GetModifier": {
+        "linux": "ship modifier accessor (leaf)",
+        "signature": "const void* (*)(const void*)",
+        "micro_virtual": "ship",
+    },
+    "Micro_SwapArray": {
+        "linux": "SCombatParticipants CPdxArray transfer (leaf)",
+        "signature": "void (*)(void*, void*)",
+        "micro_virtual": "arrays",
+    },
     "Gate_Collect": {
         "linux": 'country bypass scratch-array builder',
         "signature": 'Win64 integer ABI / 1 args',
@@ -2779,7 +2869,549 @@ FUNCTIONS = {
         "callee_of": {"from": "Application_Update", "calls_total": 1, "require": [
             r"movaps xmm1, xmm6 \| mov rcx, rbx \| call 0x[0-9a-f]+ \| mov byte ptr \[rbx \+ 0x[0-9a-f]+\], 1"]},
     },
+    # Particle batches (perf plugin particle_batch): the record test holds both limits of a batch (50 matrices,
+    # 0x20000 bytes per layer); its caller draws one list, and the other steps are that caller's callees.
+    "Particle_Check": {
+        "linux": "particle batch: do these records still fit",
+        "signature": "void (*)(const void* records, int count, bool* flush, bool* fallback)",
+        "pattern": [(r"^mov r10d, 0x32$", ""), (r"^cmp edx, 0x20000$", ""), (r"^cmp eax, 0x20000$", "")],
+        "prefilter": [0x20000],
+        "window": 60,
+        "filters": {"max_callers": 1},
+    },
+    "Particle_DrawList": {
+        "linux": "particle renderer: draw one emitter list",
+        "signature": "void (*)(void* renderer, void* camera, int list)",
+        "caller_of": {"of": "Particle_Check"},
+    },
+    "Particle_Flush": {
+        "linux": "particle batch: submit every staged layer",
+        "signature": "void (*)(void* batch, void* renderer, const void* definition)",
+        "callee_of": {"from": "Particle_DrawList", "require": [
+            r"imul rcx, rdx, 0x68 .*add rsi, rcx", r"mov r8d, dword ptr \[r14 \+ rbp \+ 0x10\] \| xor edx, edx"]},
+    },
+    "Particle_Append": {
+        "linux": "particle batch: stage records",
+        "signature": "void (*)(const void* records, int count)",
+        "callee_of": {"from": "Particle_DrawList", "require": [
+            r"dec dl .*mov byte ptr \[rax \+ rdi \+ 0x[0-9a-f]+\], dl"]},
+    },
+    "Particle_Collect": {
+        "linux": "particle instance: visible records",
+        "signature": "void (*)(void* instance, void* records, int* count, void* backup, int* backup_count, int max)",
+        "callee_of": {"from": "Particle_DrawList", "require": [
+            r"mov dword ptr \[r15\], 0xffffffff .*mov rax, qword ptr \[rcx \+ .*add rsi, 0x88 .*add rbx, 0x900"]},
+    },
+    "Particle_MatrixScale": {
+        "linux": "largest axis scale of a matrix",
+        "signature": "float (*)(const float* matrix)",
+        "pattern": [(r"^sub rsp, 0x38$", ""), (r"^call ", ""), (r"^comiss xmm0", ""), (r"^cmovbe rax, rcx$", ""),
+                    (r"^cmova rcx, rax$", ""), (r"^sqrtss xmm0, xmm1$", "")],
+        "prefilter_bytes": [b"\x48\x0f\x46\xc1", b"\xf3\x0f\x51\xc1"],
+        "window": 24,
+        "filters": {"min_callers": 6},
+    },
+    "Particle_EntityUpdate": {
+        "linux": "entity update: attachments (root)",
+        "signature": "Win64 / 9 arguments",
+        "caller_of": {"of": "Particle_MatrixScale", "calls": {"Particle_MatrixScale": 2}, "require": [
+            r"inc ecx \| mov dword ptr \[rsp \+ .*\], ecx \| add r14, 8"]},
+    },
+    "Particle_SubEntityUpdate": {
+        "linux": "entity update: attachments (sub-entity)",
+        "signature": "Win64 / 8 arguments",
+        "caller_of": {"of": "Particle_MatrixScale", "calls": {"Particle_MatrixScale": 2}, "require": [
+            r"inc r13d \| cmp r13d, dword ptr \[r15 \+ "]},
+    },
+    # Leaving and entering a system (perf plugin system_exit_batch / craft_trail_pool). Every removal below searches an
+    # unsorted array and closes the gap; the callers do that once per particle, mesh or strike craft.
+    "View_InstanceKill": {
+        "linux": "particle renderer: destroy one instance and take it out of the instance array",
+        "signature": "void (*)(void* instance)",
+        "pattern": [(r"^test rcx, rcx$", ""), (r"^mov r8, qword ptr \[rip ", ""), (r"^cmp qword ptr \[rcx\], rbx$", ""),
+                    (r"^mov r9, qword ptr \[rcx \+ rax\]$", ""), (r"^mov qword ptr \[r11 \+ rax\], r9$", ""),
+                    (r"^sub eax, r10d$", ""), (r"^mov edx, 0x[0-9a-f]+$", ""), (r"^mov rcx, rbx$", "")],
+        "prefilter_bytes": [b"\x48\x39\x19"],
+        "window": 80,
+    },
+    "View_CraftCtor": {
+        "linux": "strike craft graphics constructor",
+        "signature": "void* (*)(void* self, ...)",
+        "pattern": [(r"^mov qword ptr \[rbx \+ 0x14\], 0x3f800000$", ""), (r"^lea r9d, \[rdx \+ 0x14\]$", ""),
+                    (r"^lea r8d, \[r9 \+ 0x6c\]$", ""), (r"^call rax$", "")],
+        "prefilter_bytes": [b"\x48\xc7\x43\x14\x00\x00\x80\x3f"],
+        "window": 160,
+    },
+    "View_CraftAdd": {
+        "linux": "strike craft graphics: add one craft", "signature": "void (*)(void* self, const unsigned* id, bool)",
+        "caller_of": {"of": "View_CraftCtor"},
+    },
+    "View_CraftUpdate": {
+        "linux": "strike craft graphics: per-frame update of the shown system",
+        "signature": "void (*)(void* self, float dt)",
+        "caller_of": {"of": "View_CraftAdd", "require": [r"movaps xmm6, xmm1 \| cmp byte ptr \[rax \+ 0x[0-9a-f]+\], 0"]},
+    },
+    "View_CraftDtor": {
+        "linux": "strike craft graphics deleting destructor", "signature": "void* (*)(void* self, unsigned flags)",
+        "pattern": [(r"^mov esi, edx$", ""), (r"^mov rdi, rcx$", ""), (r"^add rcx, 0x[0-9a-f]+$", ""),
+                    (r"^mov rax, qword ptr \[rip ", ""), (r"^mov rcx, qword ptr \[rax \+ 0x[0-9a-f]+\]$", ""),
+                    (r"^add rcx, 0x[0-9a-f]+$", ""), (r"^lea rdx, \[rsp \+ 0x30\]$", ""), (r"^call 0x", ""),
+                    (r"^mov rcx, qword ptr \[rbx \+ 0x[0-9a-f]+\]$", ""), (r"^call qword ptr \[rip ", ""), (r"^mov edx, 0xb50$", "")],
+        "prefilter": [0xB50],
+        "window": 45,
+    },
+    "View_ArrayRemove": {
+        "linux": "CPdxArray<T*>::Remove (order preserving)", "signature": "bool (*)(void* array, void* const* value)",
+        "callee_of": {"from": "View_CraftDtor", "calls_total": 0, "require": [
+            r"mov rdx, qword ptr \[rcx \+ rax\] \| cmp rdx, qword ptr \[rbx\] .*mov dword ptr \[r10 \+ "]},
+    },
+    "View_MeshDrop": {
+        "linux": "mesh asset: remove an object's reload callbacks", "signature": "bool (*)(void* list, void* const* const* key)",
+        "pattern": [(r"^mov r15, rdx$", ""), (r"^mov rcx, qword ptr \[rax\]$", ""), (r"^cmp qword ptr \[rax\], rcx$", ""),
+                    (r"^add rax, 0x48$", ""), (r"^lea r14, \[rsi \+ rsi\*8\]$", ""), (r"^cmp rdx, qword ptr \[rax\]$", ""),
+                    (r"^add r14, 0x48$", ""), (r"^call qword ptr \[rax \+ 0x20\]$", "")],
+        "prefilter_bytes": [b"\x49\x83\xc6\x48", b"\x48\x3b\x10"],
+        "window": 90,
+    },
+    "View_MeshAssetDtor": {
+        "linux": "mesh asset deleting destructor", "signature": "void* (*)(void* self, unsigned flags)",
+        "pattern": [(r"^mov esi, edx$", ""), (r"^lea rcx, \[rbx \+ 0x180\]$", ""), (r"^lea rcx, \[rbx \+ 0x160\]$", ""), (r"^mov edx, 0x198$", "")],
+        "prefilter": [0x198],
+        "prefilter_bytes": [b"\x48\x8d\x8b\x60\x01\x00\x00"],
+        "window": 95,
+    },
+    "View_ShipsClear": {
+        "linux": "ship graphics: drop every ship of the shown system", "signature": "void (*)(void* self)",
+        "pattern": [(r"^movsxd r14, dword ptr \[rcx \+ 0x14\]$", ""), (r"^mov dword ptr \[rbx \+ 0x[0-9a-f]+\], 0xffffffff$", ""),
+                    (r"^add rsi, 0x2e0$", ""), (r"^mov edx, 0x18$", "")],
+        "prefilter": [0x2E0],
+        "window": 90,
+    },
+    "View_MapTeardown": {
+        "linux": "graphics map destructor", "signature": "void (*)(void* self)",
+        "pattern": [(r"^sub rsp, 0x38$", ""), (r"^mov rcx, qword ptr \[rcx \+ 0x248\]$", ""), (r"^lea r12, \[rdi \+ 0x180\]$", ""),
+                    (r"^lea r13, \[rdi \+ 0x1a8\]$", "")],
+        "prefilter": [0x248, 0x180, 0x1A8],
+        "window": 40,
+    },
+    "View_MakeVertexBuffer": {
+        "linux": "DX11 renderer: create a vertex buffer (three copies when dynamic)",
+        "signature": "void* (*)(void* context, const void* data, int count, int stride, char dynamic, const char* name)",
+        "pattern": [(r"^movzx r15d, byte ptr \[rsp ", ""), (r"^imul ebp, r9d$", ""), (r"^mov ecx, 0x70$", ""), (r"^lea r8d, \[rdx - 0x15\]$", "")],
+        "prefilter": [0x70],
+        "prefilter_bytes": [b"\x41\x0f\xaf\xe9"],
+        "window": 50,
+    },
+    "View_FreeVertexBuffer": {
+        "linux": "DX11 renderer: release a vertex buffer", "signature": "void (*)(void* buffer)",
+        "pattern": [(r"^test rcx, rcx$", ""), (r"^lea rdi, \[rcx \+ 0x14\]$", ""), (r"^mov ebp, 3$", ""), (r"^add rdi, 0x18$", ""), (r"^lea edx, \[rbp \+ 0x70\]$", "")],
+        "prefilter_bytes": [b"\xbd\x03\x00\x00\x00\x45\x33\xff"],
+        "window": 60,
+    },
+    "View_BufferUpload": {
+        "linux": "DX11 renderer: write a vertex buffer (discards, adds a copy where one is missing)",
+        "signature": "void (*)(void* context, void* buffer, const void* data, int count, bool same, int)",
+        "pattern": [(r"^imul edi, dword ptr \[rdx \+ 0x[0-9a-f]+\]$", ""), (r"^cmp qword ptr \[rbx \+ 0x[0-9a-f]+\], rcx$", ""),
+                    (r"^lea rbp, \[rbx \+ rdx\*8\]$", ""), (r"^mov rdx, qword ptr \[rax \+ rcx\*8 - 8\]$", ""), (r"^mov r9d, 5$", "")],
+        "prefilter_bytes": [b"\x48\x8d\x2c\xd3"],
+        "window": 100,
+    },
+    "View_ParticleDtor": {
+        "linux": "particle emitter deleting destructor", "signature": "void* (*)(void* self, unsigned flags)",
+        "caller_of": {"of": "View_InstanceKill", "require": [r"mov qword ptr \[rdi \+ 0x[0-9a-f]+\], 0 .*test bl, 1"]},
+    },
+    "View_ParticleDtor_Kill": {
+        "linux": "the emitter's instance goes", "signature": "call View_InstanceKill",
+        "site": {"in": "View_ParticleDtor", "target": "View_InstanceKill", "index": 0, "count": 1},
+    },
+    # The strike crafts' trails (perf plugin craft_trail_batch): one small strip, one buffer and one draw call per craft.
+    "View_TrailUpdate": {
+        "linux": "CStrikeCraftTrail::Update", "signature": "void (*)(void* trail, const float* position, float dt)",
+        "pattern": [(r"^cmp eax, 0x7e$", ""), (r"^cmp eax, -1$", ""), (r"^mov dword ptr \[rsi \+ 0x[0-9a-f]+\], 0$", ""),
+                    (r"^add dword ptr \[rsi \+ 0x[0-9a-f]+\], 2$", ""), (r"^add dword ptr \[rsi \+ 0x[0-9a-f]+\], 2$", ""),
+                    (r"^call qword ptr \[rip ", "")],
+        "prefilter": [0xA14, 0xA18],
+        "window": 160,
+    },
+    "View_CraftFrame": {
+        "linux": "CStrikeCraftGraphics::Update", "signature": "void (*)(void* self, float dt, void* garbage)",
+        "caller_of": {"of": "View_TrailUpdate"},
+    },
+    "View_TrailDraw": {
+        "linux": "CStrikeCraftGraphicsManager::Render", "signature": "void (*)(void* self)",
+        "pattern": [(r"^cmp byte ptr \[rip ", ""), (r"^cmp dword ptr \[rsi \+ 0xb24\], r15d$", ""), (r"^lea r8, \[rsi \+ 0xb30\]$", ""),
+                    (r"^mov edx, 4$", ""), (r"^mov edx, dword ptr \[rsi \+ 0xb24\]$", "")],
+        "prefilter": [0xB24, 0xB30],
+        "window": 100,
+    },
+    "View_SetVertexBuffers": {
+        "linux": "DX11 renderer: bind vertex buffers",
+        "signature": "void (*)(void* context, int n, void* const* buffers, int slot, const int* strides, const int* offsets)",
+        "pattern": [(r"^sub rsp, 0x230$", ""), (r"^mov r8, qword ptr \[r14 \+ r11\]$", ""), (r"^mov rax, qword ptr \[r8 \+ 0x[0-9a-f]+\]$", ""),
+                    (r"^inc r10d$", ""), (r"^call qword ptr \[rax \+ 0x90\]$", "")],
+        "prefilter": [0x230],
+        "prefilter_bytes": [b"\xff\x90\x90\x00\x00\x00"],
+        "window": 75,
+    },
+    "View_SetTopology": {
+        "linux": "DX11 renderer: primitive type", "signature": "void (*)(void* context, int type)",
+        "pattern": [(r"^movsxd rbx, edx$", ""), (r"^mov edx, dword ptr \[rcx \+ rbx\*4\]$", ""), (r"^call qword ptr \[r8 \+ 0xc0\]$", ""),
+                    (r"^mov dword ptr \[rdi \+ 0x[0-9a-f]+\], eax$", "")],
+        "prefilter_bytes": [b"\x41\xff\x90\xc0\x00\x00\x00"],
+        "window": 24,
+    },
+    # The graphic of a strike craft (perf plugin craft_lookup): a search over every craft on screen for each shot.
+    "View_CraftFind": {
+        "linux": "CStrikeCraftGraphicsManager::AccessGraphicsForStrikeCraft / GetGraphicsForStrikeCraft",
+        "signature": "void* (*)(void* self, const void* craft)",
+        "callee_of": {"from": "View_CraftUpdate", "require": [
+            r"call qword ptr \[rax \+ 8\] \| test al, al .*mov r9d, dword ptr \[rcx \+ 0x[0-9a-f]+\] .*cmp rax, rbx \| je "]},
+    },
+    "View_CraftReturned": {
+        "linux": "CStrikeCraftGraphicsManager::NotifyCraftReturnedToCarrier", "signature": "void (*)(void* self, const void* craft)",
+        "pattern": [(r"^mov rdi, qword ptr \[rax\]$", ""), (r"^cmp dword ptr \[rdi \+ 0x[0-9a-f]+\], r8d$", ""), (r"^add rax, 8$", ""),
+                    (r"^lea rdx, \[rsi \+ 0x38\]$", ""), (r"^mov rax, qword ptr \[rdx \+ rax\*8 - 8\]$", ""), (r"^dec eax$", "")],
+        "prefilter_bytes": [b"\x48\x8b\x44\xc2\xf8"],
+        "window": 90,
+    },
+    # The mesh pass (perf plugin mesh_instances): one small constant buffer and one draw call per object. The pass calls the
+    # DX11 renderer through its dispatch table; the renderer's functions are told apart by the D3D11 slots they call.
+    "Mesh_Pass": {
+        "linux": "mesh renderer: draw one pass of one list",
+        "signature": "void (*)(void* self, void* camera, int pass, char, char alpha)",
+        "pattern": [(r"^mov r8d, 0xe0$", ""), (r"^mov rdx, qword ptr \[r13 \+ 0x[0-9a-f]+\]$", ""), (r"^imul rcx, rax, 0x68$", ""),
+                    (r"^mov dword ptr \[rsp \+ 0x20\], 0x1c$", ""), (r"^add rcx, 0x180$", ""), (r"^add r14, 0x38$", ""), (r"^add rsi, 0x50$", "")],
+        "prefilter": [0xE0, 0x180],
+        "prefilter_bytes": [b"\x48\x6b\xc8\x68", b"\x49\x83\xc6\x38"],
+        "window": 470,
+    },
+    "Mesh_MakeVertexShader": {
+        "linux": "DX11 renderer: compile a vertex shader from text", "signature": "bool (*)(void* device, void* program, const char* text, void*)",
+        "pattern": [(r"^cmp eax, 0xa000$", ""), (r"^cmp eax, 0xb100$", ""), (r"^mov r8d, dword ptr \[rip ", ""), (r"^lea r9, \[rbx \+ 0x18\]$", ""),
+                    (r"^call 0x", ""), (r"^call qword ptr \[rax \+ 0x60\]$", "")],
+        "prefilter": [0xA000, 0xB100],
+        "window": 60,
+    },
+    "Mesh_MakePixelShader": {
+        "linux": "DX11 renderer: compile a pixel shader from text", "signature": "bool (*)(void* device, void* program, const char* text, void*)",
+        "pattern": [(r"^cmp eax, 0xa000$", ""), (r"^cmp eax, 0xb100$", ""), (r"^mov r8d, dword ptr \[rip ", ""), (r"^call 0x", ""),
+                    (r"^add rbx, 0x10$", ""), (r"^call qword ptr \[rax \+ 0x78\]$", "")],
+        "prefilter": [0xA000, 0xB100],
+        "window": 60,
+    },
+    # The console's `reloadfx`: every effect made anew from its text (perf plugin, when it came after the first shaders).
+    "Mesh_ReloadCommand": {
+        "emit": False,
+        "linux": "ReloadFxCommand", "signature": "void* (*)(void* out, void* arguments)",
+        "strings": [" reloaded! ", "Reload failed", "all"], "require": [r"\| cmp rdx, 4 \| jne "],
+    },
+    "Mesh_ReloadEffects": {
+        "linux": "CEffectHandler::ReloadGfxEffectAll(GfxMasterContextGFX*)", "signature": "void (*)(void* self, void* master)",
+        # after the comparison with "all"
+        "call_in": {"from": "Mesh_ReloadCommand", "anchor": r"^cmp rdx, 4$", "pick": "first_call_after"},
+    },
+    "Mesh_Context": {
+        "linux": "DX11 renderer: a context's D3D11 device context (sets the defaults once)", "signature": "void* (*)(void* context)",
+        "pattern": [(r"^cmp byte ptr \[rcx \+ 0x[0-9a-f]+\], 0$", ""), (r"^mov r8d, 0x200$", ""), (r"^call qword ptr \[rax \+ 0x168\]$", ""),
+                    (r"^call qword ptr \[rax \+ 0x108\]$", ""), (r"^ret $", "")],
+        "prefilter": [0x168, 0x108],
+        "window": 80,
+    },
+    "Mesh_Upload": {
+        "linux": "DX11 renderer: write a constant buffer", "signature": "void (*)(void* context, void* buffer, const void* data, int count)",
+        "pattern": [(r"^cmp r9d, -1$", ""), (r"^mov r9d, dword ptr \[rdx \+ 0x[0-9a-f]+\]$", ""), (r"^lea r14d, \[r9\*4\]$", ""),
+                    (r"^mov r9d, 4$", ""), (r"^mov r10, qword ptr \[rcx \+ 0x70\]$", ""), (r"^call r10$", "")],
+        "prefilter_bytes": [b"\x46\x8d\x34\x8d\x00\x00\x00\x00"],
+        "window": 90,
+    },
+    "Mesh_BindConstants": {
+        "linux": "DX11 renderer: bind a constant buffer", "signature": "void (*)(void* context, void* buffer, int stages, int slot, int, int)",
+        "pattern": [(r"^test bl, 1$", ""), (r"^call qword ptr \[r10 \+ 0x80\]$", ""), (r"^test bl, 2$", ""), (r"^call qword ptr \[r10 \+ 0x38\]$", "")],
+        "prefilter_bytes": [b"\x41\xff\x92\x80\x00\x00\x00", b"\x41\xff\x52\x38"],
+        "window": 40,
+    },
+    "Mesh_SetBlend": {
+        "linux": "DX11 renderer: blend state", "signature": "void (*)(void* context, void* state)",
+        "pattern": [(r"^mov rbx, rdx$", ""), (r"^cmp rbx, qword ptr \[rcx \+ 0x[0-9a-f]+\]$", ""), (r"^mov r9d, 0xffffffff$", ""), (r"^call qword ptr \[r10 \+ 0x118\]$", "")],
+        "prefilter_bytes": [b"\x41\xff\x92\x18\x01\x00\x00"],
+        "window": 24,
+    },
+    "Mesh_SetDepth": {
+        "linux": "DX11 renderer: depth state", "signature": "void (*)(void* context, void* state)",
+        "pattern": [(r"^mov rbx, rdx$", ""), (r"^cmp rbx, qword ptr \[rcx \+ 0x[0-9a-f]+\]$", ""), (r"^call qword ptr \[r9 \+ 0x120\]$", "")],
+        "prefilter_bytes": [b"\x41\xff\x91\x20\x01\x00\x00"],
+        "window": 24,
+    },
+    "Mesh_SetRaster": {
+        "linux": "DX11 renderer: rasterizer state", "signature": "void (*)(void* context, void* state)",
+        "pattern": [(r"^mov rbx, rdx$", ""), (r"^cmp rbx, qword ptr \[rcx \+ 0x[0-9a-f]+\]$", ""), (r"^call qword ptr \[r8 \+ 0x158\]$", "")],
+        "prefilter_bytes": [b"\x41\xff\x90\x58\x01\x00\x00"],
+        "window": 24,
+    },
+    "Mesh_SetProgram": {
+        "linux": "DX11 renderer: vertex shader, pixel shader, input layout", "signature": "void (*)(void* context, void* program)",
+        "pattern": [(r"^cmp rdx, qword ptr \[rcx \+ 0x[0-9a-f]+\]$", ""), (r"^call qword ptr \[r10 \+ 0x58\]$", ""), (r"^call qword ptr \[r10 \+ 0x48\]$", ""),
+                    (r"^call qword ptr \[r8 \+ 0x88\]$", "")],
+        "prefilter_bytes": [b"\x41\xff\x52\x58", b"\x41\xff\x52\x48", b"\x41\xff\x90\x88\x00\x00\x00"],
+        "window": 40,
+    },
+    "Mesh_SetIndexBuffer": {
+        "linux": "DX11 renderer: index buffer", "signature": "void (*)(void* context, void* buffer)",
+        "pattern": [(r"^lea r8d, \[r9 \+ 0x39\]$", ""), (r"^call qword ptr \[r10 \+ 0x98\]$", ""), (r"^mov dword ptr \[rdi \+ 4\], eax$", "")],
+        "prefilter_bytes": [b"\x41\xff\x92\x98\x00\x00\x00", b"\x45\x8d\x41\x39"],
+        "window": 24,
+    },
+    "Mesh_SetTextures": {
+        "linux": "DX11 renderer: textures and samplers", "signature": "void (*)(void* context, int n, void* const* textures, int stages, int slot, void* const* samplers)",
+        "pattern": [(r"^test r9b, 1$", ""), (r"^call qword ptr \[rax \+ 0x50\]$", ""), (r"^call qword ptr \[rax \+ 0x40\]$", ""), (r"^test dil, 2$", "")],
+        "prefilter_bytes": [b"\x41\xf6\xc1\x01", b"\x40\xf6\xc7\x02"],
+        "window": 90,
+    },
+    # The graphics of strike craft (perf plugin craft_display): only what cannot be reached from a function that is already
+    # located; the rest is followed from these and the View_ rules in anchors.py (craft_display).
+    "Flight_DrawMesh": {
+        "linux": "mesh object: into the lists of a camera", "signature": "void (*)(void* self, int view, const void* camera)",
+        "pattern": [(r"^test byte ptr \[rcx \+ 0x[0-9a-f]+\], 1$", ""), (r"^comiss xmm2, dword ptr \[r8\]$", ""), (r"^sub r8, 4$", ""),
+                    (r"^cmp byte ptr \[rdi \+ 0x[0-9a-f]+\], 0$", ""), (r"^lea rcx, \[r14 \+ 0x[0-9a-f]+\]$", ""), (r"^call 0x", "")],
+        "prefilter_bytes": [b"\x41\x0f\x2f\x10", b"\x49\x83\xe8\x04"],
+        "window": 95,
+    },
+    "Flight_DrawFlame": {
+        "linux": "particle emitter: into the lists of a camera", "signature": "void (*)(void* self, int view, const void* camera)",
+        "pattern": [(r"^movsx r12, word ptr \[rax \+ 0x[0-9a-f]+\]$", ""), (r"^shl rdx, 5$", ""), (r"^cmp dword ptr \[r14 \+ 0x[0-9a-f]+\], 0$", ""),
+                    (r"^mov byte ptr \[rax \+ 0x[0-9a-f]+\], 1$", "")],
+        "prefilter_bytes": [b"\x48\xc1\xe2\x05"],
+        "window": 150,
+    },
+    "Flight_TreeAdd": {
+        "linux": "entity tree: append an entity to its node", "signature": "void (*)(void* tree, void* entity, float low, float high)",
+        "pattern": [(r"^shl rbp, 4$", ""), (r"^movsxd rbx, dword ptr \[rbp \+ 0x[0-9a-f]+\]$", ""), (r"^comiss xmm6, dword ptr \[rbp \+ 0x10\]$", ""),
+                    (r"^shr edx, 2$", ""), (r"^call 0x", "")],
+        "prefilter_bytes": [b"\xc1\xea\x02", b"\x48\xc1\xe5\x04"],
+        "window": 110,
+    },
+    "Flight_Join": {
+        "linux": "entity: attach to another one, or into the trees of its scene", "signature": "void (*)(void* self, void* parent, char, void*)",
+        "caller_of": {"of": "Flight_TreeAdd", "calls": {"Flight_TreeAdd": 2}, "require": [r"mov esi, dword ptr \[rbx \+ 0x[0-9a-f]+\] \| test esi, esi .*test sil, 1"]},
+    },
+    "Flight_SetRate": {
+        "linux": "entity: speed of its animation and flames", "signature": "void (*)(void* self, double rate)",
+        "pattern": [(r"^movsd qword ptr \[rcx \+ 0x[0-9a-f]+\], xmm1$", ""), (r"^mulsd xmm0, qword ptr \[rax \+ 8\]$", ""), (r"^cvtsd2ss xmm0, xmm6$", ""),
+                    (r"^movss dword ptr \[rax \+ 0x[0-9a-f]+\], xmm0$", "")],
+        "prefilter_bytes": [b"\xf2\x0f\x59\x40\x08"],
+        "window": 45,
+    },
+    "Flight_PictureRate": {
+        "linux": "CInGameIdler: how fast the picture runs", "signature": "float (*)(const void* idler)",
+        "pattern": [(r"^cmp byte ptr \[rcx \+ 0x[0-9a-f]+\], 0$", ""), (r"^xorps xmm0, xmm0$", ""), (r"^ret $", ""), (r"^movsxd rax, dword ptr \[rcx \+ 0x[0-9a-f]+\]$", ""),
+                    (r"^cmp eax, 5$", ""), (r"^movss xmm0, dword ptr \[rcx \+ rax\*4\]$", "")],
+        "prefilter_bytes": [b"\xf3\x0f\x10\x04\x81", b"\x83\xf8\x05"],
+        "window": 14,
+    },
+    # The turrets of a ship's section (perf plugin turret_store): the walks over a section and over the children of an
+    # entity; the rest is followed from these in anchors.py (turret_store).
+    "Turret_Aim": {
+        "linux": "section graphics: turn and fire its turrets", "signature": "void (*)(void* section, float dt, float rotation, void* graphics)",
+        "pattern": [(r"^movsxd rax, dword ptr \[rbx \+ r8 \+ 0x[0-9a-f]+\]$", ""), (r"^imul rcx, rax, 0xa8$", ""), (r"^movss xmm2, dword ptr \[r12 \+ rdx\*4\]$", ""),
+                    (r"^add rcx, r8$", ""), (r"^call 0x", ""), (r"^add rbx, 0xa8$", "")],
+        "prefilter_bytes": [b"\x48\x69\xc8\xa8\x00\x00\x00", b"\x48\x81\xc3\xa8\x00\x00\x00"],
+        "window": 105,
+    },
+    "Turret_MakeEntity": {
+        "linux": "section graphics: the entity of the section and of its turrets", "signature": "void* (*)(void* section, int index, int view)",
+        "pattern": [(r"^cmp qword ptr \[rbx \+ rax\], rsi$", ""), (r"^mov r9d, r15d$", ""), (r"^mov edx, r14d$", ""), (r"^add rcx, rsi$", ""),
+                    (r"^call 0x", ""), (r"^add rsi, 0xa8$", ""), (r"^sub rbp, 1$", "")],
+        "prefilter_bytes": [b"\x48\x81\xc6\xa8\x00\x00\x00"],
+        "window": 105,
+    },
+    "Turret_SetActive": {
+        "linux": "entity: active or not, with everything attached", "signature": "void (*)(void* entity, bool active)",
+        "pattern": [(r"^mov byte ptr \[rcx \+ 0x[0-9a-f]+\], dl$", ""), (r"^movzx ebp, dl$", ""), (r"^cmp al, bpl$", ""), (r"^and dl, 0xfe$", ""), (r"^or dl, bpl$", ""),
+                    (r"^call qword ptr \[rax \+ 0x38\]$", ""), (r"^call 0x", ""), (r"^call 0x", "")],
+        "prefilter_bytes": [b"\x80\xe2\xfe"],
+        "window": 65,
+    },
+    "Turret_SetTextureSlot": {
+        "linux": "entity: texture slot, with everything attached", "signature": "void (*)(void* entity, int slot)",
+        "pattern": [(r"^mov ebp, edx$", ""), (r"^cmp dword ptr \[rax \+ 0x[0-9a-f]+\], 0x180$", ""), (r"^mov dword ptr \[rcx \+ 0x[0-9a-f]+\], edx$", ""),
+                    (r"^mov edx, ebp$", ""), (r"^call 0x", ""), (r"^ret $", "")],
+        "prefilter": [0x180],
+        "window": 32,
+    },
+    "Turret_SetTextures": {
+        "linux": "entity: textures, with everything attached", "signature": "void (*)(void* entity, void* const* textures, int count, int)",
+        "pattern": [(r"^movsxd r14, r8d$", ""), (r"^cmp dword ptr \[rax \+ 0x[0-9a-f]+\], 0x180$", ""), (r"^mov rax, qword ptr \[r9\]$", ""),
+                    (r"^mov qword ptr \[rcx \+ r9 \+ 0x[0-9a-f]+\], rax$", ""), (r"^mov r8d, r14d$", ""), (r"^call 0x", "")],
+        "prefilter": [0x180],
+        "window": 46,
+    },
+    "Turret_Pick": {
+        "linux": "entity: where a line meets it or anything attached", "signature": "bool (*)(void* entity, const float* from, const float* to, int how, float* where)",
+        "pattern": [(r"^xor sil, sil$", ""), (r"^cmp r9d, 2$", ""), (r"^cmp dword ptr \[rax \+ 0x[0-9a-f]+\], 0x180$", ""), (r"^call qword ptr \[rax \+ 0x18\]$", ""),
+                    (r"^call qword ptr \[rax \+ 0x28\]$", ""), (r"^call qword ptr \[rax \+ 0x10\]$", "")],
+        "prefilter": [0x180],
+        "window": 90,
+    },
+    "Turret_SetState": {
+        "linux": "entity: change to the state of this name", "signature": "void* (*)(void* entity, uint64_t name, void*, void*)",
+        "pattern": [(r"^mov r9, qword ptr \[rcx\]$", ""), (r"^mov rbx, rdx$", ""), (r"^movsxd rax, dword ptr \[r9 \+ 0x[0-9a-f]+\]$", ""), (r"^cmp rax, rbx$", ""),
+                    (r"^add r9, 0x100$", ""), (r"^mov edx, 0xffffffff$", ""), (r"^jmp 0x", "")],
+        "prefilter": [0x100],
+        "prefilter_bytes": [b"\x49\x81\xc1\x00\x01\x00\x00"],
+        "window": 24,
+    },
+    # The particle flames of strike craft (perf plugin craft_exhaust): an entity's event starts them, one function makes the
+    # particle object of a kind, one moves a single layer on.
+    "Flame_Event": {
+        "linux": "entity: an event of its state (flame, sound, attached entity)", "signature": "void (*)(void* entity, const void* event)",
+        "pattern": [(r"^mov ecx, 0x[0-9a-f]+$", ""), (r"^call 0x", ""), (r"^mov dword ptr \[rax \+ 0x[0-9a-f]+\], 0xffffffff$", ""),
+                    (r"^call qword ptr \[rax \+ 0x[0-9a-f]+\]$", ""), (r"^cvtpd2ps xmm0, xmm0$", ""), (r"^movss dword ptr \[rax \+ 0x[0-9a-f]+\], xmm0$", "")],
+        "prefilter_bytes": [b"\x66\x0f\x5a\xc0", b"\xc7\x40\x28\xff\xff\xff\xff"],
+        "window": 240,
+    },
+    "Flame_New": {
+        "linux": "particle kind: a new object of it", "signature": "void* (*)(const void* kind)",
+        "pattern": [(r"^mov dword ptr \[rbx \+ 0x[0-9a-f]+\], 0x3f800000$", ""), (r"^mov rbp, qword ptr \[rsi \+ 0x[0-9a-f]+\]$", ""),
+                    (r"^mov r14, qword ptr \[rip ", ""), (r"^mov dword ptr \[rdi \+ 0x[0-9a-f]+\], 0xe5f10afa$", ""), (r"^movss xmm0, dword ptr \[rsi \+ 0x[0-9a-f]+\]$", "")],
+        "prefilter_bytes": [b"\xfa\x0a\xf1\xe5"],
+        "window": 72,
+    },
+    "Flame_Step": {
+        "linux": "particle instance: one layer moves on", "signature": "void (*)(void* instance, const float* matrix, float dt, int room, bool emit, const void* layer, void* state)",
+        "pattern": [(r"^addss xmm0, dword ptr \[rdi\]$", ""), (r"^imul rdx, rax, 0x[0-9a-f]+$", ""), (r"^movss dword ptr \[rsi \+ 0x[0-9a-f]+\], xmm9$", ""),
+                    (r"^mulss xmm0, xmm9$", ""), (r"^cvttss2si edx, xmm0$", "")],
+        "prefilter_bytes": [b"\xf3\x41\x0f\x59\xc1", b"\xf3\x44\x0f\x11\x4e"],
+        "window": 500,
+    },
+    "Flame_StepSome": {
+        "linux": "particle manager: moves some instances on", "signature": "void (*)(void* job, const int* range)",
+        "caller_of": {"of": "Flame_Step", "require": [r"mulss xmm6, dword ptr \[r12 \+ 8\]"]},
+    },
+    "Flame_StepAll": {
+        "linux": "particle manager: moves every instance on", "signature": "void (*)(void* self, float dt)",
+        "caller_of": {"of": "Flame_StepSome"},
+    },
 }
+
+
+# Galaxy capture is read-only. Identify the wrappers used by the game rather
+# than the OS COM dispatchers (shared with other D3D clients in this process).
+# Windows below are instruction runs, not RVAs; '.' consumes one byte. The
+# .pdata check and the independent operand/layout checks in perf_layouts are
+# both required. A site stores the return PC, never a patchable call address.
+_GALAXY_ENTRIES = {
+    "present": ("DX11 renderer Present after command-list drain", "bool (*)(void*)",
+                "4053 57 4883ec28 488b41. 488bd9 48896c2448 bd01000000 4c897c2420 4533ff c680....00"),
+    "draw": ("DX11 renderer Draw", "void (*)(void*, int, unsigned)",
+             "48895c2408 57 4883ec20 418bf8 8bda 85d2 7f03 8b59. e8.... 448bc7 8bd3"),
+    "drawIndexed": ("DX11 renderer DrawIndexed", "void (*)(void*, int, unsigned, int)",
+                    "48895c2408 57 4883ec20 418bf9 8bda 85d2 7f03 8b59. e8.... 448bcf 4533c0"),
+    "drawInstanced": ("DX11 renderer DrawIndexedInstanced", "void (*)(void*, int, unsigned)",
+                      "48895c2408 57 4883ec30 418bf8 8bda 85d2 7f03 8b59. e8.... 33c9 4533c9"),
+    "instancedDispatch": ("indexed instance dispatch before renderer vcall", "void (*)(void*, int, unsigned)",
+                          "488bc4 57 4157 4883ec58 48895808 8bfa 48896810 33db 488b29 4c8968e0 458be8"),
+    "postCameraIp": ("CMapIconManager::PostCameraUpdate", "void (*)(void*, float)",
+                     "48895c2408 4889742410 48897c2418 55 4154 4155 4156 4157 488dac2410ffffff 4881ecf0010000 488bf9 488b05.... 83b8....02 0f84.... e8.... 488bcf e8...."),
+    "updateRva": ("map camera update with clamped frame delta", "void (*)(void*, void*, void*, void*, void*, float)",
+                  "4c89442418 4889542410 55 53 4156 488d6c24c9 4881ecd0000000 488b05.... 4d8bf1 488bd9"),
+    "rootUpdate": ("galactic object map icon update", "vtable identity only",
+                   "48895c2420 55 56 57 4154 4155 4156 4157 4883ec30 488bf1 488b15.... 4885d2 74. 448b81.... 418bc0 25ffffff00"),
+    "fleetUpdate": ("fleet map icon update", "vtable identity only",
+                    "48894c2408 55 53 56 57 4154 4155 4156 4157 488dac24c8feffff 4881ec38020000 0f29b42420020000 4c8bf1"),
+    "stormUpdate": ("cosmic storm map icon update", "vtable identity only",
+                    "4053 4883ec20 488b15.... 488bd9 4885d2 74. 448b81.... 418bc0 25ffffff00 3b4220 73. 8bc8 488b4218 4803c9 488b4cc808 4885c9 74. 44394120 74. 488b0d.... 488b4118 4883c118 ff5008 488b13 488bcb 84c0 75. 4883c420 5b 48ff6258"),
+    "primIp": ("graphical sprite primitive", "Win64 / 7 arguments",
+               "488bc4 48897018 48897820 4156 4881ecb0000000 80b9....00 4d8bf0 0f2970e8 488bf2"),
+    "textPrimIp": ("graphical text primitive", "Win64 / 7 arguments",
+                   "488bc4 4c894820 4c894018 48895010 55 56 4154 4155 4156 4157 488d6c2488 4881ec78010000 660f6e81...."),
+    # The two portrait classes use different animation dirty flags.
+    "portraitAIp": ("portrait primitive A", "Win64 / 7 arguments",
+                    "488bc4 48895808 48896810 48897018 57 4156 4157 4881eca0000000 80b90a04000000 498bf9"),
+    "portraitBIp": ("portrait primitive B", "Win64 / 7 arguments",
+                    "488bc4 48895808 48896810 48897018 57 4156 4157 4881eca0000000 80b9e203000000 498bf9"),
+    "panelIp": ("graphical panel primitive", "Win64 / 7 arguments",
+                "48895c2408 48896c2410 4889742418 57 4156 4157 4883ec60 0fb7b424a8000000 4d8bf1 4d8bf8"),
+    "GuiGet": ("GUI position setter exposing graphical object", "vtable identity only",
+               "4056 4156 4883ec48 80b9....00 4c8bf2 488bf1 75. 8b02 8b4a04 3986.... 75. 398e...."),
+}
+# '@' denotes the first instruction after the CALL. The common dispatcher
+# pointers are checked independently; register setup and successor identify
+# the pass even for callers sharing the same dispatch slot.
+_GALAXY_RETURNS = {
+    "updateSite": "4d8bcb 4c8b86.... 488b96.... 488d8e.... e8.... @ 488b8e.... 4885c9 74.",
+    "skySite": "ff15.... 4533c0 33d2 488bcf ff15.... @ 4c8d9c24b0000000 498b5b20 498b6b28",
+    "restoreSite": "ff15.... 4533c0 33d2 498bcf ff15.... @ 4881c440020000 415f 415d",
+    "regionSite": "ff15.... 4533c0 33d2 498bce ff15.... @ ffc7 4883c328 4983ec01",
+    "pinSite": "ff15.... 4533c0 33d2 498bce ff15.... @ 4883c330 4883ef01 75.",
+    "waySite": "ff15.... 8b57. 4533c0 488bcd ff15.... @ 488b5c2460 488b6c2468 488b742470",
+    "textSite": "ff15.... 8b13 448bc5 488bcf ff15.... @ 032b 4883c310 4983ee01",
+    "nebulaSite": "ff15.... 448b83.... 33d2 488bcf ff15.... @ eb. 33f6 833d....00",
+    "dustSite": "ff15.... 448b83.... 33d2 488bcf ff15.... @ 803d....00 0f84.... 4883bb....00",
+    "stormSite": "ff15.... 448b43. 33d2 488bce ff15.... @ 4c8bac2400010000 488bb424f8000000",
+    "instancedReturn": "4489442420 4533c0 41ff92.... @ 4883c458 415f 5f c3",
+}
+for _key, (_name, _abi, _window) in _GALAXY_ENTRIES.items():
+    FUNCTIONS["Galaxy_" + _key] = dict(linux=_name, signature=_abi, galaxy=_window)
+for _key in ("showFn", "branchFn"):
+    FUNCTIONS["Galaxy_" + _key] = dict(linux="GUI visibility predicate", signature="vtable identity only",
+                                      galaxy=_key)
+for _key, _window in _GALAXY_RETURNS.items():
+    FUNCTIONS["Galaxy_" + _key] = dict(linux="galaxy " + _key, signature="return PC (not patchable)",
+                                      galaxy=_window, site={})
+
+
+def galaxy_visibility(im, name, ctx):
+    """Resolve both byte getters through the list dispatch and tree gates."""
+    def need(key):
+        v = resolve(key, ctx)
+        if v is None:
+            raise KeyError(key)
+        return v
+
+    # The draw vcall in RenderGfx2dList follows the two graphical state queries.
+    calls = [i for i in fn_body(im, need("CGuiGraphics_RenderGfx2dList"))
+             if i.mnemonic == "call" and i.op_str.startswith("qword ptr [rdi + ")]
+    if len(calls) != 2:
+        return []
+    draw_slot = calls[-1].disp
+    site = need("CGuiGraphics_Render2dTree_Visible")
+    gates = [i for i in fn_body(im, need("CGuiGraphics_Render2dTree"))
+             if i.mnemonic == "call" and site <= i.address - im.ib < site + 32]
+    if len(gates) != 2 or any(not i.op_str.startswith("qword ptr [") for i in gates):
+        return []
+    slot = gates[name == "branchFn"].disp
+    values = set()
+    for tag in ("primIp", "textPrimIp", "panelIp", "portraitAIp", "portraitBIp"):
+        entries = rdata_slots(im, need("Galaxy_" + tag))
+        if not entries:
+            return []
+        values.update(im.q(p - draw_slot + slot) - im.ib for p in entries)
+    # Both leaves are a single movzx plus ret, without their own .pdata.
+    return sorted(v for v in values if im.img[v:v+3] == b"\x0f\xb6\x81" and im.img[v+7:v+8] == b"\xc3")
+
+
+def match_galaxy(im, spec, ctx):
+    mask = spec["galaxy"]
+    if mask in ("showFn", "branchFn"):
+        return galaxy_visibility(im, mask, ctx)
+    pat, position, size = [], None, 0
+    for token in re.findall(r"[0-9a-f]{2}|[.@]", mask):
+        if token == "@":
+            position = size
+        else:
+            pat.append(b"." if token == "." else re.escape(bytes.fromhex(token)))
+            size += 1
+    matches = []
+    for m in re.compile(b"".join(pat), re.DOTALL).finditer(im.img, im.text0, im.text1):
+        if position is None:
+            if m.start() in im.fend and im.primary(m.start()) == m.start():
+                matches.append(m.start())
+        else:
+            pc = m.start() + position
+            f = im.primary(im.fn_of(pc - 1))
+            if any(i.mnemonic == "call" and i.address + i.size == im.ib + pc for i in fn_body(im, f)):
+                matches.append(pc)
+    return matches
 
 
 def match_by_mnemonics(im, spec):
@@ -3399,6 +4031,27 @@ def match_pattern(im, spec, ctx):
 
 def locate(im, spec, ctx):
     """The candidate RVAs of one rule (exactly one means located)."""
+    if "galaxy" in spec:
+        return match_galaxy(im, spec, ctx)
+    if "micro_virtual" in spec:
+        # Leaf functions without .pdata. Derive the slot from the actual indirect
+        # call and use the corresponding ctor's vptr, never a function ordinal.
+        ship = spec["micro_virtual"] == "ship"
+        caller = fn_body(im, resolve("Micro_Craft" if ship else "Micro_Move", ctx))
+        slots = [i.disp for i in caller if i.mnemonic == "call" and i.op_str.startswith("qword ptr [rax + ")]
+        if len(slots) != (1 if ship else 7) or len(set(slots)) != 1:
+            return []
+        if ship:
+            sub = [i.disp for i in caller if i.mnemonic == "mov" and i.op_str.startswith("rax, qword ptr [rcx + ")]
+            ctor = fn_body(im, resolve("Micro_ShipCtor", ctx))
+            tables = {im.rip_target(i) for i, j in zip(ctor, ctor[1:]) if i.mnemonic == "lea" and
+                      j.mnemonic == "mov" and j.op_str.startswith("qword ptr [rdi + ") and
+                      j.op_str.endswith(", rax") and j.disp in sub}
+        else:
+            tables = {im.rip_target(i) for i in caller if i.mnemonic == "lea" and i.op_str.startswith(("rsi, [rip", "rax, [rip"))}
+        if len(tables) != (1 if ship else 3) or None in tables:
+            return []
+        return sorted({im.q(v + slots[0]) - im.ib for v in tables})
     if "caller_of" in spec:
         return match_caller_of(im, spec, ctx)
     if "callee_of" in spec:

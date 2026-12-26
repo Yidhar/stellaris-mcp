@@ -526,6 +526,9 @@ def perf_layouts(im, funcs, globs, result, failures):
         and tail-jump to CInGameIdler::Select with `lea rdx, [fleet + BASE]`. That lookup is every reference
         database's: `and eax, MASK; cmp eax, [db + CAPACITY]; ...; mov rax, [db + SLOTS]; add rcx, rcx;
         mov rcx, [rax + rcx*8 + OBJECT]` (slots of 16 bytes).
+      * particle batches: the gate that compares an emitter's two scales with the batch's (Particle_DrawList), the
+        last instruction before a staged layer's draw call (Particle_Flush), records / staging / matrix table as the
+        four batch functions address them, and the attachment loops that compute an emitter's scale twice.
       * the unit a ship design's upkeep is asked of (CShipGrowthStageEconomicUnit: country id, growth stage, modifier),
         from the loads at the start of CalcResource<upkeep>; the result object CCountry::GetLatestShipDesign fills
         (design id, growth stage index), from the "no design" it starts with.
@@ -1190,7 +1193,7 @@ def perf_layouts(im, funcs, globs, result, failures):
             raise Fail(f"descriptor chunk +0x{chunk:X} does not follow the task count")
         return ({"CShipUpdateParallelFunc_ships": 0, "CShipUpdateParallelFunc_rand": rand_at, "CShipUpdateParallelFunc_map": map_at,
                  "CPdxParallelForDescriptor_chunk": chunk}, {},
-                {"g_nTicksPerTurn": ticks, "CRandom_counter": counter, "CSystem_RandomCount": shadow, "CRandom_LogEnabled": log_on,
+                {"g_nTicksPerTurn": ticks, "CRandom_counter": counter, "CRandom_seed": seed, "CSystem_RandomCount": shadow, "CRandom_LogEnabled": log_on,
                  "CRandom_HistoryEnabled": history_on, "CGameState_ShipArray": ships, "CombatParticipantsPerFleet": stores[closure + map_at]})
 
     def frame_pacing():
@@ -1495,6 +1498,1400 @@ def perf_layouts(im, funcs, globs, result, failures):
             fields[key+"_fingerprint"]=value
         return fields,{},{}
 
+    def micro_layout():
+        # A miss on any of these must break generation, not silently export the
+        # last release's constants. Keep the two no-.pdata leaves byte-guarded too.
+        craft, a = ops(fn("Micro_Craft"), 400)
+        _, cap = ops(fn("Micro_CraftLimit"), 200)
+        _, sweep = ops(fn("Micro_CraftSweep"), 300)
+        move, m = ops(fn("Micro_Move"), 180)
+        insert, z = ops(fn("Micro_Insert"), 300)
+        _, lookup = ops(fn("Micro_Find"), 80)
+        def field(text, rx):
+            return first("micro " + rx, rx.replace("#", D), text)
+        f = {
+            "Craft_section": field(a, r"mov rax, qword ptr \[rcx \+ #\]"),
+            "Craft_shipID": field(a, r"mov edx, dword ptr \[rax \+ #\]"),
+            "Craft_component": field(a, r"mov r15, qword ptr \[rdi \+ #\]"),
+            "Craft_amount": field(a, r"mov qword ptr \[rdi \+ #\], rdx"),
+            "Craft_timer": field(a, r"mov qword ptr \[rdi \+ #\], rax"),
+            "Craft_combat": field(a, r"cmp byte ptr \[r14 \+ #\], 0"),
+            "Craft_fleet": field(a, r"mov rcx, qword ptr \[r14 \+ #\]"),
+            "Craft_list": field(sweep, r"mov rax, qword ptr \[rbp \+ #\]"),
+            "Craft_listCount": field(sweep, r"mov r8d, dword ptr \[rcx \+ #\]"),
+            "Craft_dbCount": field(sweep, r"dec dword ptr \[rdi \+ #\]"),
+            "Craft_dbFree": field(sweep, r"mov dword ptr \[rdi \+ #\], esi"),
+            "Craft_dbHi": field(sweep, r"mov dword ptr \[rdi \+ #\], eax"),
+            "Craft_recycle": field(sweep, r"movzx eax, byte ptr \[rbx \+ #\]"),
+            "Craft_recall": field(sweep, r"cmp byte ptr \[rbx \+ #\], al"),
+            "Craft_base": field(a, r"mov ecx, dword ptr \[rax \+ #\]"),
+            "Craft_regen": field(a, r"mov rcx, qword ptr \[r15 \+ #\]"),
+            "Craft_cooldown": field(a, r"mov rax, qword ptr \[r15 \+ #\]"),
+            "Craft_unit": field(a, r"mov r11d, #$"),
+            "Craft_step": field(a, r"add rax, #$"),
+            "Craft_mulBound": field(a, r"mov r12d, #$"),
+            "Craft_minimum": field(cap, r"mov rdi, qword ptr \[rsi \+ #\]"),
+            "Craft_keys": field(a, r"mov rdx, qword ptr \[rbp \+ #\]"),
+            "Craft_keyCount": field(a, r"movsxd rax, dword ptr \[rax \+ #\]"),
+            "Craft_regenKey": field(a, r"cmp dword ptr \[rdx\], #$"),
+            "Craft_shipUnit": field(a, r"add rcx, #$"),
+            "Participant_stride": field(lookup, r"add rax, #$"),
+            "Participant_probe": field(lookup, r"cmp byte ptr \[rax \+ #\], cl"),
+            "Participant_key": field(lookup, r"cmp edx, dword ptr \[rax \+ #\]"),
+            "Participant_value": field(z, r"lea rcx, \[rdi \+ #\]"),
+            "Participant_hashBasis": field(lookup, r"xor eax, #$"),
+            "Participant_hashPrime": field(lookup, r"imul r9d, eax, #$"),
+            "Participant_result": field(z, r"mov byte ptr \[rsi \+ #\], 0"),
+            "Participant_tail": field(m, r"movzx eax, word ptr \[rbx \+ #\]"),
+            "Participant_array": field(m, r"lea rcx, \[rbx \+ #\]"),
+        }
+        # The first add is the ship subobject; the add just before AddCraft uses the fleet.
+        f["Craft_manager"] = field(a[a.index("mov r8, rdi"):], r"add rcx, #$")
+        keys = [num(x.split(", ")[1]) for x in cap if x.startswith("cmp dword ptr [r9 + rdx*4], ")]
+        if len(keys) != 2 or keys != [f["Craft_regenKey"]+2, f["Craft_regenKey"]+1]:
+            raise Fail("unexpected strike craft modifier IDs")
+        f["Craft_mulKey"], f["Craft_addKey"] = keys
+        if f["Craft_unit"] != 10*f["Craft_step"] or f["Craft_cooldown"] != f["Craft_regen"]+8:
+            raise Fail("strike craft fixed point/fields")
+        vts = [im.rip_target(i) for i in move if i.mnemonic=="lea" and i.op_str.startswith(("rsi, [rip", "rax, [rip"))]
+        if len(vts)!=3 or f["Participant_tail"] != f["Participant_array"]*7 or f["Participant_stride"] != f["Participant_value"]+f["Participant_tail"]+8:
+            raise Fail("unexpected participant layout")
+        table = result["globals"]["CombatParticipantsPerFleet"]
+        def member(op):
+            return one(op, [im.rip_target(i)-table for i,x in zip(insert,z) if x.startswith(op)])
+        f.update(Participant_slots=member("add rdi, qword ptr [rip"), Participant_mask=member("movsxd rdx, dword ptr [rip"),
+                 Participant_count=member("inc dword ptr [rip"), Participant_limit=member("comiss xmm1, dword ptr [rip"),
+                 Participant_maxProbe=member("cmp bl, byte ptr [rip"))
+        g = dict(Participant_ids=vts[0], Participant_targets=vts[1], Participant_others=vts[2])
+        g["Craft_defs"] = one("craft defines", [im.rip_target(i) for i in im.disasm_fn(fn("Micro_CraftLimit"),0x300)
+                              if i.mnemonic=="mov" and i.op_str.startswith("rsi, qword ptr [rip")])
+        slot = field(a, r"call qword ptr \[rax \+ #\]")
+        # Only admit the pure address-returning virtual; no cache refresh.
+        getter = fn("Micro_GetModifier")
+        if im.img[getter:getter+3] != b"\x48\x8d\x81" or im.img[getter+7]!=0xc3:
+            raise Fail("ship modifier virtual is no longer a pure getter")
+        f["Craft_modifier"] = int.from_bytes(im.img[getter+3:getter+7],"little")
+        swap = fn("Micro_SwapArray")
+        leaf = list(im.md.disasm(im.img[swap:swap+64], im.ib+swap))
+        extent = next((i.address - im.ib - swap + i.size for i in leaf if i.mnemonic=="ret"), None)
+        if not extent or extent != 45 or any(i.mnemonic not in ("mov","ret") for i in leaf if i.address<im.ib+swap+extent):
+            raise Fail("array transfer must remain a simple swap")
+        for key in ("CraftCall","InsertCall","FindCall","ClearCall"):
+            ip = fn("Micro_"+key)
+            if im.img[ip]!=0xe8: raise Fail("not a direct CALL: "+key)
+        f["Micro_callLength"] = 5
+        leaves={"Micro_GetModifier":8, "Micro_SwapArray":extent}
+        for key in ("Micro_Craft","Micro_CraftLimit","Micro_Move","Micro_Insert","Micro_Find","Micro_Destroy",
+                    "Micro_SwapArray","Micro_GetModifier","CGameState_MicroUpdate","CShipUpdateParallelFunc_operator"):
+            start=fn(key)
+            end=start+leaves[key] if key in leaves else im.fend[start]
+            while key not in leaves and end in im.fend and im.primary(end)==start:
+                end=im.fend[end]
+            if not 0 < end-start < 0x8000: raise Fail("micro extent: "+key)
+            value=2166136261
+            for byte in im.img[start:end]:
+                value=((value^byte)*16777619)&0xffffffff
+            f[key+"_bytes"]=end-start
+            f[key+"_fingerprint"]=value
+        return f, {"Craft_getModifier":slot//8}, g
+
+
+    def galaxy():
+        """Read-only galaxy capture: validate call paths and extract all data
+        displacements independently from the code that actually uses them."""
+        by = {k[7:]: v for k, v in funcs.items() if k.startswith("Galaxy_")}
+        fields = {}
+
+        def addr(k):
+            return fn("Galaxy_" + k)
+
+        def body(a):
+            end = im.fend.get(a)
+            if end is None:
+                raise Fail(f"galaxy: no .pdata entry at {a:#x}")
+            while end in im.fend and im.primary(end) == a:
+                end = im.fend[end]
+            return [i for i in im.disasm_fn(a, end-a) if rva(im, i) < end]
+
+        def words(ins):
+            return [i.mnemonic + " " + i.op_str for i in ins]
+
+        def only(label, ins, rx):
+            return one(label, [i.disp for i in ins if re.fullmatch(rx, i.mnemonic + " " + i.op_str)])
+
+        def member(key, ins, rx):
+            fields[key] = only(key, ins, rx)
+            return fields[key]
+
+        def verify(cond, what):
+            if not cond:
+                raise Fail("galaxy: " + what)
+
+        def after(ins, start, pattern):
+            hits = [j for j, s in enumerate(words(ins)) if j >= start and re.fullmatch(pattern, s)]
+            if not hits:
+                raise Fail("galaxy: missing " + pattern)
+            return hits[0]
+
+        def callee(ins, pos):
+            return body(one("direct callee", [target(i) for i in ins[pos:pos+1]]))
+
+        # D3D11 API slots are defined by the system ABI. Link all three
+        # wrappers to the same context getter and the Present command-list loop.
+        calls = []
+        for key, dst, tail in (("draw", "vertexCount", "jmp qword ptr [r9 + 0x68]"),
+                               ("drawIndexed", "indexCount", "jmp qword ptr [r10 + 0x60]"),
+                               ("drawInstanced", "indexCount", "call qword ptr [r10 + 0xa0]")):
+            ins = body(addr(key))
+            count = only(dst, ins, r"mov ebx, dword ptr \[rcx \+ \w+\]")
+            verify(tail in words(ins) and fields.setdefault(dst, count) == count, key + " dispatch")
+            calls.append(one(key, [target(i) for i in ins if i.mnemonic == "call"]))
+        getter = body(one("immediate context getter", calls))
+        off = member("contextAt", getter[-6:], r"mov rax, qword ptr \[rcx \+ \w+\]")
+        ins = body(addr("present"))
+        dispatch = after(ins, 0, r"call qword ptr \[rax \+ 0x40\]")
+        member("contexts", ins, r"mov rdi, qword ptr \[rbx \+ \w+\]")
+        member("contextCount", ins, r"cmp dword ptr \[rcx \+ \w+\], ebp")
+        member("immediate", ins, r"mov rcx, qword ptr \[rbx\]")
+        member("swapChain", ins[dispatch-6:dispatch], r"mov rcx, qword ptr \[rbx \+ \w+\]")
+        verify(only("present contexts", ins, r"mov rax, qword ptr \[rcx \+ \w+\]") == fields["contexts"]
+               and only("drain", ins, r"cmp ebp, dword ptr \[rbx \+ \w+\]") == fields["contextCount"]
+               and only("active context", ins[:24], r"mov rcx, qword ptr \[rdi \+ \w+\]") == off
+               and {"mov ebp, 1", "call qword ptr [rax + 0x390]", "call qword ptr [rax + 0x1d0]",
+                    "setne r15b", "setns dil"} <= set(words(ins)), "renderer drain or Present changed")
+
+        # The non-instance pass dispatches via a common tail jump. Instanced
+        # submissions use one more frame; recover its caller from its prologue.
+        def indirect(k):
+            pc = addr(k)
+            verify(im.img[pc-6:pc-4] == b"\xff\x15", k + " is not FF15")
+            p = pc + struct.unpack_from("<i", im.img, pc-4)[0]
+            verify(im.rdata0 <= p <= len(im.img)-8, "dispatch slot")
+            return im.q(p) - im.ib
+
+        common = one("Draw dispatch", [indirect(k) for k in
+                     ("skySite", "restoreSite", "regionSite", "pinSite", "waySite", "textSite")])
+        inst = one("instanced dispatch", [indirect(k) for k in ("nebulaSite", "dustSite", "stormSite")])
+        verify(inst == addr("instancedDispatch") and im.text0 <= common < im.text1, "draw pass target")
+        ins = body(inst)
+        ix = after(ins, 0, r"call qword ptr \[r10 \+ \w+\]")
+        verify(rva(im, ins[ix]) + ins[ix].size == addr("instancedReturn"), "instanced return")
+        other = only("Draw vcall", im.disasm_fn(common, 0x100), r"jmp qword ptr \[r10 \+ \w+\]")
+        verify(other + 8 == ins[ix].disp, "dispatch vtables")
+        stack = [i for i in ins[:ix] if i.mnemonic in ("push", "pop") or i.op_str.startswith("rsp,")]
+        verify([i.mnemonic for i in stack] == ["push", "push", "sub"] and
+               ins[ix+1].mnemonic == "add" and stack[-1].op_str == ins[ix+1].op_str, "instance dispatch stack")
+        fields["instancedOwnerOffset"] = 8 * len(stack) + stack[-1].operands[1].imm
+
+        # CMapIconManager::PostCameraUpdate iterates pointers, calls the
+        # visible icon's projector, then submits its final integer position.
+        post = body(addr("postCameraIp"))
+        member("iconsArray", post, r"mov rax, qword ptr \[rdi \+ \w+\]")
+        member("iconsN", post, r"movsxd rsi, dword ptr \[rdi \+ \w+\]")
+        verify(fields["iconsN"] - fields["iconsArray"] == 12, "icon array count")
+        ix = after(post, 0, r"cmp byte ptr \[rcx \+ \w+\], 0")
+        fields["iconVisible"] = post[ix].disp
+        projector = callee(post, ix+2)
+        world = member("iconWorld", projector, r"lea r8, \[rdi \+ \w+\]")
+        verify(only("world X", projector, r"movss xmm2, dword ptr \[rdi \+ \w+\]") == world, "world position")
+        fields["eyeOffset"] = only("eye X", projector, r"subss xmm2, dword ptr \[rbx \+ \w+\]")
+        ix = after(projector, 0, r"lea r8, \[rdi \+ \w+\]")
+        screen = callee(projector, ix+1)
+        matrix = callee(screen, after(screen, 0, r"call 0x[0-9a-f]+"))
+        member("vpOffset", matrix, r"lea rbx, \[rcx \+ \w+\]")
+        verify([i.disp for i in matrix if i.mnemonic == "movups" and "ptr [rbx" in i.op_str][:4] ==
+               [16, 0, 32, 48], "projector matrix rows")
+        ix = after(post, 0, r"movss xmm1, dword ptr \[rcx \+ \w+\]")
+        position = callee(post, ix+1)
+        member("iconRoot", position, r"mov rcx, qword ptr \[rcx \+ \w+\]")
+        member("iconTarget", position, r"cvttss2si eax, dword ptr \[r9 \+ \w+\]")
+        member("iconLocal", position, r"add eax, dword ptr \[r9 \+ \w+\]")
+        member("GuiSlot", position, r"mov r8, qword ptr \[rax \+ \w+\]")
+        verify(only("target Y", position, r"cvttss2si edx, dword ptr \[r9 \+ \w+\]") == fields["iconTarget"]+4
+               and only("local Y", position, r"add edx, dword ptr \[r9 \+ \w+\]") == fields["iconLocal"]+4
+               and "call r8" in words(position), "GUI translation")
+        member("GuiObject", body(addr("GuiGet")), r"mov rcx, qword ptr \[rsi \+ \w+\]")
+
+        # Derive icon update slots from the constructor-installed vtables.
+        # Only take LEA of a primary vtable written at this+0, not a base subobject.
+        def slots(k):
+            value = struct.pack("<Q", im.ib+addr(k))
+            return [m.start() for m in re.compile(re.escape(value)).finditer(im.img, im.rdata0, im.rdata1)
+                    if not m.start() % 8]
+
+        def stored_vptr(p):
+            return any(im.img[q+7:q+10] in (b"\x48\x89\x03", b"\x48\x89\x01")
+                       for q in im.lea_index().get(p, ()))
+
+        offsets = set()
+        for k, dst, typ in (("rootUpdate", "starID", "CGalacticObject"), ("fleetUpdate", "fleetID", "CFleet"),
+                            ("stormUpdate", "stormID", "CCosmicStorm")):
+            ins = body(addr(k))[:32]
+            member(dst, ins, r"mov r8d, dword ptr \[rcx \+ \w+\]")
+            db = one(k, [rip_target(im, i) for i in ins if i.op_str.startswith("rdx, qword ptr [rip")])
+            sym = "TPdxRef<"+typ+">::_pDatabase"
+            verify(db == result["globals"].get(sym, globs.get(sym, {}).get("rva")) and
+                   "and eax, 0xffffff" in words(ins), k + " typed database")
+            v = one(k+" virtual entry", slots(k))
+            offsets.add(one(k+" slot", [d for d in range(0, 0x80, 8) if stored_vptr(v-d)]))
+        fields["iconSlot"] = one("icon dispatch", offsets)
+        verify(any(v-fields["GuiSlot"] in im.lea_index() for v in slots("GuiGet")), "position setter slot")
+
+        tree = body(fn("CGuiGraphics_Render2dTree"))
+        ix = after(tree, 0, r"call qword ptr \[rax \+ \w+\]")
+        verify(rva(im, tree[ix]) == fn("CGuiGraphics_Render2dTree_Visible"), "first visibility call")
+        fields["showSlot"] = tree[ix].disp
+        fields["branchSlot"] = tree[after(tree, ix+1, r"call qword ptr \[rdx \+ \w+\]")].disp
+        for tag in ("show", "branch"):
+            leaf = addr(tag+"Fn")
+            verify(im.img[leaf:leaf+3] == b"\x0f\xb6\x81" and im.img[leaf+7] == 0xc3, "visibility getter")
+            fields[tag+"Byte"] = struct.unpack_from("<i", im.img, leaf+3)[0]
+        recurse = one("recursive UI call", [j for j, i in enumerate(tree) if target(i) == fn("CGuiGraphics_Render2dTree")])
+        member("sibling", tree[recurse+1:recurse+2], r"mov rsi, qword ptr \[rbx \+ \w+\]")
+        pc = addr("updateSite")
+        verify(im.img[pc-5] == 0xe8 and pc+struct.unpack_from("<i", im.img, pc-4)[0] == addr("updateRva"),
+               "camera update CALL")
+        fields["deltaCapRva"] = one("camera delta cap", [rip_target(im, i) for i in body(addr("updateRva"))
+                                     if i.mnemonic == "minss" and i.op_str.startswith("xmm6, dword ptr [rip")])
+
+        # Fingerprints use the surrounding bytes of the actual return sites;
+        # all offsets, slot displacements and fingerprints are generated together.
+        for k, item in by.items():
+            site = item.get("kind") == "site"
+            length = 12 if site else (8 if k in ("showFn", "branchFn") else 32)
+            start = item["rva"] - (length if site else 0)
+            value = 2166136261
+            for b in im.img[start:start+length]:
+                value = ((value ^ b)*16777619) & 0xffffffff
+            fields[k+"_bytes"] = length
+            fields[k+"_fingerprint"] = value
+        return {"Galaxy_"+k: v for k, v in fields.items()}, {}, {}
+
+    def particles():
+        """Particle batches. Every displacement is read from the function that uses it, and wherever two functions
+        address the same member the two have to agree."""
+        def body(a):
+            end = im.fend[a]
+            while end in im.fend and im.primary(end) == a:
+                end = im.fend[end]
+            ins = [i for i in im.disasm_fn(a, end - a) if rva(im, i) < end]
+            return ins, [f"{i.mnemonic} {i.op_str}" for i in ins], end
+
+        def run(o, label, *want):
+            """Index of the one place where these consecutive instructions stand."""
+            hits = [k for k in range(len(o) - len(want) + 1)
+                    if all(re.fullmatch(w.replace("#", D), x) for w, x in zip(want, o[k:]))]
+            if len(hits) != 1:
+                raise Fail(f"{label}: {len(hits)} places")
+            return hits[0]
+
+        def get(o, k, rx):
+            m = re.fullmatch(rx.replace("#", D), o[k])
+            if not m:
+                raise Fail(f"`{o[k]}` is not `{rx}`")
+            return num(m.group(1))
+
+        def same(label, *values):
+            return one(label, values)
+
+        d, do, dend = body(fn("Particle_DrawList"))
+        f, fo, fend = body(fn("Particle_Flush"))
+        c, co, _ = body(fn("Particle_Check"))
+        a, ao, _ = body(fn("Particle_Append"))
+        v, vo, _ = body(fn("Particle_Collect"))
+        F, G = {}, {}
+
+        # the loop over a bucket's emitters: `mov rbx, [rdi]; test byte [rbx + FLAGS], 1`
+        k = run(do, "emitter loop", r"mov rbx, qword ptr \[rdi\]", r"test byte ptr \[rbx \+ #\], 1", r"je .*",
+                r"mov rcx, qword ptr \[rbx \+ #\]", r"test rcx, rcx")
+        G["Particle_EmitterLoop"] = rva(im, d[k])
+        F["ParticleEmitter_flags"] = get(do, k + 1, r"test byte ptr \[rbx \+ #\], 1")
+        F["ParticleEmitter_instance"] = get(do, k + 3, r"mov rcx, qword ptr \[rbx \+ #\]")
+        if f"jne {hex(im.ib + rva(im, d[k]))}" not in do or do[run(do, "bucket end", r"add rdi, 8", r"cmp rdi, r12")] != "add rdi, 8":
+            raise Fail("particle emitter loop changed")
+        # xmm6 / xmm7 are the emitter's scales, xmm0 a copy of xmm6 on both paths into the comparison
+        k = run(do, "scale gate", r"mulss xmm6, dword ptr \[rbx \+ #\]", r"movaps xmm0, xmm6", r"movaps xmm7, xmm6",
+                r"ucomiss xmm0, dword ptr \[rbp \+ #\]", r"mov byte ptr \[rbp \+ #\], 0", r"jp .*", r"jne .*")
+        if d[k + 3].size + d[k + 4].size != 11:
+            raise Fail("particle gate bytes")
+        gate = rva(im, d[k + 3])
+        if (do[k - 1] != f"je {hex(im.ib + gate)}" or do[k - 4] != "movaps xmm0, xmm6" or do[k - 6] != "movaps xmm7, xmm8"
+                or sum(x.endswith(" " + hex(im.ib + gate)) for x in do) != 1):
+            raise Fail("another way into the particle gate")
+        G["Particle_Gate"] = gate
+        F["ParticleEmitter_scale"] = get(do, k, r"mulss xmm6, dword ptr \[rbx \+ #\]")
+        F["ParticleFrame_scale"] = get(do, k + 3, r"ucomiss xmm0, dword ptr \[rbp \+ #\]")
+        F["ParticleFrame_flush"] = get(do, k + 4, r"mov byte ptr \[rbp \+ #\], 0")
+        same("second scale", F["ParticleFrame_scale"] + 4, first("second scale", r"ucomiss xmm7, dword ptr \[rbp \+ " + D + r"\]$", do))
+        # `mov [rbp], 0` record count, `mov [rbp + B], 0` backup count, right after the collected instance is known
+        k = run(do, "record counts", r"mov dword ptr \[rbp\], eax", r"mov r9, r13", r"mov dword ptr \[rbp \+ #\], eax", r"mov rdx, r14")
+        F["ParticleFrame_backup"] = get(do, k + 2, r"mov dword ptr \[rbp \+ #\], eax")
+        k = run(do, "tail flush", r"mov r8, rsi", r"lea rcx, \[rbp \+ #\]", r"mov rdx, r15", r"call .*", r"mov rcx, qword ptr \[rbp \+ #\]")
+        F["ParticleFrame_batch"] = get(do, k + 1, r"lea rcx, \[rbp \+ #\]")
+        G["Particle_TailFlushReturn"] = rva(im, d[k + 4])
+        k = run(do, "instancing flag", r"cmp byte ptr \[rip \+ #\], 0", r"je .*", r"mov edx, dword ptr \[rbp\]")
+        G["Particle_Instancing"] = im.rip_target(d[k])
+
+        # the flush: the layer id, the state entry, and the draw call with everything bound
+        k = run(fo, "layer draw", r"mov r8d, dword ptr \[r14 \+ rbp \+ #\]", r"xor edx, edx", r"mov rcx, rdi", r"call qword ptr \[rip \+ #\]")
+        if f[k].size != 5:
+            raise Fail("layer draw bytes")
+        G["Particle_LayerDraw"] = rva(im, f[k])
+        G["Particle_DrawDispatch"] = im.rip_target(f[k + 3])
+        F["ParticleStaging_n"] = get(fo, k, r"mov r8d, dword ptr \[r14 \+ rbp \+ #\]")
+        # choosing DX11 stores the renderer's own function there: `lea rax, [drawInstanced]; mov [dispatch], rax`
+        installed = [list(im.md.disasm(im.img[x:x + 16], im.ib + x))[:2] for x in im.lea_index().get(fn("Galaxy_drawInstanced"), ())]
+        if G["Particle_DrawDispatch"] not in [im.rip_target(p[1]) for p in installed if len(p) == 2 and p[1].mnemonic == "mov" and p[1].op_str.startswith("qword ptr [rip")]:
+            raise Fail("particle layers are no longer drawn by the DX11 renderer's DrawIndexedInstanced")
+        k = run(fo, "layer table", r"mov rbp, qword ptr \[rip \+ #\]", r"mov r9d, dword ptr \[r14 \+ rbp \+ #\]", r"test r9d, r9d")
+        G["Particle_Staging"] = im.rip_target(f[k])
+        F["ParticleStaging_bytes"] = get(fo, k + 1, r"mov r9d, dword ptr \[r14 \+ rbp \+ #\]")
+        F["ParticleStaging_size"] = first("staging entry", r"add r14, " + D + "$", fo)
+        G["Particle_StagingCount"] = one("staging count", [im.rip_target(i) for i, x in zip(f[:40], fo) if x.startswith("movsxd rax, dword ptr [rip")])
+        k = run(fo, "layer ids", r"mov rax, qword ptr \[rsi \+ #\]", r"movsxd rdx, dword ptr \[rax \+ rcx\*4\]", r"test edx, edx")
+        F["ParticleType_layers"] = get(fo, k, r"mov rax, qword ptr \[rsi \+ #\]")
+        k = run(fo, "layer parameters", r"mov rax, qword ptr \[rsi \+ #\]", r"mov qword ptr \[rsp \+ #\], rax", r"mov rax, qword ptr \[rsi \+ #\]")
+        F["ParticleType_params"] = get(fo, k, r"mov rax, qword ptr \[rsi \+ #\]")
+        # the flush keeps its third argument in its caller's home space: the definition at the draw
+        pushes = [i for i in im.disasm_fn(fn("Particle_Flush"), 0x40)][:16]
+        depth = 8 * sum(i.mnemonic == "push" for i in pushes) + one("flush frame", [num(m.group(1)) for x in fo for m in [re.fullmatch("add rsp, " + D, x)] if m])
+        reload = one("definition reload", [num(m.group(1)) for x in fo for m in [re.fullmatch(r"mov rsi, qword ptr \[rsp \+ " + D + r"\]", x)] if m and num(m.group(1)) > depth])
+        saved = [x for x in fo if re.fullmatch(r"mov qword ptr \[(rax|rsp) \+ " + D + r"\], r8", x)]
+        if reload != depth + 0x18 or len(saved) != 1:
+            raise Fail(f"flush keeps its definition elsewhere ({reload:#x}, depth {depth:#x}, {saved})")
+        F["ParticleFlush_definition"] = reload
+
+        # records, as the test walks them (r9 = record + key) and as the append does (r14 = record + n)
+        key = first("record cursor", r"lea r9, \[rcx \+ " + D + r"\]$", co)
+        F["ParticleRecord_n"] = key - first("record n", r"mov edx, dword ptr \[r9 - " + D + r"\]$", co)
+        F["ParticleRecord_stride"] = key - first("record stride", r"imul edx, dword ptr \[r9 - " + D + r"\]$", co)
+        F["ParticleRecord_layer"] = key
+        F["ParticleRecord_size"] = first("record size", r"add r9, " + D + "$", co)
+        F["Particle_matrices"] = first("matrices", r"mov r10d, " + D + "$", co)
+        F["Particle_layerBytes"] = first("layer bytes", r"cmp edx, " + D + "$", co)
+        same("staged count", G["Particle_StagingCount"], *[im.rip_target(i) for i, x in zip(c, co) if x.startswith("cmp eax, dword ptr [rip")])
+        G["Particle_MatrixCount"] = one("matrix count", [im.rip_target(i) for i, x in zip(c, co) if x.startswith("sub r10d, dword ptr [rip")])
+        cur = first("append cursor", r"lea r14, \[rcx \+ " + D + r"\]$", ao)
+        same("append n", cur, F["ParticleRecord_n"])
+        same("append layer", cur + first("append layer", r"mov eax, dword ptr \[r14 \+ " + D + r"\]$", ao), key)
+        k = run(ao, "copy", r"mov ebx, dword ptr \[r14\]", r"imul ebx, dword ptr \[r14 \+ #\]", r"mov edi, dword ptr \[r15 \+ rbp\*8 \+ #\]",
+                r"add rdi, qword ptr \[r15 \+ rbp\*8\]", r"mov rdx, qword ptr \[r14 \+ #\]")
+        same("append stride", cur + get(ao, k + 1, r"imul ebx, dword ptr \[r14 \+ #\]"), F["ParticleRecord_stride"])
+        same("append bytes", get(ao, k + 2, r"mov edi, dword ptr \[r15 \+ rbp\*8 \+ #\]"), F["ParticleStaging_bytes"])
+        F["ParticleRecord_data"] = cur + get(ao, k + 4, r"mov rdx, qword ptr \[r14 \+ #\]")
+        F["ParticleStaging_stride"] = first("staging stride", r"mov dword ptr \[r15 \+ rbp\*8 \+ " + D + r"\], eax$", ao)
+        F["ParticleInstance_index"] = first("matrix index", r"mov byte ptr \[rax \+ rdi \+ " + D + r"\], dl$", ao)
+        same("append staging", G["Particle_Staging"], *[im.rip_target(i) for i, x in zip(a, ao) if x.startswith("mov r15, qword ptr [rip")])
+        G["Particle_Matrices"] = one("matrix table", [im.rip_target(i) for i, x in zip(a, ao) if x.startswith("add rcx, qword ptr [rip")])
+        same("append matrices", G["Particle_MatrixCount"], *[im.rip_target(i) for i, x in zip(a, ao) if x.startswith("movzx edx, byte ptr [rip")])
+        k = run(ao, "matrix copy", r"movups xmmword ptr \[r9 \+ rax \+ 0x30\], xmm1", r"mov eax, dword ptr \[rip \+ #\]")
+        F["Particle_matrixSize"] = 0x40
+        if "shl r9, 6" not in ao[:k]:
+            raise Fail("matrix size")
+
+        # what the collector follows from an instance: definition, matrix, the sub-systems' states
+        k = run(vo, "instance matrix", r"mov rax, qword ptr \[rcx \+ #\]", r"lea rdx, \[rsp \+ #\]", r"lea rcx, \[rsp \+ #\]")
+        F["ParticleInstance_matrix"] = get(vo, k, r"mov rax, qword ptr \[rcx \+ #\]")
+        k = run(vo, "sub-systems", r"mov rax, qword ptr \[rdi\]", r"lea rcx, \[rsp \+ #\]", r"mov r8, qword ptr \[rdi \+ #\]")
+        F["ParticleInstance_states"] = get(vo, k + 2, r"mov r8, qword ptr \[rdi \+ #\]")
+        k = run(vo, "sub-system step", r"add rsi, #", r"add rbx, #")
+        F["ParticleState_size"] = get(vo, k, r"add rsi, #")
+        same("sub-system calls", 1, vo.count("call " + hex(im.ib + target(v[run(vo, "sub-system call", r"mov qword ptr \[rsp \+ #\], rax", r"call .*", r"add rsi, #") + 1]))))
+
+        k = run(vo, "state count", r"mov eax, dword ptr \[rcx \+ #\]", r"mov dword ptr \[r8\], eax")
+        F["ParticleInstance_count"] = get(vo, k, r"mov eax, dword ptr \[rcx \+ #\]")
+        # one sub-system's record: `n` and `data` go from the state (r15) to the record (rbx)
+        leaf = target(v[run(vo, "sub-system call", r"mov qword ptr \[rsp \+ #\], rax", r"call .*", r"add rsi, #") + 1])
+        _, lo, lend = body(leaf)
+        k = run(lo, "state instances", r"mov eax, dword ptr \[r15 \+ #\]", rf"mov dword ptr \[rbx \+ {F['ParticleRecord_n']:#x}\], eax")
+        F["ParticleState_n"] = get(lo, k, r"mov eax, dword ptr \[r15 \+ #\]")
+        k = run(lo, "state data", r"mov rax, qword ptr \[r15 \+ #\]", rf"mov qword ptr \[rbx \+ {F['ParticleRecord_data']:#x}\], rax")
+        F["ParticleState_data"] = get(lo, k, r"mov rax, qword ptr \[r15 \+ #\]")
+        F["ParticleState_stride"] = first("instance size", rf"mov dword ptr \[rbx \+ {F['ParticleRecord_stride']:#x}\], " + D + "$", lo)
+
+        # An attachment's emitter gets its scale from its previous matrix, then from its new one. First pair:
+        # `lea rdi, [rax + M]; mov rbx, [r12]; mov rcx, rdi; call scale; movaps xmm1, xmm0; mov rcx, rbx; call set`,
+        # second pair after `mov rbx, [r12]; test rbx, rbx; je`.
+        scale, setters, ends = fn("Particle_MatrixScale"), [], []
+        for name in ("EntityUpdate", "SubEntityUpdate"):
+            e, eo, eend = body(fn("Particle_" + name))
+            ends.append((name, eend))
+            pair = [r"mov rcx, rdi", "call " + hex(im.ib + scale), r"movaps xmm1, xmm0", r"mov rcx, rbx", r"call 0x[0-9a-f]+"]
+            k1 = run(eo, "first scale", r"lea rdi, \[rax \+ #\]", r"mov rbx, qword ptr \[r12\]", *pair)
+            k2 = run(eo, "second scale", r"mov rbx, qword ptr \[r12\]", r"test rbx, rbx", r"je .*", *pair)
+            setters += [target(e[k1 + 6]), target(e[k2 + 7])]
+            F["ParticleEmitter_matrix"] = same("emitter matrix", get(eo, k1, r"lea rdi, \[rax \+ #\]"), F.get("ParticleEmitter_matrix"))
+            if e[k1 + 1].size + e[k1 + 2].size != 7 or e[k2].size + e[k2 + 1].size != 7 or k2 <= k1:
+                raise Fail("scale sites")
+            G[f"Particle_{name}_First"], G[f"Particle_{name}_FirstEnd"] = rva(im, e[k1 + 1]), rva(im, e[k1 + 7])
+            G[f"Particle_{name}_Second"] = rva(im, e[k2])
+            # the only way to the first pair is falling through; nobody jumps between its instructions
+            inside = {hex(im.ib + rva(im, i)) for i in e[k1 + 1:k1 + 7]} | {hex(im.ib + rva(im, i)) for i in e[k2 + 1:k2 + 2]}
+            if any(i.mnemonic.startswith("j") and i.op_str in inside for i in e):
+                raise Fail("a jump into the scale pair")
+            # between the two: nothing stores r12 / rdi, and the parent whose matrix is used is [r12 + P]
+            between = eo[k1 + 7:k2]
+            if any(re.match(r"(mov|lea|pop|xor|add|sub|movsxd) (r12|rdi|r12d|edi),", x) for x in between):
+                raise Fail("the attachment changes between the two scale computations")
+            F["ParticleAttachment_parent"] = same("attachment parent", F.get("ParticleAttachment_parent"),
+                                                  first("attachment parent", r"mov rbx, qword ptr \[r12 \+ " + D + r"\]$", between[:4]))
+        setter = one("scale setter", setters)
+        s = list(im.md.disasm(im.img[setter:setter + 0x60], im.ib + setter))
+        n = next(j for j, i in enumerate(s) if i.mnemonic == "ret" and im.img[rva(im, i) + 1] == 0xCC)
+        so = [f"{i.mnemonic} {i.op_str}" for i in s[:n + 1]]
+        same("setter scale", F["ParticleEmitter_scale"], first("setter scale", r"movss dword ptr \[rcx \+ " + D + r"\], xmm1$", so))
+        same("setter instance", F["ParticleEmitter_instance"], first("setter instance", r"mov r9, qword ptr \[rcx \+ " + D + r"\]$", so))
+        F["ParticleInstance_scale"] = first("instance scale", r"movss dword ptr \[r9 \+ " + D + r"\], xmm1$", so)
+        if [x for x in so if re.match(r"mov\w* \w+ ptr \[", x)] != [f"movss dword ptr [rcx + {hex(F['ParticleEmitter_scale'])}], xmm1",
+                                                                  f"movss dword ptr [r9 + {hex(F['ParticleInstance_scale'])}], xmm1"]:
+            raise Fail("the scale setter stores something else")
+
+        def fingerprint(name, start, end):
+            value = 2166136261
+            for byte in im.img[start:end]:
+                value = ((value ^ byte) * 16777619) & 0xffffffff
+            F[f"Particle_{name}_bytes"], F[f"Particle_{name}_fingerprint"] = end - start, value
+        for name in ("DrawList", "Flush", "Check", "Append", "Collect", "MatrixScale"):
+            fingerprint(name, fn("Particle_" + name), body(fn("Particle_" + name))[2])
+        for name, end in ends:
+            fingerprint(name, fn("Particle_" + name), end)
+        fingerprint("CollectOne", leaf, lend)
+        G["Particle_CollectOne"] = leaf
+        G["Particle_SetScale"] = setter
+        fingerprint("SetScale", setter, rva(im, s[n]) + 1)
+        return F, {}, G
+
+
+    def view_switch():
+        """Leaving / entering a system. The three order-preserving removals, the regions they are gathered in, and the
+        strike crafts' trail buffers. Every displacement is read from the function that uses it."""
+        F, G = {}, {}
+
+        def body(name, a=None):
+            a = fn("View_" + name) if a is None else a
+            end = im.fend[a]
+            while end in im.fend and im.primary(end) == a:
+                end = im.fend[end]
+            ins = [i for i in im.disasm_fn(a, end - a) if rva(im, i) < end]
+            value = 2166136261
+            for byte in im.img[a:end]:
+                value = ((value ^ byte) * 16777619) & 0xffffffff
+            F[f"View_{name}_bytes"], F[f"View_{name}_fingerprint"] = end - a, value
+            return ins, [f"{i.mnemonic} {i.op_str}" for i in ins]
+
+        def every(label, o, rx):
+            """The one displacement every matching instruction carries."""
+            return one(label, [num(m.group(1)) for x in o for m in [re.fullmatch(rx.replace("#", D), x)] if m])
+
+        def get_(x, rx):
+            m = re.fullmatch(rx.replace("#", D), x)
+            if not m:
+                raise Fail(f"`{x}` is not `{rx}`")
+            return num(m.group(1))
+
+        def rip(label, ins, start):
+            return one(label, [im.rip_target(i) for i in ins if f"{i.mnemonic} {i.op_str}".startswith(start)])
+
+        # the instance array: searched, closed and shortened through one pointer
+        k, ko = body("InstanceKill")
+        G["View_Instances"] = rip("instances", k, "mov r8, qword ptr [rip")
+        F["ViewInstances_count"] = every("instance count", ko, r"mov (?:eax, )?dword ptr \[r8 \+ #\](?:, r10d)?")
+        F["ViewInstances_data"] = every("instance data", ko, r"mov r\w\w, qword ptr \[r8 \+ #\]")
+
+        # any pointer array
+        _, ao = body("ArrayRemove")
+        if every("array count", ao, r"mov (?:eax, )?dword ptr \[r(?:cx|10) \+ #\](?:, r9d)?") != result["fields"]["CPdxArray_count"] or \
+                every("array data", ao, r"mov r\w\w?, qword ptr \[r10 \+ #\]") != result["fields"]["CPdxArray_data"]:
+            raise Fail("pointer array")
+
+        # the mesh asset's callback list: { key, std::function }
+        m, mo = body("MeshDrop")
+        F["ViewCallback_size"] = every("callback size", mo, r"add (?:rax|r14|rdi|rbx), #")
+        F["ViewCallback_function"] = every("callback function", mo, r"lea rdx, \[rcx \+ #\]")
+        F["ViewCallback_pointer"] = F["ViewCallback_function"] + every("callback pointer", mo, r"mov rcx, qword ptr \[rsi \+ #\]")
+        F["ViewCallback_destroy"] = every("callback destroy", mo, r"call qword ptr \[rax \+ #\]")
+        if every("list count", mo, r"mov r8d, dword ptr \[r(?:cx|bp) \+ #\]") != result["fields"]["CPdxArray_count"] or \
+                f"add rsi, {F['ViewCallback_function']}" not in mo:
+            raise Fail("callback list")
+        G["View_CallbackMove"] = move = one("callback move", [target(i) for i in m if i.mnemonic == "call" and i.op_str.startswith("0x")])
+        body("CallbackMove", move)
+
+        # that list's place in the asset: what the mesh object's destructor adds is what the asset's own destructor empties
+        _, so = body("MeshAssetDtor")
+        adds = set()
+        at = im.text0
+        while (at := im.img.find(b"\xe8", at, im.text1 - 5)) >= 0:
+            if at + 5 + struct.unpack_from("<i", im.img, at + 1)[0] == fn("View_MeshDrop"):
+                m1 = re.search(rb"\x48\x81\xc1(....)", im.img[at - 16:at], re.S)
+                if m1:
+                    adds.add(struct.unpack("<i", m1.group(1))[0])
+            at += 1
+        F["ViewMeshAsset_callbacks"] = one("callback list in the asset", [v for v in adds if f"lea rcx, [rbx + {v:#x}]" in so])
+
+        # a craft: its buffer is made and released through the renderer's dispatch, and it is in the device-lost registry
+        c, co = body("CraftCtor")
+        d, do = body("CraftDtor")
+        G["View_DeviceRegistryRoot"] = rip("registry root", d, "mov rax, qword ptr [rip")
+        j = next(n for n, i in enumerate(d) if i.mnemonic == "call" and i.op_str.startswith("0x") and target(i) == fn("View_ArrayRemove"))
+        F["ViewRegistry_owner"] = first("registry owner", r"mov rcx, qword ptr \[rax \+ " + D + r"\]$", do[:j])
+        F["ViewRegistry_array"] = [num(x.split(", ")[1]) for x in do[:j] if re.fullmatch(r"add rcx, 0x[0-9a-f]+", x)][-1]
+        r = next(n for n in range(j, len(d)) if do[n].startswith("call qword ptr [rip"))
+        G["View_FreeSlot"] = im.rip_target(d[r])
+        G["View_CraftFreeReturn"] = rva(im, d[r + 1])
+        n = one("make call", [n for n, x in enumerate(co) if x == "call rax"])
+        G["View_MakeSlot"] = one("make slot", [im.rip_target(i) for i in c[n - 8:n] if i.op_str.startswith("rax, qword ptr [rip")])
+        G["View_CraftMakeReturn"] = rva(im, c[n + 1])
+        F["ViewCraft_vertexStride"] = stride = get_(co[n - 3], r"lea r9d, \[rdx \+ #\]")
+        F["ViewCraft_vertexCount"] = stride + get_(co[n - 2], r"lea r8d, \[r9 \+ #\]")
+        if co[n - 4] != "xor edx, edx" or co[n - 5] != "mov byte ptr [rsp + 0x20], 1":
+            raise Fail("craft buffer arguments")
+
+        # the buffer object
+        v, vo = body("MakeVertexBuffer")
+        f, fo = body("FreeVertexBuffer")
+        F["ViewBuffer_size"] = first("buffer size", r"mov ecx, " + D + "$", vo)
+        F["ViewBuffer_frame"] = every("buffer frame", vo, r"mov qword ptr \[rdi \+ #\], rax")
+        F["ViewContext_frame"] = first("context frame", r"mov rax, qword ptr \[rbx \+ " + D + r"\]$", vo)
+        F["ViewBuffer_cursor"] = every("buffer cursor", vo, r"mov dword ptr \[rdi \+ #\], ecx")
+        F["ViewBuffer_stride"] = every("buffer stride", vo, r"mov dword ptr \[rdi \+ #\], r13d")
+        F["ViewBuffer_count"] = every("buffer count", vo, r"mov dword ptr \[rdi \+ #\], eax")
+        F["ViewBuffer_dynamic"] = every("buffer dynamic", vo, r"mov byte ptr \[rdi \+ #\], r15b")
+        cleared = {num(x[1]) for x in (re.fullmatch(r"mov qword ptr \[rdi \+ " + D + r"\], rcx", y) for y in vo) if x}
+        F["ViewBuffer_current"] = one("buffer current", cleared - {F["ViewBuffer_stride"], F["ViewBuffer_frame"]})
+        G["View_Device"] = rip("device", v, "mov rax, qword ptr [rip")
+        F["ViewDevice_device"] = first("d3d device", r"mov rcx, qword ptr \[rax \+ " + D + r"\]$", vo)
+        body("ShipsSync", fn("CShipGraphicsManager_Update"))
+        for name in ("ShipsClear", "CraftUpdate", "MapTeardown", "BufferUpload", "ParticleDtor"):
+            body(name)
+
+        # an empty buffer object: three pointer arrays, built by the array constructor the maker names
+        x = next(n for n, i in enumerate(vo) if i == "mov edx, 0x18")
+        F["ViewBuffer_arrays"] = 3
+        F["ViewBuffer_arraySize"] = 0x18
+        if vo[x + 1] != "lea r8d, [rdx - 0x15]" or "cmp rsi, 3" not in vo or "add rbx, 0x18" not in vo or \
+                "lea rbx, [rdi + 0x14]" not in vo or result["fields"]["CPdxArray_count"] != 0x14:
+            raise Fail("buffer arrays")
+        ctor = one("array constructor", [im.rip_target(v[n]) for n in (x - 1,) if vo[n].startswith("lea r9, [rip")])
+        G["View_BufferArrayVtable"] = one("array vtable", [im.rip_target(i) for i in im.disasm_fn(ctor, 32) if f"{i.mnemonic} {i.op_str}".startswith("lea rax, [rip")][:1])
+
+        # the trails: every craft's strip, count and buffer, as the draw reads them and as the update writes them
+        t, to = body("TrailDraw")
+        F["ViewCrafts_list"] = every("craft list", to, r"mov rax, qword ptr \[rbp \+ #\]")
+        F["ViewCrafts_count"] = every("craft count", to, r"movsxd r14, dword ptr \[rbp \+ #\]")
+        count = every("trail count", to, r"cmp dword ptr \[rsi \+ #\], r15d")
+        buffer = every("trail buffer", to, r"lea r8, \[rsi \+ #\]")
+        G["View_TrailsEnabled"] = one("trails enabled", [im.rip_target(i) for i in t[:6] if i.mnemonic == "cmp"])
+        loop = next(n for n, i in enumerate(to) if re.fullmatch(r"cmp dword ptr \[rsi \+ 0x[0-9a-f]+\], r15d", i))
+        calls = [im.rip_target(i) for i in t[loop:] if i.mnemonic == "call" and i.op_str.startswith("qword ptr [rip")]
+        if len(calls) != 3 or [n for n, i in enumerate(to[loop:]) if i == "mov edx, 4"] == []:
+            raise Fail("trail draw loop")
+        G["View_SetVertexBuffersSlot"], G["View_SetTopologySlot"], G["View_DrawSlot"] = calls
+        c1 = next(n for n in range(loop, len(to)) if to[n] == "call rax")
+        G["View_ContextSlot"] = one("context slot", [im.rip_target(i) for i in t[c1 - 3:c1] if f"{i.mnemonic} {i.op_str}".startswith("mov rax, qword ptr [rip")])
+        F["ViewRenderer_context"] = get_(to[c1 - 1], r"mov rcx, qword ptr \[rcx \+ #\]")
+        F["ViewTrail_topology"] = 4
+        u, uo = body("TrailUpdate")
+        F["ViewTrail_count"] = every("trail count", uo, r"mov dword ptr \[rsi \+ #\], 0")
+        F["ViewTrail_buffer"] = every("trail buffer", uo, r"mov rdi, qword ptr \[rsi \+ #\]")
+        F["ViewTrail_vertices"] = every("trail vertices", uo, r"lea r8, \[rsi \+ #\]")
+        F["ViewCraft_trail"] = count - F["ViewTrail_count"]
+        if buffer - F["ViewTrail_buffer"] != F["ViewCraft_trail"]:
+            raise Fail("trail in the craft")
+        _, wo = body("CraftFrame")
+        if f"lea rcx, [rbx + {F['ViewCraft_trail']:#x}]" not in wo:
+            raise Fail("trail update argument")
+        up = one("trail upload", [n for n, i in enumerate(uo) if i.startswith("call qword ptr [rip")])
+        G["View_UploadSlot"] = im.rip_target(u[up])
+        G["View_TrailUploadDone"] = rva(im, u[up + 1])
+        site = max(n for n in range(up) if uo[n].startswith("mov rax, qword ptr [rip") and im.rip_target(u[n]) == G["View_DeviceRegistryRoot"])
+        # nothing but the upload between the two, the first is where a changed strip arrives from both sides, and the
+        # stub's jump fits into the first instruction
+        if [i for i in uo[site:up] if i.startswith("j")] or u[site].size < 5 or uo[up + 1] != "mov rdi, qword ptr [rsp + 0x60]" or \
+                not any(i.mnemonic == "je" and int(i.op_str, 16) - im.ib == rva(im, u[site]) for i in u):
+            raise Fail("trail upload site")
+        G["View_TrailUploadSite"] = rva(im, u[site])
+        _, bo = body("SetVertexBuffers")
+        F["ViewContext_d3d"] = every("d3d context", bo, r"mov rcx, qword ptr \[rsi \+ #\]")
+        if get_(next(i for i in bo if i.startswith("mov rax, qword ptr [r8 + ")), r"mov rax, qword ptr \[r8 \+ #\]") != F["ViewBuffer_current"] or \
+                {get_(i, r"mov eax, dword ptr \[r8 \+ #\]") for i in bo if i.startswith("mov eax, dword ptr [r8 + ")} != {F["ViewBuffer_stride"], F["ViewBuffer_count"]}:
+            raise Fail("what binding a buffer reads")
+        body("SetTopology")
+        body("DrawVertices", fn("Galaxy_draw"))
+
+        # the graphic of a craft: first in the list whose id resolves to it
+        q, qo = body("CraftFind")
+        F["ViewCraft_id"] = every("craft id", qo, r"mov r9d, dword ptr \[rcx \+ #\]")
+        if every("list", qo, r"mov rax, qword ptr \[rdi \+ #\]") != F["ViewCrafts_list"] or \
+                every("list count", qo, r"mov r11d, dword ptr \[rdi \+ #\]") != F["ViewCrafts_count"] or \
+                rip("craft database", q, "mov r10, qword ptr [rip") != result["globals"]["TPdxRef<CStrikeCraft>::_pDatabase"] or \
+                every("craft's own id", qo, r"cmp dword ptr \[rax \+ #\], r9d") != result["fields"]["CStrikeCraft_id"]:
+            raise Fail("craft search")
+        G["View_CraftNull"] = rip("null craft", q, "mov rdx, qword ptr [rip")
+        F["ViewRefDatabase_count"] = every("database count", qo, r"cmp eax, dword ptr \[r10 \+ #\]")
+        F["ViewRefDatabase_entries"] = every("database entries", qo, r"mov rax, qword ptr \[r10 \+ #\]")
+        F["ViewRefDatabase_object"] = every("database entry", qo, r"mov rax, qword ptr \[rax \+ rcx\*8 \+ #\]")
+        if "add rcx, rcx" not in qo or "and eax, 0xffffff" not in qo or "call qword ptr [rax + 8]" not in qo:
+            raise Fail("craft database entry")
+        F["ViewRefDatabase_entrySize"] = 0x10
+        _, ro = body("CraftReturned")
+        if every("removed craft", ro, r"cmp dword ptr \[rdi \+ #\], r8d") != F["ViewCraft_id"] or \
+                every("list", ro, r"mov r(?:ax|dx), qword ptr \[rsi \+ #\]") != F["ViewCrafts_list"] or \
+                every("list count", ro, r"mov(?:sxd)? (?:rax, |eax, )?dword ptr \[rsi \+ #\](?:, eax)?") != F["ViewCrafts_count"]:
+            raise Fail("craft removal")
+        body("CraftAdd")
+        # what shortens that list is preceded by dropping the craft's graphics: three functions do it, one of them is hooked
+        r, _ = body("CraftReturned")
+        n = next(n for n, i in enumerate(ro) if i == "lea rdx, [rsi + 0x38]")
+        drop = one("craft graphics drop", [target(i) for i in r[n:n + 4] if i.mnemonic == "call" and target(i)])
+        owners, at = set(), im.text0
+        while (at := im.img.find(b"\xe8", at, im.text1 - 5)) >= 0:
+            if at + 5 + struct.unpack_from("<i", im.img, at + 1)[0] == drop:
+                owners.add(im.primary(im.fn_of(at)))
+            at += 1
+        if owners != {fn("View_CraftUpdate"), fn("View_MapTeardown"), fn("View_CraftReturned")}:
+            raise Fail(f"who drops crafts: {[hex(i) for i in owners]}")
+        return F, {}, G
+
+    def mesh_pass():
+        """The mesh pass and the renderer functions it calls. Every displacement is read from the pass itself; the dispatch
+        slots are the ones it calls, and each must be the slot the DX11 renderer stores that very function in."""
+        F, G = {}, {}
+
+        def body(name, a=None):
+            a = fn("Mesh_" + name) if a is None else a
+            end = im.fend[a]
+            while end in im.fend and im.primary(end) == a:
+                end = im.fend[end]
+            ins = [i for i in im.disasm_fn(a, end - a) if rva(im, i) < end]
+            value = 2166136261
+            for byte in im.img[a:end]:
+                value = ((value ^ byte) * 16777619) & 0xffffffff
+            F[f"Mesh_{name}_bytes"], F[f"Mesh_{name}_fingerprint"] = end - a, value
+            return ins, [f"{i.mnemonic} {i.op_str}" for i in ins]
+
+        def run(o, label, *want):
+            hits = [k for k in range(len(o) - len(want) + 1)
+                    if all(re.fullmatch(w.replace("#", D), x) for w, x in zip(want, o[k:]))]
+            if len(hits) != 1:
+                raise Fail(f"mesh pass, {label}: {len(hits)} places")
+            return hits[0]
+
+        def get(x, rx):
+            m = re.fullmatch(rx.replace("#", D), x)
+            if not m:
+                raise Fail(f"mesh pass: `{x}` is not `{rx}`")
+            return num(m.group(1))
+
+        def installed(name):
+            """The dispatch slot the renderer's setup writes this function to: `lea rax, [f]; mov [slot], rax`."""
+            a = fn(name)
+            pairs = [list(im.md.disasm(im.img[x:x + 16], im.ib + x))[:2] for x in im.lea_index().get(a, ())]
+            return one("slot of " + name, {im.rip_target(p[1]) for p in pairs if len(p) == 2 and p[1].mnemonic == "mov" and p[1].op_str.startswith("qword ptr [rip")})
+
+        p, o = body("Pass")
+        stride = get(one("item step", [x for x in o if re.fullmatch(r"add rsi, " + D, x)]), r"add rsi, #")
+        F["MeshItem_size"] = stride
+        # the list of this pass: { ?, items, ?, count }, 24 bytes each, one array for opaque and one for alpha
+        k = run(o, "lists", r"lea rcx, \[rsi \+ rsi\*2\]", r"shl rcx, 3", r"lea rdx, \[rip \+ #\]", r"lea rax, \[rip \+ #\]", r"test r15b, r15b", r"cmove rax, rdx")
+        j = run(o, "items", r"lea rdx, \[rip \+ #\]", r"lea rax, \[rip \+ #\]", r"test r15b, r15b", r"cmove rax, rdx", r"add rax, rcx")
+        items, count = result["fields"]["CPdxArray_data"], result["fields"]["CPdxArray_count"]
+        G["Mesh_Lists"] = im.rip_target(p[j]) - items
+        G["Mesh_AlphaLists"] = im.rip_target(p[j + 1]) - items
+        if im.rip_target(p[k + 2]) != G["Mesh_Lists"] + count or im.rip_target(p[k + 3]) != G["Mesh_AlphaLists"] + count:
+            raise Fail("mesh lists")
+        F["MeshList_size"] = 24
+        k = run(o, "item", r"mov rdi, qword ptr \[rax\]", r"mov r13, qword ptr \[rsi \+ rdi \+ #\]", r"mov rcx, qword ptr \[r13 \+ #\]", r"test rcx, rcx")
+        F["MeshItem_mesh"] = get(o[k + 1], r"mov r13, qword ptr \[rsi \+ rdi \+ #\]")
+        F["MeshObject_bones"] = get(o[k + 2], r"mov rcx, qword ptr \[r13 \+ #\]")
+        # the constants: the item's matrix, four floats of the object, its own extra values
+        k = run(o, "constants", r"mov r8d, #", r"lea rcx, \[rbp \+ #\]", r"call 0x.*", r"movups xmm0, xmmword ptr \[rsi \+ rdi \+ #\]", r"movups xmmword ptr \[rbp \+ #\], xmm0")
+        F["MeshConstants_size"] = get(o[k], r"mov r8d, #")
+        base = get(o[k + 1], r"lea rcx, \[rbp \+ #\]")
+        F["MeshItem_world"] = w = get(o[k + 3], r"movups xmm0, xmmword ptr \[rsi \+ rdi \+ #\]")
+        rows = o[k + 3:k + 11]
+        for n in range(4):
+            r = n % 2
+            if rows[2 * n] != f"movups xmm{r}, xmmword ptr [rsi + rdi + {w + 16 * n:#x}]" or rows[2 * n + 1] != f"movups xmmword ptr [rbp + {base + 16 * n:#x}], xmm{r}":
+                raise Fail("mesh constants: matrix")
+        F["MeshObject_values"] = get(o[k + 11], r"movups xmm0, xmmword ptr \[r13 \+ #\]")
+        if o[k + 12] != f"movups xmmword ptr [rbp + {base + 64:#x}], xmm0":
+            raise Fail("mesh constants: values")
+        stage = get(o[k + 13], r"mov dword ptr \[rbp \+ #\], 2")
+        F["MeshObject_constants"] = get(o[k + 14], r"mov rdx, qword ptr \[r13 \+ #\]")
+        k = run(o, "extra constants", r"movsxd r8, dword ptr \[r13 \+ #\]", r"lea rcx, \[rbp \+ #\]", r"call 0x.*", r"mov dword ptr \[rbp \+ #\], 3")
+        F["MeshObject_constantBytes"] = get(o[k], r"movsxd r8, dword ptr \[r13 \+ #\]")
+        if get(o[k + 1], r"lea rcx, \[rbp \+ #\]") != base + 80 or get(o[k + 3], r"mov dword ptr \[rbp \+ #\], 3") != stage:
+            raise Fail("mesh constants: extra")
+        # the detail level: the asset's levels, and this object's settings for each
+        k = run(o, "level", r"movsxd rcx, dword ptr \[rsi \+ rdi\]", r"lea r8, \[rcx \+ rcx\*2\]", r"mov qword ptr \[rsp \+ #\], r8", r"mov rax, qword ptr \[r13 \+ #\]",
+                r"mov rax, qword ptr \[rax \+ #\]", r"mov qword ptr \[rbp - #\], rax", r"cmp ecx, dword ptr \[r13 \+ #\]", r"jge .*",
+                r"mov r10, qword ptr \[r13 \+ #\]", r"mov qword ptr \[rbp - #\], r10", r"movsxd rdx, dword ptr \[rax \+ r8\*8 \+ #\]")
+        F["MeshItem_level"] = 0
+        F["MeshObject_asset"] = get(o[k + 3], r"mov rax, qword ptr \[r13 \+ #\]")
+        F["MeshAsset_levels"] = get(o[k + 4], r"mov rax, qword ptr \[rax \+ #\]")
+        F["MeshObject_levelCount"] = get(o[k + 6], r"cmp ecx, dword ptr \[r13 \+ #\]")
+        F["MeshObject_levels"] = get(o[k + 8], r"mov r10, qword ptr \[r13 \+ #\]")
+        F["MeshLevel_size"] = 24
+        F["MeshLevel_count"] = get(o[k + 10], r"movsxd rdx, dword ptr \[rax \+ r8\*8 \+ #\]")
+        k = run(o, "part", r"mov r15, qword ptr \[rax \+ r8\*8 \+ #\]", r"add r15, rcx", r"mov rdi, qword ptr \[r10 \+ r8\*8 \+ #\]", r"add rdi, r14", r"movzx ecx, byte ptr \[r13 \+ #\]")
+        F["MeshLevel_parts"] = get(o[k + 2], r"mov rdi, qword ptr \[r10 \+ r8\*8 \+ #\]")
+        F["MeshObject_alpha"] = get(o[k + 4], r"movzx ecx, byte ptr \[r13 \+ #\]")
+        F["MeshPart_size"] = get(one("part step", [x for x in o if re.fullmatch(r"add r14, " + D, x)]), r"add r14, #")
+        # the object's own textures
+        k = run(o, "object textures", r"movsxd r14, dword ptr \[r13 \+ #\]", r"xor edi, edi", r"lea rbx, \[rbp \+ #\]", r"lea rax, \[rbp \+ #\]", r"mov rsi, r13", r"sub rsi, rax", r"nop .*",
+                r"mov rax, qword ptr \[rbx \+ rsi \+ #\]")
+        F["MeshObject_textureSlot"] = get(o[k], r"movsxd r14, dword ptr \[r13 \+ #\]")
+        F["MeshObject_textures"] = get(o[k + 7], r"mov rax, qword ptr \[rbx \+ rsi \+ #\]")
+        n = run(o, "object texture count", r"inc edi", r"add rbx, 8", r"cmp edi, #")
+        F["MeshObject_textureCount"] = get(o[n + 2], r"cmp edi, #")
+        # everything the pass reads of an object is one of the members above (a new one would break "alike neighbours")
+        known = {F["MeshObject_" + x] for x in ("bones", "values", "constants", "constantBytes", "asset", "levelCount", "levels", "alpha", "textureSlot")}
+        read = {num(m.group(1)) for x in o for m in [re.search(r"\[r13 \+ " + D + r"\]", x)] if m}
+        if read != known:
+            raise Fail(f"the mesh pass reads other members of an object: {sorted(hex(x) for x in read ^ known)}")
+
+        # an object handed to a helper: that one only looks whether any texture of its own is set
+        helpers = {target(q) for q, i, x in zip(p[1:], p, o) if x == "mov rcx, r13" and q.mnemonic == "call"}
+        helper = one("object helper", helpers)
+        _, h = ops(helper, 16, 0x40)
+        if f"lea rax, [rcx + {F['MeshObject_textures']:#x}]" not in h or "cmp qword ptr [rax], 0" not in h or f"cmp rdx, {F['MeshObject_textureCount']}" not in h or \
+                [x for x in h[:h.index("ret ") + 1] if "[rcx" in x and not x.startswith("lea rax")]:
+            raise Fail("the object helper reads something else")
+
+        # upload, bind, draw of the object's constants: the last three calls of the loop
+        k = run(o, "object draw", r"mov r9d, 0xffffffff", r"lea r8, \[rbp \+ " + re.escape(hex(base)) + r"\]", r"mov rdx, qword ptr \[rip \+ #\]", r"mov rcx, r12", r"call qword ptr \[rip \+ #\]",
+                r"mov dword ptr \[rsp \+ 0x28\], 0xffffffff", r"mov dword ptr \[rsp \+ 0x20\], 0x1c", r"mov r9d, 1", r"mov r8d, dword ptr \[rbp \+ #\]", r"mov rdx, qword ptr \[rip \+ #\]",
+                r"mov rcx, r12", r"call qword ptr \[rip \+ #\]", r"xor r9d, r9d", r"xor r8d, r8d", r"xor edx, edx", r"mov rcx, r12", r"call qword ptr \[rip \+ #\]")
+        G["Mesh_ObjectBuffer"] = im.rip_target(p[k + 2])
+        if im.rip_target(p[k + 9]) != G["Mesh_ObjectBuffer"] or get(o[k + 8], r"mov r8d, dword ptr \[rbp \+ #\]") != stage:
+            raise Fail("object constant buffer")
+        F["MeshConstants_slot"] = 1
+        G["Mesh_BindReturn"] = rva(im, p[k + 12])
+        # the item's offset in the list lies in the pass's frame: [rsp + X], written with the step above
+        n = next(n for n, x in enumerate(o) if re.fullmatch(r"add rsi, " + D, x))
+        F["MeshPass_itemOffset"] = get(o[n + 1], r"mov qword ptr \[rsp \+ #\], rsi")
+        G["Mesh_UploadSlot"], G["Mesh_BindSlot"], G["Mesh_DrawSlot"] = (im.rip_target(p[k + n]) for n in (4, 11, 16))
+        calls = {im.rip_target(i) for i in p if i.mnemonic in ("call", "jmp") and i.op_str.startswith("qword ptr [rip")}
+        for name, f in (("Upload", "Mesh_Upload"), ("Bind", "Mesh_BindConstants"), ("Draw", "Galaxy_drawIndexed"), ("Blend", "Mesh_SetBlend"), ("Depth", "Mesh_SetDepth"),
+                        ("Raster", "Mesh_SetRaster"), ("Program", "Mesh_SetProgram"), ("Index", "Mesh_SetIndexBuffer"), ("Texture", "Mesh_SetTextures"), ("Vertex", "View_SetVertexBuffers")):
+            slot = installed(f)
+            if G.setdefault(f"Mesh_{name}Slot", slot) != slot or slot not in calls:
+                raise Fail(f"mesh pass does not draw through the slot of {f}")
+        known = {G[f"Mesh_{x}Slot"] for x in ("Upload", "Bind", "Draw", "Blend", "Depth", "Raster", "Program", "Index", "Texture", "Vertex")}
+        # the others are called outside the loop over the objects, before it or after it
+        first_item = next(n for n, x in enumerate(o) if re.fullmatch(r"mov r13, qword ptr \[rsi \+ rdi \+ " + D + r"\]", x))
+        last_item = next(n for n, x in enumerate(o) if re.fullmatch(r"add rsi, " + D, x))
+        extra = {im.rip_target(i) for i in p[first_item:last_item] if i.mnemonic == "call" and i.op_str.startswith("qword ptr [rip")} - known
+        if extra:
+            raise Fail(f"the object loop calls other renderer functions: {[hex(x) for x in extra]}")
+
+        for name in ("Upload", "BindConstants", "SetBlend", "SetDepth", "SetRaster", "SetProgram", "SetIndexBuffer", "SetTextures", "Context"):
+            body(name)
+        body("DrawIndexed", fn("Galaxy_drawIndexed"))
+        body("SetVertexBuffers", fn("View_SetVertexBuffers"))
+        _, u = body("Upload")
+        F["MeshBuffer_count"] = first("constant count", r"mov r9d, dword ptr \[rdx \+ " + D + r"\]$", u)
+        _, s = body("SetProgram")
+        k = run(s, "shaders", r"mov rdx, qword ptr \[rdi \+ #\]", r"xor r9d, r9d", r"xor r8d, r8d", r"mov rcx, rax", r"mov rbx, rax", r"mov r10, qword ptr \[rax\]", r"call qword ptr \[r10 \+ 0x58\]")
+        F["MeshProgram_vertex"] = get(s[k], r"mov rdx, qword ptr \[rdi \+ #\]")
+        k = run(s, "pixel shader", r"mov rdx, qword ptr \[rdi \+ #\]", r"xor r8d, r8d", r"mov rcx, rbx", r"call qword ptr \[r10 \+ 0x48\]")
+        F["MeshProgram_pixel"] = get(s[k], r"mov rdx, qword ptr \[rdi \+ #\]")
+        v, vo = body("MakeVertexShader")
+        q, qo = body("MakePixelShader")
+        G["Mesh_CompileFlags"] = one("compile flags", {im.rip_target(i) for b, t in ((v, vo), (q, qo)) for i, x in zip(b, t) if x.startswith("mov r8d, dword ptr [rip")})
+        if f"add rbx, {F['MeshProgram_pixel']:#x}" not in qo and f"lea rbx, [rbx + {F['MeshProgram_pixel']:#x}]" not in qo:
+            raise Fail("where the pixel shader goes")
+        if "mov r10, r8" not in vo[:14] or "mov r10, r8" not in qo[:14] or "mov rcx, r10" not in vo or "mov rcx, r10" not in qo:
+            raise Fail("the shader's text is not the third argument")
+        # the console's reload of every effect: the handler and the graphics device are the application context's
+        r, ro = body("ReloadCommand")
+        _, e = body("ReloadEffects")
+        k = run(ro, "effects", r"mov rax, qword ptr \[rip \+ 0x[0-9a-f]+\]", r"mov rbx, qword ptr \[rax\]", r"mov r14, qword ptr \[rbx \+ #\]")
+        G["Mesh_Application"] = im.rip_target(r[k])
+        F["MeshApplication_effects"] = get(ro[k + 2], r"mov r14, qword ptr \[rbx \+ #\]")
+        k = run(ro, "effects, all", r"cmp rdx, 4", r"jne .*", r"mov rdx, qword ptr \[rbx \+ #\]", r"mov rcx, r14", r"call 0x.*")
+        F["MeshApplication_device"] = get(ro[k + 2], r"mov rdx, qword ptr \[rbx \+ #\]")
+        F["MeshEffects_count"] = get(one("effect count", [x for x in e[:18] if re.fullmatch(r"cmp dword ptr \[rcx \+ " + D + r"\], eax", x)]), r"cmp dword ptr \[rcx \+ #\], eax")
+        return F, {}, G
+
+    def code_reader(prefix):
+        """Reads layouts out of instruction sequences and fingerprints the bodies; what is missing is collected in `bad`."""
+        F, G, code, text, insns, bad = {}, {}, {}, {}, {}, []
+
+        def body(name, a):
+            if a in im.fend:
+                end = im.fend[a]
+                while end in im.fend and im.primary(end) == a:
+                    end = im.fend[end]
+            else:   # a leaf without unwind data: up to the padding behind it
+                end = a
+                for i in im.disasm_fn(a, 0x400):
+                    if i.mnemonic == "int3":
+                        break
+                    end = rva(im, i) + i.size
+            ins = [i for i in im.disasm_fn(a, end - a) if rva(im, i) < end]
+            code[name], insns[name] = a, ins
+            text[name] = [f"{i.mnemonic} {i.op_str}" for i in ins]
+            value = 2166136261
+            for byte in im.img[a:end]:
+                value = ((value ^ byte) * 16777619) & 0xffffffff
+            F[f"{prefix}_{name}_bytes"], F[f"{prefix}_{name}_fingerprint"] = end - a, value
+            return ins
+
+        def places(name, *want):
+            o = text[name]
+            rx = [re.compile(w.replace("#", D)) for w in want]
+            hits = [(k, m) for k in range(len(o) - len(rx) + 1) for m in [[r.fullmatch(x) for r, x in zip(rx, o[k:])]] if all(m)]
+            if not hits:
+                bad.append(f"{name}: no `{' | '.join(want)}`")
+            return hits
+
+        def read(name, *want):
+            """The displacements of a sequence; every place it occurs must agree."""
+            values = {tuple(num(g) for x in m for g in x.groups()) for _, m in places(name, *want)}
+            if len(values) != 1:
+                bad.append(f"{name}: `{' | '.join(want)}` gives {[tuple(map(hex, v)) for v in sorted(values)]}")
+                return (0,) * n if (n := sum(w.count("#") + w.count("(") for w in want)) > 1 else 0
+            v = next(iter(values))
+            return v[0] if len(v) == 1 else v
+
+        def data(name, *want):
+            """The global the last instruction of a sequence addresses."""
+            values = {im.rip_target(insns[name][k + len(want) - 1]) for k, _ in places(name, *want)}
+            if len(values) != 1:
+                bad.append(f"{name}: `{' | '.join(want)}` addresses {values}")
+            return next(iter(values), 0)
+
+        def called(name, *want):
+            """The function the last instruction of a sequence calls."""
+            values = {target(insns[name][k + len(want)]) for k, _ in places(name, *want, r"call 0x.*")}
+            if len(values) != 1:
+                bad.append(f"{name}: `{' | '.join(want)}` calls {[hex(v) for v in values]}")
+                raise Fail("; ".join(bad))
+            return next(iter(values))
+
+        def named(name, a):
+            G[prefix + "_" + name] = a
+            body(name, a)
+
+        voted = json.loads((OUT / "globals.json").read_text(encoding="utf-8"))
+        verified = OUT / "globals_verified.json"
+        if verified.exists():
+            voted.update(json.loads(verified.read_text(encoding="utf-8")))
+
+        def known(name, address):
+            """A global the header already names: it stays under that name, and must be where this code finds it."""
+            a = voted.get(name) or result["globals"].get(name)
+            a = a["rva"] if isinstance(a, dict) else a
+            if a != address:
+                bad.append(f"{name}: {a} is not {address}")
+            return address
+
+        return F, G, code, text, insns, bad, body, places, read, data, called, named, known
+
+    def craft_display():
+        """The graphics of strike craft (perf plugin craft_display): the craft's shell, its entity, mesh object and flames, the
+        entity trees and the draw lists. Every displacement is read from an instruction sequence of the function that uses it,
+        every function is found from one already located, and the bodies are fingerprinted."""
+        F, G, code, text, insns, bad, body, places, read, data, called, named, known = code_reader("Flight")
+
+        Q, S = r"qword ptr ", r"dword ptr "
+        array, count = result["fields"]["CPdxArray_data"], result["fields"]["CPdxArray_count"]
+
+        # ---- the manager and its crafts
+        body("Update", fn("View_CraftUpdate"))
+        body("Frame", fn("View_CraftFrame"))
+        body("Trail", fn("View_TrailUpdate"))
+        body("Entities", fn("Particle_EntityUpdate"))
+        body("LongestAxis", fn("Particle_MatrixScale"))
+        idler = known("g_CurrentInGameIdler", data("Update", r"mov rax, qword ptr \[rip .*"))
+        F["Flight_idlerPaused"] = read("Update", r"cmp byte ptr \[rax \+ #\], 0", r"je 0x.*", r"xorps xmm6, xmm6")
+        known("TPdxRef<CGalacticObject>::_pDatabase", data("Update", r"xorps xmm6, xmm6", r"mov rdx, qword ptr \[rip .*"))
+        F["Flight_idlerSystem"] = read("Update", r"mov r8d, dword ptr \[rax \+ #\]", r"mov eax, r8d")
+        F["Flight_idMask"] = read("Update", r"mov r8d, dword ptr \[rax \+ 0x.*", r"mov eax, r8d", r"and eax, #")
+        F["Flight_systemId"] = read("Update", r"cmp dword ptr \[r15 \+ #\], r8d")
+        known("TPdxNullObject<CGalacticObject>::_pInstance", data("Update", r"cmp dword ptr \[r15 \+ .*\], r8d", r"je 0x.*", r"mov r15, qword ptr \[rip .*"))
+        F["FlightManager_crafts"] = read("Update", r"lea rcx, \[rdi \+ #\]", r"call 0x.*", r"lea rcx, \[rdi \+ 0x.*", r"call 0x.*")
+        F["FlightManager_garbage"] = garbage = read("Update", r"lea r8, \[rdi \+ #\]", r"movaps xmm1, xmm6")
+        F["FlightManager_strays"] = strays = read("Update", r"lea rcx, \[rdi \+ #\]", r"mov r8d, ebp", r"mov edx, ebx")
+        if read("Update", r"mov rax, qword ptr \[rdi \+ #\]", r"lea r8, \[rdi \+ .*") != F["FlightManager_crafts"] + array or \
+                read("Update", r"mov ebp, dword ptr \[rdi \+ #\]") != strays + count or \
+                f"cmp dword ptr [rdi], eax" not in text["Update"]:
+            bad.append("craft manager")
+        F["FlightStray_size"] = read("Update", r"imul r14, rax, #")
+        F["FlightStray_craft"] = read("Update", r"mov r8d, dword ptr \[rax \+ r14 \+ #\]")
+        known("View_CraftNull", data("Update", r"cmp dword ptr \[rdx \+ .*\], r8d", r"je 0x.*", r"mov rdx, qword ptr \[rip .*"))
+        known("TPdxRef<CStrikeCraft>::_pDatabase", data("Frame", r"mov rdx, qword ptr \[rip .*"))
+        named("Drop", called("Update", r"mov rcx, qword ptr \[rbx\]", r"lea rdx, \[rdi \+ .*"))
+        named("Shot", called("Frame", r"mov r8, r14", r"movaps xmm1, xmm8"))
+        named("ShotEnd", called("Frame", r"mov rdx, r14", r"add rcx, rsi"))
+        named("ShotErase", called("Frame", r"mov edx, edi", r"lea rcx, \[rbx \+ .*"))
+        named("StrayErase", called("Update", r"mov r8d, ebp", r"mov edx, ebx"))
+        if called("Update", r"mov r9, rax", r"movaps xmm1, xmm6") != code["Shot"] or called("Update", r"lea rdx, \[rdi \+ .*", r"add rcx, rsi") != code["ShotEnd"]:
+            bad.append("stray shots")
+
+        # ---- a craft
+        F["FlightCraft_shots"] = shots = read("Frame", r"lea rcx, \[rbx \+ #\]", r"call 0x.*", r"sub rsi, .*")
+        F["FlightShot_size"] = read("Frame", r"sub rsi, #", r"sub edi, 1")
+        if read("Frame", r"mov edi, dword ptr \[rcx \+ #\]") != shots + count or read("Frame", r"mov rcx, qword ptr \[rbx \+ #\]", r"mov r9, rbx") != shots + array:
+            bad.append("craft shots")
+        F["FlightCraft_id"] = read("Frame", r"mov r8d, dword ptr \[rbx \+ #\]", r"mov eax, r8d")
+        F["FlightCraft_entity"] = read("Frame", r"mov rcx, qword ptr \[rbx \+ #\]", r"test rcx, rcx")
+        F["FlightCraft_gone"] = read("Frame", r"mov byte ptr \[rbx \+ #\], 1")
+        F["FlightCraft_last"] = read("Frame", r"lea rcx, \[rbx \+ #\]", r"lea rdx, \[rbp .*", r"call 0x.*")
+        F["FlightCraft_offset"], F["FlightCraft_target"] = read("Frame", r"addss xmm0, dword ptr \[rbx \+ #\]", r"mov dword ptr \[rbp .*\], 0", r"movss dword ptr \[rbx \+ #\], xmm0")
+        F["FlightCraft_velocity"] = read("Frame", r"lea rsi, \[rbx \+ #\]")
+        F["FlightCraft_position"] = one("position", {read("Frame", r"addss xmm0, dword ptr \[rbx \+ #\]", r"movss dword ptr \[rbx \+ 0x.*\], xmm0", r"mulss xmm1, .*")})
+        F["FlightCraft_yaw"] = read("Frame", r"movss xmm7, dword ptr \[rbx \+ #\]", r"call 0x.*")
+        F["FlightCraft_age"] = read("Frame", r"addss xmm0, dword ptr \[rbx \+ #\]", r"movaps xmm2, xmm8")
+        F["FlightCraft_trail"] = read("Frame", r"lea rcx, \[rbx \+ #\]", r"addss xmm0, .*")
+        named("Place", called("Frame", r"lea rdx, \[rbp .*", r"mov rcx, rbx"))
+        F["FlightCraft_launched"] = read("Place", r"cmp byte ptr \[rcx \+ #\], 0")
+        F["FlightCraft_launchPosition"] = read("Place", r"movss xmm3, dword ptr \[rax\]", r"addss xmm3, dword ptr \[rdi \+ #\]")
+        F["FlightCraft_launchDirection"] = read("Place", r"mulss xmm2, dword ptr \[rdi \+ #\]", r"mulss xmm3, .*")
+        F["FlightCraft_constants"] = read("Place", r"lea rdx, \[rdi \+ #\]", r"mov rcx, qword ptr \[rdi \+ .*\]", r"call 0x.*")
+        F["Flight_constantBytes"] = read("Place", r"mov r8d, #", r"lea rdx, \[rdi \+ .*")
+        if read("Place", r"cmp qword ptr \[rcx \+ #\], 0") != F["FlightCraft_entity"] or read("Place", r"comiss xmm0, dword ptr \[rcx \+ #\]") != F["FlightCraft_age"] or \
+                F["FlightCraft_id"] != result["fields"]["ViewCraft_id"] or F["FlightCraft_trail"] != result["fields"]["ViewCraft_trail"]:
+            bad.append("craft shell")
+        F["FlightTrail_last"] = read("Trail", r"lea rax, \[rsi \+ #\]", r"xor ecx, ecx")
+        F["FlightTrail_time"] = read("Trail", r"addss xmm1, dword ptr \[rcx \+ #\]")
+        G["Flight_TrailFading"] = data("Trail", r"movaps xmm0, xmm2", r"mulss xmm0, dword ptr \[rip .*")
+        named("TrailSegment", called("Trail", r"lea r9, \[rsi \+ 8\]"))
+
+        # ---- the simulation's craft
+        F["FlightSim_coordinate"] = read("Frame", r"lea rcx, \[rdi \+ #\]", r"call qword ptr \[rax \+ 8\]")
+        F["Flight_vtValid"] = read("Frame", r"mov rcx, rdi", r"call qword ptr \[rax \+ #\]", r"test al, al") // 8
+        F["Flight_vtCoordinate"] = read("Frame", r"call qword ptr \[rax \+ #\]", r"mov rcx, rax") // 8
+        F["Flight_vtSpeed"] = read("Frame", r"call qword ptr \[rax \+ #\]", r"xorps xmm1, xmm1") // 8
+        F["FlightSim_turn"] = read("Frame", r"cvtsi2ss xmm6, qword ptr \[rdi \+ #\]")
+        F["FlightSim_ship"] = read("Place", r"mov eax, dword ptr \[rbx \+ #\]", r"mov r8, .*")
+        known("TPdxRef<CShip>::_pDatabase", data("Place", r"mov r8, qword ptr \[rip .*"))
+        F["FlightShip_id"] = read("Place", r"cmp dword ptr \[rbx \+ #\], eax")
+        F["Flight_vtShipValid"] = read("Place", r"mov rcx, rbx", r"call qword ptr \[rax \+ (0x20)\]") // 8
+        F["Flight_idlerView"] = read("Place", r"mov rcx, qword ptr \[rax \+ #\]", r"mov rdx, qword ptr \[rcx \+ .*")
+        F["FlightView_places"] = read("Place", r"mov rdx, qword ptr \[rcx \+ #\]", r"movsxd rax, .*")
+        F["FlightShip_place"] = read("Place", r"movsxd rax, dword ptr \[rbx \+ #\]", r"test eax, eax")
+        F["FlightPlace_count"] = read("Place", r"cmp eax, dword ptr \[rdx \+ #\]", r"jge 0x.*")
+        F["FlightPlace_size"], F["FlightPlace_data"] = read("Place", r"imul rcx, rax, #", r"add rcx, qword ptr \[rdx \+ #\]")
+        named("ShipPlace", called("Place", r"add rcx, qword ptr \[rdx \+ 8\]", r"lea rdx, .*"))
+        F["FlightShip_coordinate"] = read("ShipPlace", r"lea rcx, \[rdi \+ #\]", r"call qword ptr \[rax \+ 8\]")
+        named("ToPicture", called("Frame", r"xor r8d, r8d", r"lea rdx, .*", r"mov rcx, rax"))
+        F["FlightCoordinate_system"] = read("ToPicture", r"mov ecx, dword ptr \[rcx \+ #\]", r"xorps xmm2, xmm2")
+        F["FlightCoordinate_x"] = read("ToPicture", r"cvtsi2ss xmm2, qword ptr \[r9 \+ #\]")
+        F["FlightCoordinate_y"] = read("ToPicture", r"cvtsi2ss xmm0, qword ptr \[r9 \+ #\]")
+        G["Flight_SystemScale"] = data("ToPicture", r"je 0x.*", r"mulss xmm2, dword ptr \[rip .*")
+        G["Flight_GalaxyScale"] = data("ToPicture", r"ret ", r"mulss xmm2, dword ptr \[rip .*")
+        if not places("ToPicture", r"cmp ecx, -1"):
+            bad.append("coordinate without a system")
+        named("SpeedStep", called("Frame", r"divss xmm1, dword ptr \[rip .*"))
+        named("TurnStep", called("Frame", r"movaps xmm1, xmm0", r"movaps xmm0, xmm7"))
+        F["Flight_idlerDay"] = read("SpeedStep", r"movss xmm8, dword ptr \[rax \+ #\]")
+        if read("TurnStep", r"divss xmm5, dword ptr \[rax \+ #\]") != F["Flight_idlerDay"] or data("TurnStep", r"mov rax, qword ptr \[rip .*") != idler:
+            bad.append("turn step")
+        G["Flight_Atan2"] = called("Frame", r"movss xmm7, .*")
+
+        # ---- its entity
+        named("SetTransform", called("Place", r"lea rdx, \[rbp .*", r"mov rcx, rbx"))
+        named("Shade", called("Place", r"movss xmm1, dword ptr \[rdi \+ .*", r"mov rcx, qword ptr \[rdi \+ .*"))
+        named("SetConstants", called("Place", r"lea rdx, \[rdi \+ .*", r"mov rcx, qword ptr \[rdi \+ .*"))
+        rotate = called("Place", r"movaps xmm1, xmm6", r"lea rcx, \[rbp .*")
+        body("Rotate", rotate)
+        G["Flight_Cos"] = called("Rotate", r"mulss xmm6, .*", r"movaps xmm0, xmm6")
+        G["Flight_Sin"] = called("Rotate", r"movss dword ptr \[rsp \+ .*", r"movaps xmm0, xmm6")
+        F["FlightEntity_local"] = read("SetTransform", r"mov r14, rcx", r"lea rdi, \[rcx \+ #\]")
+        F["FlightEntity_mesh"], F["FlightMesh_type"], F["FlightType_kind"], F["FlightType_animated"] = read(
+            "SetConstants", r"mov rcx, qword ptr \[rcx \+ #\]", r"mov r14, rdx", r"mov rax, qword ptr \[rcx \+ #\]", r"cmp dword ptr \[rax \+ #\], #")
+        F["FlightEntity_attached"] = read("SetConstants", r"movsxd rsi, dword ptr \[rdi \+ #\]")
+        body("Constants", called("SetConstants", r"jne 0x.*"))
+        F["FlightMesh_constantBytes"] = read("Constants", r"cmp dword ptr \[rcx \+ #\], ebx")
+        F["FlightMesh_constants"] = read("Constants", r"mov rcx, qword ptr \[rcx \+ #\]", r"call 0x.*")
+        F["FlightAsset_shading"] = read("Shade", r"mov rdi, qword ptr \[rdi \+ #\]")
+        base = read("Shade", r"movups xmm0, xmmword ptr \[rdi \+ #\]", r"movaps xmmword ptr \[rbp .*")
+        v = read("Shade", r"mov rax, qword ptr \[rdi \+ #\]", r"mov qword ptr \[rbp - (0x19)\], rax")
+        F["FlightShading_first"] = v[0]          # copied to rbp-0x19, where the first two values are read from
+        if read("Shade", r"movss xmm0, dword ptr \[rbp - (0x19)\]", r"movss dword ptr \[rbx\], xmm0", r"movss xmm1, dword ptr \[rbp - (0x15)\]", r"movss dword ptr \[rbx \+ 4\], xmm1") != (0x19, 0x15):
+            bad.append("shading values")
+        F["FlightShading_perAge"] = read("Shade", r"movss xmm2, dword ptr \[rdi \+ #\]", r"movss dword ptr \[rbp - .*")
+        F["FlightShading_fourth"] = read("Shade", r"movups xmm0, xmmword ptr \[rdi \+ #\]", r"movups xmmword ptr \[rbp - 5\], xmm0")
+        if not places("Shade", r"movss xmm0, dword ptr \[rbp - 5\]", r"movss dword ptr \[rbx \+ 0xc\], xmm0") or not places("Shade", r"mulss xmm2, xmm6", r"movss dword ptr \[rbx \+ 8\], xmm2"):
+            bad.append("shading values")
+
+        e = "Entities"
+        F["FlightEntity_state"], F["FlightState_loops"] = read(e, r"mov rbx, qword ptr \[r15 \+ #\]", r"test rbx, rbx", r"je 0x.*", r"cmp byte ptr \[rbx \+ #\], 0")
+        F["FlightEntity_views"], F["FlightScene_views"] = read(e, r"mov eax, dword ptr \[r15 \+ #\]", r"test dword ptr \[r12 \+ #\], eax")
+        F["FlightEntity_dying"] = read(e, r"mov byte ptr \[r15 \+ #\], al")
+        F["FlightEntity_time"] = read(e, r"movsd xmm6, qword ptr \[r15 \+ #\]")
+        F["FlightEntity_rate"], F["FlightEntity_total"] = read(e, r"mulsd xmm0, qword ptr \[r15 \+ #\]", r"addsd xmm0, qword ptr \[r15 \+ #\]")
+        F["FlightEntity_children"] = read(e, r"mov edi, dword ptr \[r15 \+ #\]", r"sub edi, 1")
+        F["FlightEntity_particles"] = read(e, r"mov rax, qword ptr \[r15 \+ #\]", r"mov r12, qword ptr \[r14 \+ rax\]")
+        F["FlightEntity_particleCount"] = read(e, r"cmp ebx, dword ptr \[r15 \+ #\]")
+        F["FlightEntity_parent"] = read(e, r"mov rax, qword ptr \[r15 \+ #\]", r"test rax, rax", r"je 0x.*", r"cmp byte ptr \[r15 \+ .*", r"je 0x.*", r"mov rax, qword ptr \[rax \+ .*")
+        F["FlightEntity_visible"] = read(e, r"cmp byte ptr \[r15 \+ #\], 0", r"je 0x.*", r"movaps xmm0, xmm11")
+        F["FlightEntity_ends"] = read(e, r"cmp byte ptr \[r15 \+ #\], 0", r"jne 0x.*", r"movaps xmm0, xmm11")
+        F["FlightEntity_hidden"] = read(e, r"cmp byte ptr \[r15 \+ #\], sil", r"jne 0x.*")
+        F["FlightEntity_sounds"] = read(e, r"cmp dword ptr \[r15 \+ #\], 0", r"je 0x.*", r"mov rax, qword ptr \[rip .*")
+        F["FlightAsset_scale"] = read(e, r"mov rax, qword ptr \[r15\]", r"movss xmm1, dword ptr \[rax \+ #\]")
+        F["FlightAsset_reach"] = read(e, r"mov rax, qword ptr \[r15\]", r"movss xmm0, dword ptr \[rax \+ #\]", r"ucomiss xmm0, xmm7")
+        F["FlightMesh_flags"], F["Flight_moved"] = read(e, r"or byte ptr \[rsi \+ #\], #")
+        F["FlightMesh_matrix"] = read(e, r"or byte ptr \[rsi \+ .*", r"add rsi, #")
+        F["FlightState_events"] = read(e, r"mov rdx, qword ptr \[r14 \+ #\]", r"add rdx, rbx")
+        F["FlightState_eventCount"] = read(e, r"movsxd rdi, dword ptr \[r14 \+ #\]", r"test rdi, rdi")
+        F["FlightEvent_size"] = read(e, r"add rbx, #", r"sub rdi, 1")
+        F["FlightEvent_once"] = read(e, r"cmp byte ptr \[rdx \+ #\], 0", r"je 0x.*", r"cvtps2pd .*")
+        F["FlightFlame_active"] = read(e, r"cmp byte ptr \[r12 \+ #\], 0", r"je 0x.*", r"mov rdi, .*")
+        F["FlightFlame_from"] = read(e, r"mov rbx, qword ptr \[r12 \+ #\]", r"test rbx, rbx", r"je 0x.*", r"mov eax, .*")
+        F["FlightFlame_how"] = read(e, r"mov eax, dword ptr \[r12 \+ #\]", r"cmp eax, 2")
+        F["FlightFlame_node"] = read(e, r"mov r8, rdi", r"mov edx, dword ptr \[r12 \+ #\]")
+        F["FlightFlame_flags"], F["FlightFlame_matrix"] = read(e, r"or byte ptr \[rax \+ #\], 6", r"lea rdi, \[rax \+ #\]")
+        body("FlameDtor", called(e, r"call 0x.*", r"test al, al", r"je 0x.*", r"mov rcx, rsi"))
+        F["FlightFlame_second"] = read("FlameDtor", r"mov rcx, qword ptr \[rbx \+ #\]", r"call 0x.*")
+        F["FlightFrame_counter"] = read(e, r"cmp dword ptr \[rcx \+ #\], eax", r"je 0x.*", r"mov dword ptr \[rcx \+ .*\], eax")
+        G["Flight_Frame"] = data(e, r"mov eax, dword ptr \[rip .*")
+        F["FlightScene_flames"] = read(e, r"cmp byte ptr \[r12 \+ #\], 0", r"je 0x.*", r"mov edi, r13d")
+        named("NodeMatrix", called(e, r"cmp eax, 2", r"jne 0x.*", r"mov r8, rdi", r"mov edx, dword ptr \[r12 \+ .*", r"mov rcx, rbx"))
+        F["FlightType_nodeCount"] = read("NodeMatrix", r"cmp edx, dword ptr \[r8 \+ #\]")
+        F["FlightType_nodeSize"], F["FlightType_nodes"] = read("NodeMatrix", r"imul rcx, rax, #", r"add rcx, qword ptr \[r8 \+ #\]")
+        F["FlightType_nodeMatrix"] = read("NodeMatrix", r"add rcx, #")
+        named("Multiply", called("NodeMatrix", r"movups xmmword ptr \[rsp \+ 0x50\], xmm1"))
+        named("Fade", called(e, r"cvtsd2ss xmm9, xmm11", r"movaps xmm1, xmm9", r"mov rcx, r15"))
+        F["FlightEntity_fadeIn"] = read("Fade", r"movss xmm3, dword ptr \[rcx \+ #\]")
+        F["FlightEntity_age"] = read("Fade", r"addss xmm2, dword ptr \[rcx \+ #\]")
+        F["FlightEntity_fadeOut"] = read("Fade", r"movss xmm0, dword ptr \[rcx \+ #\]")
+        named("PullFlame", called(e, r"movaps xmm1, xmm0", r"mov rcx, rbx"))
+        F["FlightFlame_scale"] = read("PullFlame", r"movss dword ptr \[rcx \+ #\], xmm1")
+        F["FlightFlame_instance"] = read("PullFlame", r"mov r9, qword ptr \[rcx \+ #\]")
+        F["FlightEffect_layerCount"] = read("PullFlame", r"movsxd rdx, dword ptr \[rax \+ #\]")
+        F["FlightEffect_layers"] = read("PullFlame", r"mov rax, qword ptr \[rax \+ #\]", r"mov r8, rdx")
+        F["FlightLayer_pulls"], F["FlightLayer_size"] = read("PullFlame", r"add rax, (0x8..)"), read("PullFlame", r"add rax, (0x900)")
+        F["FlightFlame_type"] = read("PullFlame", r"mov rax, qword ptr \[rcx \+ #\]", r"mulss .*")
+        F["FlightFlameType_scale"] = read("PullFlame", r"mulss xmm1, dword ptr \[rax \+ #\]")
+        F["FlightInstance_pull"] = read("PullFlame", r"movss dword ptr \[r9 \+ #\], xmm1")
+        named("Finished", called(e, r"mov rcx, qword ptr \[rcx \+ 0x70\]"))
+        F["FlightInstance_stateCount"], F["FlightInstance_states"] = read("Finished", r"movsxd rax, dword ptr \[rcx \+ #\]"), read("Finished", r"mov rax, qword ptr \[rcx \+ #\]")
+        F["FlightInstance_stateSize"] = read("Finished", r"add rax, #", r"cmp rdx, r8")
+        k = read("Finished", r"xorps xmm2, xmm2", r"add rax, #")
+        F["FlightInstance_stateLife"] = k + read("Finished", r"movss xmm1, dword ptr \[rax \+ #\]", r"comiss xmm1, xmm2")
+
+        # ---- seen, and drawn
+        named("Seen", called(e, r"jne 0x.*", r"mov rdx, rbx"))
+        F["FlightMesh_frame"] = read("Seen", r"mov dword ptr \[rbx \+ #\], eax")
+        if data("Seen", r"mov eax, dword ptr \[rip .*") != G["Flight_Frame"] or F["FlightMesh_frame"] != F["FlightFrame_counter"]:
+            bad.append("seen this frame")
+        F["FlightCamera_position"] = read("Seen", r"subss xmm0, dword ptr \[rdi \+ #\]")
+        plane = read("Seen", r"lea rax, \[rdi \+ #\]")
+        F["FlightCamera_planes"] = plane - read("Seen", r"mulss xmm0, dword ptr \[rax - #\]")
+        F["FlightType_reach"] = read("Seen", r"movss xmm1, dword ptr \[rax \+ #\]")
+        if read("Seen", r"mov rax, qword ptr \[rbx \+ #\]", r"movaps xmm0, xmm6") != F["FlightMesh_type"]:
+            bad.append("mesh type")
+        sphere_slot = read("Seen", r"call qword ptr \[rax \+ #\]", r"test al, al") // 8
+        draw_slot = read(e, r"mov edx, r14d", r"call qword ptr \[rax \+ #\]") // 8
+
+        def table(name):
+            """The class whose draw slot holds this function, and that some code installs."""
+            want = struct.pack("<Q", fn("Flight_" + name) + im.ib)
+            hits, at = set(), im.text1
+            while (at := im.img.find(want, at)) >= 0:
+                t = at - draw_slot * 8
+                if not at % 8 and im.lea_index().get(t):
+                    hits.add(t)
+                at += 1
+            return one("table of " + name, hits)
+
+        G["Flight_MeshTable"], G["Flight_FlameTable"] = table("DrawMesh"), table("DrawFlame")
+        body("DrawMesh", fn("Flight_DrawMesh"))
+        body("DrawFlame", fn("Flight_DrawFlame"))
+        named("Sphere", struct.unpack_from("<Q", im.img, G["Flight_MeshTable"] + (sphere_slot - 1) * 8)[0] - im.ib)
+        F["FlightType_sphere"] = read("Sphere", r"mov eax, dword ptr \[rcx \+ #\]", r"mov dword ptr \[rdx\], eax")
+        if read("Sphere", r"mov rcx, qword ptr \[rcx \+ #\]", r"test rcx, rcx") != result["fields"]["MeshObject_bones"]:
+            bad.append("bones")
+        d = "DrawMesh"
+        F["FlightMesh_shown"] = read(d, r"test byte ptr \[rcx \+ #\], 1")
+        F["FlightType_levels"] = read(d, r"cmp dword ptr \[rsi \+ #\], 0", r"je 0x.*", r"mov qword ptr .*")
+        F["FlightType_distanceCount"] = read(d, r"mov edx, dword ptr \[rsi \+ #\]")
+        F["FlightType_distances"] = read(d, r"mov rax, qword ptr \[rsi \+ #\]")
+        F["FlightType_always"] = read(d, r"cmp byte ptr \[rsi \+ #\], 0", r"lea r14, .*")
+        F["FlightMesh_transparent"] = read(d, r"cmp byte ptr \[rdi \+ #\], 0", r"je 0x.*")
+        F["FlightType_solid"] = read(d, r"cmp byte ptr \[rsi \+ #\], 0", r"je 0x.*", r"cmp byte ptr \[rdi \+ .*")
+        late = [v for v in (read(d, r"cmp byte ptr \[rdi \+ .*", r"jne 0x.*", r"lea rax, \[rbx \+ rbx\*2\]", r"lea rcx, \[r14 \+ #\]"),
+                            read(d, r"call 0x.*", r"lea rax, \[rbx \+ rbx\*2\]", r"lea rcx, \[r14 \+ #\]"))]
+        early, G["Flight_SolidLists"] = late
+        if early != result["globals"]["Mesh_Lists"] or F["FlightMesh_shown"] != F["FlightMesh_flags"] or F["FlightMesh_transparent"] != result["fields"]["MeshObject_alpha"]:
+            bad.append("mesh lists")
+        d = "DrawFlame"
+        F["FlightFlameType_bucket"] = read(d, r"movsx r12, word ptr \[rax \+ #\]")
+        F["FlightBucket_shift"] = read(d, r"shl rdx, #")
+        G["Flight_Buckets"] = read(d, r"mov r14, qword ptr \[r8 \+ rcx\*8 \+ #\]")
+        G["Flight_UsedBuckets"] = read(d, r"lea r15, \[r8 \+ #\]")
+        n = read(d, r"cmp dword ptr \[r14 \+ #\], 0")
+        F["FlightBucket_list"] = n - count
+        F["FlightInstance_shown"] = read(d, r"mov byte ptr \[rax \+ #\], 1")
+        G["Flight_Growth"] = data(d, r"cvtdq2ps xmm0, xmm0", r"mulss xmm0, dword ptr \[rip .*")
+        G["Flight_New"] = called(d, r"cmovo rax, r9", r"mov rcx, rax")
+        F["Flight_vtArrayFree"] = read(d, r"call qword ptr \[rax \+ #\]") // 8
+
+        # ---- the trees
+        dead = one("entity destructor", {target(insns[e][k + 1]) for k, _ in places(e, r"mov rcx, r15", r"call 0x.*", r"mov edx, 0x180")})
+        body("EntityDtor", dead)
+        body("TreeAdd", fn("Flight_TreeAdd"))
+        if not places("EntityDtor", f"call {im.ib + fn('Flight_TreeAdd'):#x}"):
+            bad.append("tree append")
+        F["FlightEntity_treeNode"] = read("TreeAdd", r"mov r15d, dword ptr \[rdx \+ #\]")
+        F["FlightTree_nodes"] = read("TreeAdd", r"add rbp, qword ptr \[rcx \+ #\]")
+        F["FlightNode_size"] = 3 << read("TreeAdd", r"lea rbp, \[r15 \+ r15\*2\]", r"mov qword ptr .*", r"shl rbp, #")
+        F["FlightNode_list"] = read("TreeAdd", r"movsxd rbx, dword ptr \[rbp \+ #\]") - count
+        body("Join", fn("Flight_Join"))
+        F["FlightEntity_trees"] = read("Join", r"mov esi, dword ptr \[rbx \+ #\]", r"test esi, esi")
+        F["FlightScene_treeCount"] = read("Join", r"mov eax, dword ptr \[r14 \+ #\]", r"test sil, 1")
+        F["FlightScene_trees"] = read("Join", r"mov rax, qword ptr \[r14 \+ #\]", r"lea rcx, \[rax \+ rcx\*8\]")
+        F["FlightTree_size"] = 5 * 8
+        if not places("Join", r"lea rcx, \[rax \+ rax\*4\]", r"mov rax, qword ptr \[r14 \+ .*", r"lea rcx, \[rax \+ rcx\*8\]"):
+            bad.append("tree size")
+        # the clock of the flames
+        body("SetRate", fn("Flight_SetRate"))
+        F["FlightInstance_rate"] = read("SetRate", r"mov rax, qword ptr \[rax \+ .*", r"movss dword ptr \[rax \+ #\], xmm0")
+        if read("SetRate", r"movsd qword ptr \[rcx \+ #\], xmm1") != F["FlightEntity_rate"]:
+            bad.append("entity rate")
+        body("PictureRate", fn("Flight_PictureRate"))
+        if read("PictureRate", r"cmp byte ptr \[rcx \+ #\], 0") != F["Flight_idlerPaused"]:
+            bad.append("picture rate")
+        bad += [k + " is no address" for k, v in G.items() if v is None]
+        if bad:
+            raise Fail("; ".join(bad))
+        return F, {}, G
+
+    def turret_store():
+        """The turrets of a ship's section (perf plugin turret_store): section, turret, weapon component, and what the engine
+        does for one turret in a frame. Read out of the engine's own turret function and of the entity functions."""
+        F, G, code, text, insns, bad, body, places, read, data, called, named, known = code_reader("Turret")
+        have, array, count = result["fields"], result["fields"]["CPdxArray_data"], result["fields"]["CPdxArray_count"]
+
+        def same(what, value, *names):
+            for n in names:
+                if value != have.get(n, result["globals"].get(n)):
+                    bad.append(f"{what}: {value:#x} is not {n}")
+
+        for name in ("Aim", "MakeEntity", "SetActive", "SetTextureSlot", "SetTextures", "Pick", "SetState"):
+            body(name, fn("Turret_" + name))
+        body("SubEntityUpdate", fn("Particle_SubEntityUpdate"))
+        body("SetConstants", result["globals"]["Flight_SetConstants"])
+
+        # ---- a section and its turrets
+        F["TurretSection_entityCount"] = read("MakeEntity", r"cmp dword ptr \[rcx \+ #\], r14d")
+        F["TurretSection_entities"] = read("MakeEntity", r"mov rax, qword ptr \[rdi \+ #\]", r"lea rbx, .*")
+        F["TurretSection_partCount"] = read("MakeEntity", r"mov ecx, dword ptr \[rdi \+ #\]", r"test ecx, ecx")
+        F["TurretSection_parts"] = read("MakeEntity", r"mov rcx, qword ptr \[rdi \+ #\]", r"mov edx, r14d")
+        F["TurretPart_size"] = size = read("MakeEntity", r"add rsi, #", r"sub rbp, 1")
+        if read("Aim", r"movsxd rsi, dword ptr \[r14 \+ #\]") != F["TurretSection_partCount"] or read("Aim", r"mov r8, qword ptr \[r14 \+ #\]") != F["TurretSection_parts"] or \
+                read("Aim", r"imul rcx, rax, #") != size or read("Aim", r"movsxd r15, dword ptr \[rcx \+ #\]") != F["TurretSection_entityCount"]:
+            bad.append("section")
+        F["TurretPart_entityIndex"] = read("Aim", r"movsxd rax, dword ptr \[rbx \+ r8 \+ #\]")
+        named("One", called("Aim", r"movss xmm2, dword ptr \[r12 \+ rdx\*4\]", r"add rcx, r8"))
+        F["TurretPart_ship"] = read("One", r"mov r8d, dword ptr \[rcx \+ #\]", r"mov eax, r8d")
+        known("TPdxRef<CShip>::_pDatabase", data("One", r"mov rdx, qword ptr \[rip .*", r"test rdx, rdx") or data("One", r"mov rdi, rcx", r"mov rdx, qword ptr \[rip .*"))
+        same("ship", read("One", r"cmp dword ptr \[rbx \+ #\], r8d"), "FlightShip_id")
+        same("ship graphics", read("One", r"mov rcx, qword ptr \[rcx \+ #\]", r"call 0x.*", r"nop "), "FlightView_places")
+        same("idler view", read("One", r"mov rcx, qword ptr \[rax \+ #\]", r"mov r8, rbx"), "Flight_idlerView")
+        named("Graphics", called("One", r"lea rdx, \[rbp - .*", r"mov rcx, qword ptr \[rcx \+ .*"))
+        same("graphics index", read("Graphics", r"movsxd rax, dword ptr \[r8 \+ #\]"), "FlightShip_place")
+        same("graphics size", read("Graphics", r"imul r8, rax, #"), "FlightPlace_size")
+        named("States", called("One", r"je 0x.*", r"mov rcx, qword ptr \[rbp - .*"))
+        F["TurretPart_section"], F["TurretState_sectionCount"] = read("One", r"movsxd rcx, dword ptr \[rdi \+ #\]", r"cmp dword ptr \[rax \+ #\], ecx")
+        F["TurretSection_size"], F["TurretState_sections"] = read("One", r"imul r15, rcx, #", r"add r15, qword ptr \[rax \+ #\]")
+        named("Components", called("One", r"add r15, .*", r"mov rcx, r15"))
+        F["TurretPart_weapon"] = read("One", r"mov edx, dword ptr \[rdi \+ #\]", r"mov rcx, rax")
+        body("FindWeapon", called("One", r"mov edx, dword ptr \[rdi \+ .*", r"mov rcx, rax"))
+        F["TurretComponents_count"] = read("FindWeapon", r"mov r9d, dword ptr \[rcx \+ #\]", r"xor eax, eax")
+        F["TurretComponents_list"] = read("FindWeapon", r"mov r10, qword ptr \[rcx \+ #\]")
+        F["TurretWeapon_id"] = read("FindWeapon", r"cmp dword ptr \[r8 \+ #\], edx")
+        F["TurretPart_side"], F["TurretPart_entity"] = read("One", r"movsxd rcx, dword ptr \[rdi \+ #\]", r"mov r12, qword ptr \[rdi \+ rcx\*8 \+ #\]")
+        F["TurretPart_second"] = read("One", r"xor r13d, r13d", r"cmp qword ptr \[rdi \+ #\], r13")
+        F["TurretPart_angle"] = read("One", r"movss xmm14, dword ptr \[rdi \+ #\]")
+        k = [r"xorps xmm10, xmm10", r"movss xmm7, dword ptr \[rip .*", r"movss xmm8, dword ptr \[rip .*", r"movss xmm6, dword ptr \[rip .*", r"movss xmm9, dword ptr \[rip .*"]
+        G["Turret_HalfTurn"], G["Turret_TurnBack"], G["Turret_HalfTurnBack"], G["Turret_TurnOn"] = (data("One", *k[:n]) for n in (2, 3, 4, 5))
+        F["TurretWeapon_fixed"] = read("One", r"cmp byte ptr \[rax \+ #\], 0", r"jne 0x.*", r"test r12, r12")
+        F["TurretWeapon_target"] = read("One", r"lea rcx, \[rax \+ #\]", r"call 0x.*", r"mov rsi, rax")
+        named("Target", called("One", r"test r12, r12", r"je 0x.*", r"lea rcx, \[rax \+ .*"))
+        F["TurretReference_type"] = read("Target", r"mov ecx, dword ptr \[rcx \+ #\]")
+        F["TurretReference_id"] = read("Target", r"mov edx, dword ptr \[rbx \+ #\]")
+        F["Turret_vtTargetValid"] = read("One", r"mov rcx, rax", r"call qword ptr \[rdx \+ #\]", r"test al, al", r"je 0x.*", r"mov rdx, qword ptr \[rsi\]") // 8
+        F["Turret_vtTargetThere"] = read("One", r"mov rcx, rsi", r"call qword ptr \[rdx \+ #\]", r"test al, al") // 8
+        named("Spot", called("One", r"mov r8, rsi", r"lea rdx, .*", r"mov rcx, rdi"))
+        named("SpotPosition", called("One", r"mov r8, rax", r"mov rdx, rsi", r"lea rcx, .*"))
+        F["TurretTarget_kind"] = read("Spot", r"cmp dword ptr \[r8 \+ #\], 0")
+        F["TurretTarget_graphics"] = read("Spot", r"movsxd rax, dword ptr \[rbx \+ #\]")
+        if F["TurretTarget_graphics"] + have["FlightShip_coordinate"] != have["FlightShip_place"]:
+            bad.append("graphics of a target")
+        F["Turret_vtSpotKey"] = read("Spot", r"mov rax, qword ptr \[rbx\]", r"call qword ptr \[rax \+ #\]", r"cmp qword ptr .*") // 8
+        same("arctangent", called("One", r"subss xmm1, dword ptr \[rsp \+ .*"), "Flight_Atan2")
+        G["Turret_QuarterTurn"] = data("One", r"call 0x.*", r"subss xmm0, dword ptr \[rip .*")
+        G["Turret_Speed"] = data("One", r"mulss xmm11, dword ptr \[rip .*")
+        F["TurretWeapon_slot"], F["TurretSlot_angle"] = read("One", r"mov rax, qword ptr \[rax \+ #\]", r"xorps xmm0, xmm0", r"cvtsi2ss xmm0, qword ptr \[rax \+ #\]")
+        G["Turret_FixedPoint"] = data("One", r"cvtsi2ss xmm0, .*", r"divss xmm0, dword ptr \[rip .*")
+        named("Rotate", called("One", r"movaps xmm1, xmm11", r"lea rcx, .*"))
+        same("transform", called("One", r"lea rdx, \[rbp - .*", r"mov rcx, r12"), "Flight_SetTransform")
+        G["Turret_ShowMuzzles"] = data("One", r"mov dword ptr \[rdi \+ .*\], eax", r"cmp byte ptr \[rip .*")
+        named("Muzzle", called("One", r"lea r8, \[rsp .*", r"lea rdx, \[rsp .*", r"mov rcx, rdi"))
+        named("Culture", called("One", r"call 0x.*", r"mov rcx, rbx"))
+        F["TurretWeapon_template"] = read("One", r"mov rcx, qword ptr \[r14 \+ #\]", r"call 0x.*", r"mov rsi, rax")
+        named("Effects", called("One", r"mov rdx, rax", r"mov rcx, qword ptr \[r14 \+ .*"))
+        F["Turret_vtEffectsValid"] = read("One", r"mov rdx, qword ptr \[rax\]", r"mov rcx, rax", r"call qword ptr \[rdx \+ #\]", r"test al, al", r"je 0x.*", r"mov rcx, qword ptr \[r14 \+ .*") // 8
+        slot, F["TurretSlot_type"] = read("One", r"mov rcx, qword ptr \[r14 \+ #\]", r"mov rax, qword ptr \[rcx \+ #\]")
+        F["TurretPart_shots"], F["TurretWeapon_shots"] = read("One", r"mov ecx, dword ptr \[rdi \+ #\]", r"mov eax, dword ptr \[r14 \+ #\]", r"cmp ecx, -1")
+        F["TurretEffects_charging"] = read("One", r"mov r13, qword ptr \[rbp \+ .*", r"lea rcx, \[rsi \+ #\]")
+        named("EffectOf", called("One", r"lea rcx, \[rsi \+ .*", r"mov r8, .*", r"mov rdx, .*"))
+        F["TurretPart_effect"], F["TurretWeapon_charge"] = read("One", r"cmp qword ptr \[rdi \+ #\], 0", r"jne 0x.*", r"cmp qword ptr \[r14 \+ #\], 0")
+        states = [read("One", r"cmp dword ptr \[rsi \+ #\], 0", r"je 0x.*", r"mov rax, qword ptr \[" + r + r"\]", r"mov rcx, " + r, r"call qword ptr \[rax \+ 8\]", r"test al, al") for r in ("rdi", "r15")]
+        states.append(read("One", r"cmp dword ptr \[rsi \+ #\], 0", r"je 0x.*", r"lea rcx, .*", r"call 0x.*", r"mov rcx, qword ptr \[rax\]"))
+        F["TurretEffects_stateA"], F["TurretEffects_stateB"], F["TurretEffects_stateC"] = states
+        if slot != F["TurretWeapon_slot"] or F["TurretPart_entity"] + 8 != F["TurretPart_second"]:
+            bad.append("turret")
+
+        # ---- an entity and what is attached to it
+        body("SetTransform", result["globals"]["Flight_SetTransform"])
+        body("Entities", fn("Particle_EntityUpdate"))
+        named("Tree", called("SetTransform", r"movups xmmword ptr \[r.*\], xmm0", r"lea rdx, .*", r"mov rcx, rdi"))
+        F["TurretEntity_list"] = read("Tree", r"mov rax, qword ptr \[r14 \+ #\]", r"mov rdi, qword ptr \[rax \+ r15\*8\]")
+        same("attached", read("Tree", r"movsxd r13, dword ptr \[r14 \+ #\]"), "FlightEntity_attached")
+        same("second list", read("Tree", r"movsxd r15, dword ptr \[r14 \+ #\]"), "FlightEntity_children")
+        if have["FlightEntity_attached"] - count + array != F["TurretEntity_list"]:
+            bad.append("list of an entity")
+        F["TurretEntity_how"] = one("how attached", {read("Tree", r"mov eax, dword ptr \[rdi \+ #\]", r"cmp eax, 1")})
+        F["TurretEntity_node"] = read("Tree", r"lea r8, \[rbp - 0x69\]", r"mov edx, dword ptr \[rdi \+ #\]")
+        F["TurretAsset_nodes"] = read("Tree", r"mov rax, qword ptr \[r14\]", r"add rsi, qword ptr \[rax \+ #\]")
+        same("node", read("Tree", r"imul rsi, rax, #"), "FlightType_nodeSize")
+        F["TurretNode_bone"] = read("Tree", r"mov edx, dword ptr \[rsi \+ #\]", r"cmp edx, -1")
+        same("node matrix", read("Tree", r"lea rcx, \[rsi \+ #\]", r"lea rdx, .*"), "FlightType_nodeMatrix")
+        same("scale", read("Tree", r"mov rax, qword ptr \[r14\]", r"movss xmm1, dword ptr \[rax \+ #\]"), "FlightAsset_scale")
+        named("Joint", called("Tree", r"cmp eax, 1", r"jne 0x.*", r"mov rcx, .*", r"mov rax, .*", r"cmp dword ptr .*", r"jne 0x.*", r"lea r8, .*", r"mov edx, .*"))
+        same("animation", read("Joint", r"mov r9, qword ptr \[rcx \+ #\]"), "MeshObject_bones")
+        F["TurretBones_clip"] = read("Joint", r"cmp qword ptr \[r9 \+ #\], rax")
+        F["TurretBones_mixed"] = read("Joint", r"cmp dword ptr \[r9 \+ #\], eax")
+        F["TurretBones_skeleton"] = read("Joint", r"mov rax, qword ptr \[r9 \+ #\]", r"mov r10d, dword ptr \[rax\]")
+        F["TurretBones_pose"] = read("Joint", r"mov r10d, .*", r"mov rax, qword ptr \[r9 \+ #\]")
+        u = "SubEntityUpdate"
+        F["TurretEntity_follows"] = read(u, r"test rax, rax", r"je 0x.*", r"cmp byte ptr \[rdx \+ #\], 0", r"je 0x.*", r"mov rax, qword ptr \[rax \+ .*")
+        F["TurretEntity_with"] = read(u, r"cmp byte ptr \[rdx \+ #\], 0", r"je 0x.*", r"mov rax, qword ptr \[rdx \+ .*", r"test rax, rax")
+        F["TurretEntity_left"] = read(u, r"movss xmm1, dword ptr \[rbx \+ #\]", r"comiss xmm1, xmm8")
+        F["TurretEntity_fading"] = read(u, r"movss xmm0, dword ptr \[rdx \+ #\]", r"comiss xmm0, .*")
+        same("fading", read(u, r"comiss xmm0, dword ptr \[rdx \+ #\]"), "FlightEntity_fadeOut")
+        same("dying", read(u, r"mov byte ptr \[rdx \+ #\], al"), "FlightEntity_dying")
+        same("parent", read(u, r"mov rax, qword ptr \[rdx \+ #\]", r"test rax, rax", r"je 0x.*", r"cmp byte ptr \[rax .*"), "FlightEntity_parent")
+        F["TurretState_next"] = read(u, r"mov rdx, qword ptr \[rax \+ #\]", r"test rdx, rdx", r"je 0x.*", r"(?!movsd).*")
+        named("EntityDtor", one("entity destructor", {target(insns["Entities"][k + 1]) for k, _ in places("Entities", r"mov rcx, r15", r"call 0x.*", r"mov edx, 0x180")}))
+        named("Lists", called("Entities", r"mov r9, r13", r"mov r8d, r14d", r"mov rdx, .*", r"mov rcx, r12"))
+        same("hidden", read("Lists", r"cmp byte ptr \[rdx \+ #\], 0"), "FlightEntity_hidden")
+        if bad:
+            raise Fail("; ".join(bad))
+        return F, {}, G
+
+    def craft_exhaust():
+        """The particle flames of strike craft (perf plugin craft_exhaust): how an entity's event attaches one, the particle
+        object, its layers and their particles. Read out of the event, of the maker of particle objects and of the step of one
+        layer, with what the craft display and the particle batches already know."""
+        F, G, code, text, insns, bad, body, places, read, data, called, named, known = code_reader("Flame")
+        have, array, count = result["fields"], result["fields"]["CPdxArray_data"], result["fields"]["CPdxArray_count"]
+
+        def same(what, value, *names):
+            for n in names:
+                if value != have.get(n, result["globals"].get(n)):
+                    bad.append(f"{what}: {value:#x} is not {n}")
+
+        for name in ("Event", "New", "Step", "StepSome", "StepAll"):
+            body(name, fn("Flame_" + name))
+
+        # ---- the event, and what it attaches
+        e = "Event"
+        F["FlameInfo_size"] = read(e, r"mov ecx, #", r"call 0x.*", r"mov qword ptr \[rbp .*", r"lea rcx, \[rbx \+ .*")
+        G["Flame_Alloc"] = called(e, r"mov ecx, 0x38")
+        F["FlameEntity_list"] = read(e, r"lea rcx, \[rbx \+ #\]", r"lea r8, \[rbp .*", r"mov qword ptr \[rbp .*")
+        same("flames of an entity", F["FlameEntity_list"] + array, "FlightEntity_particles")
+        same("flames of an entity", F["FlameEntity_list"] + count, "FlightEntity_particleCount")
+        named("Insert", called(e, r"mov dword ptr \[rax \+ .*", r"mov dword ptr \[rax \+ .*", r"mov edx, dword ptr \[rcx \+ .*"))
+        F["FlameEvent_kind"] = read(e, r"mov rcx, qword ptr \[r14 \+ #\]", r"test rcx, rcx", r"je 0x.*", r"mov rax, qword ptr \[rcx\]")
+        F["FlameEvent_beam"] = read(e, r"mov r15, qword ptr \[r14 \+ #\]", r"test r15, r15")
+        F["FlameEvent_sound"] = read(e, r"mov rcx, qword ptr \[r14 \+ #\]", r"test rcx, rcx", r"je 0x.*", r"movzx eax, .*")
+        F["FlameEvent_entity"] = read(e, r"mov rcx, qword ptr \[r14 \+ #\]", r"test rcx, rcx", r"je 0x.*", r"cmp byte ptr \[r13\], r12b")
+        F["FlameEvent_call"] = read(e, r"mov rdx, qword ptr \[r14 \+ #\]", r"test rdx, rdx")
+        F["FlameInfo_entity"] = read(e, r"mov byte ptr \[rsi \+ 0x.*\], al", r"mov qword ptr \[rsi \+ #\], r15")
+        same("where a flame hangs", read(e, r"mov dword ptr \[rax \+ #\], 0xffffffff"), "FlightFlame_node")
+        same("how a flame hangs", read(e, r"mov dword ptr \[rax \+ #\], r12d", r"mov edx, .*"), "FlightFlame_how")
+        same("from what a flame hangs", read(e, r"mov rax, qword ptr \[rsp \+ 0x48\]", r"mov qword ptr \[rsi \+ #\], rax"), "FlightFlame_from")
+        same("a burning flame", read(e, r"mov byte ptr \[rsi \+ #\], 1"), "FlightFlame_active")
+        same("rate of a flame", read(e, r"cvtpd2ps xmm0, xmm0", r"mov rax, qword ptr \[rax \+ .*", r"movss dword ptr \[rax \+ #\], xmm0"), "FlightInstance_rate")
+        same("rate of an entity", read(e, r"movsd xmm0, qword ptr \[rbx \+ #\]", r"cvtpd2ps .*"), "FlightEntity_rate")
+        if f"mov qword ptr [rsi + {have['FlightFlame_second']}], r12" not in text[e]:
+            bad.append("the second object of a flame")
+        # the entity update gives an entity's memory back through the same allocator
+        body("Entities", fn("Particle_EntityUpdate"))
+        G["Flame_Free"] = called("Entities", r"mov edx, 0x180", r"mov rcx, r15")
+
+        # ---- a particle object of a kind
+        n = "New"
+        if data(n, r"call 0x.*", r"lea rax, \[rip .*", ) != result["globals"]["Flight_FlameTable"]:
+            bad.append("table of a particle object")
+        F["FlameKind_effect"] = read(n, r"mov rbp, qword ptr \[rsi \+ #\]")
+        G["Flame_Manager"] = data(n, r"mov r14, qword ptr \[rip .*")
+        F["FlameInstance_random"] = read(n, r"mov dword ptr \[rdi \+ #\], 0xe5f10afa")
+        same("instance", read(n, r"mov rax, qword ptr \[rbx \+ #\]"), "FlightFlame_instance", "ParticleEmitter_instance")
+        same("scale of an object", read(n, r"mov dword ptr \[rbx \+ #\], 0x3f800000"), "FlightFlame_scale", "ParticleEmitter_scale")
+        same("matrix of an object", read(n, r"lea rax, \[rbx \+ #\]", r"mov qword ptr \[rdi \+ .*"), "FlightFlame_matrix", "ParticleEmitter_matrix")
+        same("scale of a kind", read(n, r"movss xmm0, dword ptr \[rsi \+ #\]"), "FlightFlameType_scale")
+        same("scale of an instance", read(n, r"movss dword ptr \[rax \+ #\], xmm0"), "FlightInstance_pull")
+        F["FlameManager_room"] = read("StepAll", r"mov eax, dword ptr \[r15 \+ #\]", r"movss dword ptr \[rbp .*", r"mov qword ptr \[rbp .*\], r15")
+        same("size of a state", read("StepSome", r"add r15, #"), "FlightInstance_stateSize", "ParticleState_size")
+        same("size of a layer", read("StepSome", r"add r14, #"), "FlightLayer_size")
+        same("layers", read("StepSome", r"mov rax, qword ptr \[rax \+ #\]", r"mov rdx, .*"), "FlightEffect_layers")
+        same("states", read("StepSome", r"mov r9d, r13d", r"mov rdx, qword ptr \[rsi \+ #\]"), "FlightInstance_states")
+        same("states", read("StepSome", r"mov eax, dword ptr \[rsi \+ #\]", r"movss xmm6, .*"), "FlightInstance_stateCount")
+
+        # ---- a layer: what is given, and what lives
+        s = "Step"
+        same("local space", read(s, r"cmp byte ptr \[r13 \+ #\], 0", r"cmove rbx, rdi"), "FlightLayer_pulls")
+        F["FlameLayer_emission"] = read(s, r"lea rcx, \[r13 \+ #\]", r"mov rax, qword ptr \[rcx\]")
+        F["FlameLayer_most"] = read(s, r"mov ecx, dword ptr \[r13 \+ #\]", r"lea eax, \[r8 \+ rdx\]")
+        F["FlameLayer_ordered"] = read(s, r"cmp byte ptr \[r13 \+ #\], 0", r"je 0x.*", r"mov r15d, .*")
+        F["FlameLayer_animated"] = read(s, r"cmp byte ptr \[r13 \+ #\], 0", r"je 0x.*", r"divss xmm1, .*")
+        F["FlameLayer_slaves"] = read(s, r"movsxd r8, dword ptr \[r13 \+ #\]", r"test r8d, r8d")
+        random = read(s, r"mov r14, qword ptr \[rsi \+ .*", r"add rax, #")
+        F["FlameInstance_forces"] = read(s, r"mov eax, dword ptr \[r15 \+ #\]", r"test eax, eax")
+        if random != F["FlameInstance_random"]:
+            bad.append("random numbers")
+        F["FlameState_ages"] = read(s, r"mov rax, qword ptr \[rsi \+ #\]", r"mov qword ptr \[rsp \+ 0x60\], rax")
+        F["FlameAge_size"] = read(s, r"imul rdx, rax, #")
+        F["FlameAge_life"] = read(s, r"movss xmm1, dword ptr \[rdi \+ #\]", r"comiss xmm0, xmm1")
+        same("particles", read(s, r"mov r14, qword ptr \[rsi \+ #\]", r"add rax, .*"), "ParticleState_data")
+        same("their number", read(s, r"mov r12d, dword ptr \[rsi \+ #\]", r"test r12d, r12d"), "ParticleState_n")
+        same("their size", read(s, r"add rdi, #", r"inc eax"), "ParticleState_stride")
+        F["FlameState_living"] = read(s, r"mov edx, dword ptr \[rsi \+ #\]", r"cmp r12d, edx", r"jge 0x.*")
+        F["FlameState_time"] = read(s, r"movss xmm2, dword ptr \[rsi \+ #\]", r"movss xmm7, .*")
+        same("how long it lasts", read(s, r"movss xmm1, dword ptr \[rsi \+ #\]", r"comiss xmm8, xmm1", r"jbe 0x.*", r"movss xmm3, .*"), "FlightInstance_stateLife")
+        F["FlameState_pulse"] = read(s, r"movss xmm3, dword ptr \[rsi \+ #\]")
+        F["FlameState_pause"] = read(s, r"movss xmm2, dword ptr \[rsi \+ #\]", r"comiss xmm2, xmm8", r"jbe 0x.*")
+        F["FlameState_burning"] = read(s, r"cmp dword ptr \[rsi \+ #\], 1")
+        F["FlameState_owed"] = read(s, r"mulss xmm0, xmm9", r"addss xmm0, dword ptr \[rsi \+ #\]")
+        F["FlameParticle_size"] = read(s, r"lea rdx, \[r14 \+ #\]", r"mov r8, qword ptr \[rcx \+ 8\]", r"mov r15, .*")
+        F["FlameParticle_turn"] = read(s, r"lea rdi, \[r14 \+ #\]")
+        F["FlameParticle_colour"] = read(s, r"mov byte ptr \[rax \+ r14 \+ #\], cl")
+        # The order of the colours in a particle: this global is a POINTER to four numbers. The step writes blue, green, red
+        # and alpha, in this sequence, to colour + order[0], [1], [2] and [3]: number 0 is the place of BLUE.
+        G["Flame_ColourOrder"] = data(s, r"mov r10, qword ptr \[rip .*")
+        if not places(s, r"movsxd rax, dword ptr \[r15 \+ r10\]", r"add rax, r8", r"mov byte ptr \[rax \+ r14 \+ .*\], cl") or not places(s, r"add r15, 4", r"sub rcx, 1"):
+            bad.append("order of the colours")
+        named("Spawn", called(s, r"mov r9, r13", r"mov r8, r12", r"mov rcx, rbx"))
+        named("Forces", called(s, r"mov r8, r13", r"mov rdx, rcx", r"mov rcx, rbx"))
+        # the layer's number, as the particle batch hands it on
+        c = "Collect"
+        body(c, result["globals"]["Particle_CollectOne"])
+        F["FlameLayer_number"] = read(c, r"mov eax, dword ptr \[r14 \+ #\]", r"mov dword ptr \[rbx \+ " + f"{have['ParticleRecord_layer']:#x}" + r"\], eax")
+        if read(c, r"mov eax, dword ptr \[r14 \+ #\]", r"mov dword ptr \[rbx \+ 0x54\], eax") != F["FlameLayer_most"]:
+            bad.append("most particles")
+        bad += [k + " is no address" for k, v in G.items() if not v]
+        if bad:
+            raise Fail("; ".join(bad))
+        return F, {}, G
+
+    group("galaxy rendering", galaxy)
     group("design generation technology leaves",auto_design)
     group("country row geometry",row_layout)
     group("automatic design and gateway guards",guard_bodies)
@@ -1514,10 +2911,17 @@ def perf_layouts(im, funcs, globs, result, failures):
     group("trigger evaluation", trigger)
     group("fleet daily update (the unused leader lookup)", fleet_daily)
     group("per-ship micro update (random counter, ship array, functor closure)", ship_update)
+    group("micro-tick ship and fleet participants", micro_layout)
     group("frame pacing and presentation", frame_pacing)
     group("display object walks", frame_walks)
     group("parallel task wait", task_wait)
     group("nested frame permissions", frame_guards)
+    group("system view (exit, strike craft buffers)", view_switch)
+    group("particle batches", particles)
+    group("instanced meshes", mesh_pass)
+    group("craft display", craft_display)
+    group("turret store", turret_store)
+    group("craft exhaust", craft_exhaust)
 
 
 def main():

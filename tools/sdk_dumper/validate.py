@@ -37,6 +37,7 @@ GROUND_TRUTH = {
     "CSetFavoriteJobCommand::WriteCommandMembers": {0x2c88: 0x20, 0x3931: 0x24, 0x2cdc: 0x28},
     "CStartTerraformationCommand::WriteCommandMembers": {0x2a19: 0x20, 0x3051: 0x24, 0x2eab: 0x28},
     # entities (docs/REVERSE_ENGINEERING_CHEATSHEET.md, verified live)
+    "CFleet::WriteMembers": {0x34c9: 0x510},  # movement_manager: embedded receiver and ctor agree
     "CPlanet::WriteMembers": {0x2c99: 0xd0},
     "CColonyCarrier::WriteMembers": {0x3931: 0xc0, 0x3dfb: 0xc4},
 }

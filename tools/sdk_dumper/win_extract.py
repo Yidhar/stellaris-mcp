@@ -595,7 +595,35 @@ def this_adjust(im, fn):
     return None, vts
 
 
-def build_fields(im, fn, linux_fields, known_tokens, names, newline_fn):
+def embedded_writer_ref(events, refs, insns, token):
+    """An embedded persistent writes itself after the key and its '=' delimiter.
+
+    Use the receiver's LEA, not the preceding field's virtual call. The latter's
+    displacement is a vtable slot, not an indirect member of this field.
+    """
+    keys = [e for e in events if e["kind"] == "tok"]
+    positions = [i for i, e in enumerate(keys) if e["token"] == token]
+    if len(positions) != 1:
+        return None
+    k, = positions
+    start = keys[k]["i"]
+    stop = keys[k + 1]["i"] if k + 1 < len(keys) else len(insns)
+    by_i = {r["i"]: r for r in refs if start < r["i"] < stop}
+    candidates = []
+    for i, receiver in by_i.items():
+        if not receiver["lea"] or receiver["dst"] != "rcx" or receiver["ind"] is not None:
+            continue
+        # mov rax,[this+d]; mov rdx,writer; lea rcx,[this+d]; call [rax+8]
+        vt, call = by_i.get(i - 2), by_i.get(i + 1)
+        if (vt and vt["mnem"] == "mov" and vt["dst"] == "rax" and vt["ind"] is None
+                and vt["disp"] == receiver["disp"] and insns[i - 1].mnemonic == "mov"
+                and insns[i - 1].op_str.startswith("rdx, ") and call and call["mnem"] == "call"
+                and call["disp"] == receiver["disp"] and insns[i + 1].op_str == "qword ptr [rax + 8]"):
+            candidates.append(receiver)
+    return candidates[0] if len(candidates) == 1 else None
+
+
+def build_fields(im, fn, linux_fields, known_tokens, names, newline_fn, serializer=None):
     """Fields of one serializer: Windows token events paired with the Linux fields (same tokens, in
     order). win_disp is relative to the serializer's `this`; the caller adds the this-adjust."""
     events, refs, calls, insns = extract_fields(im, fn, known_tokens, newline_fn)
@@ -614,6 +642,14 @@ def build_fields(im, fn, linux_fields, known_tokens, names, newline_fn):
     fields = []
     for lf in cls["fields"]:
         p = pool[lf["token"]].pop(0) if pool.get(lf["token"]) else None
+        if serializer == "CFleet::WriteMembers" and names.get(lf["token"]) == "movement_manager":
+            # The punctuation event after this key prevents assign_offsets from
+            # treating the embedded receiver as a post load. Never fall back to
+            # the positional candidate from mia_from if this pattern changes.
+            receiver = embedded_writer_ref(events, refs, insns, lf["token"])
+            if not p or not receiver or lf["kind"] != "persistent" or lf.get("indirect"):
+                raise RuntimeError("CFleet.movement_manager: ambiguous or missing embedded writer")
+            p = dict(p, ref=receiver, where="post")
         r = p["ref"] if p else None
         disp = r["disp"] if r else None
         fields.append({
@@ -720,7 +756,7 @@ def main():
     for key, m in matched.items():
         cls = linux[key]
         # every engine-registered token delimits a key, even ones Linux writes via helpers
-        fields, calls = build_fields(im, m["fn"], cls["fields"], known | set(names), names, newline_fn)
+        fields, calls = build_fields(im, m["fn"], cls["fields"], known | set(names), names, newline_fn, key)
         adj, vts = this_adjust(im, m["fn"])
         if cls["method"] == "WriteCommandMembers":
             adj = 0  # commands: WriteCommandMembers lives in the primary vtable at [obj+0]
