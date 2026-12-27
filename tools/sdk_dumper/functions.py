@@ -1138,6 +1138,11 @@ FUNCTIONS = {
         "signature": "void (*)(void* app, ...)",
         "callee_of": {"from": "CGameIdler_Idle", "calls": ["CPdxParallelForDescriptor_Ctor"]},
     },
+    "CGameIdler_UpdateCall": {
+        "linux": "CGameIdler::Idle -> CApplication::Update (entities and particles, once a frame)",
+        "signature": "call rel32",
+        "site": {"in": "CGameIdler_Idle", "target": "Application_Update", "count": 1, "index": 0},
+    },
     "Application_Update_OtherCaller": {
         "linux": "the second caller of Application_Update (frames without an idler)",
         "signature": "void (*)(void*)",

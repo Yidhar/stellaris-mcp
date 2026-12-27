@@ -4067,6 +4067,77 @@ def perf_layouts(im, funcs, globs, result, failures, tokens):
     group("craft exhaust", craft_exhaust)
     group("combat target dispatch", lambda: combat_targets_layout(im, fn))
 
+    def scene_thread():
+        """The inside of a system drawn on a thread of its own (perf plugin scene_thread): the camera and the renderer the game's
+        idler holds, the picture update of one ship, and the search for a named place on an entity. Everything is found from
+        functions already located."""
+        F, G, code, text, insns, bad, body, places, read, data, called, named, known = code_reader("Scene")
+        have = result["fields"]
+
+        def same(what, value, name):
+            if value != have.get(name):
+                bad.append(f"{what}: {value:#x} is not {name}")
+
+        def quiet(name, a):   # read from, but not the plugin's business: no fingerprint
+            body(name, a)
+            for k in ("bytes", "fingerprint"):
+                del F[f"Scene_{name}_{k}"]
+
+        # ---- the renderer, and the camera with its four matrices
+        quiet("Draw", fn("CGameIdler_DrawStep"))
+        graphics, F["CGraphics_renderer"] = read("Draw", r"mov rcx, qword ptr \[rcx \+ #\]", r"movzx edx, byte ptr \[rip .*", r"mov byte ptr \[rcx \+ 0x.*\], dl", r"mov rcx, qword ptr \[rcx \+ #\]")
+        same("graphics", graphics, "CGameIdler_graphics")
+        quiet("Idle", fn("CGameIdler_Idle"))
+        if read("Idle", r"mov rax, qword ptr \[r14 \+ 0x.*", r"mov rcx, qword ptr \[rax \+ #\]", r"call qword ptr \[rip .*") != F["CGraphics_renderer"]:
+            bad.append("renderer")
+        quiet("Update", fn("CInGameIdler_Update"))
+        F["CInGameIdler_camera"] = camera = read("Update", r"lea rcx, \[rsi \+ #\]", rf"call {im.ib + fn('Galaxy_updateRva'):#x}")
+        quiet("Camera", fn("Galaxy_updateRva"))
+        F["SceneCamera_system"] = have["Flight_idlerSystem"] - camera
+        if F["SceneCamera_system"] not in {i.disp for i in insns["Camera"] if i.mnemonic == "cmp" and re.fullmatch(r"r9d, dword ptr \[rbx \+ 0x.*", i.op_str)}:
+            bad.append("system of the camera")
+        quiet("Move", called("Camera", r"movaps xmm2, xmm6", r"mov rdx, r14", r"mov rcx, rbx"))
+        quiet("Matrices", one("camera matrices", {target(i) for k, i in enumerate(insns["Move"]) if i.mnemonic == "call" and target(i)
+                              and re.fullmatch(r"movss dword ptr \[rbx \+ " + D + r"\], xmm1", text["Move"][k - 1]) and text["Move"][k - 3].startswith("movss dword ptr [rbx + ")}))
+        F["SceneCamera_projection"] = read("Matrices", r"lea rbx, \[rcx \+ #\]", r"movss xmm0, dword ptr \[rcx \+ .*")
+        # the view matrix is the camera's own beginning: built from the position, multiplied by the projection
+        places("Matrices", r"lea rdx, \[r13 \+ 0x.*", r"mov rcx, r13", r"call 0x.*", r"mov qword ptr \[rbp - 0x.*\], rbx", r"mov qword ptr \[rbp - 0x.*\], r13")
+        same("position", read("Matrices", r"lea rdx, \[r13 \+ #\]", r"mov rcx, r13"), "FlightCamera_position")
+        same("position", read("Matrices", r"lea rdx, \[r13 \+ #\]", r"mov rcx, rbx"), "Galaxy_eyeOffset")
+        same("view * projection", read("Matrices", r"movups xmmword ptr \[r13 \+ #\], xmm0", r"movups xmm1, xmmword ptr \[rbp - 0x30\]", r".*", r"movups xmm0, .*", r".*", r".*", r".*", r"lea rdi, .*"), "Galaxy_vpOffset")
+        F["SceneCamera_inverseView"] = read("Matrices", r"lea rbx, \[r13 \+ #\]", r"lea r9, \[r13 .*", r"lea r8, \[r13 .*", r"lea rdx, \[r13 .*", r"mov rcx, rbx")
+
+        # ---- one ship's picture: its ship, and the entity of its present state
+        quiet("Ships", fn("CShipGraphicsManager_Update"))
+        named("ShipUpdate", called("Ships", r"lea r9, \[rbp \+ .*", r"movaps xmm2, xmm6", r"movaps xmm1, xmm7", r"mov rcx, rbx"))
+        same("size of a ship's picture", read("Ships", r"imul rbx, r15, #", r"add rbx, qword ptr \[rbp \+ .*"), "FlightPlace_size")
+        F["ScenePicture_ship"] = read("ShipUpdate", r"mov r8d, dword ptr \[rdi \+ #\]", r"mov eax, r8d", r"and eax, 0x.*")
+        states = result["globals"]["Turret_States"]
+        quiet("States", states)
+        F["ScenePicture_stateCount"] = read("States", r"mov edx, dword ptr \[rcx \+ #\]")
+        quiet("Animate", called("ShipUpdate", r"movaps xmm1, xmm8", r"mov rcx, rdi"))
+        F["TurretState_entity"] = read("Animate", rf"call {im.ib + states:#x}", r"mov rcx, rbx", r"mov rsi, qword ptr \[rax \+ #\]")
+
+        # ---- a named place on an entity or on what hangs on it: (entity, name, out) and (asset, name, out)
+        quiet("Spots", called("ShipUpdate", r"test r12, r12", r"je 0x.*", r"mov r8, r14", r"mov rdx, rsi", r"mov rcx, rdi"))
+        named("PlaceFind", called("Spots", r"cmovae rdx, qword ptr .*", r"lea r8, \[rbp \+ .*", r"mov rcx, rax"))
+        named("PlaceOf", called("PlaceFind", r"pop r14", r"ret "))
+        if G["Scene_PlaceOf"] not in {target(i) for i in im.disasm_fn(result["globals"]["Turret_Muzzle"], 0x400) if i.mnemonic == "call"}:
+            bad.append("the muzzles are not looked up with this function")
+        list_, count = read("PlaceFind", r"mov rax, qword ptr \[rsi \+ #\]", r"mov r8, r14"), read("PlaceFind", r"mov edi, dword ptr \[rsi \+ #\]", r"test edi, edi")
+        if (list_, count) != (have["TurretEntity_list"], have["TurretEntity_list"] + have["CPdxArray_count"] - have["CPdxArray_data"]):
+            bad.append("what hangs on an entity")
+
+        # ---- the four bytes between an item's level and its mesh: nothing in the engine writes or reads them
+        F["MeshItem_spare"] = have["MeshItem_level"] + 4
+        if have["MeshItem_mesh"] != have["MeshItem_level"] + 8:
+            bad.append("no room in a mesh item")
+        if bad:
+            raise Fail("; ".join(bad))
+        return F, {}, G
+
+    group("scene thread", scene_thread)
+
     def shared_rule_tables():
         # Two independent country and system rule wrappers both obtain their rule
         # by looking it up in the same embedded table before calling Evaluate.
