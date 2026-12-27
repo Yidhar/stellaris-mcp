@@ -492,7 +492,410 @@ def country_relics(im, result, failures):
     print(f"CCountry relics array +0x{result['fields']['CCountry_relics']:X}")
 
 
-def perf_layouts(im, funcs, globs, result, failures):
+
+def sensor_storm_layout(im, fn, result, globs):
+    """The exact joined pass, the rule index read at its selector and the storm leaf's virtual table."""
+    def check(ok, what):
+        if not ok:
+            raise Fail("daily sensor: " + what)
+
+    def unique(xs, what):
+        check(len(xs) == 1, f"{what}: {xs}")
+        return xs[0]
+
+    def glob(name):
+        p = result["globals"].get(name, globs.get(name, {}).get("rva"))
+        check(p, "missing " + name)
+        return p
+
+    def field(name):
+        p = result["fields"].get(name)
+        check(p is not None, "missing " + name)
+        return p
+
+    def position(ins, name):
+        site = fn(name)
+        return unique([k for k, i in enumerate(ins) if rva(im, i) == site], name)
+
+    rule = fn("CGameRules_CanForceSeeFleetsInSystem")
+    country = fn("CCountry_UpdateFleetsInSensorRange")
+    parallel = fn("Sensor_ParallelFor")
+    storm = fn("CIsInsideStormTrigger_ActualEvaluate")
+    # A stale call-site discovery must fail here even when the corresponding
+    # target moved or the code was folded between the two dump stages.
+    calls = []
+    for name, target in (("Rule", rule), ("Serial", country), ("Worker", country), ("Daily", parallel),
+                         ("Lookup", fn("CGameRules_Lookup")), ("Evaluate", fn("CScriptedRule_Evaluate"))):
+        pc = fn("Sensor_" + name)
+        i = next(iter(im.md.disasm(im.img[pc:pc + 15], im.ib + pc, count=1)), None)
+        check(i and i.mnemonic == "call" and i.bytes[0] == 0xE8 and i.imm_size == 4 and
+              int(i.op_str, 16) - im.ib == target, name + " direct call")
+        calls.append((i.size, i.imm_offset, i.bytes[0]))
+    width, disp, opcode = unique(sorted(set(calls)), "call layout")
+
+    # MSVC builds the from and this scopes from exactly the same system id.
+    # The selector supplies the current rule slot (normal or override).
+    ins = im.disasm_fn(rule, 0x800)
+    k = position(ins, "Sensor_Lookup")
+    ev = position(ins, "Sensor_Evaluate")
+    check(k >= 7 and ev == k + 6 and ins[k - 2].mnemonic == "lea" and
+          ins[k - 2].disp == field("CGameRules_rule_table") and
+          ins[k - 1].mnemonic == "mov" and ins[k - 1].op_str.startswith("edx, 0x") and
+          ins[k + 3].op_str == "r8d, r8d", "lookup, rule index, no reason")
+    index = int(ins[k - 1].op_str.split(", ")[1], 0)
+    check(index > 0, "empty rule index")
+    id_offset = field("CGalacticObject_id")
+    scope_types = [int(b.op_str.split(", ")[1], 0) for a, b, c in zip(ins, ins[1:], ins[2:])
+                   if a.mnemonic == "mov" and a.op_str.startswith("eax, dword ptr [rsi + ") and a.disp == id_offset
+                   and b.mnemonic == "mov" and b.op_str.startswith("qword ptr [r") and b.op_str.endswith(", 0x80")
+                   and c.mnemonic == "mov" and c.op_str.endswith("], eax")
+                   and c.disp - b.disp == field("CEventScope_id") - field("CEventScope_type")]
+    check(len(scope_types) == 2 and scope_types[0] == scope_types[1], "system scope pair")
+
+    # The global state and both parts of the system array are loaded together.
+    ins = im.disasm_fn(country, 0x200)
+    n = position(ins, "Sensor_Rule")
+    check(n >= 2 and rip_target(im, ins[n - 1]) == glob("CGameRules_Instance") and
+          rip_target(im, ins[n - 2]) == glob("TPdxNullObject<CGalacticObject>::_pInstance") and
+          any(rip_target(im, i) == glob("TPdxRef<CGalacticObject>::_pDatabase")
+              for i in ins[:n] if i.op_str.startswith("rdx, qword ptr [rip")), "rules, null and ref database")
+    systems, count = unique([(a.disp, b.disp) for g, a, b, c in zip(ins[:n], ins[1:n], ins[2:n], ins[3:n])
+                             if g.mnemonic == "mov" and g.op_str.startswith("r15, qword ptr [rip")
+                             and rip_target(im, g) == glob("g_CurrentGameState")
+                             and a.mnemonic == "mov" and a.op_str.startswith("rbx, qword ptr [r15 + ")
+                             and b.mnemonic == "movsxd" and b.op_str.startswith("rax, dword ptr [r15 + ")
+                             and c.mnemonic == "lea" and c.op_str == "rdi, [rbx + rax*4]"], "system list")
+    check(count - systems == field("CPdxArray_count") - field("CPdxArray_data"), "array stride")
+    # The wrapper disables global RNG for the complete dispatch and join.
+    ins = im.disasm_fn(parallel, 0x200)
+    lock = glob("CRandom_Forbidden")
+    edges = [(j, i.op_str.split(", ")[-1]) for j, i in enumerate(ins) if i.mnemonic == "mov"
+             and i.op_str.startswith("byte ptr [rip") and rip_target(im, i) == lock]
+    check(len(edges) == 2 and edges[0][1] == "1" and edges[1][1] == "dil" and
+          any(i.mnemonic == "movzx" and i.op_str.startswith("edi, byte ptr [rip") and rip_target(im, i) == lock
+              for i in ins[:edges[0][0]]) and
+          fn("Sensor_Run") in calls_of(im, parallel) and
+          any(i.mnemonic == "call" and i.op_str == hex(im.ib + fn("Sensor_Run"))
+              for i in ins[edges[0][0]:edges[1][0]]), "RNG permission around dispatch and join")
+
+    # Recover the vptr from the actual slot already derived by trigger(), then
+    # confirm Evaluate, IsScopeOk, the supported mask, and a real constructor reference.
+    slots = result["slots"]
+    for method in ("CTrigger_ActualEvaluate", "CTrigger_Evaluate", "CTrigger_IsScopeOk", "CTrigger_GetSupportedScopes"):
+        check(method in slots, "missing " + method)
+    ptr = re.compile(re.escape(struct.pack("<Q", im.ib + storm)))
+    vt = unique([m.start() - 8 * slots["CTrigger_ActualEvaluate"] for m in ptr.finditer(im.img, im.rdata0, im.rdata1)
+                 if not m.start() % 8], "storm virtual table")
+    check(vt in im.lea_index() and slot_fn(im, vt, slots["CTrigger_Evaluate"]) == fn("CTrigger_Evaluate") and
+          slot_fn(im, vt, slots["CTrigger_IsScopeOk"]) == fn("CTrigger_IsScopeOk"), "storm virtual entry")
+    getter = slot_fn(im, vt, slots["CTrigger_GetSupportedScopes"])
+    mask = im.disasm_fn(getter, 16)
+    check(len(mask) == 2 and mask[0].mnemonic == "mov" and mask[0].op_str == f"eax, {scope_types[0]:#x}" and
+          mask[1].mnemonic == "ret", "storm system-only scope")
+    body = im.disasm_fn(storm, 0x400)
+    args = [i.disp for i in body if i.mnemonic == "mov" and
+            i.op_str.startswith(("rcx, qword ptr [rsi + ", "r8, qword ptr [rsi + "))]
+    check(len(args) == 2 and args[0] == args[1] and
+          sum(rip_target(im, i) == glob("TPdxRef<CCosmicStorm>::_pDatabase") for i in body) == 2 and
+          any(rip_target(im, i) == glob("TGameDatabase<CStormTypeDatabase>::_pInstance") for i in body),
+          "storm type argument and databases")
+    return ({"Sensor_RuleIndex": index, "Sensor_Systems": systems, "Sensor_SystemCount": count,
+             "Sensor_RuleHead": im.q(rule), "Sensor_UpdateHead": im.q(country),
+             "Sensor_ParallelHead": im.q(parallel), "Sensor_CallSize": width, "Sensor_CallDisplacement": disp,
+             "Sensor_CallOpcode": opcode, "CIsInsideStormTrigger_vtable": vt, "CIsInsideStormTrigger_argument": args[0]}, {}, {})
+
+
+
+def market_rule_layout(im, fn, result):
+    """Trace the market rule arguments and the earlier caller's stack frame from the active binary."""
+    def check(ok, why):
+        if not ok:
+            raise Fail("market rule: " + why)
+
+    def one(xs, why):
+        xs = set(xs)
+        check(len(xs) == 1, f"{why}: {xs}")
+        return xs.pop()
+
+    def ins(name):
+        return im.disasm_fn(fn(name), 0x4000)
+
+    def texts(seq):
+        return [x.mnemonic + ' ' + x.op_str for x in seq]
+
+    def field(seq, expr):
+        matches = [int(m[1], 0) for a in texts(seq) if (m := re.fullmatch(expr, a))]
+        return one(matches, expr)
+
+    def site(seq, name):
+        return one([n for n, x in enumerate(seq) if rva(im, x) == fn(name)], name)
+
+    def branch(name, dest, jump=False):
+        pc = fn(name)
+        opcode = 0xe9 if jump else 0xe8
+        check(im.img[pc] == opcode and pc + 5 + struct.unpack_from("<i", im.img, pc+1)[0] == fn(dest), name)
+        return 5
+
+    v = result["slots"]
+    fields = {}
+    # Independent of compiler function ordering: the ActualEvaluate slot
+    # derived by the trigger group must also belong to this base class.
+    def vtable(name):
+        f = fn(name)
+        needle = struct.pack("<Q", im.ib + f)
+        ats = []
+        p = im.img.find(needle, im.rdata0, im.rdata1)
+        while p >= 0:
+            vt = p - 8 * v["CTrigger_ActualEvaluate"]
+            if (vt % 8 == 0 and im.rdata0 <= vt < im.rdata1 - 8 * v["CTrigger_IsScopeOk"] and
+                    im.q(vt + 8 * v["CTrigger_Evaluate"]) == im.ib + fn("CTrigger_Evaluate") and
+                    im.q(vt + 8 * v["CTrigger_IsScopeOk"]) == im.ib + fn("CTrigger_IsScopeOk")):
+                ats.append(vt)
+            p = im.img.find(needle, p+1, im.rdata1)
+        return one(ats, name + " vtable")
+
+    for leaf in ("CIsCountryTypeTrigger", "CHasCivicTrigger", "CHasValidCivicTrigger",
+                 "CHasCrisisPerkTrigger", "CScriptedTrigger"):
+        fields["Market_" + leaf + "_vtable"] = vtable(leaf + "_ActualEvaluate")
+
+    zero = im.ib + fn("Market_ZeroMask")
+    for vt in (fields["Market_CScriptedTrigger_vtable"], result["fields"]["CAndTrigger_vtable"]):
+        check(im.q(vt + 8 * v["CTrigger_GetSupportedScopes"]) == zero, "unexpected wrapper scope mask")
+    script = ins("CScriptedTrigger_ActualEvaluate")
+    gate = [s for a, s, t in zip(script, script[1:], script[2:]) if a.mnemonic == "call" and
+            a.op_str.startswith("qword ptr [rax + ") and a.disp == v["CTrigger_Evaluate"] * 8 and s.mnemonic == "cmp" and
+            s.op_str.startswith("byte ptr [rbx + ") and s.disp == result["fields"]["CScriptedTrigger_mode"] and
+            t.mnemonic == "jne"]
+    direct = one([int(x.op_str.split(", ")[1], 0) for x in gate], "direct script comparison")
+    check(f"cmp al, {direct}" in texts(script[:16]), "script mode branch changed")
+    fields["Market_script_direct"] = direct
+
+    buy = "CCanBuyOnMarketTrigger_ActualEvaluate"
+    valid = "CMarket_IsValidResource"
+    rule = "CGameRules_EvaluateWithCountryAsThis"
+    perk = "CHasCrisisPerkTrigger_ActualEvaluate"
+    query = ins(valid)
+    i = site(query, "Market_Query")
+    pre = texts(query[i-4:i])
+    check(i > 4 and pre[:2] == ["xor r9d, r9d", "mov r8, rdi"] and
+          pre[2].startswith("lea edx, [r9 + ") and pre[3].startswith("mov rcx, qword ptr [rip ") and
+          im.rip_target(query[i-1]) == result["globals"]["CGameRules_Instance"] and
+          texts(query[i+1:i+2]) == ["test al, al"], "market country/enum or reason changed")
+    fields["Market_rule_index"] = query[i-2].disp
+    check(0 < fields["Market_rule_index"] < 0x10000, "rule enum outside range")
+    wrapper = ins(rule)
+    j = site(wrapper, "Market_Lookup")
+    check(texts(wrapper[10:14]) == ["mov r14, r9", "mov r15, r8", "movsxd rsi, edx", "mov r13, rcx"] and
+          texts(wrapper[j-2:j]) == [f"lea rcx, [r13 + {result['fields']['CGameRules_rule_table']:#x}]", "mov edx, esi"] and
+          texts(wrapper[j+1:j+4]) == ["mov byte ptr [rsp + 0x20], 0", "xor r9d, r9d", "mov r8, r14"] and
+          site(wrapper, "Market_Evaluate") == j+6 and texts(wrapper[j+7:j+8]) == ["movzx edi, al"],
+          "EvaluateWithCountryAsThis ABI changed")
+    lookup = ins("CGameRules_Lookup")
+    check(lookup[0].mnemonic == "cmp" and lookup[0].op_str.startswith("qword ptr [rip + ") and
+          lookup[0].op_str.endswith(", 0"), "override guard missing")
+    override = im.rip_target(lookup[0])
+    lo, hi = data_range(im)
+    check(override and lo <= override < hi, "override guard outside .data")
+
+    # The Market::IsValidResource frame must stay intact through this
+    # nested call. Include entry return, every push, and the local allocation.
+    adjust = [x for x in query[:i] if x.mnemonic in ("push", "pop") or x.op_str.startswith("rsp, ")]
+    check(texts(adjust[:-1]) == ["push rbp", "push r12", "push r13", "push r14", "push r15"] and
+          adjust[-1].mnemonic == "sub" and adjust[-1].op_str.startswith("rsp, 0x") and
+          "mov rdi, r8" in texts(query[:20]) and "mov rsi, rcx" in texts(query[:20]),
+          "resource frame changed")
+    parent = len(adjust) * 8 + int(adjust[-1].op_str.split(", ")[1], 0)
+    check(parent % 16 == 0, "unaligned country return")
+    fields["Market_parent_return"] = parent
+    resource = ins(buy)
+    j = site(resource, "Market_Resource")
+    check(texts(resource[j-4:j]) == ["mov r8, rax", "mov rcx, rbx", "mov qword ptr [rsp + 0x20], 0", "xor r9d, r9d"],
+          "can_buy_on_market resource arguments changed")
+    calls = [("Market_Resource", valid), ("Market_Query", rule), ("Market_Lookup", "CGameRules_Lookup"),
+             ("Market_Evaluate", "CScriptedRule_Evaluate")]
+    for kind in ("Ordinary", "Power", "Upgrade"):
+        name = "Market_" + kind
+        pc = fn(name)
+        seq = im.disasm_fn(im.primary(im.fn_of(pc)), 0x4000)
+        j = site(seq, name)
+        stores = {x.disp for x in seq[max(0, j-14):j] if x.mnemonic == "mov" and
+                  re.match(r"^(dword|qword) ptr \[rsp \+ ", x.op_str)}
+        check(set(range(0x20,0x50,8)) <= stores, "candidate stack arguments: " + kind)
+        calls.append((name, "Auto_Candidates"))
+    fields["Market_call_size"] = one([branch(k, f) for k, f in calls], "call encoding")
+    branch("Market_PerkTail", "CCountry_HasCrisisPerk", True)
+    fields["Market_call_opcode"] = one([im.img[fn(k)] for k, _ in calls], "market call opcode")
+    fields["Market_jump_opcode"] = im.img[fn("Market_PerkTail")]
+    fields["Market_rel32_offset"] = fields["Market_call_size"] - struct.calcsize("<i")
+
+    # These four independently resolved predicates must agree on the
+    # location of their single immutable definition reference.
+    tp = ins("CIsCountryTypeTrigger_ActualEvaluate")
+    c = ins("CHasCivicTrigger_ActualEvaluate")
+    vc = ins("CHasValidCivicTrigger_ActualEvaluate")
+    pk = ins(perk)
+    D = r"(0x[0-9a-f]+|\d+)"
+    arg = [field(tp,r"mov rcx, qword ptr \[r8 \+ "+D+r"\]"),
+           field(c,r"mov rdx, qword ptr \[rdi \+ "+D+r"\]"),
+           field(vc,r"mov rdx, qword ptr \[rsi \+ "+D+r"\]"),
+           field(pk,r"mov rdx, qword ptr \[rbx \+ "+D+r"\]")]
+    fields["Market_predicate_definition"] = one(arg, "predicate argument")
+    fields["Market_country_type"] = one([
+        field(tp,r"cmp qword ptr \[rax \+ "+D+r"\], rcx"),
+        field(c,r"mov rcx, qword ptr \[rbx \+ "+D+r"\]"),
+        field(vc,r"mov rcx, qword ptr \[rbx \+ "+D+r"\]")], "country type")
+    fields["Market_country_government"] = one([
+        field(c,r"mov rbx, qword ptr \[rbx \+ "+D+r"\]"),
+        field(vc,r"mov rdi, qword ptr \[rbx \+ "+D+r"\]")], "country government")
+    gov = ins("CGovernment_HasCivic")
+    crisis = ins("CCountry_HasCrisisPerk")
+    check("cmp qword ptr [rax], rdx" in texts(gov) and "cmp qword ptr [rax], r10" in texts(crisis) and
+          "lea r11, [r8 + rax*8]" in texts(crisis), "membership traversal changed")
+    fields["Market_country_crisis"] = field(crisis, r"mov rax, qword ptr \[rcx \+ "+D+r"\]")
+    fields["Market_civic_data"] = field(gov,r"mov rax, qword ptr \[rcx \+ "+D+r"\]")
+    fields["Market_civic_count"] = field(gov,r"movsxd rax, dword ptr \[rcx \+ "+D+r"\]")
+    fields["Market_level_data"] = field(crisis,r"mov r8, qword ptr \[rax \+ "+D+r"\]")
+    fields["Market_level_count"] = field(crisis,r"movsxd rax, dword ptr \[rax \+ "+D+r"\]")
+    for kind in ("civic","level"):
+        check(fields[f"Market_{kind}_count"] - fields[f"Market_{kind}_data"] ==
+              result["fields"]["CPdxArray_count"] - result["fields"]["CPdxArray_data"],
+              kind + " list layout changed")
+
+    # Known script shapes, not ordinals of engine code. This list is a restriction
+    # on the pure subset only. A recognized shape still needs every predicate
+    # to pass the native class, virtual slot and effective-input checks.
+    for variant, leaves in (
+        ("base", "type civic civic civic civic civic"),
+        ("extended", "type type type valid valid valid valid valid perk")):
+        for kind in ("type","civic","valid","perk"):
+            fields[f"Market_{variant}_{kind}"] = leaves.split().count(kind)
+
+    # Preserve an exact byte check of the ABI-critical regions. Include
+    # each entry to the end of its guarded call, and both sides of the
+    # crisis-perk tail. Entire leaf bodies are hashed, not just their first bytes.
+    for tag, name, stop in (("buy",buy,"Market_Resource"), ("resource",valid,"Market_Query"),
+                            ("country",rule,"Market_Evaluate"), ("perk",perk,"Market_PerkTail"),
+                            ("check_perk","CCountry_HasCrisisPerk",None)):
+        start = fn(name)
+        body = ins(name)
+        last = body[site(body, stop)] if stop else body[-1]
+        length = rva(im,last) + last.size - start
+        check(8 <= length <= 0x4000, "invalid code extent: " + name)
+        h = 2166136261
+        for b in im.img[start:start+length]:
+            h = ((h ^ b) * 16777619) & 0xffffffff
+        fields[f"Market_{tag}_bytes"] = length
+        fields[f"Market_{tag}_fingerprint"] = h
+    return fields, {}, {"CGameRules_override": override}
+
+
+def combat_targets_layout(im, fn):
+    """Keep the descriptor's pool, the notify loop and the immediate join tied to the same path."""
+    def check(value, why):
+        if not value:
+            raise Fail("combat target dispatch: " + why)
+
+    def at(name):
+        return fn("CombatTargets_" + name)
+
+    def lines(name):
+        return im.disasm_fn(at(name), 0x2000)
+
+    def site(body, label):
+        where = [j for j, x in enumerate(body) if rva(im, x) == at(label)]
+        check(len(where)==1 and where[0]>=5, label + " is not in the expected body")
+        return where[0]
+
+    def text(i):
+        return i.mnemonic + " " + i.op_str
+
+    def jump(i):
+        return int(i.op_str,16)-im.ib if i.op_str.startswith("0x") else None
+
+    # All six direct calls must still point to the correct target. Return PCs
+    # are site + call_size. No copied Windows addresses or field offsets.
+    queue = fn("CPdxSignalQueue_Notify")
+    shapes = set()
+    for label,target in (("Micro",at("Build")), ("Parallel",at("Run")), ("Publish",at("AddTasks")),
+                         ("NotifyAll",queue), ("NotifyOne",queue), ("Wait",fn("CPdxTask_Wait"))):
+        pc=at(label)
+        ins=next(iter(im.md.disasm(im.img[pc:pc+15], im.ib+pc, count=1)), None)
+        check(ins and ins.mnemonic=="call" and jump(ins)==target and ins.bytes[0]==0xe8 and ins.imm_size==4,
+              label+" rel32")
+        shapes.add((ins.size,ins.imm_offset,ins.bytes[0]))
+    check(len(shapes)==1,"call layout")
+    width,disp,opcode = shapes.pop()
+
+    run=lines("Run")
+    post=site(run,"Publish")
+    wait=site(run,"Wait")
+    check(post<wait and text(run[post-3])=="mov r9d, r14d" and
+          text(run[post-2]).startswith("lea rdx, [") and text(run[post-1]).startswith("mov rcx, qword ptr [rip") and
+          text(run[post-4]).startswith("mov qword ptr [rsp + ") and text(run[post-6]).startswith("mov dword ptr [rsp + "),
+          "publisher ABI")
+    pool=int(run[post-6].op_str.split(", ")[1],0)
+    check(pool==1 and text(run[wait-1])=="mov rcx, rbx" and run[wait-2].mnemonic=="call" and
+          text(run[wait+1])=="add rdi, 8" and text(run[wait+2])=="cmp rdi, rsi" and
+          run[wait+3].mnemonic=="jne" and jump(run[wait+3])==rva(im,run[wait-4]),
+          "pool or claim/wait loop")
+
+    add=lines("AddTasks")
+    broad=site(add,"NotifyAll")
+    one=site(add,"NotifyOne")
+    check(one==broad+5 and text(add[broad-2])=="mov edx, r12d" and text(add[broad-1])=="mov rcx, rbx" and
+          text(add[broad-4]).startswith("cmp edi, eax") and add[broad-3].mnemonic=="jl" and
+          jump(add[broad-3])==rva(im,add[broad+1]) and
+          text(add[one-2])=="xor edx, edx" and text(add[one-1])=="mov rcx, rbx" and
+          text(add[one+1])=="sub rdi, r12" and add[one+2].mnemonic=="jne" and
+          jump(add[one+2])==rva(im,add[one-2]),"one/all mode or loop")
+    check(sum(text(x)=="mov r12d, 1" for x in add[:broad])==1 and
+          sum(text(x)=="mov r14d, r9d" for x in add[:broad])==1,"one or task count")
+    fields = {"CombatTargets_call_size":width,"CombatTargets_call_opcode":opcode,
+              "CombatTargets_call_disp":disp,"CombatTargets_pool":pool,
+              }
+    queue_body=im.disasm_fn(queue,0x200)
+    num=[i.disp for i in queue_body[:12] if text(i).startswith("movsxd rax, dword ptr [rcx + ")]
+    count=[i.disp for i in add[broad-8:broad] if text(i).startswith("mov eax, dword ptr [rbx + ")]
+    check(len(num)==1 and num==count, "worker count at producer and signal array")
+    all_mode=[int(i.op_str.split(", ")[-1],0) for i in add[:broad] if text(i).startswith("mov r12d, ")]
+    check(len(all_mode)==1 and any(text(i)=="cmp edx, "+str(all_mode[0]) for i in queue_body),
+          "broadcast mode")
+    check(any(text(i)=="test edx, edx" for i in queue_body[:16]) and text(add[one-2])=="xor edx, edx", "zero mode")
+    fields["CombatTargets_pool_count"] = num[0]
+    fields["CombatTargets_mode_one"] = 0
+    fields["CombatTargets_mode_all"] = all_mode[0]
+    # Before installing any of the hot hooks, require a live, matching worker group.
+    # Use both readers: Build uses the capacity to partition work, Add to select its path.
+    scheduler = im.rip_target(run[post-1])
+    build = lines("Build")
+    limits = [i.disp for k,x in enumerate(build) if im.rip_target(x) == scheduler and
+              text(x).startswith("mov rax, qword ptr [rip") for i in build[k+1:k+14]
+              if text(i).startswith("mov ecx, dword ptr [rax + ")]
+    choices = [int(x.op_str.split(", ")[1],0) for k,x in enumerate(add[:broad-2])
+               if text(x).startswith("mov eax, 0x") and text(add[k+1]) == "cmp ecx, "+str(pool)
+               and add[k+2].mnemonic == "je"]
+    check(scheduler and len(limits)==1 and len(choices)==2 and choices[0]==limits[0] and
+          choices[0]>choices[1]>0, "scheduler, worker group and capacity")
+    fields["CombatTargets_scheduler"] = scheduler
+    fields["CombatTargets_workers"] = choices[0]
+    fields["CombatTargets_group"] = choices[1]
+    for label in ("CombatTargets_Build", "CombatTargets_Run", "CombatTargets_AddTasks",
+                  "CPdxSignalQueue_Notify", "CPdxTask_Wait"):
+        start = fn(label)
+        end = im.fend[start]
+        while end in im.fend and im.primary(end) == start:
+            end = im.fend[end]
+        size = end-start
+        check(16 <= size < 0x6000, "body length "+label)
+        h = 2166136261
+        for v in im.img[start:start+size]:
+            h = ((h ^ v)*16777619) & 0xffffffff
+        fields[label + "_bytes"] = size
+        fields[label + "_fingerprint"] = h
+    return fields, {}, {}
+
+
+def perf_layouts(im, funcs, globs, result, failures, tokens):
     """Layouts the stellaris-perf plugin reads or writes (D:\\stellaris-perf), each read out of the engine function
     that uses it, so that the plugin carries no offset, slot index or token id of its own:
 
@@ -1465,6 +1868,90 @@ def perf_layouts(im, funcs, globs, result, failures):
         prof = one("weight profiling flag", [im.rip_target(i) for i in ins if i.mnemonic=="cmp" and i.op_str.endswith(", dil")])
         return fields, {"AutoPrereq_check":check//8}, {"AutoWeight_profiler":prof}
 
+    def auto_build():
+        # CanBeBuiltBy -> IsValidForCountry: the empty-predicate test and
+        # the embedded AND's child count must name the very same field.
+        f, slots = result["fields"], result["slots"]
+        if ("CTrigger_children" not in f or "AutoAnd_n" not in f or "has_technology" not in tokens):
+            raise Fail("missing trigger/technology layout or has_technology token")
+        before, _ = around(fn("Auto_CheckTech"), 4, 1)
+        prereq = first("component prerequisites", r"^lea rcx, \[r15 \+ " + D + r"\]$", before)
+        a, available = ops(fn("Auto_Available"), 200)
+        if (sum(target(i) == fn("Auto_Potential") for i in a) != 2 or
+                f"cmp dword ptr [r15 + {prereq + f['AutoAnd_n']:#x}], 0" not in available):
+            raise Fail("country/member eligibility or member prerequisite count changed")
+        b, valid = ops(fn("Auto_Potential"), 400)
+        count = first("country condition count", r"^cmp dword ptr \[rcx \+ " + D + r"\], r15d$", valid)
+        root = first("country condition root", r"^lea rcx, \[rsi \+ " + D + r"\]$", valid)
+        prof = one("component profiler", [im.rip_target(i) for i in b if i.mnemonic == "cmp" and
+                                         i.op_str.endswith(", r15b")])
+        if (count != root + f["CTrigger_children"] + f["CPdxArray_count"] or
+                prof != result["globals"]["AutoWeight_profiler"] or prof != result["globals"]["g_ScriptProfiler"] or
+                f"call qword ptr [rax + {8 * slots['CTrigger_Evaluate']:#x}]" not in valid):
+            raise Fail("country predicate disagrees with trigger layout or profiler")
+        leaf = fn("AutoBuild_actual")
+        _, tech = ops(leaf, 40)
+        ptr = first("has_technology definition", r"^mov rcx, qword ptr \[r9 \+ " + D + r"\]$", tech)
+        level = first("has_technology level", r"^mov r10d, dword ptr \[r9 \+ " + D + r"\]$", tech)
+        if (ptr != level + 8 or f"mov eax, dword ptr [rax + {f['AutoLevel_count']:#x}]" not in tech or
+                f"mov rax, qword ptr [r8 + {f['AutoLevel_index']:#x}]" not in tech or
+                f"mov rax, qword ptr [r8 + {f['AutoLevel_table']:#x}]" not in tech):
+            raise Fail("technology lookup layout changed")
+
+        def agrees(v, actual, mask):
+            return (v is not None and im.rdata0 <= v <= im.rdata1 - 8 * (slots["CTrigger_IsScopeOk"] + 1) and
+                    all(slot_fn(im, v, slots["CTrigger_" + k]) == fn(name) for k, name in
+                        (("Evaluate", "CTrigger_Evaluate"), ("ActualEvaluate", actual),
+                         ("GetSupportedScopes", mask), ("IsScopeOk", "CTrigger_IsScopeOk"))))
+
+        # Not every vtable sharing CAndTrigger::ActualEvaluate is this AND.
+        # In both template ctors follow the vptr written at the predicate displacement.
+        text = im.img[im.text0:im.text1]
+        roots = {}
+        for m in re.finditer(rb"\x48\x89[\xae\xaf]" + re.escape(struct.pack("<I", root)), text):
+            at = im.text0 + m.start()
+            ctor = im.fn_of(at)
+            if not ctor or not (at < im.fend[ctor] and at - ctor <= 0x4000):
+                continue
+            ins = list(im.md.disasm(im.img[ctor:at+7], im.ib + ctor))
+            if not ins or rva(im, ins[-1]) != at or ins[-1].mnemonic != "mov":
+                continue
+            v = next((im.rip_target(i) for i in reversed(ins) if i.op_str.startswith("rbp, ")), None)
+            if agrees(v, "CAndTrigger_ActualEvaluate", "AutoBuild_maskAny"):
+                roots[ctor] = v
+        if len(roots) < 2:
+            raise Fail("missing independent component constructors")
+        and_table = one("component country AND", roots.values())
+
+        # RegisterTrigger(has_technology, factory): the newly allocated factory
+        # receives its final vptr; slot 1 constructs the leaf, not its base class.
+        leaves = []
+        for m in re.finditer(re.escape(b"\xba" + struct.pack("<I", tokens["has_technology"])), text):
+            at = im.text0 + m.start()
+            seq = list(im.md.disasm(im.img[at:at+32], im.ib + at))
+            if (len(seq) < 4 or seq[2].mnemonic != "lea" or not seq[2].op_str.startswith("rcx, [rip") or
+                    seq[3].mnemonic != "mov" or seq[3].op_str != "qword ptr [rax], rcx"):
+                continue
+            factory = im.rip_target(seq[2])
+            if not factory or not im.rdata0 <= factory <= im.rdata1 - 16:
+                continue
+            ctor = slot_fn(im, factory, 1)
+            if ctor not in im.fend:
+                continue
+            ins, stores = ops(ctor, 160)
+            if (f"mov dword ptr [rbx + {level:#x}], 1" not in stores or
+                    f"mov qword ptr [rbx + {ptr:#x}], rax" not in stores):
+                continue
+            for i, j in zip(ins, stores[1:]):
+                if i.mnemonic == "lea" and i.op_str.startswith("rax, [rip") and j == "mov qword ptr [rbx], rax":
+                    v = im.rip_target(i)
+                    if agrees(v, "AutoBuild_actual", "AutoBuild_maskCountry"):
+                        leaves.append(v)
+        tech_table = one("registered has_technology vtable", leaves)
+        result["vtables"].update(AutoBuild_andTable=and_table, AutoBuild_techTable=tech_table)
+        return dict(AutoBuild_prerequisite=prereq, AutoBuild_countryConditions=count,
+                    AutoBuild_predicate=root, AutoBuild_technology=ptr), {}, {}
+
     def row_layout():
         _, write = ops(fn("Gate_Write"), 24)
         _, collect = ops(fn("Gate_Collect"), 56)
@@ -1483,9 +1970,80 @@ def perf_layouts(im, funcs, globs, result, failures):
                     GateType_time_b=first("gate time",r"add ecx, dword ptr \[rax \+ "+D+r"\]",cost[tail:]),
                     GateType_scale=first("fixed unit",r"imul rax, rax, "+D+r"$",cost[tail:])), {}, {}
 
+    def research_slots():
+        # Validate the two modes separately and the third edge which carries
+        # the section in RDX, scope in R8 and original stage in R9.
+        fields = {}
+        def check(ok, msg):
+            if not ok:
+                raise Fail("research: " + msg)
+        modes = {"Research_Dry": ["xor r9d, r9d", "mov r8b, 1", "mov rdx, rbx", "mov rcx, r14"],
+                 "Research_Apply": ["xor r9d, r9d", "xor r8d, r8d", "mov rcx, r14"]}
+        sizes = []
+        for key in (*modes, "Research_Scan"):
+            site = fn(key)
+            edge = im.disasm_fn(site, 16)[0]
+            check(edge.mnemonic == "call" and target(edge) == fn("Research_Upgrade" if key in modes else "Auto_Candidates"),
+                  key + " direct target")
+            before, after = around(site, 18, 2)
+            if key in modes:
+                q = modes[key]
+                check(before[-len(q):] == q, key + " arguments")
+                if key == "Research_Dry":
+                    check(after[0] == "test al, al", "check result")
+                else:
+                    check("mov rdx, rbx" in before[-6:], "copy stage")
+            else:
+                check(before[-4] == "mov r9, r15" and before[-3].startswith("lea r8, [rbp - ") and
+                      before[-2] == "mov rdx, r10" and before[-1].startswith("mov rcx, qword ptr [rbp - "), "slot arguments")
+            sizes.append(edge.size)
+        check(fn("Research_Completed") and fn("Research_Dry") < fn("Research_Apply"), "callers")
+        fields["Research_call_size"] = one("upgrade call length", sizes)
+        for name in ("Research_Upgrade", "Research_Nation"):
+            start = fn(name)
+            end = im.fend[start]
+            while end in im.fend and im.primary(end) == start:
+                end = im.fend[end]
+            check(0 < end - start < 0x8000, "body extent")
+            v = 2166136261
+            for byte in im.img[start:end]:
+                v = ((v ^ byte) * 16777619) & 0xffffffff
+            fields[name + "_bytes"] = end-start
+            fields[name + "_fingerprint"] = v
+        ins, body = ops(fn("Research_Upgrade"), 2500, 0x4000)
+        check("mov byte ptr [rsp + 0x18], r8b" in body[:3] and "mov r15, rdx" in body[:24], "entry")
+        sections = [num(m[1]) for x in body if (m := re.fullmatch(r"mov r13, qword ptr \[r15 \+ "+D+r"\]", x))]
+        counts = [num(m[1]) for j,x in enumerate(body) if (m := re.fullmatch(r"mov(?:sxd)? (?:rax|rcx|ecx), dword ptr \[r15 \+ "+D+r"\]", x))
+                  and any(re.fullmatch(r"mov r13, qword ptr \[r15 \+ "+D+r"\]", y)
+                          for y in body[max(0,j-2):j])]
+        check(len(sections) == 3 and len(counts) == 3, "section walks")
+        fields["Research_sections"] = one("section vector", sections)
+        fields["Research_section_count"] = one("section count", counts)
+        checks = [num(m[1]) for j,x in enumerate(body) if j+1 < len(body) and
+                  (m := re.fullmatch(r"movsxd (?:r12|rcx), dword ptr \[(?:rax|r10) \+ "+D+r"\]", x))
+                  and body[j+1] in ("shl r12, 5", "shl rcx, 5")]
+        check(len(checks) == 3, "component loops")
+        fields["Research_component_count"] = one("installed entries", checks)
+        scan = next(j for j,i in enumerate(ins) if rva(im, i) == fn("Research_Scan"))
+        prefix, suffix = body[:scan],body[scan:]
+        dry = [v for x in body if (v := re.fullmatch(r"cmp byte ptr \[rbp \+ "+D+r"\], 0", x))]
+        check(len(dry)==4 and len({m[1] for m in dry})==1 and suffix.count(dry[0][0])==1, "dry guards")
+        check(all(body[j+1].startswith("jne ") for j,x in enumerate(body) if x==dry[0][0]), "dry branches")
+        check("mov qword ptr [rax + 0x18], rcx" in suffix and "mov qword ptr [rax + 0x10], rdi" in suffix,
+              "append component")
+        self_types = [num(m[1]) for j,x in enumerate(prefix) if
+                      (m := re.fullmatch(r"mov qword ptr \[rbp - 0x[0-9a-f]+\], "+D, x)) and
+                      j and prefix[j-1].startswith("mov eax, dword ptr [r10 + ") and
+                      prefix[j+1].startswith("mov dword ptr [rbp - ")]
+        local_types = [num(m[1]) for j,x in enumerate(prefix) if (m := re.fullmatch(r"movabs rax, "+D, x))
+                       and any(y.startswith("mov qword ptr [rbp + ") and y.endswith(", r15") for y in prefix[j+1:j+8])]
+        fields["Research_self"] = one("self type",self_types)
+        fields["Research_from"] = one("from type",local_types)
+        return fields, {}, {}
+
     def guard_bodies():
         fields={}
-        for key in sorted(k for k in funcs if k.startswith("Auto_") and k!="Auto_CheckTech" or k in ("Gate_Collect","Gate_Append")):
+        for key in sorted(k for k in funcs if k.startswith("Auto_") and k!="Auto_CheckTech" or k in ("Gate_Collect","Gate_Append","AutoBuild_actual")):
             start=fn(key)
             end=im.fend[start]
             while end in im.fend and im.primary(end)==start:
@@ -1494,8 +2052,11 @@ def perf_layouts(im, funcs, globs, result, failures):
             value=2166136261
             for byte in im.img[start:end]:
                 value=((value^byte)*16777619)&0xffffffff
-            fields[key+"_bytes"]=end-start
-            fields[key+"_fingerprint"]=value
+            if key == "AutoBuild_actual":
+                fields["AutoBuild_actualLength"], fields["AutoBuild_actualHash"] = end-start, value
+            else:
+                fields[key+"_bytes"]=end-start
+                fields[key+"_fingerprint"]=value
         return fields,{},{}
 
     def micro_layout():
@@ -2891,8 +3452,589 @@ def perf_layouts(im, funcs, globs, result, failures):
             raise Fail("; ".join(bad))
         return F, {}, G
 
+    def species_scratch():
+        # Only the audited TLS lease shape is supported. In particular the
+        # original reserve is mandatory and the first observer follows the
+        # count comparison, zero loop, shrink arm and common join.
+        f = {}
+        def body(name):
+            key = "SpeciesScratch_" + name
+            a = fn(key)
+            end = im.fend.get(a)
+            if end is None:
+                raise Fail("no scope for " + key)
+            while end in im.fend and im.primary(end) == a:
+                end = im.fend[end]
+            if not 0 < end - a < 0x1000:
+                raise Fail("unexpected extent " + key)
+            h = 2166136261
+            for b in im.img[a:end]:
+                h = ((h ^ b) * 16777619) & 0xffffffff
+            f[key + "_bytes"], f[key + "_fingerprint"] = end - a, h
+            return im.img[a:end]
+
+        def expect(blob, pattern):
+            if blob.count(bytes.fromhex(pattern)) != 1:
+                raise Fail("species scratch ABI changed at " + pattern)
+
+        eval_ = body("Eval")
+        take = body("Borrow")
+        grow = body("Reserve")
+        collect = body("Enumerate")
+        put = body("Return")
+        expect(take, "65488b042558000000")                # TLS
+        expect(take, "41be58030000")                      # TLS free-list offset
+        expect(take, "48634814488b4008488b7cc8f8")        # last available
+        expect(take, "8b411485c07405ffc889411448893b")    # pop, then hand out
+        expect(take, "48890733c04889470848894710")        # fresh object
+        expect(put, "498b00488904d141ff4614")             # insert pointer
+        expect(grow, "8b41108bf2488bf93bd0")              # capacity
+        expect(grow, "b8040000008bce48f7e1")              # 4-byte allocation
+        expect(grow, "4c634714488bc8488b5708488bd849c1e002")
+        expect(grow, "48895f08488b5c2430897710")          # commit storage, capacity
+        expect(collect, "488b42084c8bc2488bd94883f802")   # data and scope
+        expect(eval_, "b958030000488b0c394c8d85c80000008b5114e8")
+        expect(eval_, "44896314410fb6c6")                 # release count reset / result
+        expect(eval_, "4532f6488d4d90")                   # exhausted
+        if not eval_.startswith(bytes.fromhex("48895c2408")):
+            raise Fail("unexpected evaluation prologue")
+
+        a, b = fn("SpeciesScratch_GrowCall"), fn("SpeciesScratch_FillCall")
+        def call(site, callee):
+            if im.img[site:site+5] != b"\xe8" + (fn("SpeciesScratch_" + callee)-site-5).to_bytes(4, "little", signed=True):
+                raise Fail("bad species scratch call to " + callee)
+        call(a, "Reserve")
+        call(b, "Enumerate")
+        if im.img[a-10:a] != bytes.fromhex("3b7b147e2a8bd7488bcb") or \
+           im.img[a+5:b] != bytes.fromhex("397b147d1e0f1f4000 48634b14488b430833d2891488ff4314397b147ceb eb03897b14 498bd7488b4b08"):
+            raise Fail("unexpected reserve ABI, length guard or loop observer")
+        c = fn("SpeciesScratch_ChildCall")
+        if im.img[c:c+10] != bytes.fromhex("ff90f800000084c00f85"):
+            raise Fail("expected child AL test / near jne")
+        success = c + 14 + int.from_bytes(im.img[c+10:c+14], "little", signed=True)
+        if im.img[success:success+4] != bytes.fromhex("41b601e9"):
+            raise Fail("expected short circuit true")
+
+        borrow, bo = ops(fn("SpeciesScratch_Borrow"), 80)
+        _, go = ops(fn("SpeciesScratch_Reserve"), 80)
+        vptr = one("species scratch vptr", [im.rip_target(i) for i, j in zip(borrow, bo[1:])
+                   if i.mnemonic == "lea" and i.op_str.startswith("rax, [rip")
+                   and j == "mov qword ptr [rdi], rax"])
+        f["SpeciesScratch_header"] = first("allocation", r"mov ecx, " + D + r"$", bo)
+        f["SpeciesScratch_capacity"] = first("capacity", r"mov eax, dword ptr \[rcx \+ " + D + r"\]$", go)
+        f["SpeciesScratch_count"] = first("count", r"movsxd r8, dword ptr \[rdi \+ " + D + r"\]$", go)
+        f["SpeciesScratch_data"] = first("data", r"mov rdx, qword ptr \[rdi \+ " + D + r"\]$", go)
+        f["SpeciesScratch_callBytes"] = next((i.size for i in im.disasm_fn(a, 16)), 0)
+        join = next((int(i.op_str, 16) - im.ib for i in im.disasm_fn(a, b-a) if i.mnemonic == "jge"), None)
+        if join is None or im.img[join:b] != bytes.fromhex("498bd7488b4b08"):
+            raise Fail("bad zero loop join / enumeration setup")
+        f["SpeciesScratch_joinBytes"] = b - join
+        f["SpeciesScratch_childBytes"] = next((i.size for i in im.disasm_fn(c, 16)), 0)
+        if f["SpeciesScratch_callBytes"] != 5 or f["SpeciesScratch_childBytes"] != 6:
+            raise Fail("bad call size")
+        return f, {}, {"SpeciesScratch_vptr": vptr}
+
+    group("TLS species scratch", species_scratch)
+
+    def paired_value():
+        """Two in-loop continuations. Do not bless a new register allocation,
+        external edge, clobber or flag consumer without reviewing the ASM."""
+        a = fn("ModifierIdLookup_PairedValue")
+        end = im.fend.get(a, a)
+        code = bytearray(im.img[a:end])
+        ins = im.disasm_fn(a, len(code))
+
+        def fnv(data):
+            h = 2166136261
+            for byte in data:
+                h = ((h ^ byte) * 16777619) & 0xffffffff
+            return h
+
+        fields = {"ModifierIdLookup_PairedValue_bytes": len(code), "ModifierIdLookup_PairedValue_fingerprint": fnv(code)}
+        calls = [target(i) for i in ins if i.mnemonic == "call"]
+        if len(calls) != 3 or not all(calls) or len(set(calls)) != 1:
+            raise Fail("inconsistent remap helper")
+        # Review pin for the complete instruction stream, allowing only
+        # relocation of the definitions table and the one helper. Runtime
+        # fingerprint above includes even those four displacements.
+        for i in ins:
+            if i.mnemonic == "call" or "rip" in i.op_str:
+                k = rva(im, i) + i.size - a
+                code[k - 4:k] = bytes(4)
+        if fnv(code) != 0x2a9adf86:
+            raise Fail("paired modifier reader changed; re-audit both live register sets")
+
+        globals_ = {}
+        values, strides = [], []
+        place = {i.address: n for n, i in enumerate(ins)}
+        for side, operand in enumerate(("dword ptr [rdx + rcx*4], r9d", "dword ptr [r8 + rcx*4], edx")):
+            j = one("modifier ID comparison", [k for k, i in enumerate(ins) if i.mnemonic == "cmp" and i.op_str == operand])
+            if ([i.mnemonic for i in ins[j-1:j+5]] != ["movsxd", "cmp", "je", "inc", "cmp", "jl"] or
+                    int(ins[j+4].op_str, 16) != ins[j-1].address or
+                    bytes(ins[j+2].bytes + ins[j+3].bytes + ins[j+4].bytes) != bytes.fromhex("ff c0 3b c6 7c f1")):
+                raise Fail("not a six-byte scalar back edge")
+            hit = place.get(int(ins[j+1].op_str, 16))
+            if hit is None or ins[hit+1].op_str != "rcx, rcx":
+                raise Fail("paired value load")
+            values.append(ins[hit].disp)
+            read = ins[hit + (2 if side else 3)]
+            strides.append(2 * read.operands[1].mem.scale)
+            for key, at in (("First", j-1), ("Next", j+2), ("Miss", j+5), ("Hit", hit)):
+                globals_["ModifierIdLookup_" + ("Remapped" if side else "Primary") + key] = rva(im, ins[at])
+        fields["ModifierIdLookup_values"] = one("paired value list", values)
+        fields["ModifierIdLookup_stride"] = one("paired value stride", strides)
+        return fields, {}, globals_
+
+    group("paired modifier first matches", paired_value)
+
+    def aux_slot_gate():
+        a=fn("SlotAux_Pick")
+        end=im.fend[a]
+        ins,o=ops(a,2000,end-a)
+        def fnv(raw):
+            value=2166136261
+            for byte in raw:
+                value=((value^byte)*16777619)&0xffffffff
+            return value
+        code=im.img[a:end]
+        pin=bytearray(code)
+        for i in ins:
+            if (i.mnemonic=="call" and i.op_str.startswith("0x")) or "rip" in i.op_str:
+                j=rva(im,i)-a+i.size
+                pin[j-4:j]=bytes(4)
+        # Reviewed: eight args, no private inputs, no indexed side effects.
+        # In this body only the two list loads use the saved database after
+        # the head. Do not transfer that claim to a different compiler shape.
+        if fnv(pin)!=0xb9f19a43:
+            raise Fail("auxiliary loop ABI changed; review live registers and DB reads")
+        h=o.index("test r13d, r13d",next(k for k,i in enumerate(ins) if rva(im,i)==fn("SlotAux_Head")))-1
+        k=next(k for k,i in enumerate(ins) if rva(im,i)==fn("SlotAux_Keep"))
+        if ins[k-5].op_str!=ins[k-1].op_str or int(ins[k-3].op_str,16)-im.ib!=fn("SlotAux_Keep"):
+            raise Fail("auxiliary gate targets changed")
+        def off(n,pat):
+            return first("slot selector: "+pat,pat.replace("#",D)+"$",[o[n]])
+        db=off(h-4,r"mov rax, qword ptr \[rsp \+ #\]")
+        home=off(0,r"mov qword ptr \[rsp \+ #\], r9")
+        rows=off(h+4,r"mov rax, qword ptr \[rax \+ #\]")
+        count=off(h-1,r"mov r13d, dword ptr \[rax \+ #\]")
+        if db!=off(12,r"sub rsp, #")+8*len([s for s in o[:12] if s.startswith("push ")])+8 or home!=32:
+            raise Fail("unrecognized argument saves")
+        if o[h-5]!="mov byte ptr [rsp + 0x30], al" or o[h+6]!="mov rsi, qword ptr [rax + rcx*8]":
+            raise Fail("branch or indexing changed")
+        # Both the initial winner and the empty result are loaded from
+        # the same engine singleton. It need not be nullptr.
+        empty=first("fallback",r"mov rax, qword ptr \[rsp \+ "+D+r"\]$",o[-14:])
+        if f"mov qword ptr [rsp + {hex(empty)}], rcx" not in o[:25]:raise Fail("fallback local")
+        return dict(SlotAux_initial=empty,SlotAux_bytes=len(code),SlotAux_fingerprint=fnv(code),SlotAux_db_home=db,
+                    SlotAux_rows=rows,SlotAux_count=count,
+                    SlotAux_family=off(k-7,r"mov rax, qword ptr \[rsi \+ #\]"),
+                    SlotAux_kind=off(k-6,r"cmp byte ptr \[rax \+ #\], bpl"),
+                    SlotAux_size=off(k-4,r"cmp dl, byte ptr \[rsi \+ #\]"),
+                    SlotAux_any=off(k-2,"cmp dl, #")),{},{}
+    group("auxiliary slot static gate",aux_slot_gate)
+
+    def fleet_aura_layout():
+        fields = {}
+        def need(ok, what):
+            if not ok:
+                raise Fail("SFleetAuraUpdater " + what)
+        def code(key):
+            start = fn("AuraFleet_" + key)
+            need(key == "Controller" or start in im.fend, key + " entry")
+            # The actual function span, not the first .pdata fragment.
+            end = im.fend.get(start)
+            if not end:
+                ins = im.disasm_fn(start, 0x200)
+                need(ins and ins[-1].mnemonic == "ret", key + " leaf")
+                end = rva(im, ins[-1]) + ins[-1].size
+            while end in im.fend and im.primary(end) == start:
+                end = im.fend[end]
+            ins = list(im.md.disasm(im.img[start:end], im.ib+start))
+            h = 2166136261
+            for b in im.img[start:end]:
+                h = ((h ^ b) * 16777619) & 0xffffffff
+            fields[key + "_bytes"], fields[key + "_fingerprint"] = end - start, h
+            return ins, [i.mnemonic + " " + i.op_str for i in ins]
+        def idx(ins, site):
+            return one(site, [n for n, i in enumerate(ins) if rva(im, i) == fn("AuraFleet_" + site)])
+        update, u = code("Update")
+        run, r = code("Run")
+        work, w = code("Worker")
+        body, b = code("Body")
+        hostile, h = code("Hostile")
+        code("Controller")
+        code("Allied")
+        ix = idx(update, "RunCall")
+        need(u.count("idiv ecx") == 2 and u.index("idiv ecx") < ix < u.index("mov eax, 0x55555556")
+             and u[ix-3].endswith(", r12d") and "xor r12d, r12d" in u[:ix], "not first loop")
+        calls = [update[ix]] + [body[idx(body, k + "Call")] for k in ("Controller", "Hostile", "Allied")]
+        fields["callSize"] = one("direct calls", [i.size for i in calls])
+        need(all(i.bytes[0] == 0xe8 for i in calls), "call type")
+        need(target(calls[0]) == fn("AuraFleet_Run") and [target(i) for i in run].count(fn("CPdxTask_Wait")) == 1,
+             "synchronous wait")
+        # Check the two full-vector descriptor copies and the job layout
+        # against the actual worker. The scheduler is the first qword.
+        k = one("descriptor copy", [n for n,x in enumerate(r) if x == "movups xmm0, xmmword ptr [rsi]"])
+        need(r[k+1].endswith(", xmm0") and r[k+3].endswith(", xmm1") and r[k+4].endswith(", r14")
+             and run[k+2].disp == 16 and run[k+3].disp == run[k+1].disp + 16
+             and run[k-1].disp + 8 == run[k+1].disp and run[k+4].disp == run[k+1].disp + 32,
+             "cursor + descriptor + closure")
+        fields.update(descBytes=run[k+4].disp-run[k+1].disp,
+            pool=first("pool",r"mov eax, dword ptr \[rsi \+ "+D+r"\]$",r[k:]),
+            start=first("start",r"mov ebx, dword ptr \[rcx \+ "+D+r"\]$",r),
+            stop=first("stop",r"mov edi, dword ptr \[rcx \+ "+D+r"\]$",r),
+            job=first("job",r"cmp dword ptr \[rcx \+ "+D+r"\], 4$",r),
+            workers=first("workers",r"mov ecx, dword ptr \[r8 \+ "+D+r"\]$",u[:ix]),
+            priority=first("priority",r"mov qword ptr \[rbp - \w+\], "+D+r"$",u[:ix]))
+        d = update[ix-1].disp
+        need(update[ix-4].disp == d + first("chunk",r"idiv dword ptr \[rcx \+ "+D+r"\]$",r)
+             and update[ix-3].disp == d + fields["job"]
+             and any(i.disp == d and x.endswith(", r8") for i,x in zip(update[:ix],u))
+             and any(i.disp == d + fields["pool"] and x.endswith(", 1") for i,x in zip(update[:ix],u))
+             and any(i.disp == d + fields["stop"] and x.endswith(", r15d") for i,x in zip(update[:ix],u))
+             and "inc ecx" in u[:ix], "inline descriptor stores")
+        need(first("worker stop",r"mov ebp, dword ptr \[rcx \+ "+D+r"\]$",w) == fields["stop"] + 8,
+             "worker stop")
+        need(first("worker step",r"mov r12d, dword ptr \[rcx \+ "+D+r"\]$",w) ==
+             first("step",r"idiv dword ptr \[rcx \+ "+D+r"\]$",r) + 8 and
+             first("worker closure",r"mov r15, qword ptr \[r14 \+ "+D+r"\]$",w) == 8 + fields["descBytes"]
+             and sum(x.startswith("lock xadd ") for x in w) == 2, "worker claims")
+        for text, seq in ((r, run),(w, work)):
+            j = one("fleet update", [n for n,i in enumerate(seq) if target(i) == fn("AuraFleet_Body")])
+            need(text[j-5].startswith("mov eax, dword ptr [rcx + ") and text[j-4] == "and eax, 0xffffff"
+                 and text[j-3].startswith("imul rdx, rax, ") and text[j-1] == "add rdx, qword ptr [rax + 8]"
+                 and "mov dword ptr [rax + 0x10], ebx" in text[j-14:j] and text[j+1] == "inc ebx",
+                 "per-item random-log index and destination")
+            size = seq[j-3].operands[-1].imm
+            need(fields.setdefault("stride", size) == size, "stride mismatch")
+        fields.update(closureOutput=first("output",r"mov rax, qword ptr \[r15 \+ "+D+r"\]$",w),
+            ships=first("ship list",r"mov rsi, qword ptr \[r13 \+ "+D+r"\]$",b),
+            shipCount=first("ship count",r"movsxd r8, dword ptr \[rcx \+ "+D+r"\]$",b),
+            auraOwn=first("fleet",r"cmp dword ptr \[rdi \+ "+D+r"\], 0$",b),
+            auraAllied=first("allied",r"mov ecx, dword ptr \[r12 \+ "+D+r"\]$",b[idx(body,"AlliedCall"):]),
+            auraHostile=first("hostile",r"mov ecx, dword ptr \[r12 \+ "+D+r"\]$",b),
+            total=first("total",r"mov dword ptr \[r13 \+ "+D+r"\], 0$",b),
+            listBytes=first("allied list",r"lea rcx, \[r13 \+ "+D+r"\]$",b))
+        need(fields["listBytes"] * 3 == fields["total"] and fields["total"] + 4 <= fields["stride"]
+             and b.count("add dword ptr [r13 + "+hex(fields["total"])+"], ecx") == 3 and
+             "lea rdi, [r13 + "+hex(2*fields["listBytes"])+"]" in b, "three lists and sum")
+        # A cheat branch in IsHostile temporarily writes g_AllowGetPlayer.
+        c = one("hostility override", [n for n,x in enumerate(h)
+                if x.startswith("cmp byte ptr [rip") and x.endswith(", 0")
+                and h[n+1].startswith("je ") and h[n+5].startswith("mov byte ptr [rip")
+                and h[n+5].endswith(", 1")])
+        need(int(h[c+1].split()[-1], 16) > hostile[c+5].address, "override bypass")
+        return {"AuraFleet_"+k:v for k,v in fields.items()}, {}, {"AuraFleet_HostilityOverride":rip_target(im, hostile[c])}
+
+    group("fleet aura dispatch", fleet_aura_layout)
+
+    def sim_prefetch_ship():
+        # The source ID list and the potentially filtered pointer list are
+        # different objects. Resolve both from MicroUpdate; verify the
+        # section data against the serial callee, not the parallel functor.
+        def digest(start, stop):
+            h = 2166136261
+            for b in im.img[start:stop]:
+                h = ((h ^ b) * 16777619) & 0xffffffff
+            return h
+
+        outer = fn("CGameState_MicroUpdate")
+        run = fn("CGameState_UpdateShipParallel")
+        db = globs.get("TPdxRef<CShip>::_pDatabase", {}).get("rva")
+        walk, w = ops(outer, 4096, 0x4000)
+        if not db or not walk or digest(outer, rva(im, walk[-1]) + walk[-1].size) != 0xfccf8796:
+            raise Fail("MicroUpdate changed; recheck source list, register liveness and bounds")
+        start = one("serial walk after parallel", [n + 1 for n, i in enumerate(walk)
+                    if target(i) == run and w[n+1:n+4] == ["mov r15d, esi", "mov rdi, rsi", "test r12, r12"]])
+        addr = {i.address: n for n, i in enumerate(walk)}
+        end = addr.get(int(walk[start + 3].op_str, 16))
+        if not end or w[end-3:end-1] != ["inc rdi", "cmp rdi, r12"] or walk[end-1].mnemonic != "jl":
+            raise Fail("serial ship loop bounds")
+        hint = addr.get(int(walk[end-1].op_str, 16))
+        if not hint or w[hint+1] != "mov rbx, qword ptr [rax + rdi*8]":
+            raise Fail("serial ship pointer walk")
+        a, b, c = [rva(im, walk[n]) for n in (start, hint, end)]
+        z = rva(im, walk[end+2])
+        if z - c != 5 or walk[hint].size != 7 or rva(im, walk[start+2]) - a != 6:
+            raise Fail("serial ship hook extents")
+        for n, i in enumerate(walk):
+            if i.mnemonic.startswith("j") and i.op_str.startswith("0x"):
+                dest = int(i.op_str, 16) - im.ib
+                if a < dest < a+6 or b < dest < b+7 or c < dest < z or (start <= n < end) != (a < dest <= c):
+                    raise Fail("unexpected serial ship control flow")
+        h = digest(a, z)
+        if h != 0x0e21bb6d:
+            raise Fail("serial ship loop changed")
+
+        collect = one("ship ID walk", [n for n in range(6, start)
+                      if im.rip_target(walk[n]) == db and w[n-1] == "mov eax, dword ptr [rdi]"
+                      and w[n-4] == "lea r15, [rdi + rax*4]"])
+        ids = first("source ship IDs", r"^mov rdi, qword ptr \[r13 \+ " + D + r"\]$", [w[collect-6]])
+        count = first("source ID count", r"^movsxd rax, dword ptr \[r13 \+ " + D + r"\]$", [w[collect-5]])
+        if count != ids + 12 or f"movsxd r12, dword ptr [r13 + {hex(count)}]" not in w[:collect]:
+            raise Fail("serial ship count does not match the source")
+        serial = one("serial ship update", [target(walk[n]) for n in range(hint+1, end)
+                     if w[n-1] == "mov rcx, rbx" and w[n+1].startswith("mov eax, dword ptr [rbx + ")])
+        body, s = ops(serial, 1024, 0x1000)
+        if not body or digest(serial, rva(im, body[-1]) + body[-1].size) != 0xeae0affb:
+            raise Fail("ship section ownership or layout changed")
+        k = one("serial craft dispatch", [n for n, i in enumerate(body) if target(i) == fn("Micro_Craft")])
+        section = one("section pointer", [n for n, text in enumerate(s[:k]) if text == "mov r14, qword ptr [rax + r12*8]"])
+        sections = first("ship sections", r"^mov rax, qword ptr \[r13 \+ " + D + r"\]$", [s[section-1]])
+        length = first("section count", r"^movsxd rsi, dword ptr \[r13 \+ " + D + r"\]$", s[:section])
+        craft = first("section craft count", r"^movsxd rdi, dword ptr \[r14 \+ " + D + r"\]$", s[section:k])
+        if length != sections + 12 or "cmp r12, rsi" not in s[k:]:
+            raise Fail("unexpected section array")
+        return (dict(SimPF_Ship_bytes=z-a, SimPF_Ship_fingerprint=h, SimPF_Ship_ids=ids,
+                     SimPF_Ship_idCount=count, SimPF_Ship_sections=sections, SimPF_Ship_sectionCount=length,
+                     SimPF_Ship_craftCount=craft), {}, dict(SimPF_Ship_Begin=a, SimPF_Ship_Hint=b, SimPF_Ship_End=c))
+
+    group("serial ship prefetch", sim_prefetch_ship)
+
+    def sim_pf_fleets(which):
+        """Only known x64 register allocations, list producers and straight-line hook spans."""
+        prefix = "SimPF_" + which + "_"
+        fields, sites = {}, {}
+
+        def need(ok, why):
+            if not ok:
+                raise Fail(prefix + why)
+
+        def fnv(buf):
+            h = 2166136261
+            for b in buf:
+                h = ((h ^ b) * 16777619) & 0xffffffff
+            return h
+
+        def body(start, shape):
+            # Do not transfer the dead-register proof to another compiler layout.
+            # Normalize RIP-relative addresses and direct callees, not data offsets
+            # or branch displacements; also verify the actual input globals below.
+            need(start in im.fend, "function entry")
+            end = im.fend[start]
+            while end in im.fend and im.primary(end) == start:
+                end = im.fend[end]
+            ins = list(im.md.disasm(im.img[start:end], im.ib + start))
+            pin = bytearray()
+            for i in ins:
+                raw = bytearray(i.bytes)
+                if "rip" in i.op_str:
+                    raw[i.disp_offset:i.disp_offset+i.disp_size] = bytes(i.disp_size)
+                if i.mnemonic == "call" and i.op_str.startswith("0x"):
+                    raw[-4:] = bytes(4)
+                pin.extend(raw)
+            need(len(pin) == end-start and fnv(pin) == shape, "review changed loop or callee ABI")
+            return ins
+
+        def edge(seq, head):
+            return one(prefix + "back edge", [k+1 for k,i in enumerate(seq)
+                       if i.mnemonic in ("jl","jne") and i.op_str == hex(seq[head].address)])
+
+        def window(seq, start, hint, stop, lens):
+            need(start < hint < stop, "window")
+            for name,k,size in zip(("Begin","Hint","End"),(start,hint,stop),lens):
+                a, n = rva(im,seq[k]), 0
+                for i in seq[k:k+5]:
+                    need(i.mnemonic in ("mov","lea","test"), name + " relocated instruction")
+                    n += i.size
+                    if n >= 5:
+                        break
+                need(n == size and not any(i.mnemonic.startswith("j") and i.op_str.startswith("0x")
+                     and a < int(i.op_str,16)-im.ib < a+n for i in seq), name + " jump inside site")
+                sites[prefix+name] = a
+            code = im.img[sites[prefix+"Begin"]:sites[prefix+"End"]+lens[2]]
+            fields[prefix+"bytes"] = len(code)
+            fields[prefix+"fingerprint"] = fnv(code)
+
+        db = globs.get("TPdxRef<CFleet>::_pDatabase",{}).get("rva")
+        need(db, "CFleet DB")
+        if which == "Aura":
+            s = body(fn("AuraFleet_Update"),0x0fb76b39)
+            h = one("aura ID cursor",[k for k,i in enumerate(s) if i.op_str == "eax, dword ptr [r15]"])
+            e = edge(s,h)
+            need(rip_target(im,s[h+1]) == db and s[h-7].op_str == "r12, [r15 + rax*4]"
+                 and s[e-3].op_str == "r15, 4" and s[e-2].op_str == "r15, r12"
+                 and s[e+2].address == int(s[h-4].op_str,16), "cursor, limit or empty branch")
+            window(s,h-3,h,e,(7,10,11))
+            return fields, {}, sites
+
+        m = body(fn("CGameState_MicroUpdate"),0xa772ad4f)
+        # The second walk reloads the saved actual length of the copied 32-bit ID array.
+        h = one("participant ID cursor",[k for k,i in enumerate(m)
+                if i.op_str == "r8d, dword ptr [rax + rdi*4]" and m[k-7].op_str == "r15, r15"])
+        e = edge(m,h-4)
+        d = one("serial fleet",[k for k in range(h,e) if m[k].mnemonic == "call"
+                and m[k-1].op_str == "rcx, rbx" and m[k+1].op_str.startswith("r8d, dword ptr [rbx + ")])
+        ids = one("fleet reference vector",[rip_target(im,i) for k,i in enumerate(m)
+                  if i.op_str == "r9d, r15d" for i in [m[k-1]] if i.mnemonic == "lea"])
+        need(rip_target(im,m[h-4]) == db and rip_target(im,m[h-1]) == ids + 8
+             and m[e-2].op_str == "rdi, r15" and int(m[h-6].op_str,16) == m[e+1].address
+             and m[d].address < im.ib + fn("Micro_InsertCall") < m[e].address, "ID source or bounds")
+        serial = body(target(m[d]),0x3cbe9144)
+        combat = one("combat component",[k for k,i in enumerate(serial)
+                     if i.op_str == "rdx, rdi" and serial[k-1].mnemonic == "lea"])
+        if which == "Fleet":
+            inner = body(target(serial[combat+1]),0xa17045ba)
+            need(inner[-1].mnemonic == "jmp", "combat tail call")
+            tail = body(target(inner[-1]),0xfb82db10)
+            span = one("combat read",[i.disp for i in tail[:12] if i.mnemonic == "movups"
+                       and i.op_str.startswith("xmm0, xmmword ptr [rcx + ")])
+            order = serial[combat+4]
+            need(order.mnemonic == "cmp" and order.op_str.startswith("dword ptr [rbx + ")
+                 and any(rip_target(im,i) == ids+20 for i in m[:h]), "order count or reference count")
+            sites[prefix+"Ids"] = ids
+            fields[prefix+"CombatSpan"] = serial[combat-1].disp + span
+            fields[prefix+"OrderCount"] = order.disp
+            window(m,h-5,h,e,(7,7,7))
+        return fields, {}, sites
+
+    for which in ("Fleet", "Aura"):
+        group("serial prefetch " + which, lambda: sim_pf_fleets(which))
+
+    def sim_prefetch_collect():
+        # The ID collection precedes movement, aura dispatch and parallel ships.
+        # Do not infer the ID array's extent from the filtered pointer array.
+        def digest(a, z):
+            h = 2166136261
+            for v in im.img[a:z]:
+                h = ((h ^ v) * 16777619) & 0xffffffff
+            return h
+
+        root = fn("CGameState_MicroUpdate")
+        ins, o = ops(root, 4096, 0x4000)
+        if not ins or digest(root, rva(im, ins[-1]) + ins[-1].size) != 0xfccf8796:
+            raise Fail("recheck MicroUpdate collector registers and ID span")
+        db = globs.get("TPdxRef<CShip>::_pDatabase", {}).get("rva")
+        if not db:
+            raise Fail("missing ship reference database")
+        k = one("ship input", [j for j in range(6, len(ins)-3)
+                 if im.rip_target(ins[j]) == db and o[j-1] == "mov eax, dword ptr [rdi]"
+                 and o[j-4:j-2] == ["lea r15, [rdi + rax*4]", "cmp rdi, r15"]
+                 and o[j+1] == "test r8, r8" and ins[j+2].mnemonic == "je"])
+        ids = first("ship ID data", r"mov rdi, qword ptr \[r13 \+ " + D + r"\]$", [o[k-6]])
+        count = first("ship ID count", r"movsxd rax, dword ptr \[r13 \+ " + D + r"\]$", [o[k-5]])
+        if count != ids + 12 or o[k+3:k+6] != ["mov ecx, eax", "and ecx, 0xffffff", "cmp ecx, dword ptr [r8 + 0x20]"]:
+            raise Fail("ship collector ABI")
+        end = one("movement after collector", [j-2 for j in range(k+6, len(ins))
+                  if target(ins[j]) == fn("CGameState_UpdateShipParallel")
+                  and o[j-5:j-3] == ["add rdi, 4", "cmp rdi, r15"] and ins[j-3].mnemonic == "jne"])
+        a, b, c, z = (rva(im, ins[j]) for j in (k-6, k+3, end, end+1))
+        move = target(ins[end])
+        # A diagnostic trampoline displaces this direct call. Re-audit before
+        # accepting changes to the callee (no return-address consumer).
+        if not move or move not in im.fend or digest(move, im.fend[move]) != 0xa14c2091:
+            raise Fail("movement call identity or return-slot use changed")
+        if (ins[k-6].size, rva(im, ins[k+5])-b, z-c) != (7, 8, 5) or digest(a, z) != 0xe6b7c08f:
+            raise Fail("collector hook extents")
+        return (dict(SimPF_Collect_bytes=z-a, SimPF_Collect_fingerprint=digest(a, z),
+                     SimPF_Collect_data=ids, SimPF_Collect_count=count), {},
+                dict(SimPF_Collect_Begin=a, SimPF_Collect_Hint=b, SimPF_Collect_End=c))
+
+    group("ship ID collector prefetch", sim_prefetch_collect)
+
+    def sim_prefetch_post():
+        # The post-ship sweep reads a main-thread fleet ID copy. Hash that
+        # stream, not a future fleet pointer and not the ship pointer vector.
+        def digest(a, z):
+            h = 2166136261
+            for v in im.img[a:z]:
+                h = ((h ^ v) * 16777619) & 0xffffffff
+            return h
+
+        root, find = fn("CGameState_MicroUpdate"), fn("Micro_Find")
+        ins, o = ops(root, 4096, 0x4000)
+        if not ins or digest(root, rva(im, ins[-1]) + ins[-1].size) != 0xfccf8796:
+            raise Fail("recheck MicroUpdate post-ship register and list lifetimes")
+        if find not in im.fend or digest(find, im.fend[find]) != 0xcc137c6d:
+            raise Fail("recheck participant home-bucket calculation")
+        k = one("participant lookup", [j for j, i in enumerate(ins)
+                 if target(i) == find and rva(im, i) == fn("Micro_FindCall")])
+        begin = one("post-ship loop", [j for j in range(k)
+                    if o[j:j+3] == ["mov r15, rsi", "mov r12, qword ptr [rsp + 0x40]", "test r12, r12"]])
+        hint = one("post-ship ID load", [j for j in range(begin, k)
+                   if o[j:j+3] == ["mov r8d, dword ptr [rax + r15*4]", "mov eax, r8d", "and eax, 0xffffff"]])
+        refs = im.rip_target(ins[hint-1])
+        if not refs or not o[hint-1].startswith("mov rax, qword ptr [rip"):
+            raise Fail("post-ship live ID data")
+        # Validate the CPdxArray header through the earlier copy and dispatch.
+        origin = one("fleet ID array", [im.rip_target(i) for i, x in zip(ins[:begin], o[:begin])
+                     if x.startswith("lea rdi, [rip") and im.rip_target(i) == refs-8])
+        if not any(x.startswith("mov r8d, dword ptr [rip") and im.rip_target(i) == origin+0x14
+                   for i, x in zip(ins[:begin], o[:begin])):
+            raise Fail("fleet ID count is not from the same array")
+        end = one("post-ship exit", [j for j in range(k+4, len(o))
+                  if o[j-4:j-2] == ["inc r15", "cmp r15, r12"] and ins[j-2].mnemonic == "jl"
+                  and o[j:j+2] == ["xor edx, edx", "mov rcx, r13"]])
+        a, b, c, z = (rva(im, ins[j]) for j in (begin, hint, end, end+2))
+        if (rva(im, ins[begin+2])-a, rva(im, ins[hint+2])-b, z-c) != (8, 7, 5) or digest(a, z) != 0x0ab4c188:
+            raise Fail("post-ship hook extents")
+        return (dict(SimPF_Post_bytes=z-a, SimPF_Post_fingerprint=digest(a, z)), {},
+                dict(SimPF_Post_Begin=a, SimPF_Post_Hint=b, SimPF_Post_End=c, SimPF_Post_FleetRefs=origin))
+
+    group("fleet participant read prefetch", sim_prefetch_post)
+
+    def sim_prefetch_planet():
+        # DailyUpdate -> manager -> first serial list -> embedded queues.
+        # The second list re-enters the same daily body through a wrapper;
+        # never infer which array we are traversing from that callee alone.
+        def digest(a, z):
+            h = 2166136261
+            for v in im.img[a:z]:
+                h = ((h ^ v) * 16777619) & 0xffffffff
+            return h
+
+        def verified(f, expected):
+            if f not in im.fend:
+                raise Fail("missing planet or queue body")
+            end = im.fend[f]
+            while end in im.fend and im.primary(end) == f:
+                end = im.fend[end]
+            if digest(f, end) != expected:
+                raise Fail("recheck serial planet / embedded queue path")
+            return ops(f, 4096, end-f)
+
+        daily, d = ops(fn("CGameState_DailyUpdate"), 4096, 0x4000)
+        manager = one("planet manager", [target(daily[j]) for j in range(5, len(d)-1)
+                      if d[j-3].startswith("lea r13, [r14 + ") and d[j-2] == "mov r9, r13"
+                      and d[j-1].startswith("lea rdx, [rbp + ") and d[j+1] == "mov eax, dword ptr [r13]"])
+        ins, o = verified(manager, 0xa3dd9ea5)
+        start = one("first serial list", [j for j in range(len(o))
+                    if o[j:j+2] == ["mov r14d, r13d", "mov rsi, r13"] and o[j+4] == "test r12, r12"])
+        hint = one("planet pointer loop", [j-1 for j in range(start+6, len(o))
+                   if o[j] == "mov rdi, qword ptr [rax + rsi*8]" and o[j+1].startswith("lea rcx, [rdi + ")])
+        count = first("planet count", r"movsxd r12, dword ptr \[r15 \+ " + D + r"\]$", [o[start+3]])
+        data = first("planet pointers", r"mov rax, qword ptr \[r15 \+ " + D + r"\]$", [o[hint]])
+        end = one("first serial exit", [j for j in range(hint+6, len(o))
+                  if o[j-6:j-3] == ["inc r14d", "inc rsi", "cmp rsi, r12"] and ins[j-3].mnemonic == "jl"
+                  and o[j] == "mov rdi, r13"])
+        a, b, c, z = (rva(im, ins[j]) for j in (start, hint, end, end+2))
+        if count != data+12 or (rva(im, ins[start+2])-a, rva(im, ins[hint+2])-b, z-c) != (6, 8, 7) or digest(a, z) != 0x26238bc2:
+            raise Fail("planet prefetch register or hook extents")
+
+        body = one("planet serial body", [target(ins[j]) for j in range(hint+2, end)
+                   if o[j-2].startswith("lea rdx, [rbp + ") and o[j-1] == "mov rcx, rdi"])
+        pi, p = verified(body, 0x9ab2178d)
+        k = one("planet event queue", [j for j in range(1, len(p)-1)
+                if p[j-1].startswith("lea rcx, [rbx + ") and p[j+1].startswith("test byte ptr [rbx + ")])
+        queue = first("embedded queue", r"lea rcx, \[rbx \+ " + D + r"\]$", [p[k-1]])
+        qi, q = verified(target(pi[k]), 0x5ac5792b)
+        v = one("two checks", [j for j in range(1, len(q)-4)
+                if q[j-1] == "mov rdx, rcx" and target(qi[j]) and target(qi[j]) == target(qi[j+4])
+                and q[j+2:j+4] == ["mov rdx, r13", "mov rcx, rsi"]])
+        extra = first("second queue", r"lea r13, \[rsi \+ " + D + r"\]$", [q[v+1]])
+        _, check = verified(target(qi[v]), 0x0b4a51cc)
+        length = first("event count", r"mov ebx, dword ptr \[rdx \+ " + D + r"\]$", check[:8])
+        return (dict(SimPF_Planet_bytes=z-a, SimPF_Planet_fingerprint=digest(a, z),
+                     SimPF_Planet_data=data, SimPF_Planet_count=count,
+                     SimPF_Planet_firstQueueCount=queue+length,
+                     SimPF_Planet_secondQueueCount=queue+extra+length), {},
+                dict(SimPF_Planet_Begin=a, SimPF_Planet_Hint=b, SimPF_Planet_End=c))
+
+    group("first serial planet list prefetch", sim_prefetch_planet)
+
     group("galaxy rendering", galaxy)
     group("design generation technology leaves",auto_design)
+    group("research upgrade window",research_slots)
     group("country row geometry",row_layout)
     group("automatic design and gateway guards",guard_bodies)
     group("parallel-for descriptor, AI update slot", parallel_for)
@@ -2909,6 +4051,7 @@ def perf_layouts(im, funcs, globs, result, failures):
     group("startup lookups (variables, effect instances)", startup)
     group("script reading (traits, argument places, lexer names, static modifiers, global variables)", script)
     group("trigger evaluation", trigger)
+    group("component build checks", auto_build)
     group("fleet daily update (the unused leader lookup)", fleet_daily)
     group("per-ship micro update (random counter, ship array, functor closure)", ship_update)
     group("micro-tick ship and fleet participants", micro_layout)
@@ -2922,6 +4065,82 @@ def perf_layouts(im, funcs, globs, result, failures):
     group("craft display", craft_display)
     group("turret store", turret_store)
     group("craft exhaust", craft_exhaust)
+    group("combat target dispatch", lambda: combat_targets_layout(im, fn))
+
+    def shared_rule_tables():
+        # Two independent country and system rule wrappers both obtain their rule
+        # by looking it up in the same embedded table before calling Evaluate.
+        def check(ok, label):
+            if not ok:
+                raise Fail("scripted rule " + label)
+
+        def before(name, distance):
+            pc = fn(name)
+            start = im.fn_of(pc)
+            check(start is not None, name + " has no function")
+            seq = im.disasm_fn(im.primary(start), 0x4000)
+            i = next((k for k, ins in enumerate(seq) if rva(im, ins) == pc), -1)
+            check(i >= distance and seq[i].mnemonic == "call", name + " is not a call")
+            return seq[i-distance:i], target(seq[i])
+
+        getter = fn("CGameRules_Lookup")
+        tables, instances = [], []
+        for name in ("Sensor_Lookup", "Market_Lookup"):
+            pre, callee = before(name, 2)
+            check(callee == getter and pre[0].mnemonic == "lea" and
+                  pre[0].op_str.startswith("rcx, [r") and pre[1].op_str.startswith("edx, "), name)
+            tables.append(pre[0].disp)
+        for name in ("Sensor_Rule", "Market_Query"):
+            pre, _ = before(name, 1)
+            check(pre[0].mnemonic == "mov" and pre[0].op_str.startswith("rcx, qword ptr [rip "), name)
+            instances.append(rip_target(im, pre[0]))
+        table = one("common table", tables)
+        db = one("game rules singleton", instances)
+        start, end = data_range(im)
+        check(start <= db < end, "singleton not in data")
+        ctor = fn("CScriptedRule_Ctor")
+        code = im.disasm_fn(ctor, 0x100)
+        slots = result["slots"]
+        vt = slots["CTrigger_Evaluate"]
+        # Evaluate invokes the embedded root at the same offset as the vptr
+        # installed by the ctor. Cross-check the two slots; there are many
+        # tables whose ActualEvaluate alone is CAndTrigger::ActualEvaluate.
+        rule = im.disasm_fn(fn("CScriptedRule_Evaluate"), 0x1000)
+        pos = one("rule root", [a.disp for a,b,c,d in zip(rule,rule[1:],rule[2:],rule[3:]) if
+                  a.mnemonic == "mov" and a.op_str.startswith("rax, qword ptr [r14 + ") and
+                  b.mnemonic == "mov" and b.op_str.startswith("rdx, ") and
+                  c.mnemonic == "lea" and c.op_str.startswith("rcx, [r14 + ") and c.disp == a.disp and
+                  d.mnemonic == "call" and d.op_str.startswith("qword ptr [rax + ") and d.disp == 8*vt])
+        root = one("ctor root vtable", [rip_target(im,a) for a,b in zip(code,code[1:]) if
+                  a.mnemonic == "lea" and a.op_str.startswith("rax, [rip ") and b.mnemonic == "mov" and
+                  b.op_str.startswith("qword ptr [rdi + ") and b.op_str.endswith(", rax") and b.disp == pos])
+        check(im.rdata0 <= root < im.rdata1 and im.q(root+8*vt)-im.ib == fn("CTrigger_Evaluate")
+              and im.q(root+8*slots["CTrigger_ActualEvaluate"])-im.ib == fn("CAndTrigger_ActualEvaluate"),
+              "unexpected AND implementation")
+        # The array initializer and selector must agree on sizeof(CScriptedRule).
+        first = im.disasm_fn(getter, 0x80)
+        direct = im.disasm_fn(int(first[3].op_str,0)-im.ib, 0x20)
+        stride = int(direct[0].op_str.rsplit(", ",1)[1],0)
+        ctors = []
+        for pc in im.lea_index().get(ctor,[]):
+            entry = im.fn_of(pc)
+            if not entry:
+                continue
+            seq = im.disasm_fn(im.primary(entry),0x1000)
+            i = next((k for k,t in enumerate(seq) if rva(im,t)==pc),-1)
+            if i<0 or i+4>=len(seq) or not seq[i].op_str.startswith("r9, [rip "):
+                continue
+            if seq[i+1].mnemonic == "mov" and seq[i+1].op_str == f"edx, {stride:#x}" and seq[i+4].mnemonic == "call":
+                ctors += [t.disp for t in seq[max(0,i-8):i] if t.mnemonic=="lea" and t.op_str.startswith("rbx, [rdi + ")]
+        check(one("table constructed at",ctors)==table, "table and ctor disagree")
+        return ({"CGameRules_rule_table":table, "CScriptedRule_tree":pos, "CAndTrigger_vtable":root,
+                 "CGameRules_Lookup_head":im.q(getter)}, {}, {"CGameRules_Instance": db})
+
+    group("active game rule selection and embedded root", shared_rule_tables)
+
+    group("daily sensor storm check", lambda: sensor_storm_layout(im, fn, result, globs))
+
+    group("market eligibility in a candidate scan", lambda: market_rule_layout(im, fn, result))
 
 
 def main():
@@ -4832,7 +6051,7 @@ def main():
         result["vtables"]["NSpeciesModification_SSpeciesColonyPair"] = pvt
         print(f"SSpeciesColonyPair vtable 0x{pvt:X}")
 
-    perf_layouts(im, funcs, globs, result, failures)
+    perf_layouts(im, funcs, globs, result, failures, tokens)
     country_relics(im, result, failures)
 
     have = set(result["globals"]) | set(globs)

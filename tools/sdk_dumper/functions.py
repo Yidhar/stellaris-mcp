@@ -2608,6 +2608,35 @@ FUNCTIONS = {
         "pattern": [('mov rbx, rcx$', ''),
                     ('movzx r10d, byte ptr \\[rax \\+ 0xec\\]$', '')],
     },
+    # Per-fitting CanBeBuiltBy: allow one positive has_technology leaf.
+    # The leaf saves this in R9 across the country getter, then uses a compact
+    # tech -> level-index table. perf_layouts independently resolves the token
+    # factory and checks the actual virtual slots and both constant masks.
+    "AutoBuild_actual": {
+        "linux": "has_technology: ActualEvaluate(CEventScope&) const",
+        "signature": "bool (*)(const void* trigger, void* scope)",
+        "prefilter_bytes": [bytes.fromhex("4C 8B C9 48 8B CA E8")],
+        "window": 28,
+        "pattern": [(r"^mov r9, rcx$", ""), (r"^mov rcx, rdx$", ""), (r"^call 0x", ""),
+                    (r"^mov r10d, dword ptr \[r9 \+ ", ""), (r"^mov r8, rax$", ""),
+                    (r"^mov rcx, qword ptr \[r9 \+ ", ""), (r"^movsxd rdx, dword ptr \[rcx \+ ", ""),
+                    (r"^movsxd rdx, dword ptr \[rax \+ rdx\*4\]$", ""),
+                    (r"^lea rcx, \[rdx \+ rdx\*4\]$", ""),
+                    (r"^cmp dword ptr \[rax \+ rcx\*8 \+ 8\], r10d$", ""), (r"^setge al$", "")],
+        "filters": {"calls_total": 1, "min_rdata_refs": 1},
+    },
+    "AutoBuild_maskAny": {
+        "linux": "CAndTrigger::GetSupportedScopes() const",
+        "signature": "uint64_t (*)(const void* trigger)",
+        "vtable_sibling": {"of": "CAndTrigger_ActualEvaluate", "delta": 11, "max_instr": 2,
+                           "require": [r"^xor eax, eax \| ret"]},
+    },
+    "AutoBuild_maskCountry": {
+        "linux": "has_technology: GetSupportedScopes() const",
+        "signature": "uint64_t (*)(const void* trigger)",
+        "vtable_sibling": {"of": "AutoBuild_actual", "delta": 11, "max_instr": 2,
+                           "require": [r"^mov eax, 4 \| ret"]},
+    },
     "Auto_Available": {
         "linux": 'CComponentTemplate::CanBeBuiltBy',
         "signature": 'Win64 integer ABI / 3 args',
@@ -2788,6 +2817,40 @@ FUNCTIONS = {
         "linux": 'Auto_CheckTech',
         "signature": 'call Auto_And',
         "site": {'in': 'Auto_Available', 'target': 'Auto_And', 'index': 0, 'count': 1},
+    },
+    # CCountry::UpgradeComponents is also the final pass of normal fitting.
+    # It is the unique callee that itself enumerates weapon candidates.
+    "Research_Upgrade": {
+        "linux": "CCountry::UpgradeComponents",
+        "signature": "bool (*)(CCountry*, CShipGrowthStage*, bool, CStarbase*)",
+        "callee_of": {"from": "Auto_Populate", "calls": {"Auto_Candidates": 1},
+                      "require": [r"mov rsi, r9 \| mov r15, rdx", r"movzx eax, r12b \| add rsp, "]},
+    },
+    "Research_Nation": {
+        "linux": "CCountry::UpgradeShipComponents",
+        "signature": "void (*)(CCountry*)",
+        "caller_of": {"of": "Research_Upgrade", "calls": {"Research_Upgrade": 2},
+                      "require": [r"xor r9d, r9d \| mov r8b, 1 \| mov rdx, rbx \| mov rcx, r14 \| call ",
+                                  r"xor r9d, r9d \| xor r8d, r8d \| mov rcx, r14 \| call "]},
+    },
+    "Research_Completed": {
+        "linux": "DoResearchTechnologyCompleted",
+        "signature": "completion that marks default designs dirty before upgrading",
+        "caller_of": {"of": "Research_Nation", "calls": {"Research_Nation": 1},
+                      "require": [r"or dword ptr \[rcx \+ 0x[0-9a-f]+\], 0x1000 \| mov rcx, qword ptr \[r15 \+ 0x[0-9a-f]+\] \| call "]},
+        "emit": False,
+    },
+    "Research_Dry": {
+        "linux": "UpgradeShipComponents: check original stage", "signature": "call UpgradeComponents",
+        "site": {"in": "Research_Nation", "target": "Research_Upgrade", "index": 0, "count": 2},
+    },
+    "Research_Apply": {
+        "linux": "UpgradeShipComponents: apply to copy", "signature": "call UpgradeComponents",
+        "site": {"in": "Research_Nation", "target": "Research_Upgrade", "index": 1, "count": 2},
+    },
+    "Research_Scan": {
+        "linux": "UpgradeComponents: empty weapon slot", "signature": "call Auto_Candidates",
+        "site": {"in": "Research_Upgrade", "target": "Auto_Candidates", "index": 0, "count": 1},
     },
     "Gate_CountryRows": {
         "linux": 'Gate_CountryRows',
@@ -3359,6 +3422,121 @@ for _key, _window in _GALAXY_RETURNS.items():
     FUNCTIONS["Galaxy_" + _key] = dict(linux="galaxy " + _key, signature="return PC (not patchable)",
                                       galaxy=_window, site={})
 
+
+# Scope-sensitive species iterator, not the all-species variant (no scope
+# passed to the enumerator), nor the tooltip variant (no r14b short circuit).
+FUNCTIONS.update({
+    "SpeciesScratch_Eval": {
+        "linux": "scope species iterator: ActualEvaluate",
+        "signature": "uint32_t (*)(void*, void*)",
+        "prefilter_bytes": [bytes.fromhex("48634b14488b430833d2891488ff4314")],
+        "pattern": [(r"^mov edi, dword ptr \[rax", "0x204]"),
+                    (r"^inc dword ptr \[rbx", "0x14]"),
+                    (r"^mov rdx, r15$", ""), (r"^mov rcx, qword ptr \[rbx", "8]"),
+                    (r"^call 0x", ""), (r"^mov r14d, eax$", ""),
+                    (r"^call qword ptr \[rax", "0xf8]"), (r"^xor r14b, r14b$", "")],
+        "window": 120,
+    },
+    "SpeciesScratch_Borrow": {
+        "linux": "TLS species reference array: take",
+        "signature": "void* (*)(void*)",
+        "call_in": {"from": "SpeciesScratch_Eval", "call_index": 0},
+    },
+    "SpeciesScratch_Reserve": {
+        "linux": "reserve species reference array",
+        "signature": "void (*)(void*, int)",
+        "call_in": {"from": "SpeciesScratch_Eval", "call_index": 1},
+    },
+    "SpeciesScratch_Enumerate": {
+        "linux": "enumerate species for scope",
+        "signature": "int (*)(void*, void*)",
+        "call_in": {"from": "SpeciesScratch_Eval", "call_index": 2},
+    },
+    "SpeciesScratch_Return": {
+        "linux": "return array to TLS pointer stack",
+        "signature": "void* (*)(void*, int, void*)",
+        "call_in": {"from": "SpeciesScratch_Eval", "anchor": r"^movzx eax, r14b$",
+                    "pick": "last_call_before", "occurrence": 0},
+    },
+    "SpeciesScratch_GrowCall": {
+        "linux": "reserve in species iterator", "signature": "call",
+        "site": {"in": "SpeciesScratch_Eval", "target": "SpeciesScratch_Reserve", "index": 0, "count": 1},
+    },
+    "SpeciesScratch_FillCall": {
+        "linux": "enumerate in species iterator", "signature": "call",
+        "site": {"in": "SpeciesScratch_Eval", "target": "SpeciesScratch_Enumerate", "index": 0, "count": 1},
+    },
+    "SpeciesScratch_ChildCall": {
+        "linux": "predicate in species iterator", "signature": "call",
+        "site": {"in": "SpeciesScratch_Eval", "before": 1, "after": 2, "min_size": 6,
+                 "indirect": r"mov rcx, rsi @ call qword ptr \[rax \+ .*\] \| test al, al \| jne "},
+    },
+})
+
+FUNCTIONS.update({
+    "ModifierIdLookup_PairedValue": {
+        "linux": "Modifier: sum of the first values for a requested ID and a mapped ID (Windows shape)",
+        "signature": "int64_t* (*)(void* self, int64_t* out, const void* modifier, int id)",
+        # Two linear first-match scans, in order; an intervening remap call and
+        # the two found branches are checked again by perf_layouts.
+        "prefilter_bytes": [bytes.fromhex("48 63 c8 44 39 0c 8a"), bytes.fromhex("48 63 c8 41 39 14 88")],
+        "pattern": [(r"^mov esi, dword ptr \[r8 \+ ", ""),
+                    (r"^mov r10, rcx$", ""),
+                    (r"^cmp dword ptr \[rdx \+ rcx\*4\], r9d$", ""),
+                    (r"^mov rcx, r10$", ""), (r"^call 0x", ""),
+                    (r"^cmp dword ptr \[r8 \+ rcx\*4\], edx$", ""),
+                    (r"^mov rdi, qword ptr \[rdi \+ rcx\*8\]$", ""),
+                    (r"^mov rax, qword ptr \[rax \+ rcx\*8\]$", ""),
+                    (r"^lea rax, \[rbx \+ rdi\]$", "")],
+        "window": 96,
+    },
+})
+
+# Alternate utility-slot selection. Only the private DB home in this exact
+# function is ever substituted, never the engine DB object or caller's list.
+FUNCTIONS.update({
+    "SlotAux_Pick": dict(linux="auxiliary slot component selection", signature="Win64, eight integer arguments",
+        callee_of={"from":"Auto_AltSlots","min_instr":900,
+                   "calls":{"Auto_Filter":1,"Auto_Weight":1,"Auto_Available":1,"Auto_Possible":1}}),
+    "SlotAux_Call": dict(linux="auxiliary selection inside the alternate slot pass", signature="call",
+        site={"in":"Auto_AltSlots","target":"SlotAux_Pick","index":0,"count":1}),
+    "SlotAux_Head": dict(linux="save candidate count before the sweep", signature="R13D count, RAX db, R8B branch, DL slot", site={}, aux_slot="head"),
+    "SlotAux_Keep": dict(linux="accepted static gate; verify only", signature="RSI template, R15D index", site={}, aux_slot="keep"),
+})
+
+# SFleetAuraUpdater is the first parallel loop inside CShipAura::MicroUpdateAuras.
+# The subsequent SShipAuraUpdater also divides by three and is never hooked.
+FUNCTIONS.update({
+    "AuraFleet_Update": dict(linux="CShipAura::MicroUpdateAuras()", signature="void (*)()",
+        callee_of={"from": "CGameState_MicroUpdate", "calls": ["CRandomLog_Get"],
+                   "require": [r"idiv ecx \| mov ecx, 1 \| cmp eax, ecx \| cmovg ecx, eax",
+                               r"idiv ecx \| mov ecx, eax \| mov eax, 0x55555556 \| imul ecx"]}),
+    "AuraFleet_Run": dict(linux="NParallelForImpl::PdxParallelForImpl<SFleetAuraUpdater const&>",
+        signature="void (*)(const void*, const void*, void*, void*)",
+        call_in={"from": "AuraFleet_Update", "anchor": r"^cmovg ecx, eax$", "pick": "first_call_after",
+                 "preceded_by": r", r12d \| lea rdx, \[rbp - \w+\] \| lea rcx, \[rbp - \w+\]$"}),
+    "AuraFleet_Body": dict(linux="UpdateFleetAura(CFleet*, SAuraCollection&)", signature="void (*)(void*, void*)",
+        callee_of={"from": "AuraFleet_Run",
+                   "require": [r"mov r13, rdx \| movsxd r8, dword ptr \[rcx \+ \w+\]",
+                               r"add dword ptr \[r13 \+ \w+\], ecx \| inc r14"]}),
+    "AuraFleet_Worker": dict(linux="SPdxParallelFor<SFleetAuraUpdater const&>::operator()",
+        signature="void (*)(void*)",
+        caller_of={"of": "AuraFleet_Body", "require": [r"lock xadd dword ptr \[rcx\], ebx",
+                                                 r"lock xadd dword ptr \[r14\], ebx"]}),
+    "AuraFleet_Controller": dict(linux="CShip::GetController() const", signature="void* (*)(void*)",
+        call_in={"from": "AuraFleet_Body", "anchor": r"^cmp eax, -1$", "pick": "first_call_after",
+                 "preceded_by": r"mov rcx, r12$"}),
+    "AuraFleet_Hostile": dict(linux="CCountry::IsHostile(CCountry const*) const", signature="bool (*)(void*, void*)",
+        call_in={"from": "AuraFleet_Body", "anchor": r"^call ${AuraFleet_Controller}$", "pick": "first_call_after"}),
+    "AuraFleet_Allied": dict(linux="CCountry::IsAllied(CCountry const*, bool) const",
+        signature="bool (*)(void*, void*, bool)",
+        call_in={"from": "AuraFleet_Body", "anchor": r"^mov r8b, 1$", "pick": "first_call_after"}),
+})
+for _target in ("Run", "Controller", "Hostile", "Allied"):
+    FUNCTIONS["AuraFleet_" + _target + "Call"] = dict(
+        linux="SFleetAuraUpdater " + _target, signature="direct call",
+        site={"in": "AuraFleet_Update" if _target == "Run" else "AuraFleet_Body",
+              "target": "AuraFleet_" + _target, "index": 0, "count": 1})
 
 def galaxy_visibility(im, name, ctx):
     """Resolve both byte getters through the list dispatch and tree gates."""
@@ -4031,6 +4209,23 @@ def match_pattern(im, spec, ctx):
 
 def locate(im, spec, ctx):
     """The candidate RVAs of one rule (exactly one means located)."""
+    if "scripted_rule_lookup" in spec:
+        return _scripted_rule_lookup(im, ctx)
+    if "market_rule" in spec:
+        return market_rule_match(im, spec["market_rule"], ctx)
+    if "aux_slot" in spec:
+        ins=fn_body(im, resolve("SlotAux_Pick", ctx))
+        lines=[i.mnemonic+" "+i.op_str for i in ins]
+        if spec["aux_slot"]=="head":
+            return [i.address-im.ib for n,i in enumerate(ins) if 1<=n<len(ins)-1 and i.size==5
+                    and lines[n-1].startswith("mov r13d, dword ptr [rax + ")
+                    and lines[n].startswith("mov dword ptr [rsp + ") and lines[n].endswith("], r13d")
+                    and lines[n+1]=="test r13d, r13d"]
+        return [i.address-im.ib for n,i in enumerate(ins) if 6<=n<len(ins)-1 and i.size>=5
+                and lines[n].startswith("mov rbx, qword ptr [rsp + ") and lines[n+1].startswith("mov rax, qword ptr [rbx + ")
+                and lines[n-2].startswith("cmp dl, ") and lines[n-4].startswith("cmp dl, byte ptr [rsi + ")
+                and lines[n-6].startswith("cmp byte ptr [rax + ")]
+
     if "galaxy" in spec:
         return match_galaxy(im, spec, ctx)
     if "micro_virtual" in spec:
@@ -4093,6 +4288,321 @@ def locate(im, spec, ctx):
     if "free_thunk" in spec:
         return match_free_thunk(im)
     return match_pattern(im, spec, ctx)
+
+
+
+# The getter is a leaf without a .pdata entry. Recover it at the actual rel32
+# calls preceding CScriptedRule::Evaluate rather than rounding to a function.
+def _scripted_rule_lookup(im, ctx):
+    vote = collections.Counter()
+    for site, caller in call_sites_to(im, resolve("CScriptedRule_Evaluate",ctx)):
+        sequence = [(pc,callee) for pc,callee in fn_calls(im, caller) if pc < site]
+        if sequence and site-sequence[-1][0] <= 64:
+            vote[sequence[-1][1]] += 1
+    result = []
+    for candidate,count in vote.items():
+        if count < 32:
+            continue
+        body = fn_body(im,candidate)
+        first = [(x.mnemonic,x.op_str) for x in body[:4]]
+        if len(first)!=4 or first[0][0]!="cmp" or not first[0][1].startswith("qword ptr [rip "):
+            continue
+        if first[1:3]!=[("mov","r11, rcx"),("movsxd","r10, edx")] or first[3][0]!="je":
+            continue
+        # Rule override hash table with a fallback to an array indexed by EDX.
+        plain = int(first[3][1],0)-im.ib
+        direct = im.disasm_fn(plain,0x20)[:3]
+        if (len(direct)==3 and direct[0].mnemonic=="imul" and direct[0].op_str.startswith("rax, r10, ") and
+                direct[1].mnemonic=="add" and direct[1].op_str=="rax, r11" and direct[2].mnemonic=="ret" and
+                not any(i.mnemonic=="call" for i in body) and
+                sum(i.mnemonic=="imul" and i.op_str.endswith(", 0x1000193") for i in body)>=3):
+            result.append(candidate)
+    return result
+
+
+FUNCTIONS.update({
+    "CGameRules_Lookup": {
+        "linux": "CGameRules active scripted rule (override or built-in)",
+        "signature": "const void* (*)(const void* table, int index)",
+        "scripted_rule_lookup": True,
+    },
+    "CScriptedRule_Ctor": {
+        "linux": "CScriptedRule::CScriptedRule()",
+        "signature": "locator only",
+        "emit": False,
+        "prefilter_bytes": [bytes.fromhex("48 8b f9 c7 01")],
+        "window": 18,
+        "max_len": 19,
+        "pattern": [(s, "") for s in (
+            r"mov dword ptr \[rcx\], 0x[0-9a-f]+$",r"add rcx, \w+$",r"call 0x",
+            r"lea rax, \[rip ",r"mov qword ptr \[rdi \+ \w+\], rax",
+            r"lea rax, \[rip ",r"mov qword ptr \[rdi \+ \w+\], rax",
+            r"mov dword ptr \[rdi \+ \w+\], 0xffffffff$",r"mov byte ptr \[rdi \+ \w+\], 1$")],
+        "filters": {"calls_total": 1,"min_lea_refs":1},
+    },
+})
+
+
+
+# ---- Daily fleet visibility. Identify the two galactic-object scopes and the
+# unreasoned lookup/evaluate call chain, not a particular game-rule ordinal.
+FUNCTIONS.update({
+    "CGameRules_CanForceSeeFleetsInSystem": {
+        "linux": "CGameRules::CanForceSeeFleetsInSystem(CGalacticObject const*, CString*) const",
+        # Windows uses RCX and RDX only. R8 still holds the loop's system ID.
+        "signature": "bool (*)(const void* rules, const void* system)",
+        "caller_of": {"of": "CScriptedRule_Evaluate", "calls": {"CScriptedRule_Evaluate": 1, "CGameRules_Lookup": 1},
+                      "require": [
+                          r"mov edx, 0x[0-9a-f]+ \| call ${CGameRules_Lookup} \| mov byte ptr \[rsp \+ 0x20\], 0 \| xor r9d, r9d \| xor r8d, r8d \| lea rdx, \[rsp \+ 0x[0-9a-f]+\] \| mov rcx, rax \| call ${CScriptedRule_Evaluate}",
+                          r"mov qword ptr \[rbp [+-] 0x[0-9a-f]+\], 0x80 \| .*mov qword ptr \[rsp \+ 0x[0-9a-f]+\], 0x80 \|",
+                      ]},
+    },
+    "CCountry_UpdateFleetsInSensorRange": {
+        "linux": "CCountry::UpdateFleetsInSensorRange()",
+        "signature": "void (*)(void* country)",
+        "caller_of": {"of": "CGameRules_CanForceSeeFleetsInSystem", "calls": {"CGameRules_CanForceSeeFleetsInSystem": 1},
+                      "require": [
+                          r"mov r8d, dword ptr \[rbx\] .* and eax, 0xffffff .* cmp dword ptr \[rdx \+ 8\], r8d",
+                          r"call ${CGameRules_CanForceSeeFleetsInSystem} \| test al, al",
+                          r"add rbx, 4 \| cmp rbx, rdi \| jne",
+                      ]},
+    },
+    "Sensor_Run": {
+        "linux": "Daily sensor parallel-for Run with serial fallback",
+        "signature": "internal", "emit": False,
+        "caller_of": {"of": "CCountry_UpdateFleetsInSensorRange", "calls": {"CCountry_UpdateFleetsInSensorRange": 1},
+                      "require": [r"idiv dword ptr \[rcx \+ 0x[0-9a-f]+\]",
+                                  r"call ${CCountry_UpdateFleetsInSensorRange} \| inc ebx \| cmp ebx, edi \| jne"]},
+    },
+    "Sensor_ParallelFor": {
+        "linux": "CGameState::DailyUpdate sensor parallel-for wrapper",
+        "signature": "void (*)(void* closure, uintptr_t unused, uint32_t count, uintptr_t unused2)",
+        "caller_of": {"of": "Sensor_Run", "called_from": "CGameState_DailyUpdate",
+                      "calls": {"CPdxParallelForDescriptor_Ctor": 1, "Sensor_Run": 1}, "max_callers": 1,
+                      "require": [r"mov byte ptr \[rip [+-] 0x[0-9a-f]+\], 1 .*call ${CPdxParallelForDescriptor_Ctor} .*call ${Sensor_Run}"]},
+    },
+    "Sensor_Task": {
+        "linux": "Daily sensor parallel-for Task::Run",
+        "signature": "internal", "emit": False,
+        "caller_of": {"of": "CCountry_UpdateFleetsInSensorRange", "calls": {"CCountry_UpdateFleetsInSensorRange": 1},
+                      "min_rdata_refs": 1,
+                      "require": [r"lock xadd dword ptr \[r15\], ebx",
+                                  r"call ${CCountry_UpdateFleetsInSensorRange} \| inc ebx \| mov edi, 0 \| cmp ebx, esi \| jne"]},
+    },
+    "CIsInsideStormTrigger_ActualEvaluate": {
+        "linux": "CIsInsideStormTrigger::ActualEvaluate(CEventScope&) const",
+        "signature": "bool (*)(const void* trigger, void* scope)",
+        # Resolve the system's storm twice; validate the requested type and
+        # handle the two special database entries before comparing the type.
+        "prefilter_bytes": [b"\x44\x8b\x80", b"\x44\x8b\x8f", b"\x4c\x39\x80"],
+        "window": 60,
+        "pattern": [(r"^mov rsi, rcx$", ""), (r"^mov rcx, rdx$", ""), (r"^call 0x", ""),
+                    (r"^mov r8d, dword ptr \[rax \+ ", ""), (r"^and eax, 0xffffff$", ""),
+                    (r"^mov rcx, qword ptr \[rsi \+ ", ""), (r"^call qword ptr \[rdx \+ ", ""),
+                    (r"^mov r8, qword ptr \[rsi \+ ", ""), (r"^cmp r8, qword ptr \[rax \+ ", "")],
+        "filters": {"min_rdata_refs": 1, "calls_total": 1,
+                    "require": [r"mov r9d, dword ptr \[rdi \+ .*and eax, 0xffffff .*cmp qword ptr \[rax \+ 0x[0-9a-f]+\], r8"]},
+    },
+})
+for _key, _caller, _target in (
+    ("Sensor_Rule", "CCountry_UpdateFleetsInSensorRange", "CGameRules_CanForceSeeFleetsInSystem"),
+    ("Sensor_Serial", "Sensor_Run", "CCountry_UpdateFleetsInSensorRange"),
+    ("Sensor_Worker", "Sensor_Task", "CCountry_UpdateFleetsInSensorRange"),
+    ("Sensor_Daily", "CGameState_DailyUpdate", "Sensor_ParallelFor"),
+    ("Sensor_Lookup", "CGameRules_CanForceSeeFleetsInSystem", "CGameRules_Lookup"),
+    ("Sensor_Evaluate", "CGameRules_CanForceSeeFleetsInSystem", "CScriptedRule_Evaluate"),
+):
+    FUNCTIONS[_key] = {"linux": _caller + " -> " + _target, "signature": "call rel32",
+                       "site": {"in": _caller, "target": _target, "count": 1, "index": 0}}
+
+
+
+# Country market eligibility. The trigger's help string names its registered factory.
+# That factory's Create slot constructs a leaf and writes the leaf's vptr. Follow the
+# actual-evaluation slot, derived from the base dispatch rather than an ordinal.
+def market_rule_match(im, name, ctx):
+    def addr(key):
+        r = resolve(key, ctx)
+        if r is None:
+            raise KeyError(key)
+        return r
+
+    def virtuals(key):
+        return [i.disp for i in fn_body(im, addr(key)) if i.mnemonic == "call" and
+                i.op_str.startswith("qword ptr [rax + ")]
+
+    def leaf(command):
+        dispatcher = virtuals("CTrigger_Evaluate")
+        outer = set(virtuals("CAndTrigger_ActualEvaluate"))
+        if len(dispatcher) < 2 or len(outer) != 1:
+            return []
+        scope, actual = dispatcher[:2]
+        evaluate = outer.pop()
+        out = set()
+        for m in re.finditer(re.escape(b"\n" + command.encode("ascii") + b" = "), im.img, re.ASCII):
+            if not im.rdata0 <= m.start() < im.rdata1:
+                continue
+            doc = im.img.rfind(b"\0", im.rdata0, m.start()) + 1
+            for p in im.lea_index().get(doc, []):
+                fn = im.fn_of(p)
+                if fn is None:
+                    continue
+                seq = fn_body(im, im.primary(fn))
+                for n, ins in enumerate(seq):
+                    if ins.address != im.ib + p or n + 6 >= len(seq):
+                        continue
+                    # lea rcx,help; ...; mov edx,token; mov [rax+8],rcx;
+                    # lea rcx,factory; mov [rax],rcx. Slot after destructor = Create.
+                    a = [f"{x.mnemonic} {x.op_str}" for x in seq[n:n+7]]
+                    if (not a[3].startswith("mov edx, ") or a[4] != "mov qword ptr [rax + 8], rcx"
+                            or not a[5].startswith("lea rcx, [rip") or a[6] != "mov qword ptr [rax], rcx"):
+                        continue
+                    factory = im.rip_target(seq[n + 5])
+                    if not factory or not im.rdata0 <= factory < im.rdata1 - 16:
+                        continue
+                    ctor = im.q(factory + 8) - im.ib
+                    if ctor not in im.fend:
+                        continue
+                    body = fn_body(im, ctor)
+                    for load, store in zip(body, body[1:]):
+                        vt = im.rip_target(load)
+                        if (load.mnemonic == "lea" and vt and im.rdata0 <= vt < im.rdata1 - scope - 8 and
+                                store.mnemonic == "mov" and store.op_str == "qword ptr [rbx], rax" and
+                                im.q(vt + evaluate) == im.ib + addr("CTrigger_Evaluate") and
+                                im.q(vt + scope) == im.ib + addr("CTrigger_IsScopeOk")):
+                            f = im.q(vt + actual) - im.ib
+                            if im.text0 <= f < im.text1:
+                                out.add(f)
+        return sorted(out)
+
+    if name.startswith("leaf:"):
+        return leaf(name.split(":")[1])
+    if name == "civic":
+        # The ordinary civic trigger tail-calls the leaf search that the
+        # valid-civic trigger also calls before testing possible requirements.
+        tails = {int(i.op_str, 16) - im.ib for i in fn_body(im, addr("CHasCivicTrigger_ActualEvaluate"))
+                 if i.mnemonic == "jmp" and i.op_str.startswith("0x")}
+        return sorted(tails & {f for _, f in fn_calls(im, addr("CHasValidCivicTrigger_ActualEvaluate"))})
+    if name in ("perk", "tail"):
+        # The country query is a leaf with no .pdata entry.
+        seq = fn_body(im, addr("CHasCrisisPerkTrigger_ActualEvaluate"))
+        return [i.address - im.ib if name == "tail" else int(i.op_str, 16) - im.ib for i in seq
+                if i.mnemonic == "jmp" and i.size == 5 and i.op_str.startswith("0x") and i.bytes[0] == 0xe9]
+    if name == "no_mask":
+        supported = virtuals("CTrigger_IsScopeOk")[:1]
+        body = virtuals("CTrigger_Evaluate")
+        if not supported or len(body) < 2:
+            return []
+        slots = rdata_slots(im, addr("CScriptedTrigger_ActualEvaluate"))
+        masks = {im.q(s - body[1] + supported[0]) - im.ib for s in slots}
+        return sorted(f for f in masks if im.img[f:f+3] in (b"\x33\xc0\xc3", b"\x31\xc0\xc3"))
+    if name in ("ordinary", "power", "upgrade"):
+        # Three distinct passes consume the same direct ten-argument ABI. The
+        # ordinary pass is called from MainSlots, the other two from Populate.
+        sel = {"ordinary": ("Auto_MainSlots", 1), "power": ("Auto_Populate", 3),
+               "upgrade": ("Auto_Populate", 1)}
+        root, count = sel[name]
+        callers = call_sites_to(im, addr("Auto_Candidates"))
+        if len(callers) != 3 or len({f for _, f in callers}) != 3:
+            return []
+        refs = collections.Counter(f for _, f in fn_calls(im, addr(root)))
+        return [f for _, f in callers if refs[f] == count]
+    raise KeyError(name)
+
+
+def _market_rule_entries():
+    entries = {}
+
+    def helper(name, key, linux, emit=True, tail=False):
+        spec = dict(linux=linux, signature="market eligibility witness", market_rule=key)
+        if tail:
+            spec.update(site={}, signature="tail jump to the country's crisis-perk check")
+        if not emit:
+            spec["emit"] = False
+        entries[name] = spec
+
+    for token, trigger in (("can_buy_on_market", "CCanBuyOnMarketTrigger"),
+                           ("is_country_type", "CIsCountryTypeTrigger"),
+                           ("has_civic", "CHasCivicTrigger"),
+                           ("has_valid_civic", "CHasValidCivicTrigger"),
+                           ("has_crisis_perk", "CHasCrisisPerkTrigger")):
+        helper(trigger + "_ActualEvaluate", "leaf:" + token, trigger + "::ActualEvaluate")
+    helper("CGovernment_HasCivic", "civic", "CGovernment::HasCivic", emit=False)
+    helper("CCountry_HasCrisisPerk", "perk", "CCountry::HasCrisisPerk")
+    helper("Market_PerkTail", "tail", "CHasCrisisPerkTrigger::ActualEvaluate", tail=True)
+    helper("Market_ZeroMask", "no_mask", "CScriptedTrigger::GetSupportedScopes")
+    entries["CMarket_IsValidResource"] = dict(linux="CMarket::IsValidResource",
+        signature="resource eligibility", callee_of={"from": "CCanBuyOnMarketTrigger_ActualEvaluate",
+            "min_instr": 100, "require": [r"xor r9d, r9d \| mov r8, rdi \| lea edx, \[r9 \+ 0x[0-9a-f]+\]"]})
+    entries["CGameRules_EvaluateWithCountryAsThis"] = dict(linux="CGameRules::EvaluateWithCountryAsThis",
+        signature="uint32_t (*)(const void*, unsigned, const void*, void*)",
+        callee_of={"from": "CMarket_IsValidResource", "calls": {"CGameRules_Lookup": 1, "CScriptedRule_Evaluate": 1}})
+
+    def site(key, src, dst):
+        entries["Market_" + key] = dict(linux=src + " -> " + dst,
+            signature="call " + dst, site={"in": src, "target": dst, "index": 0, "count": 1})
+
+    site("Resource", "CCanBuyOnMarketTrigger_ActualEvaluate", "CMarket_IsValidResource")
+    site("Query", "CMarket_IsValidResource", "CGameRules_EvaluateWithCountryAsThis")
+    site("Lookup", "CGameRules_EvaluateWithCountryAsThis", "CGameRules_Lookup")
+    site("Evaluate", "CGameRules_EvaluateWithCountryAsThis", "CScriptedRule_Evaluate")
+    for kind in ("ordinary", "power", "upgrade"):
+        source = "Market_" + kind + "_source"
+        helper(source, kind, "automatic candidate scan (" + kind + ")", emit=False)
+        site(kind.capitalize(), source, "Auto_Candidates")
+    return entries
+
+
+FUNCTIONS.update(_market_rule_entries())
+
+
+# Combat targeting: each temporary candidate row has one owner. The micro caller,
+# the task descriptor division, the joined range and its publisher are a single path.
+FUNCTIONS.update({
+    "CombatTargets_Build": {
+        "linux": "CFleetCombatManager::GetUpdatedCombatParticipants (includes target collection)",
+        "signature": "Win64 (participants result, fleet)",
+        "callee_of": {"from": "CGameState_MicroUpdate", "require": [
+            r"or esi, 2 \| call ${CRandomLog_Get} \| mov dword ptr \[rax \+ [^]]+\], esi",
+            r"idiv ecx \| mov ecx, eax \| mov eax, 0x55555556 \| imul ecx",
+            r"cmovg eax, edx .*lea rdx, \[rbp .*lea rcx, \[rbp .*call 0x[0-9a-f]+ \| nop  \| call ${CRandomLog_Get}"]},
+    },
+    "CombatTargets_Run": {
+        "linux": "CTargeting::BuildPotentialTargetsData / joined candidate ParallelFor",
+        "signature": "Win64 (descriptor, closure)",
+        "callee_of": {"from": "CombatTargets_Build", "calls": {"CPdxTask_Wait": 1}, "max_callers": 1,
+                      "require": [r"idiv dword ptr \[rcx .*cmp r14d, 1 .*mov r9d, r14d",
+                                  r"call ${CPdxTask_Wait} \| add rdi, 8 \| cmp rdi, rsi \| jne",
+                                  r"call ${CRandomLog_Get} .*inc ebx \| cmp ebx, edi \| jne"]},
+    },
+    "CombatTargets_AddTasks": {
+        "linux": "CPdxTaskScheduler::AddTasks (combat candidate rows)",
+        "signature": "Win64 (scheduler, closure, ignored, n, handles, pool)",
+        "callee_of": {"from": "CombatTargets_Run", "max_callers": 1, "require": [
+            r"mov r14d, r9d .*test dil, dil .*sar eax, 1 .*cmovg edi, eax",
+            r"mov edx, r12d \| mov rcx, rbx \| call 0x[0-9a-f]+ \| test edi, edi .*xor edx, edx \| mov rcx, rbx \| call 0x[0-9a-f]+ \| sub rdi, r12 \| jne",
+            r"lock cmpxchg byte ptr .*call qword ptr .*xchg byte ptr"]},
+    },
+    "CPdxSignalQueue_Notify": {
+        "linux": "CPdxSimpleSignalQueue::Notify (one or all)",
+        "signature": "void (*)(void*,int)",
+        "callee_of": {"from": "CombatTargets_AddTasks", "require": [
+            r"test edx, edx .*cmp byte ptr \[rax\], 1 .*add rax, 0x[0-9a-f]+",
+            r"mov byte ptr \[rbx .* 2 \| cmp al, 1 .*cmp edx, 1 .*mov byte ptr \[rbx .* 2 \| cmp al, 1"]},
+    },
+})
+for _label, _source, _target, _count, _index in (
+    ("Micro", "CGameState_MicroUpdate", "CombatTargets_Build", 1, 0),
+    ("Parallel", "CombatTargets_Build", "CombatTargets_Run", 1, 0),
+    ("Publish", "CombatTargets_Run", "CombatTargets_AddTasks", 1, 0),
+    ("NotifyAll", "CombatTargets_AddTasks", "CPdxSignalQueue_Notify", 2, 0),
+    ("NotifyOne", "CombatTargets_AddTasks", "CPdxSignalQueue_Notify", 2, 1),
+    ("Wait", "CombatTargets_Run", "CPdxTask_Wait", 1, 0),
+):
+    FUNCTIONS["CombatTargets_" + _label] = {
+        "linux": _source + " -> " + _target, "signature": "call rel32",
+        "site": {"in": _source, "target": _target, "count": _count, "index": _index},
+    }
 
 
 def main():

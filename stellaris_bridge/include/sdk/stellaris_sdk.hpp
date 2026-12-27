@@ -23,10 +23,13 @@ struct CmdSpec {
 // RVAs of pointer-sized engine globals, resolved by name from the Linux build.
 // live=ok: the database's objects were type-checked in a running game.
 namespace glob {
+    inline constexpr uintptr_t AuraFleet_HostilityOverride = 0x2A431A0;  // AuraFleet_HostilityOverride  score=anchor live=anchor
     inline constexpr uintptr_t AutoWeight_profiler = 0x339B42B;  // AutoWeight_profiler  score=anchor live=anchor
     inline constexpr uintptr_t CConsole_pInstance = 0x339B3E0;  // CConsole::_pInstance  score=anchor live=anchor
     inline constexpr uintptr_t CEmpireDesignDatabase_pInstance = 0x3357808;  // CEmpireDesignDatabase::_pInstance  score=anchor live=anchor
     inline constexpr uintptr_t CFleet_DailyUpdateSerial_LeaderBranch = 0xD7F351;  // CFleet_DailyUpdateSerial_LeaderBranch  score=anchor live=anchor
+    inline constexpr uintptr_t CGameRules_Instance = 0x3357A00;  // CGameRules_Instance  score=anchor live=anchor
+    inline constexpr uintptr_t CGameRules_override = 0x3399DA0;  // CGameRules_override  score=anchor live=anchor
     inline constexpr uintptr_t CGameState_ShipArray = 0x2A357F8;  // CGameState_ShipArray  score=anchor live=anchor
     inline constexpr uintptr_t CGuiGraphics_VisitNode = 0x1DCBD00;  // CGuiGraphics_VisitNode  score=anchor live=anchor
     inline constexpr uintptr_t CModifier_Definitions = 0x2A42D50;  // CModifier::_Definitions  score=anchor live=anchor
@@ -101,6 +104,14 @@ namespace glob {
     inline constexpr uintptr_t Mesh_TextureSlot = 0x2A42B00;  // Mesh_TextureSlot  score=anchor live=anchor
     inline constexpr uintptr_t Mesh_UploadSlot = 0x2A42AE8;  // Mesh_UploadSlot  score=anchor live=anchor
     inline constexpr uintptr_t Mesh_VertexSlot = 0x2A42B30;  // Mesh_VertexSlot  score=anchor live=anchor
+    inline constexpr uintptr_t ModifierIdLookup_PrimaryFirst = 0xE49AC4;  // ModifierIdLookup_PrimaryFirst  score=anchor live=anchor
+    inline constexpr uintptr_t ModifierIdLookup_PrimaryHit = 0xE49B05;  // ModifierIdLookup_PrimaryHit  score=anchor live=anchor
+    inline constexpr uintptr_t ModifierIdLookup_PrimaryMiss = 0xE49AD3;  // ModifierIdLookup_PrimaryMiss  score=anchor live=anchor
+    inline constexpr uintptr_t ModifierIdLookup_PrimaryNext = 0xE49ACD;  // ModifierIdLookup_PrimaryNext  score=anchor live=anchor
+    inline constexpr uintptr_t ModifierIdLookup_RemappedFirst = 0xE49AF1;  // ModifierIdLookup_RemappedFirst  score=anchor live=anchor
+    inline constexpr uintptr_t ModifierIdLookup_RemappedHit = 0xE49B56;  // ModifierIdLookup_RemappedHit  score=anchor live=anchor
+    inline constexpr uintptr_t ModifierIdLookup_RemappedMiss = 0xE49B00;  // ModifierIdLookup_RemappedMiss  score=anchor live=anchor
+    inline constexpr uintptr_t ModifierIdLookup_RemappedNext = 0xE49AFA;  // ModifierIdLookup_RemappedNext  score=anchor live=anchor
     inline constexpr uintptr_t NDefines_DEEPSPACE_CITADEL_INNER_RADIUS_PERCENTAGE = 0x33980B0;  // NDefines::DEEPSPACE_CITADEL_INNER_RADIUS_PERCENTAGE  score=anchor live=anchor
     inline constexpr uintptr_t Participant_ids = 0x24E8370;  // Participant_ids  score=anchor live=anchor
     inline constexpr uintptr_t Participant_others = 0x2537EF0;  // Participant_others  score=anchor live=anchor
@@ -123,6 +134,27 @@ namespace glob {
     inline constexpr uintptr_t Particle_SubEntityUpdate_FirstEnd = 0x10C21E7;  // Particle_SubEntityUpdate_FirstEnd  score=anchor live=anchor
     inline constexpr uintptr_t Particle_SubEntityUpdate_Second = 0x10C26CF;  // Particle_SubEntityUpdate_Second  score=anchor live=anchor
     inline constexpr uintptr_t Particle_TailFlushReturn = 0x1C4B8EA;  // Particle_TailFlushReturn  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Aura_Begin = 0xEB3886;  // SimPF_Aura_Begin  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Aura_End = 0xEB39F4;  // SimPF_Aura_End  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Aura_Hint = 0xEB38A0;  // SimPF_Aura_Hint  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Collect_Begin = 0x2F003B;  // SimPF_Collect_Begin  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Collect_End = 0x2F00BD;  // SimPF_Collect_End  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Collect_Hint = 0x2F0060;  // SimPF_Collect_Hint  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Fleet_Begin = 0x2EFBEB;  // SimPF_Fleet_Begin  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Fleet_End = 0x2EFEA3;  // SimPF_Fleet_End  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Fleet_Hint = 0x2EFC05;  // SimPF_Fleet_Hint  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Fleet_Ids = 0x2A35828;  // SimPF_Fleet_Ids  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Planet_Begin = 0xF6A42B;  // SimPF_Planet_Begin  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Planet_End = 0xF6A53F;  // SimPF_Planet_End  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Planet_Hint = 0xF6A450;  // SimPF_Planet_Hint  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Post_Begin = 0x2F01CA;  // SimPF_Post_Begin  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Post_End = 0x2F06F7;  // SimPF_Post_End  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Post_FleetRefs = 0x2A35828;  // SimPF_Post_FleetRefs  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Post_Hint = 0x2F01F5;  // SimPF_Post_Hint  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Ship_Begin = 0x2F00CC;  // SimPF_Ship_Begin  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Ship_End = 0x2F01B7;  // SimPF_Ship_End  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Ship_Hint = 0x2F00E0;  // SimPF_Ship_Hint  score=anchor live=anchor
+    inline constexpr uintptr_t SpeciesScratch_vptr = 0x24E8370;  // SpeciesScratch_vptr  score=anchor live=anchor
     inline constexpr uintptr_t TGameDatabase_CAIAttitudesDatabase_pInstance = 0x33578A0;  // TGameDatabase<CAIAttitudesDatabase>::_pInstance  score=anchor live=anchor
     inline constexpr uintptr_t TGameDatabase_CAIBudgetEntryDatabase_pInstance = 0x3357898;  // TGameDatabase<CAIBudgetEntryDatabase>::_pInstance  score=anchor live=anchor
     inline constexpr uintptr_t TGameDatabase_CAIEconomicPlanDatabase_pInstance = 0x3357748;  // TGameDatabase<CAIEconomicPlanDatabase>::_pInstance  score=anchor live=anchor
@@ -519,8 +551,45 @@ namespace rt {
     inline constexpr std::ptrdiff_t AStarState_closed = 0x2;
     inline constexpr std::ptrdiff_t AStarState_stride = 0x4;
     inline constexpr std::ptrdiff_t AStarSystem_index_mask = 0xFFFFFF;
+    inline constexpr std::ptrdiff_t AuraFleet_Allied_bytes = 0x2B1;
+    inline constexpr std::ptrdiff_t AuraFleet_Allied_fingerprint = 0x6F888E38;
+    inline constexpr std::ptrdiff_t AuraFleet_Body_bytes = 0x91C;
+    inline constexpr std::ptrdiff_t AuraFleet_Body_fingerprint = 0xC1322A3A;
+    inline constexpr std::ptrdiff_t AuraFleet_Controller_bytes = 0x81;
+    inline constexpr std::ptrdiff_t AuraFleet_Controller_fingerprint = 0x935E1A19;
+    inline constexpr std::ptrdiff_t AuraFleet_Hostile_bytes = 0x51E;
+    inline constexpr std::ptrdiff_t AuraFleet_Hostile_fingerprint = 0x4D2141F0;
+    inline constexpr std::ptrdiff_t AuraFleet_Run_bytes = 0x1D0;
+    inline constexpr std::ptrdiff_t AuraFleet_Run_fingerprint = 0xBD8C836B;
+    inline constexpr std::ptrdiff_t AuraFleet_Update_bytes = 0x889;
+    inline constexpr std::ptrdiff_t AuraFleet_Update_fingerprint = 0x25C193D9;
+    inline constexpr std::ptrdiff_t AuraFleet_Worker_bytes = 0x210;
+    inline constexpr std::ptrdiff_t AuraFleet_Worker_fingerprint = 0x3D1216D4;
+    inline constexpr std::ptrdiff_t AuraFleet_auraAllied = 0x9F4;
+    inline constexpr std::ptrdiff_t AuraFleet_auraHostile = 0xA0C;
+    inline constexpr std::ptrdiff_t AuraFleet_auraOwn = 0x9DC;
+    inline constexpr std::ptrdiff_t AuraFleet_callSize = 0x5;
+    inline constexpr std::ptrdiff_t AuraFleet_closureOutput = 0x8;
+    inline constexpr std::ptrdiff_t AuraFleet_descBytes = 0x20;
+    inline constexpr std::ptrdiff_t AuraFleet_job = 0x1C;
+    inline constexpr std::ptrdiff_t AuraFleet_listBytes = 0x30;
+    inline constexpr std::ptrdiff_t AuraFleet_pool = 0x8;
+    inline constexpr std::ptrdiff_t AuraFleet_priority = 0x1;
+    inline constexpr std::ptrdiff_t AuraFleet_shipCount = 0x32C;
+    inline constexpr std::ptrdiff_t AuraFleet_ships = 0x320;
+    inline constexpr std::ptrdiff_t AuraFleet_start = 0xC;
+    inline constexpr std::ptrdiff_t AuraFleet_stop = 0x10;
+    inline constexpr std::ptrdiff_t AuraFleet_stride = 0x98;
+    inline constexpr std::ptrdiff_t AuraFleet_total = 0x90;
+    inline constexpr std::ptrdiff_t AuraFleet_workers = 0x6C8;
     inline constexpr std::ptrdiff_t AutoAnd_data = 0x10;
     inline constexpr std::ptrdiff_t AutoAnd_n = 0x1C;
+    inline constexpr std::ptrdiff_t AutoBuild_actualHash = 0xF7B21523;
+    inline constexpr std::ptrdiff_t AutoBuild_actualLength = 0x64;
+    inline constexpr std::ptrdiff_t AutoBuild_countryConditions = 0x984;
+    inline constexpr std::ptrdiff_t AutoBuild_predicate = 0x8F8;
+    inline constexpr std::ptrdiff_t AutoBuild_prerequisite = 0x2D0;
+    inline constexpr std::ptrdiff_t AutoBuild_technology = 0x230;
     inline constexpr std::ptrdiff_t AutoLevel_count = 0x1AE4;
     inline constexpr std::ptrdiff_t AutoLevel_index = 0x1AD8;
     inline constexpr std::ptrdiff_t AutoLevel_stride = 0x28;
@@ -584,6 +653,7 @@ namespace rt {
     inline constexpr std::ptrdiff_t BypassPredicate_prefix = 0x9;
     inline constexpr std::ptrdiff_t BypassPredicate_size = 0x4C;
     inline constexpr std::ptrdiff_t CAmbientObject_id = 0x8;
+    inline constexpr std::ptrdiff_t CAndTrigger_vtable = 0x2534830;
     inline constexpr std::ptrdiff_t CArchaeologicalSite_id = 0x8;
     inline constexpr std::ptrdiff_t CArmy_id = 0x10;
     inline constexpr std::ptrdiff_t CAstralRift_id = 0x8;
@@ -661,6 +731,8 @@ namespace rt {
     inline constexpr std::ptrdiff_t CGameIdler_gui = 0xF0;
     inline constexpr std::ptrdiff_t CGameIdler_input = 0xF8;
     inline constexpr std::ptrdiff_t CGameIdler_is_multiplayer = 0x180;
+    inline constexpr std::ptrdiff_t CGameRules_Lookup_head = 0x2D4E2083D8348;
+    inline constexpr std::ptrdiff_t CGameRules_rule_table = 0x30;
     inline constexpr std::ptrdiff_t CGameState_MicroUpdate_bytes = 0x11D9;
     inline constexpr std::ptrdiff_t CGameState_MicroUpdate_fingerprint = 0xFCCF8796;
     inline constexpr std::ptrdiff_t CGameState_date_hours = 0xC0;
@@ -688,6 +760,8 @@ namespace rt {
     inline constexpr std::ptrdiff_t CInGameIdler_resigned = 0xAF0;
     inline constexpr std::ptrdiff_t CInGameIdler_save_manager = 0x1080;
     inline constexpr std::ptrdiff_t CInGameIdler_speed = 0x590;
+    inline constexpr std::ptrdiff_t CIsInsideStormTrigger_argument = 0x78;
+    inline constexpr std::ptrdiff_t CIsInsideStormTrigger_vtable = 0x2756770;
     inline constexpr std::ptrdiff_t CLeader_id = 0x20;
     inline constexpr std::ptrdiff_t CMegaStructureType_build_type = 0x2660;
     inline constexpr std::ptrdiff_t CMegaStructureType_placement_rules = 0x2558;
@@ -734,7 +808,11 @@ namespace rt {
     inline constexpr std::ptrdiff_t CPdxIntegerFlags_ids = 0x10;
     inline constexpr std::ptrdiff_t CPdxParallelForDescriptor_chunk = 0x18;
     inline constexpr std::ptrdiff_t CPdxParallelForDescriptor_tasks = 0x14;
+    inline constexpr std::ptrdiff_t CPdxSignalQueue_Notify_bytes = 0x126;
+    inline constexpr std::ptrdiff_t CPdxSignalQueue_Notify_fingerprint = 0xCB31FE2E;
     inline constexpr std::ptrdiff_t CPdxTaskHandle_task = 0x10;
+    inline constexpr std::ptrdiff_t CPdxTask_Wait_bytes = 0x87;
+    inline constexpr std::ptrdiff_t CPdxTask_Wait_fingerprint = 0x177F8790;
     inline constexpr std::ptrdiff_t CPdxTask_first_terminal = 0x2;
     inline constexpr std::ptrdiff_t CPdxTask_state = 0x4C;
     inline constexpr std::ptrdiff_t CPlanet_id = 0x18;
@@ -746,6 +824,7 @@ namespace rt {
     inline constexpr std::ptrdiff_t CRandomLog_config = 0x38;
     inline constexpr std::ptrdiff_t CResolution_id = 0x8;
     inline constexpr std::ptrdiff_t CScriptedRule_index = 0x0;
+    inline constexpr std::ptrdiff_t CScriptedRule_tree = 0x8;
     inline constexpr std::ptrdiff_t CScriptedTrigger_expected = 0xE0;
     inline constexpr std::ptrdiff_t CScriptedTrigger_inner = 0xD0;
     inline constexpr std::ptrdiff_t CScriptedTrigger_mode = 0xE8;
@@ -834,6 +913,22 @@ namespace rt {
     inline constexpr std::ptrdiff_t CWriter_token_fixed_point = 0x167;
     inline constexpr std::ptrdiff_t CWriter_token_indent = 0x11;
     inline constexpr std::ptrdiff_t CZone_id = 0x8;
+    inline constexpr std::ptrdiff_t CombatTargets_AddTasks_bytes = 0x27C;
+    inline constexpr std::ptrdiff_t CombatTargets_AddTasks_fingerprint = 0x3362F980;
+    inline constexpr std::ptrdiff_t CombatTargets_Build_bytes = 0x117A;
+    inline constexpr std::ptrdiff_t CombatTargets_Build_fingerprint = 0x99740435;
+    inline constexpr std::ptrdiff_t CombatTargets_Run_bytes = 0x31B;
+    inline constexpr std::ptrdiff_t CombatTargets_Run_fingerprint = 0xFA8E5F19;
+    inline constexpr std::ptrdiff_t CombatTargets_call_disp = 0x1;
+    inline constexpr std::ptrdiff_t CombatTargets_call_opcode = 0xE8;
+    inline constexpr std::ptrdiff_t CombatTargets_call_size = 0x5;
+    inline constexpr std::ptrdiff_t CombatTargets_group = 0x400;
+    inline constexpr std::ptrdiff_t CombatTargets_mode_all = 0x1;
+    inline constexpr std::ptrdiff_t CombatTargets_mode_one = 0x0;
+    inline constexpr std::ptrdiff_t CombatTargets_pool = 0x1;
+    inline constexpr std::ptrdiff_t CombatTargets_pool_count = 0x18;
+    inline constexpr std::ptrdiff_t CombatTargets_scheduler = 0x384A800;
+    inline constexpr std::ptrdiff_t CombatTargets_workers = 0x6C8;
     inline constexpr std::ptrdiff_t Craft_addKey = 0x1C0;
     inline constexpr std::ptrdiff_t Craft_amount = 0x20;
     inline constexpr std::ptrdiff_t Craft_base = 0x1170;
@@ -1222,6 +1317,44 @@ namespace rt {
     inline constexpr std::ptrdiff_t Gate_Append_fingerprint = 0x612DBB02;
     inline constexpr std::ptrdiff_t Gate_Collect_bytes = 0xDC;
     inline constexpr std::ptrdiff_t Gate_Collect_fingerprint = 0x165ACEC8;
+    inline constexpr std::ptrdiff_t Market_CHasCivicTrigger_vtable = 0x27550F0;
+    inline constexpr std::ptrdiff_t Market_CHasCrisisPerkTrigger_vtable = 0x2753D40;
+    inline constexpr std::ptrdiff_t Market_CHasValidCivicTrigger_vtable = 0x27551E0;
+    inline constexpr std::ptrdiff_t Market_CIsCountryTypeTrigger_vtable = 0x2758750;
+    inline constexpr std::ptrdiff_t Market_CScriptedTrigger_vtable = 0x2767AE8;
+    inline constexpr std::ptrdiff_t Market_base_civic = 0x5;
+    inline constexpr std::ptrdiff_t Market_base_perk = 0x0;
+    inline constexpr std::ptrdiff_t Market_base_type = 0x1;
+    inline constexpr std::ptrdiff_t Market_base_valid = 0x0;
+    inline constexpr std::ptrdiff_t Market_buy_bytes = 0x65;
+    inline constexpr std::ptrdiff_t Market_buy_fingerprint = 0x769D6F84;
+    inline constexpr std::ptrdiff_t Market_call_opcode = 0xE8;
+    inline constexpr std::ptrdiff_t Market_call_size = 0x5;
+    inline constexpr std::ptrdiff_t Market_check_perk_bytes = 0x6A;
+    inline constexpr std::ptrdiff_t Market_check_perk_fingerprint = 0x1177875B;
+    inline constexpr std::ptrdiff_t Market_civic_count = 0x34;
+    inline constexpr std::ptrdiff_t Market_civic_data = 0x28;
+    inline constexpr std::ptrdiff_t Market_country_bytes = 0x1D0;
+    inline constexpr std::ptrdiff_t Market_country_crisis = 0x35B8;
+    inline constexpr std::ptrdiff_t Market_country_fingerprint = 0x373DF0DC;
+    inline constexpr std::ptrdiff_t Market_country_government = 0x1DB0;
+    inline constexpr std::ptrdiff_t Market_country_type = 0x2F28;
+    inline constexpr std::ptrdiff_t Market_extended_civic = 0x0;
+    inline constexpr std::ptrdiff_t Market_extended_perk = 0x1;
+    inline constexpr std::ptrdiff_t Market_extended_type = 0x3;
+    inline constexpr std::ptrdiff_t Market_extended_valid = 0x5;
+    inline constexpr std::ptrdiff_t Market_jump_opcode = 0xE9;
+    inline constexpr std::ptrdiff_t Market_level_count = 0x24;
+    inline constexpr std::ptrdiff_t Market_level_data = 0x18;
+    inline constexpr std::ptrdiff_t Market_parent_return = 0x1C0;
+    inline constexpr std::ptrdiff_t Market_perk_bytes = 0x93;
+    inline constexpr std::ptrdiff_t Market_perk_fingerprint = 0x988FAA40;
+    inline constexpr std::ptrdiff_t Market_predicate_definition = 0x78;
+    inline constexpr std::ptrdiff_t Market_rel32_offset = 0x1;
+    inline constexpr std::ptrdiff_t Market_resource_bytes = 0x18A;
+    inline constexpr std::ptrdiff_t Market_resource_fingerprint = 0x5F115FE6;
+    inline constexpr std::ptrdiff_t Market_rule_index = 0x50;
+    inline constexpr std::ptrdiff_t Market_script_direct = 0x1;
     inline constexpr std::ptrdiff_t MeshApplication_device = 0x10;
     inline constexpr std::ptrdiff_t MeshApplication_effects = 0x50;
     inline constexpr std::ptrdiff_t MeshAsset_levels = 0x60;
@@ -1301,6 +1434,10 @@ namespace rt {
     inline constexpr std::ptrdiff_t Micro_SwapArray_bytes = 0x2D;
     inline constexpr std::ptrdiff_t Micro_SwapArray_fingerprint = 0xA6192C3D;
     inline constexpr std::ptrdiff_t Micro_callLength = 0x5;
+    inline constexpr std::ptrdiff_t ModifierIdLookup_PairedValue_bytes = 0x138;
+    inline constexpr std::ptrdiff_t ModifierIdLookup_PairedValue_fingerprint = 0x8D7543D2;
+    inline constexpr std::ptrdiff_t ModifierIdLookup_stride = 0x10;
+    inline constexpr std::ptrdiff_t ModifierIdLookup_values = 0x38;
     inline constexpr std::ptrdiff_t Participant_array = 0x18;
     inline constexpr std::ptrdiff_t Participant_count = 0x10;
     inline constexpr std::ptrdiff_t Participant_hashBasis = 0x811C9DC5;
@@ -1368,6 +1505,16 @@ namespace rt {
     inline constexpr std::ptrdiff_t Particle_layerBytes = 0x20000;
     inline constexpr std::ptrdiff_t Particle_matrices = 0x32;
     inline constexpr std::ptrdiff_t Particle_matrixSize = 0x40;
+    inline constexpr std::ptrdiff_t Research_Nation_bytes = 0x5AD;
+    inline constexpr std::ptrdiff_t Research_Nation_fingerprint = 0xB35B9178;
+    inline constexpr std::ptrdiff_t Research_Upgrade_bytes = 0xF65;
+    inline constexpr std::ptrdiff_t Research_Upgrade_fingerprint = 0x3FD1BA39;
+    inline constexpr std::ptrdiff_t Research_call_size = 0x5;
+    inline constexpr std::ptrdiff_t Research_component_count = 0x5C;
+    inline constexpr std::ptrdiff_t Research_from = 0x8000000000;
+    inline constexpr std::ptrdiff_t Research_section_count = 0x24;
+    inline constexpr std::ptrdiff_t Research_sections = 0x18;
+    inline constexpr std::ptrdiff_t Research_self = 0x4;
     inline constexpr std::ptrdiff_t SArgumentData_end = 0x34;
     inline constexpr std::ptrdiff_t SArgumentData_size = 0x68;
     inline constexpr std::ptrdiff_t SArgumentData_start = 0x30;
@@ -1403,6 +1550,67 @@ namespace rt {
     inline constexpr std::ptrdiff_t SLatestShipDesign_design = 0x0;
     inline constexpr std::ptrdiff_t SLatestShipDesign_size = 0x8;
     inline constexpr std::ptrdiff_t SLatestShipDesign_stage = 0x4;
+    inline constexpr std::ptrdiff_t Sensor_CallDisplacement = 0x1;
+    inline constexpr std::ptrdiff_t Sensor_CallOpcode = 0xE8;
+    inline constexpr std::ptrdiff_t Sensor_CallSize = 0x5;
+    inline constexpr std::ptrdiff_t Sensor_ParallelHead = 0x4808588948C48B48;
+    inline constexpr std::ptrdiff_t Sensor_RuleHead = 0x74894808245C8948;
+    inline constexpr std::ptrdiff_t Sensor_RuleIndex = 0x9E;
+    inline constexpr std::ptrdiff_t Sensor_SystemCount = 0x38C;
+    inline constexpr std::ptrdiff_t Sensor_Systems = 0x380;
+    inline constexpr std::ptrdiff_t Sensor_UpdateHead = 0x4156415441575540;
+    inline constexpr std::ptrdiff_t SimPF_Aura_bytes = 0x179;
+    inline constexpr std::ptrdiff_t SimPF_Aura_fingerprint = 0x1A7EC684;
+    inline constexpr std::ptrdiff_t SimPF_Collect_bytes = 0x87;
+    inline constexpr std::ptrdiff_t SimPF_Collect_count = 0x344;
+    inline constexpr std::ptrdiff_t SimPF_Collect_data = 0x338;
+    inline constexpr std::ptrdiff_t SimPF_Collect_fingerprint = 0xE6B7C08F;
+    inline constexpr std::ptrdiff_t SimPF_Fleet_CombatSpan = 0x7E8;
+    inline constexpr std::ptrdiff_t SimPF_Fleet_OrderCount = 0x1224;
+    inline constexpr std::ptrdiff_t SimPF_Fleet_bytes = 0x2BF;
+    inline constexpr std::ptrdiff_t SimPF_Fleet_fingerprint = 0x65B208C5;
+    inline constexpr std::ptrdiff_t SimPF_Planet_bytes = 0x11B;
+    inline constexpr std::ptrdiff_t SimPF_Planet_count = 0x4C;
+    inline constexpr std::ptrdiff_t SimPF_Planet_data = 0x40;
+    inline constexpr std::ptrdiff_t SimPF_Planet_fingerprint = 0x26238BC2;
+    inline constexpr std::ptrdiff_t SimPF_Planet_firstQueueCount = 0x59C;
+    inline constexpr std::ptrdiff_t SimPF_Planet_secondQueueCount = 0x6CC;
+    inline constexpr std::ptrdiff_t SimPF_Post_bytes = 0x532;
+    inline constexpr std::ptrdiff_t SimPF_Post_fingerprint = 0xAB4C188;
+    inline constexpr std::ptrdiff_t SimPF_Ship_bytes = 0xF0;
+    inline constexpr std::ptrdiff_t SimPF_Ship_craftCount = 0x7C;
+    inline constexpr std::ptrdiff_t SimPF_Ship_fingerprint = 0xE21BB6D;
+    inline constexpr std::ptrdiff_t SimPF_Ship_idCount = 0x344;
+    inline constexpr std::ptrdiff_t SimPF_Ship_ids = 0x338;
+    inline constexpr std::ptrdiff_t SimPF_Ship_sectionCount = 0xA7C;
+    inline constexpr std::ptrdiff_t SimPF_Ship_sections = 0xA70;
+    inline constexpr std::ptrdiff_t SlotAux_any = 0xB;
+    inline constexpr std::ptrdiff_t SlotAux_bytes = 0x11B1;
+    inline constexpr std::ptrdiff_t SlotAux_count = 0x74;
+    inline constexpr std::ptrdiff_t SlotAux_db_home = 0xF0;
+    inline constexpr std::ptrdiff_t SlotAux_family = 0x7F0;
+    inline constexpr std::ptrdiff_t SlotAux_fingerprint = 0x2C8B0B68;
+    inline constexpr std::ptrdiff_t SlotAux_initial = 0x90;
+    inline constexpr std::ptrdiff_t SlotAux_kind = 0xEC;
+    inline constexpr std::ptrdiff_t SlotAux_rows = 0x68;
+    inline constexpr std::ptrdiff_t SlotAux_size = 0x228;
+    inline constexpr std::ptrdiff_t SpeciesScratch_Borrow_bytes = 0xC3;
+    inline constexpr std::ptrdiff_t SpeciesScratch_Borrow_fingerprint = 0xA9A2978C;
+    inline constexpr std::ptrdiff_t SpeciesScratch_Enumerate_bytes = 0x111;
+    inline constexpr std::ptrdiff_t SpeciesScratch_Enumerate_fingerprint = 0x2AC5FF84;
+    inline constexpr std::ptrdiff_t SpeciesScratch_Eval_bytes = 0x30A;
+    inline constexpr std::ptrdiff_t SpeciesScratch_Eval_fingerprint = 0x8776F49D;
+    inline constexpr std::ptrdiff_t SpeciesScratch_Reserve_bytes = 0x87;
+    inline constexpr std::ptrdiff_t SpeciesScratch_Reserve_fingerprint = 0x876B222;
+    inline constexpr std::ptrdiff_t SpeciesScratch_Return_bytes = 0x1AD;
+    inline constexpr std::ptrdiff_t SpeciesScratch_Return_fingerprint = 0x27EDBAC;
+    inline constexpr std::ptrdiff_t SpeciesScratch_callBytes = 0x5;
+    inline constexpr std::ptrdiff_t SpeciesScratch_capacity = 0x10;
+    inline constexpr std::ptrdiff_t SpeciesScratch_childBytes = 0x6;
+    inline constexpr std::ptrdiff_t SpeciesScratch_count = 0x14;
+    inline constexpr std::ptrdiff_t SpeciesScratch_data = 0x8;
+    inline constexpr std::ptrdiff_t SpeciesScratch_header = 0x18;
+    inline constexpr std::ptrdiff_t SpeciesScratch_joinBytes = 0x7;
     inline constexpr std::ptrdiff_t TGameDatabase_count = 0x64;
     inline constexpr std::ptrdiff_t TGameDatabase_items = 0x58;
     inline constexpr std::ptrdiff_t TPdxRefDatabase_capacity = 0x20;
@@ -1616,6 +1824,8 @@ namespace rt {
 // ============================== vtables ===============================
 // Engine class vtables and virtual slot indices derived by tools/sdk_dumper/anchors.py.
 namespace vt {
+    inline constexpr uintptr_t AutoBuild_andTable = 0x2534830;
+    inline constexpr uintptr_t AutoBuild_techTable = 0x2750D10;
     inline constexpr uintptr_t CAlertIconsWindow = 0x25A2D30;
     inline constexpr uintptr_t CAnomalyWindow = 0x25EAD78;
     inline constexpr uintptr_t CBuildableArmy = 0x2560D50;
@@ -1679,6 +1889,26 @@ namespace enums {
 namespace fn {
     // the frame's engine-side update (task scheduler, audio, ...; it builds a parallel-for descriptor)  --  void (*)(void* app, ...)
     inline constexpr uintptr_t Application_Update = 0x1C0FE90;
+    // CCountry::IsAllied(CCountry const*, bool) const  --  bool (*)(void*, void*, bool)
+    inline constexpr uintptr_t AuraFleet_Allied = 0x7E9D20;
+    // UpdateFleetAura(CFleet*, SAuraCollection&)  --  void (*)(void*, void*)
+    inline constexpr uintptr_t AuraFleet_Body = 0xEB4910;
+    // CShip::GetController() const  --  void* (*)(void*)
+    inline constexpr uintptr_t AuraFleet_Controller = 0xDC4260;
+    // CCountry::IsHostile(CCountry const*) const  --  bool (*)(void*, void*)
+    inline constexpr uintptr_t AuraFleet_Hostile = 0x7D4460;
+    // NParallelForImpl::PdxParallelForImpl<SFleetAuraUpdater const&>  --  void (*)(const void*, const void*, void*, void*)
+    inline constexpr uintptr_t AuraFleet_Run = 0xEB5CA0;
+    // CShipAura::MicroUpdateAuras()  --  void (*)()
+    inline constexpr uintptr_t AuraFleet_Update = 0xEB37B0;
+    // SPdxParallelFor<SFleetAuraUpdater const&>::operator()  --  void (*)(void*)
+    inline constexpr uintptr_t AuraFleet_Worker = 0xEB7600;
+    // has_technology: ActualEvaluate(CEventScope&) const  --  bool (*)(const void* trigger, void* scope)
+    inline constexpr uintptr_t AutoBuild_actual = 0x1B0E8F0;
+    // CAndTrigger::GetSupportedScopes() const  --  uint64_t (*)(const void* trigger)
+    inline constexpr uintptr_t AutoBuild_maskAny = 0x16E390;
+    // has_technology: GetSupportedScopes() const  --  uint64_t (*)(const void* trigger)
+    inline constexpr uintptr_t AutoBuild_maskCountry = 0x41F390;
     // CCountry::CreateAndAddDefaultShipDesign  --  Win64 integer ABI / 6 args
     inline constexpr uintptr_t Auto_Add = 0x7B6C80;
     // alternate section pass  --  Win64 integer ABI / 5 args
@@ -1733,6 +1963,8 @@ namespace fn {
     inline constexpr uintptr_t CArmy_CalcMilitaryPower = 0x8F59C0;
     // CBlob::GetString() const  --  void* (*)(const void* blob, void* result)
     inline constexpr uintptr_t CBlob_GetString = 0x1D0F200;
+    // CCanBuyOnMarketTrigger::ActualEvaluate  --  market eligibility witness
+    inline constexpr uintptr_t CCanBuyOnMarketTrigger_ActualEvaluate = 0x1B7B200;
     // CColony::AddSizeToPopGroup (finds or creates the pop group, adds the size; a new group's node is refreshed at once)  --  void* (*)(void* colony, const void* key, int amount, void* extra)
     inline constexpr uintptr_t CColony_AddSizeToPopGroup = 0xED77F0;
     // CColony::CalcColonizationProgressPerc() const  --  int64_t* (*)(const void* colony, int64_t* out)
@@ -1791,6 +2023,8 @@ namespace fn {
     inline constexpr uintptr_t CCountry_GetLatestShipDesign = 0x7E0A30;
     // CCountry::HasAutoSurveyedSystem(CGalacticObject const*) const  --  bool (*)(const void* country, const void* system)
     inline constexpr uintptr_t CCountry_HasAutoSurveyedSystem = 0x7EA410;
+    // CCountry::HasCrisisPerk  --  market eligibility witness
+    inline constexpr uintptr_t CCountry_HasCrisisPerk = 0x8043A0;
     // CCountry::HasPotentiallyBuildableMegaStructureForPlanet(CPlanet const&, CFleet const&) const  --  bool (*)(const void* country, const void* planet, const void* fleet)
     inline constexpr uintptr_t CCountry_HasPotentiallyBuildableMegaStructureForPlanet = 0x7E57B0;
     // CCountry::_HasSurveyedDepositHolder(CDepositHolder const*) const  --  bool (*)(const void* country, const void* deposit_holder)
@@ -1801,6 +2035,8 @@ namespace fn {
     inline constexpr uintptr_t CCountry_InvalidateRelayNetworkModifier = 0x5D7A00;
     // NDiplomacyUtil::CalcBorderDistanceBetween and update both relations (inlined)  --  void (*)(void*, void*, void*, void*)
     inline constexpr uintptr_t CCountry_UpdateBorderDistancePair = 0x76BA20;
+    // CCountry::UpdateFleetsInSensorRange()  --  void (*)(void* country)
+    inline constexpr uintptr_t CCountry_UpdateFleetsInSensorRange = 0x7E5D90;
     // CCreateOrUpdateShipDesignCommand::CCreateOrUpdateShipDesignCommand(CShipDesign const*, TPdxRef<CCountry>)  --  void* (*)(void* command, const void* design, uint32_t country)
     inline constexpr uintptr_t CCreateOrUpdateShipDesignCommand_CtorCountry = 0x1ECF0A0;
     // CGlobalDeferredDatabaseObjectResolver::Register_Internal(CGlobalDeferredDatabaseObject const*, CString const&, CString const&, std::function<bool (CString const&)>&&)  --  void (*)(void* resolver, const void* owner, const void* key, const void* database, void* resolve)
@@ -1889,6 +2125,12 @@ namespace fn {
     inline constexpr uintptr_t CGameIdler_DrawStep = 0x3D0E00;
     // CGameIdler::Idle(bool)  --  void (*)(void* idler, bool)
     inline constexpr uintptr_t CGameIdler_Idle = 0x3CFB90;
+    // CGameRules::CanForceSeeFleetsInSystem(CGalacticObject const*, CString*) const  --  bool (*)(const void* rules, const void* system)
+    inline constexpr uintptr_t CGameRules_CanForceSeeFleetsInSystem = 0x642AD0;
+    // CGameRules::EvaluateWithCountryAsThis  --  uint32_t (*)(const void*, unsigned, const void*, void*)
+    inline constexpr uintptr_t CGameRules_EvaluateWithCountryAsThis = 0x629840;
+    // CGameRules active scripted rule (override or built-in)  --  const void* (*)(const void* table, int index)
+    inline constexpr uintptr_t CGameRules_Lookup = 0x64BB90;
     // CGameState::AccessLocalHuman()  --  void* (*)(void* game_state)  -- the local CHuman
     inline constexpr uintptr_t CGameState_AccessLocalHuman = 0x2E8BD0;
     // CGameState::CalcBorders(bool, bool, bool)  --  void (*)(void*, bool, bool, bool)
@@ -1943,8 +2185,14 @@ namespace fn {
     inline constexpr uintptr_t CGuiGraphics_RenderGfx2dList = 0x1DCC0C0;
     // CGui::PerFrameUpdate(float)  --  void (*)(void* gui, float delta)
     inline constexpr uintptr_t CGui_PerFrameUpdate = 0x1DCFAB0;
+    // CHasCivicTrigger::ActualEvaluate  --  market eligibility witness
+    inline constexpr uintptr_t CHasCivicTrigger_ActualEvaluate = 0x1B63290;
+    // CHasCrisisPerkTrigger::ActualEvaluate  --  market eligibility witness
+    inline constexpr uintptr_t CHasCrisisPerkTrigger_ActualEvaluate = 0x1BE24F0;
     // CHasFlagTrigger::ActualEvaluate(CEventScope&) const  --  bool (*)(const void* trigger, void* scope)
     inline constexpr uintptr_t CHasFlagTrigger_ActualEvaluate = 0x1B108C0;
+    // CHasValidCivicTrigger::ActualEvaluate  --  market eligibility witness
+    inline constexpr uintptr_t CHasValidCivicTrigger_ActualEvaluate = 0x1B64780;
     // CHuman::SetDesign(CEmpireDesign const&)  --  void (*)(void* human, const void* design)  -- copies the design into the human's setup
     inline constexpr uintptr_t CHuman_SetDesign = 0x619D70;
     // CInGameIdler::CheckTick(float)  --  bool (*)(void* idler, float delta)
@@ -1971,6 +2219,10 @@ namespace fn {
     inline constexpr uintptr_t CInGameIdler_UpdateCursor = 0xA37630;
     // CInGameIdler virtual after Update: `mov rcx, [this + save_manager]; jmp CSaveGameTaskManager::Update`  --  void (*)(void* in_game_idler)
     inline constexpr uintptr_t CInGameIdler_UpdateSaveGame = 0xA385F0;
+    // CIsCountryTypeTrigger::ActualEvaluate  --  market eligibility witness
+    inline constexpr uintptr_t CIsCountryTypeTrigger_ActualEvaluate = 0x1B400A0;
+    // CIsInsideStormTrigger::ActualEvaluate(CEventScope&) const  --  bool (*)(const void* trigger, void* scope)
+    inline constexpr uintptr_t CIsInsideStormTrigger_ActualEvaluate = 0x1B750B0;
     // CIsMultiplayerTrigger::ActualEvaluate(CEventScope&) const  --  bool (*)(const void* scope)
     inline constexpr uintptr_t CIsMultiplayerTrigger_ActualEvaluate = 0x1B31D90;
     // CLeader::CalcTable<(NEconomicUnitTable::EEconomicUnitTableType)0>(CResourceTable&, CFixedPoint, bool) const  --  void (*)(const void* leader, void* cost, int64_t multiplier, bool flag)
@@ -1981,6 +2233,8 @@ namespace fn {
     inline constexpr uintptr_t CLogger_HashText = 0x1D06850;
     // log file byte sink after the optional duplicate test  --  uint64_t (*)(void* sink, const char* data, unsigned bytes)
     inline constexpr uintptr_t CLogger_WriteBytes = 0x1CFE430;
+    // CMarket::IsValidResource  --  resource eligibility
+    inline constexpr uintptr_t CMarket_IsValidResource = 0xA0ACF0;
     // CMeanTimeToHappen::GetRawFactor(CFixedPoint*, CEventScope const&) const  --  int64_t* (*)(const void* mtth, int64_t* out, const void* scope)
     inline constexpr uintptr_t CMeanTimeToHappen_GetRawFactor = 0x3D8EB0;
     // CEconomicUnit<CStandardEconomicUnit<CMegaStructureType, CCountry, CEconomicUnitScopeRef<CCountry, void>>>::CalcTable<0>(CResourceTable&, CFixedPoint, bool) const  --  void (*)(const void* unit, void* cost, int64_t multiplier, bool flag)
@@ -2045,6 +2299,8 @@ namespace fn {
     inline constexpr uintptr_t CPdxModifier_TryReadMember = 0x2D4990;
     // CPdxParallelForDescriptor::CPdxParallelForDescriptor(int, int, int, int, std::pair<CPdxTaskScheduler*, int>*)  --  void* (*)(void* descriptor, int begin, int end, int job_type, int max_tasks, const void* scheduler_priority)
     inline constexpr uintptr_t CPdxParallelForDescriptor_Ctor = 0x1D13A90;
+    // CPdxSimpleSignalQueue::Notify (one or all)  --  void (*)(void*,int)
+    inline constexpr uintptr_t CPdxSignalQueue_Notify = 0x1D062A0;
     // the task handle's wait for a terminal state (pause, then yield)  --  void (*)(void* handle)
     inline constexpr uintptr_t CPdxTask_Wait = 0x171E40;
     // CPersistentName::BuildString() const  --  void* (*)(const void* persistent_name, void* out_cstring)
@@ -2185,6 +2441,12 @@ namespace fn {
     inline constexpr uintptr_t CWriter_WriteString = 0x1D711C0;
     // CWriter::Write(CToken(id, CStaticLexer::GetString(id))) (the text-mode token write; the token writer's second call)  --  void (*)(void* writer, int token_id)
     inline constexpr uintptr_t CWriter_WriteTokenText = 0x183130;
+    // CPdxTaskScheduler::AddTasks (combat candidate rows)  --  Win64 (scheduler, closure, ignored, n, handles, pool)
+    inline constexpr uintptr_t CombatTargets_AddTasks = 0xBB9E40;
+    // CFleetCombatManager::GetUpdatedCombatParticipants (includes target collection)  --  Win64 (participants result, fleet)
+    inline constexpr uintptr_t CombatTargets_Build = 0xBB60B0;
+    // CTargeting::BuildPotentialTargetsData / joined candidate ParallelFor  --  Win64 (descriptor, closure)
+    inline constexpr uintptr_t CombatTargets_Run = 0xBB9AB0;
     // SAStarHyperlaneWithBypassCostFuncBase::Eval (country policy only)  --  int64_t* (*)(int64_t*, void*, void*, int)
     inline constexpr uintptr_t CountryBypass_Cost = 0x854040;
     // CPdxRobinHoodTable<distance>::EmplaceWithHash  --  void* (*)(void*, void*, uint32_t, const uint64_t*, const void*)
@@ -2287,6 +2549,8 @@ namespace fn {
     inline constexpr uintptr_t Gui_Update = 0x1DCF320;
     // IsEmpireDesignValid(EEmpireDesignValidationReason, CEmpireDesign const&, CCountry const*, CString*)  --  bool (*)(uint8_t reason /*3 = game setup*/, const void* design, const void* country, void* reason_cstring)
     inline constexpr uintptr_t IsEmpireDesignValid = 0x58AC00;
+    // CScriptedTrigger::GetSupportedScopes  --  market eligibility witness
+    inline constexpr uintptr_t Market_ZeroMask = 0x16E390;
     // DX11 renderer: bind a constant buffer  --  void (*)(void* context, void* buffer, int stages, int slot, int, int)
     inline constexpr uintptr_t Mesh_BindConstants = 0x1EB7FE0;
     // DX11 renderer: a context's D3D11 device context (sets the defaults once)  --  void* (*)(void* context)
@@ -2337,6 +2601,8 @@ namespace fn {
     inline constexpr uintptr_t Micro_ShipSerial = 0xDBCD00;
     // SCombatParticipants CPdxArray transfer (leaf)  --  void (*)(void*, void*)
     inline constexpr uintptr_t Micro_SwapArray = 0x16B5D0;
+    // Modifier: sum of the first values for a requested ID and a mapped ID (Windows shape)  --  int64_t* (*)(void* self, int64_t* out, const void* modifier, int id)
+    inline constexpr uintptr_t ModifierIdLookup_PairedValue = 0xE49A80;
     // NColonyUpdate's daily pop-job passes (the cheat-mode variant: both passes of UpdatePopJobs, nothing else)  --  void (*)(void* data)
     inline constexpr uintptr_t NColonyUpdate_DailyUpdatePopJobs = 0xF6F7D0;
     // NColonyUpdate::MonthlyOrDailyUpdatePopJobsInColony(SPopJobsUpdateData&, CColony&)  --  void (*)(void* data, void* colony)
@@ -2389,6 +2655,10 @@ namespace fn {
     inline constexpr uintptr_t PdxLocalize_OneParam = 0x2D4DF0;
     // PostCommandToSession(CCommand*, bool)  --  void (*)(void* command, bool force)
     inline constexpr uintptr_t PostCommand = 0x690730;
+    // CCountry::UpgradeShipComponents  --  void (*)(CCountry*)
+    inline constexpr uintptr_t Research_Nation = 0x814D60;
+    // CCountry::UpgradeComponents  --  bool (*)(CCountry*, CShipGrowthStage*, bool, CStarbase*)
+    inline constexpr uintptr_t Research_Upgrade = 0x815310;
     // SEthicGovernmentConfiguration::SEthicGovernmentConfiguration(CCountry const*)  --  void* (*)(void* config, const void* country)
     inline constexpr uintptr_t SEthicGovernmentConfiguration_ctor_country = 0xB268B0;
     // SEthicGovernmentConfiguration::~SEthicGovernmentConfiguration()  --  void (*)(void* config)
@@ -2399,6 +2669,20 @@ namespace fn {
     inline constexpr uintptr_t SScopedFakeCountry_Destroy = 0x626620;
     // NGameUtil::SScopedFakeCountry: regenerate the country from a design  --  void (*)(void* fake_country, const void* design, bool)
     inline constexpr uintptr_t SScopedFakeCountry_SetDesign = 0x6268B0;
+    // CGameState::DailyUpdate sensor parallel-for wrapper  --  void (*)(void* closure, uintptr_t unused, uint32_t count, uintptr_t unused2)
+    inline constexpr uintptr_t Sensor_ParallelFor = 0x349D80;
+    // auxiliary slot component selection  --  Win64, eight integer arguments
+    inline constexpr uintptr_t SlotAux_Pick = 0xE5FA30;
+    // TLS species reference array: take  --  void* (*)(void*)
+    inline constexpr uintptr_t SpeciesScratch_Borrow = 0x1AFA970;
+    // enumerate species for scope  --  int (*)(void*, void*)
+    inline constexpr uintptr_t SpeciesScratch_Enumerate = 0x19A4490;
+    // scope species iterator: ActualEvaluate  --  uint32_t (*)(void*, void*)
+    inline constexpr uintptr_t SpeciesScratch_Eval = 0x1AA9570;
+    // reserve species reference array  --  void (*)(void*, int)
+    inline constexpr uintptr_t SpeciesScratch_Reserve = 0x28D7F0;
+    // return array to TLS pointer stack  --  void* (*)(void*, int, void*)
+    inline constexpr uintptr_t SpeciesScratch_Return = 0x298780;
     // section graphics: turn and fire its turrets  --  void (*)(void* section, float dt, float rotation, void* graphics)
     inline constexpr uintptr_t Turret_Aim = 0x152DB30;
     // section graphics: the entity of the section and of its turrets  --  void* (*)(void* section, int index, int view)
@@ -2465,6 +2749,14 @@ namespace fn {
 // RVAs of `call rel32` instructions inside located functions (tools/sdk_dumper/functions.py `site`
 // rules). A return address is the site + 5; a site is patched by rewriting its rel32.
 namespace site {
+    // SFleetAuraUpdater Allied  --  direct call
+    inline constexpr uintptr_t AuraFleet_AlliedCall = 0xEB5092;
+    // SFleetAuraUpdater Controller  --  direct call
+    inline constexpr uintptr_t AuraFleet_ControllerCall = 0xEB4F60;
+    // SFleetAuraUpdater Hostile  --  direct call
+    inline constexpr uintptr_t AuraFleet_HostileCall = 0xEB4F72;
+    // SFleetAuraUpdater Run  --  direct call
+    inline constexpr uintptr_t AuraFleet_RunCall = 0xEB3AB4;
     // Auto_CheckTech  --  call Auto_And
     inline constexpr uintptr_t Auto_CheckTech = 0x72255A;
     // CBypassPathResultPolicy::BuildResult subpath insertion  --  call CountryBypass_Emplace
@@ -2535,6 +2827,18 @@ namespace site {
     inline constexpr uintptr_t CTooltipManager_Update_BuildToolTip = 0x114C376;
     // the hovered object's tooltip handler getter (a CGuiObject virtual) called by CTooltipManager::Update  --  call qword ptr [rax + sdk::vt::CGuiObject_GetToolTipHandler * 8]
     inline constexpr uintptr_t CTooltipManager_Update_GetHandler = 0x114C306;
+    // CGameState_MicroUpdate -> CombatTargets_Build  --  call rel32
+    inline constexpr uintptr_t CombatTargets_Micro = 0x2EFC78;
+    // CombatTargets_AddTasks -> CPdxSignalQueue_Notify  --  call rel32
+    inline constexpr uintptr_t CombatTargets_NotifyAll = 0xBBA048;
+    // CombatTargets_AddTasks -> CPdxSignalQueue_Notify  --  call rel32
+    inline constexpr uintptr_t CombatTargets_NotifyOne = 0xBBA056;
+    // CombatTargets_Build -> CombatTargets_Run  --  call rel32
+    inline constexpr uintptr_t CombatTargets_Parallel = 0xBB712A;
+    // CombatTargets_Run -> CombatTargets_AddTasks  --  call rel32
+    inline constexpr uintptr_t CombatTargets_Publish = 0xBB9C67;
+    // CombatTargets_Run -> CPdxTask_Wait  --  call rel32
+    inline constexpr uintptr_t CombatTargets_Wait = 0xBB9D32;
     // source's active connections contain the destination  --  call BypassIds_Contains
     inline constexpr uintptr_t CountryBypass_Connected = 0x84E097;
     // distance A* builds the path and commits subpath costs (argument slots six and seven)  --  call CountryBypass_Finish
@@ -2573,6 +2877,22 @@ namespace site {
     inline constexpr uintptr_t Gate_CopyRow = 0xC09B33;
     // Gate_CountryRows  --  call Gate_Collect
     inline constexpr uintptr_t Gate_CountryRows = 0x842152;
+    // CGameRules_EvaluateWithCountryAsThis -> CScriptedRule_Evaluate  --  call CScriptedRule_Evaluate
+    inline constexpr uintptr_t Market_Evaluate = 0x629A0B;
+    // CGameRules_EvaluateWithCountryAsThis -> CGameRules_Lookup  --  call CGameRules_Lookup
+    inline constexpr uintptr_t Market_Lookup = 0x6299F4;
+    // Market_ordinary_source -> Auto_Candidates  --  call Auto_Candidates
+    inline constexpr uintptr_t Market_Ordinary = 0x7E3F0C;
+    // CHasCrisisPerkTrigger::ActualEvaluate  --  tail jump to the country's crisis-perk check
+    inline constexpr uintptr_t Market_PerkTail = 0x1BE257E;
+    // Market_power_source -> Auto_Candidates  --  call Auto_Candidates
+    inline constexpr uintptr_t Market_Power = 0x7E52E9;
+    // CMarket_IsValidResource -> CGameRules_EvaluateWithCountryAsThis  --  call CGameRules_EvaluateWithCountryAsThis
+    inline constexpr uintptr_t Market_Query = 0xA0AE75;
+    // CCanBuyOnMarketTrigger_ActualEvaluate -> CMarket_IsValidResource  --  call CMarket_IsValidResource
+    inline constexpr uintptr_t Market_Resource = 0x1B7B260;
+    // Market_upgrade_source -> Auto_Candidates  --  call Auto_Candidates
+    inline constexpr uintptr_t Market_Upgrade = 0x815E46;
     // previous tick's occupied slots  --  call Micro_Destroy
     inline constexpr uintptr_t Micro_ClearCall = 0x2EFB2B;
     // serial component loop  --  call Micro_Craft
@@ -2597,6 +2917,36 @@ namespace site {
     inline constexpr uintptr_t NPlanetJobs_UpdatePopJobs_ColonyNodeUpdate = 0xC37DDD;
     // refresh test in the main-thread chunk callback (not a wait)  --  call CInGameIdler_IsRenderNeeded
     inline constexpr uintptr_t ParallelFor_ChunkPoll = 0x2DB510;
+    // UpgradeShipComponents: apply to copy  --  call UpgradeComponents
+    inline constexpr uintptr_t Research_Apply = 0x8150B3;
+    // UpgradeShipComponents: check original stage  --  call UpgradeComponents
+    inline constexpr uintptr_t Research_Dry = 0x814E9C;
+    // UpgradeComponents: empty weapon slot  --  call Auto_Candidates
+    inline constexpr uintptr_t Research_Scan = 0x815E46;
+    // CGameState_DailyUpdate -> Sensor_ParallelFor  --  call rel32
+    inline constexpr uintptr_t Sensor_Daily = 0x2FB782;
+    // CGameRules_CanForceSeeFleetsInSystem -> CScriptedRule_Evaluate  --  call rel32
+    inline constexpr uintptr_t Sensor_Evaluate = 0x642E5F;
+    // CGameRules_CanForceSeeFleetsInSystem -> CGameRules_Lookup  --  call rel32
+    inline constexpr uintptr_t Sensor_Lookup = 0x642E47;
+    // CCountry_UpdateFleetsInSensorRange -> CGameRules_CanForceSeeFleetsInSystem  --  call rel32
+    inline constexpr uintptr_t Sensor_Rule = 0x7E5E5A;
+    // Sensor_Run -> CCountry_UpdateFleetsInSensorRange  --  call rel32
+    inline constexpr uintptr_t Sensor_Serial = 0x362DCD;
+    // Sensor_Task -> CCountry_UpdateFleetsInSensorRange  --  call rel32
+    inline constexpr uintptr_t Sensor_Worker = 0x39F078;
+    // auxiliary selection inside the alternate slot pass  --  call
+    inline constexpr uintptr_t SlotAux_Call = 0x7E46C5;
+    // save candidate count before the sweep  --  R13D count, RAX db, R8B branch, DL slot
+    inline constexpr uintptr_t SlotAux_Head = 0xE6027A;
+    // accepted static gate; verify only  --  RSI template, R15D index
+    inline constexpr uintptr_t SlotAux_Keep = 0xE602FA;
+    // predicate in species iterator  --  call
+    inline constexpr uintptr_t SpeciesScratch_ChildCall = 0x1AA96EA;
+    // enumerate in species iterator  --  call
+    inline constexpr uintptr_t SpeciesScratch_FillCall = 0x1AA95F1;
+    // reserve in species iterator  --  call
+    inline constexpr uintptr_t SpeciesScratch_GrowCall = 0x1AA95C2;
     // refresh test after stealing a task or finding no work in the AI runner  --  call CInGameIdler_IsRenderNeeded
     inline constexpr uintptr_t UpdateAIParallel_Poll = 0xC9AB25;
     // the emitter's instance goes  --  call View_InstanceKill
