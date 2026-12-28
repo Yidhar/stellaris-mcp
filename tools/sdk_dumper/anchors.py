@@ -895,6 +895,922 @@ def combat_targets_layout(im, fn):
     return fields, {}, {}
 
 
+def fleet_source_layout(im, fn):
+    """Weekly AI source sharing. Require both producer and consumer evidence."""
+    prefix = "FleetSource_"
+    fields = {}
+
+    def check(ok, what):
+        if not ok:
+            raise Fail("fleet source: " + what)
+
+    def record(name, *values):
+        check(len(values) > 0 and all(v == values[0] and v is not None for v in values), name)
+        fields[prefix + name] = values[0]
+        return values[0]
+
+    def rkey(name):
+        return fn(name if name.startswith(("FleetBypass_", "AuraFleet_")) else prefix + name)
+
+    def code(name):
+        start = rkey(name)
+        check(start in im.fend, name + " missing function entry")
+        end = im.fend[start]
+        while end in im.fend and im.primary(end) == start:
+            end = im.fend[end]
+        check(16 <= end - start < 0x6000, name + " function extent")
+        return start, end
+
+    def body(name):
+        start, end = code(name)
+        return list(im.md.disasm(im.img[start:end], im.ib + start))
+
+    def fmt(i):
+        return i.mnemonic + " " + i.op_str
+
+    def where(items, predicate, label):
+        ix = [n for n, x in enumerate(items) if predicate(x)]
+        check(len(ix) == 1, label + " not unique")
+        return ix[0]
+
+    def loc(items, rx):
+        return where(items, lambda x: re.fullmatch(rx, fmt(x)), rx)
+
+    def field(items, rx):
+        return items[loc(items, rx)].disp
+
+    def target(x):
+        return int(x.op_str,16) - im.ib if x.op_str.startswith("0x") else None
+
+    for label, name in (("Minister","Minister"), ("Assign","Assign"), ("Calc","Calc"),
+                        ("Lookup","Lookup"), ("Slow","Slow"), ("Hostile","Hostile"),
+                        ("AuraHostile","AuraFleet_Hostile"), ("Kernel","FleetBypass_Search"),
+                        ("Finish","FleetBypass_Finish"), ("CachedRelation","CachedRelation"),
+                        ("AccessRaw","AccessRaw")):
+        start, end = code(name)
+        h = 2166136261
+        for v in im.img[start:end]:
+            h = ((h ^ v) * 16777619) & 0xffffffff
+        record(label + "_bytes", end - start)
+        record(label + "_fingerprint", h)
+
+    shapes = set()
+    for site, caller, callee in (
+        ("assign","Try","Assign"), ("calc","Assign","Calc"),
+        ("lookup","Select","Lookup"), ("kernel","FleetBypass_Hyperlane","FleetBypass_Search"),
+        ("relation","CanUseLane","CachedRelation"), ("access","CheckSystem","AccessCached")):
+        items = body(caller)
+        i = items[where(items, lambda x: rva(im,x) == rkey(site), site)]
+        check(i.mnemonic == "call" and target(i) == rkey(callee) and i.bytes[0] == 0xe8 and
+              i.imm_size == 4, site + " destination")
+        shapes.add((i.size, i.imm_offset, i.bytes[0]))
+        record(site + "Ret", rva(im,i) + i.size)
+    check(len(shapes)==1, "call form")
+    size, disp, op = shapes.pop()
+    record("callSize", size)
+    record("callDisp", disp)
+    record("callOpcode", op)
+
+    # At the AI lookup call, the live fleet is still in the stack slot
+    # whose bytes were hashed. The descriptor itself points to NullFleet.
+    sel = body("Select")
+    j = where(sel, lambda x: rva(im,x) == rkey("lookup"), "lookup")
+    ix = where(sel[:j], lambda x: fmt(x) == "movzx eax, bl", "candidate pointer hash")
+    h = sel[ix-1]
+    check(re.fullmatch(r"mov qword ptr \[rsp \+ \w+\], rbx", fmt(h)) and
+          fmt(sel[ix]) == "movzx eax, bl" and fmt(sel[ix+1]) == "xor eax, 0x811c9dc5" and
+          any(re.fullmatch(r"cmp dword ptr \[rbx \+ \w+\], r8d", fmt(x)) for x in sel[max(0,ix-9):ix]),
+          "full fleet reference and spill")
+    check(all(not (fmt(x).split(",")[0].endswith(f"[rsp + {hex(h.disp)}]") and
+                   x.mnemonic.startswith("mov")) and
+              not re.match(r"^(push|pop|sub rsp|add rsp|lea rsp)",fmt(x)) for x in sel[ix:j]),
+          "candidate slot overwritten")
+    check(j>24 and fmt(sel[j-3])=="mov r8, rsi" and sel[j-4].disp == 4*8 and
+          sel[j-5].disp == 5*8 and h.disp == 6*8,"Win64 six-argument AI call")
+    record("stackFleet", h.disp + 8)
+    record("lookupMode", int(sel[j-5].op_str.split(", ")[-1],0))
+    check(fields[prefix+"lookupMode"]==2, "AI no-heuristic path mode")
+    constructors = [x for x in sel[j-24:j] if fmt(x).startswith("mov rax, qword ptr [rip")]
+    check(len(constructors)==2, "two null objects")
+    dummies = [im.rip_target(x) for x in constructors]
+    find = body("FleetBypass_FindPath")
+    hyper = body("FleetBypass_Hyperlane")
+    check(all(x is not None and not im.text0<=x<im.text1 and x<len(im.img) for x in dummies)
+          and dummies[0] != dummies[1], "null globals")
+    check(any(im.rip_target(i)==dummies[0] and fmt(i).startswith("mov rdx,") for i in find)
+          and sum(im.rip_target(i)==dummies[1] for i in hyper)==2, "independent null references")
+    record("dummyFleet", dummies[0])
+    record("dummyCountry", dummies[1])
+
+    cost = body("Cost")
+    offset = field(cost,r"mov eax, dword ptr \[rcx \+ \w+\]")
+    record("dataFlags", offset, field(body("FleetBypass_ValidateEdge"),r"mov eax, dword ptr \[r9 \+ \w+\]"))
+    record("dataCountry",field(cost,r"mov rcx, qword ptr \[rcx \+ \w+\]"))
+    record("dataCloak",field(cost,r"mov r8d, dword ptr \[rcx \+ \w+\]"))
+    k = where(hyper,lambda x:rva(im,x)==rkey("kernel"), "kernel caller")
+    expect = [fmt(i) for i in hyper[k-5:k]]
+    check(k>5 and expect[0]=="mov r9, rdi" and expect[1].startswith("mov qword ptr [rsp + ") and
+          expect[2].startswith("lea rax, [rsp + ") and expect[3].startswith("mov qword ptr [rsp + ") and
+          expect[4].startswith("mov qword ptr [rsp + "), "access object ABI")
+    levels = [x.disp for x in hyper[:k] if re.fullmatch(r"mov dword ptr \[rsp \+ \w+\], r8d",fmt(x))]
+    check(len(levels)==2 and levels[0]==levels[1] and hyper[k-4].disp==hyper[k-3].disp, "access field")
+    record("ownerFlags", levels[1]-hyper[k-3].disp)
+    kernel = body("FleetBypass_Search")
+    i = loc(kernel[:32],"inc r15d")
+    check(i>0 and fmt(kernel[i-1]).startswith("mov r15d, dword ptr [rax + "), "system upper bound")
+    record("maxSystem", kernel[i-1].disp)
+    closing = [i for i,x in enumerate(kernel) if fmt(x)=="mov byte ptr [r14 + r8*4], 2"]
+    check(len(closing)==1 and fmt(kernel[closing[0]+3])=="mov rcx, qword ptr [r13]" and
+          fmt(kernel[closing[0]+4]).startswith("cmp rcx, qword ptr [rbp + ") and
+          kernel[closing[0]+5].mnemonic=="je", "close before goal test")
+    check(any(fmt(x)=="mov byte ptr [r15], 2" for x in kernel), "denied nodes also close")
+    negative = [x.op_str.split(", ")[1] for x in kernel if re.fullmatch(r"mov qword ptr \[(?:r8|rbx)\], (?:0x\w+|-\w+)",fmt(x))]
+    check(len(negative)==2 and negative[0]==negative[1],"failure sentinel")
+    raw = int(negative[0],0)
+    raw = raw - (1<<64) if raw >= (1<<63) else raw
+    check(raw<0 and f"cmp rbx, -{hex(-raw)}" in [fmt(x) for x in hyper], "negative return")
+    record("failureMagnitude",-raw)
+
+    lookup = body("Lookup")
+    cache = body("CacheFind")
+    record("cacheEntries",field(cache,r"mov edi, dword ptr \[rcx \+ \w+\]"),
+           field(lookup,r"movsxd rdi, dword ptr \[rsi \+ \w+\]"))
+    record("cacheQueries",field(cache,r"inc dword ptr \[rcx \+ \w+\]"))
+    record("cacheHits",field(cache,r"inc dword ptr \[r11 \+ \w+\]"))
+    record("cacheData",field(cache,r"mov rsi, qword ptr \[rcx \+ \w+\]"),
+           field(lookup,r"add rdi, qword ptr \[rsi \+ \w+\]"))
+    a = loc(cache,r"imul rbx, rax, \w+")
+    stride=record("itemSize",int(cache[a].op_str.split(", ")[-1],0),
+                  int(lookup[loc(lookup,r"imul rdi, rdi, \w+")].op_str.split(", ")[-1],0))
+    keys=[x.disp for x in cache[a:] if "[rbx + rsi + " in x.op_str]
+    key=field(cache,r"movzx ebp, byte ptr \[rdx \+ \w+\]")
+    check(keys==[key,key+4,key+8,key+12] and keys[-1]+4==stride,"AI cache key tuple")
+    for label,value in zip(("itemKey","itemFrom","itemTo","itemMode"),keys):
+        record(label,value)
+    finish = body("FleetBypass_Finish")
+    record("pathHead",field(finish,r"mov rsi, qword ptr \[rdi \+ \w+\]"),
+           field(hyper,r"mov rcx, qword ptr \[rdi \+ \w+\]"))
+    tail=record("pathTail",field(hyper,r"mov qword ptr \[rdi \+ \w+\], 0"))
+    check(sum(x.disp==tail and fmt(x).startswith("mov qword ptr [rdi + ") for x in finish)==1, "path tail")
+    record("pathCount",field(finish,r"mov edx, dword ptr \[rdi \+ \w+\]"),
+           field(hyper,r"dec dword ptr \[rdi \+ \w+\]"))
+    record("pathKeep",field(hyper,r"cmp byte ptr \[rdi \+ \w+\], 0"))
+    check("mov qword ptr [rax], rcx" in [fmt(x) for x in finish] and
+          "mov eax, dword ptr [rax + 8]" in [fmt(x) for x in finish], "packed system and method")
+    record("stepID",0)
+    record("stepMethod",4)
+    record("stepPrev",field(finish,r"mov qword ptr \[rax \+ \w+\], r14"),
+           field(hyper,r"mov qword ptr \[rax \+ \w+\], 0"))
+    record("stepNext",field(finish,r"mov qword ptr \[rax \+ \w+\], rsi"),
+           field(hyper,r"mov rax, qword ptr \[rcx \+ \w+\]"))
+    record("stepFlag",field(finish,r"mov byte ptr \[rax \+ \w+\], r14b"),
+           field(hyper,r"mov byte ptr \[rcx \+ \w+\], 1"))
+    relation = body("CachedRelation")
+    friendly = body("Friendly")
+    rel = field(relation,r"cmp eax, dword ptr \[rbx \+ \w+\]")
+    record("relationCount",rel,field(friendly,r"cmp eax, dword ptr \[rbx \+ \w+\]"))
+    record("relationData",field(relation,r"mov rax, qword ptr \[rbx \+ \w+\]"),
+           field(friendly,r"mov rax, qword ptr \[rbx \+ \w+\]"))
+    record("systemCount",field(body("HostileCached"),r"cmp eax, dword ptr \[rdi \+ \w+\]"),
+           field(body("AccessCached"),r"cmp eax, dword ptr \[rdi \+ \w+\]"))
+    record("bypassCount",field(body("BypassAccess"),r"cmp eax, dword ptr \[rdi \+ \w+\]"))
+    hostile=body("AuraFleet_Hostile")
+    ov = where(hostile,lambda x: re.fullmatch(r"cmp byte ptr \[rip [+-] \w+\], 0",fmt(x)) is not None
+               and hostile.index(x)+5<len(hostile) and fmt(hostile[hostile.index(x)+5]).startswith("mov byte ptr [rip"),
+               "hostility override")
+    check(hostile[ov+1].mnemonic=="je" and target(hostile[ov+1])>rva(im,hostile[ov+5]) and
+          im.rip_target(hostile[ov+5])==im.rip_target(hostile[ov+3]), "override bypass")
+    record("hostilityOverride",im.rip_target(hostile[ov]))
+
+    # This is the *post-loop fall-through*, not the source ID rejection.
+    # The old goal is never in this path; on success the core goes directly
+    # to the native materializer, even if that pop emptied the heap.
+    chain=[fmt(x) for x in kernel]
+    j=where(kernel,lambda x: re.fullmatch(r"cmp dword ptr \[rbp \+ \w+\], 0",fmt(x)) is not None and
+            kernel.index(x)+4<len(kernel) and kernel[kernel.index(x)+3].mnemonic=="jg", "empty heap check")
+    check(j>6 and j+6<len(kernel) and
+          re.fullmatch(r"mov r15d, dword ptr \[rbp \+ \w+\]",chain[j+1]) and
+          re.fullmatch(r"mov r12, qword ptr \[rbp \+ \w+\]",chain[j+2]) and
+          re.fullmatch(r"mov rbx, qword ptr \[rbp \+ \w+\]",chain[j+4]) and
+          chain[j+5].startswith("mov qword ptr [rbx], ") and
+          (int(kernel[j+5].op_str.split(", ")[1],0) & ((1<<64)-1))==(raw & ((1<<64)-1)) and
+          all(kernel[k].address+kernel[k].size==kernel[k+1].address for k in range(j,j+5)),
+          "exhaustion return protocol")
+    back = where(kernel,lambda x: rva(im,x)==target(kernel[j+3]), "next heap pop")
+    check(back < closing[0] and re.fullmatch(r"mov eax, dword ptr \[rbp \+ \w+\]",chain[back]) and
+          kernel[back].disp==kernel[j].disp and chain[back+1]=="dec eax",
+          "heap test / next pop")
+    countSave=field(kernel[:32],r"mov dword ptr \[rbp \+ \w+\], r15d")
+    nodeSave=field(kernel[:80],r"mov qword ptr \[rbp \+ \w+\], r12")
+    slots=loc(kernel[:80],r"lea r14, \[rsp \+ \w+\]")
+    nodes=loc(kernel[:80],r"lea r12, \[rsp \+ \w+\]")
+    check(slots<nodes<back and countSave==kernel[j+1].disp and nodeSave==kernel[j+2].disp and
+          kernel[slots].disp==kernel[nodes].disp and chain[nodes-1]=="sub rsp, rcx" and
+          "shl rax, 5" in chain[slots:nodes] and
+          all(not (x.mnemonic in ("mov","movzx","lea","pop","xor","add","sub","and","or") and
+              x.op_str.split(", ")[0] in ("r14","r14d","r14w","r14b")) for x in kernel[slots+1:j+4]),
+          "R12 node array / R14 states / R15D slot count")
+    record("exhaustDelta",rva(im,kernel[j+4])-rkey("FleetBypass_Search"))
+    record("exhaustCheckDelta",rva(im,kernel[j])-rkey("FleetBypass_Search"))
+    record("exhaustResult",kernel[j+4].disp)
+    record("exhaustCount",countSave)
+    record("exhaustNodes",nodeSave)
+    record("heapCount",kernel[j].disp)
+    return fields, {}, {}
+
+
+def fleet_source_ai_layout(im, fn):
+    # The module's runtime PRNG cursor is NOT the synced_random_count in a save.
+    # Two independent compiler schedules of the per-AI draw must give the same pair.
+    def take(values, why):
+        values = set(values)
+        if len(values) != 1:
+            raise Fail("AI path context: " + why)
+        return values.pop()
+
+    def text(i):
+        return i.mnemonic + " " + i.op_str
+
+    def parse(label):
+        return im.disasm_fn(fn("FleetSource_" + label), 0x1800)
+
+    c = parse("Calc")
+    ai_id = take((x.disp for j,x in enumerate(c[:-3]) if
+                  j>=4 and text(c[j-4])=="call qword ptr [rax + 0x30]" and
+                  text(x).startswith("mov r8d, dword ptr [rax + ") and
+                  text(c[j+1]) == "mov eax, r8d" and text(c[j+2]) == "and eax, 0xffffff" and
+                  text(c[j+3]).startswith("cmp eax, dword ptr [rdx + ")), "country id")
+    q = parse("Command")
+    queue = take((x.disp+q[j+2].disp for j,x in enumerate(q[:-3]) if
+                  text(x).startswith("lea rcx, [rdi + ") and text(q[j+1]).startswith("lea r8, [rsp + ") and
+                  text(q[j+2]).startswith("mov edx, dword ptr [rcx + ") and q[j+3].mnemonic == "call"), "queue")
+    # Anchor on the AI word loaded via the module and the round constants,
+    # never on the serialized AI's layout or a guessed displacement.
+    streams = []
+    import re
+    for m in re.finditer(re.escape(b"\xb3\x85\xd6\x4a"), im.img):
+        pos = m.start()
+        if not im.text0 < pos < im.text1:
+            continue
+        begin = im.fn_of(pos)
+        if not begin:
+            continue
+        if b"\xa4\x1d\xe3\x68" not in im.img[pos:pos+48]:
+            continue
+        lo = max(begin, pos-30)
+        for k in range(lo, pos):
+            if im.img[k:k+3] not in (b"\x4c\x8b\x50",b"\x4c\x8b\x53",b"\x4c\x8b\x49"):
+                continue
+            x = list(im.md.disasm(im.img[k:k+120], im.ib+k))
+            if len(x)<20 or x[0].disp != 8 or x[1].mnemonic != "mov":
+                continue
+            reg = x[0].op_str.split(",")[0]
+            if reg not in ("r9","r10") or f"dword ptr [{reg} + " not in x[1].op_str:
+                continue
+            idx = next((i for i in (2,3) if x[i].mnemonic=="imul" and x[i].op_str.endswith(", 0x4ad685b3")),None)
+            if idx is None or x[idx].address-im.ib+x[idx].size!=pos+4:
+                continue
+            second = x[5-idx]
+            if second.mnemonic!="mov" or f"dword ptr [{reg} + "not in second.op_str or second.disp!=x[1].disp+4:
+                continue
+            if not any(text(a).startswith("mov dword ptr ["+reg+" + ") and a.disp==x[1].disp and
+                       x[j-1].mnemonic=="lea" and x[j-1].op_str.endswith("+ 1]")for j,a in enumerate(x[:24])):
+                continue
+            streams.append((x[1].disp,second.disp,reg,idx,begin))
+            break
+    if len({x[4] for x in streams})<2 or len({x[2:4] for x in streams})<2:
+        raise Fail("per-AI random draw sites")
+    cursor,seed = take(((a,b) for a,b,*_ in streams),"per-AI cursor and seed")
+    s = parse("HostileCached")
+    nsys = take((x.disp for j,x in enumerate(s[:-3]) if
+                 text(x).startswith("cmp eax, dword ptr [rdi + ") and s[j+1].mnemonic=="jae" and
+                 text(s[j+2])=="test esi, esi"), "cached system count")
+    lookup = parse("Lookup")
+    probe = take((x.disp for x in lookup[:24] if text(x).startswith("movzx eax, byte ptr [rdx + ")), "key byte")
+    lane = parse("CanUseLane")
+    origin = take((x.disp for x in lane[:20] if text(x).startswith("cmp rdx, qword ptr [r8 + ")), "last jump")
+    edge = im.disasm_fn(fn("FleetBypass_ValidateEdge"),0x300)
+    hyper = take((1<<int(x.op_str.split(", ")[1],0) for x in edge[:20] if text(x).startswith("shr eax, ")), "lane flag")
+    bit = take((1<<int(x.op_str.split(", ")[1],0) for x in parse("Cost")[:18] if text(x).startswith("shr eax, ")), "hostile cost flag")
+    if bit!=4 or hyper!=8:raise Fail("fleet query flags")
+    return {"FleetSource_aiID":ai_id,"FleetSource_aiRng":cursor,"FleetSource_aiSeed":seed,
+            "FleetSource_aiQueue":queue,"FleetSource_systemCount":nsys,"FleetSource_origin":origin,
+            "FleetSource_probe":probe,"FleetSource_lane":hyper,"FleetSource_skipHostile":bit}, {}, {}
+
+
+def decision_prefix_layout(im, fn):
+    """Validate the pure ownerless planet rejection in the AI's decision pass."""
+    def check(ok,why):
+        if not ok:
+            raise Fail("decision prefix: "+why)
+    def extent(start):
+        end=im.fend[start]
+        while end in im.fend and im.primary(end)==start:
+            end=im.fend[end]
+        return end-start
+    def body(label):
+        start=fn("Decision_"+label)
+        return list(im.md.disasm(im.img[start:start+extent(start)],im.ib+start))
+    def text(i):
+        return i.mnemonic+" "+i.op_str
+    def one(items,why):
+        check(len(items)==1,why)
+        return items[0]
+    def first(ins,prefix):
+        return one([x for x in ins if text(x).startswith(prefix)],prefix)
+    def digest(start,size):
+        h=2166136261
+        for v in im.img[start:start+size]:
+            h=((h^v)*16777619)&0xffffffff
+        return h
+    fields={}
+    calls={}
+    for lab,source,target in (("Planet","Outer","Target"),("CarrierTarget","Outer","Target"),
+            ("Ask","Target","Allowed"),("Check","Allowed","Potential"),("Resolve","Potential","Effective"),
+            ("Get","Potential","Carrier")):
+        caller=body(source)
+        pc=fn("Decision_"+lab)
+        idx=one([k for k,x in enumerate(caller) if rva(im,x)==pc],"call site "+lab)
+        op=caller[idx]
+        check(op.mnemonic=="call" and op.size==5 and op.bytes[0]==0xe8 and
+              int(op.op_str,16)-im.ib==fn("Decision_"+target),"rel32 "+lab)
+        calls[lab]=idx
+        fields["Decision_call_size"]=op.size
+        fields["Decision_call_disp"]=op.imm_offset
+        fields["Decision_call_opcode"]=op.bytes[0]
+    a=body("Outer");b=body("Target");c=body("Allowed");d=body("Potential");e=body("Effective");g=body("Carrier")
+    k=calls["Ask"]
+    check(text(b[k-3])=="xor r9d, r9d" and text(b[k-2]).startswith('lea rdx, [rbp - ') and
+          text(b[k-1])=="mov rcx, r15" and text(b[k+1])=="test al, al" and b[k+2].mnemonic=="je",
+          "target decision and null reason")
+    check(text(c[calls["Check"]+1])=="test al, al" and c[calls["Check"]+2].mnemonic=='je' and
+          text(d[calls["Get"]+1])=="mov r14, rax" and text(d[calls["Resolve"]-2])=="mov r8, r14",
+          "potential and carrier calls")
+    # Reject if the release has grown a new early function call, changed either receiver
+    # or moved command/technology/script work ahead of the owner requirement.
+    jump=one([j for j,x in enumerate(d) if text(x).startswith("cmp byte ptr [rdi + ") and x.op_str.endswith("], 0")],
+             "require owner guard")
+    reject=one([rva(im,x)for x in d if text(x)=="xor al, al"],"false epilogue")
+    match=next(k for k in range(jump+1,len(d)) if text(d[k])=="mov rcx, rbx" and d[k+1].mnemonic=="call")
+    chk=[x for x in d[:match]if x.mnemonic=="call"]
+    check(len(chk)==6 and [i for i,x in enumerate(chk) if x.op_str.startswith("0x")]==[0,2] and
+          [int(x.op_str,16)-im.ib for x in d[:match]if x.mnemonic=="je"].count(reject)==4 and
+          int(d[match-1].op_str,16)-im.ib==reject and d[match-1].mnemonic=="je" and
+          text(d[match-2])=="test al, al","ownerless rejection before IsUnderColonization")
+    check(len([x for x in c[:calls["Check"]] if x.mnemonic=="call"])==0,"allowed prelude")
+    vc=[x.disp for x in e if x.mnemonic=="call"]
+    check(len(vc)==4 and vc[0]==vc[2]==chk[4].disp and vc[1]==chk[3].disp==chk[5].disp,
+          "owner getter, IsValid and system slots")
+    fields["Decision_require"]=d[jump].disp
+    fields["Decision_disabled"]=first(d[:calls["Get"]],"cmp byte ptr [rcx + ").disp
+    fields["Decision_country_valid"]=first(e,"add rcx, 0x").operands[1].imm
+    fields["Decision_country_slot"]=vc[1]
+    fields["Decision_system_owner"]=first(e,"mov ecx, dword ptr [rax + ").disp
+    fields["Decision_member"]=first(g[:27],"lea rax, [rcx + ").disp
+    fields["Decision_type"]=first(g[:6],"cmp rax, ").operands[1].imm
+    fields["Decision_owner_ai"]=one(
+        [b[j-1].disp for j,x in enumerate(b[:k])if text(x).startswith("mov ecx, dword ptr [rax + ")and
+          text(b[j-1]).startswith("mov rax, qword ptr [r13 + ")],"country lookup")
+    fields["Decision_ai"]=first(b[:18],"mov r10, qword ptr [rax + ").disp
+    fields["Decision_cursor"]=first(b[:25],"mov r9d, dword ptr [r10 + ").disp
+    check(first(b,"mov dword ptr [r10 + ").disp==fields["Decision_cursor"],"RNG cursor")
+    scope=b[k-2].disp
+    scope_seed=first(b[:k],"mov dword ptr [rbp - 8], 0x").disp
+    fields["Decision_scope_rng"]=scope_seed-scope
+    outputs=[x.disp for x in b[k:]if text(x).startswith(("mov rax, qword ptr [r13 + ","mov rcx, qword ptr [r13 + "))]
+    check(len(outputs)==3 and len(set(outputs))==3,"closure output layout")
+    fields.update(zip(("Decision_pick","Decision_score","Decision_targetRef"),outputs))
+    # Resolve the planet carrier vtable using the receiver adjustment in its valid
+    # slot and independently check that the other two virtuals are simple getters.
+    cands=[]
+    for vt in im.lea_index():
+        if not im.rdata0<=vt<im.rdata1-vc[3]-8:
+            continue
+        getter=im.q(vt+vc[0])-im.ib
+        if not im.text0<=getter<im.text1-12 or im.img[getter:getter+2]!=b"\x8b\x81":
+            continue
+        code=im.img[getter:getter+12]
+        if code[6:]!=bytes.fromhex("89 02 48 8b c2 c3"):
+            continue
+        valid=im.q(vt+chk[1].disp)-im.ib
+        if not im.text0<=valid<im.text1-9:
+            continue
+        pair=list(im.md.disasm(im.img[valid:valid+9],im.ib+valid))
+        if len(pair)!=2 or text(pair[0])!="sub rcx, "+hex(fields["Decision_member"]) or pair[1].mnemonic!="jmp":
+            continue
+        yes=int(pair[1].op_str,16)-im.ib
+        if im.img[yes:yes+3]!=bytes.fromhex("b0 01 c3"):
+            continue
+        sys=im.q(vt+vc[3])-im.ib
+        if not im.text0<=sys<im.text1-64:
+            continue
+        seq=im.disasm_fn(sys,0x80)
+        if not seq or seq[-1].mnemonic!="ret" or any(x.mnemonic=="call"for x in seq):
+            continue
+        cands.append((vt,valid,yes,getter,sys,seq))
+    vt,valid,yes,getter,sys,seq=one(cands,"planet carrier vtable")
+    fields["Decision_vtable"]=vt
+    fields["Decision_valid_slot"]=chk[1].disp
+    fields["Decision_owner_slot"]=vc[0]
+    fields["Decision_system_slot"]=vc[3]
+    fields["Decision_true_leaf"]=int.from_bytes(im.img[yes:yes+3],"little")
+    fields["Decision_false_leaf"]=int.from_bytes(bytes.fromhex("32 c0 c3"),"little")
+    fields["Decision_owner"]=fields["Decision_member"]+struct.unpack_from("<I",im.img,getter+2)[0]
+    fields["Decision_system"]=fields["Decision_member"]+first(seq,"mov r8d, dword ptr [rcx + ").disp
+    fields["Decision_systemdb"]=im.rip_target(seq[0])
+    fields["Decision_planetdb"]=im.rip_target(first(g[:22],"mov r8, qword ptr [rip + "))
+    fields["Decision_countrydb"]=im.rip_target(first(e,"mov r8, qword ptr [rip + "))
+    fields["Decision_null"]=im.rip_target(first(e,"mov rcx, qword ptr [rip + "))
+    check(all(x for x in fields.values()),"missing global or field")
+    checks={key:(fn("Decision_"+key),extent(fn("Decision_"+key))) for key in
+            ["Target","Allowed","Carrier","Effective","Potential","Outer"]}
+    checks.update(OwnerGetter=(getter,12),PlanetValid=(valid,9),SystemGetter=(sys,rva(im,seq[-1])+seq[-1].size-sys))
+    for key,(start,size) in checks.items():
+        fields["Decision_"+key+"_bytes"]=size
+        fields["Decision_"+key+"_fnv"]=digest(start,size)
+    return fields,{},{}
+
+
+def bypass_once_layout(im,fn):
+    """Permission cache: only audited Boolean trigger classes and simple tech prerequisites."""
+    import struct
+    out={}
+    def ensure(ok,msg):
+        if not ok: raise Fail("bypass_once: "+msg)
+    def one(xs,name):
+        items=list(xs)
+        ensure(len(items)==1,name)
+        return items[0]
+    def at(name):return fn("BypassOnce_"+name)
+    def field(name,*v):
+        ensure(len(v) and v[0] is not None and all(k==v[0] for k in v),name)
+        out["BypassOnce_"+name]=v[0]
+        return v[0]
+    def body(start):
+        end=im.fend[start]
+        while end in im.fend and im.primary(end)==start:end=im.fend[end]
+        ensure(0<end-start<0x6000,"function extent")
+        return im.img[start:end]
+    def lines(start):
+        return list(im.md.disasm(body(start),im.ib+start))
+    def fmt(i):return i.mnemonic+' '+i.op_str
+    def op(z,b):
+        return one((i for i in z if fmt(i).startswith(b)),b)
+    def off(z,b):
+        return one(set(i.disp for i in z if fmt(i).startswith(b)),b)
+    def mark(label,b):
+        h=2166136261
+        for value in b:h=((h^value)*16777619)&0xffffffff
+        field(label+"_bytes",len(b));field(label+"_fingerprint",h)
+    def target(i):return int(i.op_str,16)-im.ib if i.op_str.startswith('0x') else None
+    def call(z,key):
+        return one((j for j,x in enumerate(z) if x.mnemonic=="call" and target(x)==key),"call "+hex(key))
+    for name in ("Tech","Explore","Country","Potential","Lock","Locked"):
+        mark(name,body(at(name)))
+    slow=lines(fn("FleetSource_Slow"))
+    edge=lines(fn("FleetBypass_ValidateEdge"))
+    access=[i for i in edge if i.mnemonic=="call" and target(i)==fn("FleetSource_BypassAccess")]
+    ensure(len(access)==2 and all(i.size==5 for i in access),"source / target endpoint calls")
+    for name,ins in zip(("sourceReturn","targetReturn"),access):
+        field(name,ins.address-im.ib+ins.size)
+    source=lines(fn("FleetSource_BypassAccess"))
+    ensure(sum(i.mnemonic=="jmp" and target(i)==fn("FleetSource_Slow") for i in source)==1,
+           "uncached endpoint tail dispatch")
+    mark("Cached",body(fn("FleetSource_BypassAccess")))
+    allcalls=[call(slow,at(k))for k in ("Tech","Explore","Potential","Country","Lock")]
+    ensure(allcalls==sorted(allcalls),"permission order")
+    for k in ("Country","Potential"):
+        z=lines(at(k))
+        owner="rsi" if k=="Country" else "rdi"
+        test="rsi" if k=="Country" else "rcx"
+        count=off(z,"cmp dword ptr ["+test+" + ")
+        root=off(z,"lea rcx, ["+owner+" + ")
+        field(k+"_root",root)
+        field("sizeDelta"+k,count-root)
+        ensure(any(i.mnemonic=="call" and i.op_str.startswith("qword ptr [rax + ") and
+               z[j-1].mnemonic=="lea" and z[j-1].disp==root and i.disp==16
+               for j,i in enumerate(z)), k+" trigger Evaluate")
+    for label,where,callee in (("system","Country","FleetSource_AccessCached"),
+                                ("hostile","Country","FleetSource_CachedRelation"),
+                                ("other","Locked","FleetSource_CachedRelation")):
+        z=lines(at(where));i=z[call(z,fn(callee))]
+        ensure(rva(im,i)==at(label) and i.size==5 and i.bytes[0]==0xe8,label+" caller")
+        field(label+"Ret",at(label)+i.size)
+    field("system",off(slow,"mov r8d, dword ptr [rbx + "))
+    field("sourceKind",off(slow,"mov ecx, dword ptr [rbx + "))
+    field("sourceID",off(slow,"mov edx, dword ptr [rbx + "))
+    ty=op(slow,"cmp eax, 0x") if any(fmt(i).startswith("cmp eax, 0x")for i in slow) else op(slow,"cmp eax, 6")
+    ensure(slow[slow.index(ty)-1].mnemonic=="call" and slow[slow.index(ty)-1].op_str.startswith("qword ptr [rdx + "),"scope type")
+    field("scopeKindSlot",slow[slow.index(ty)-1].disp)
+    field("mega",int(ty.op_str.split(', ')[1],0))
+    field("megaView",-op(slow,"lea rcx, [rax - ").disp)
+    field("requireExplore",off(lines(at("Explore")),"cmp byte ptr [rax + "))
+    z=lines(at("Tech"))
+    field("technology",off(z,"mov rcx, qword ptr [rdx + "),off(z,"mov rcx, qword ptr [rbx + "))
+    field("active",off(z,"call qword ptr [rax + "))
+    field("test",off(z,"jmp qword ptr [rax + "))
+    field("prereqs",off(z,"lea rdx, [rsi + "))
+    # Standard tech module: pass the owner on to the embedded AND, reason=null, flags=0.
+    # This tiny leaf has no .pdata entry. Pin both its complete body and unique virtual slot.
+    motif=bytes.fromhex("48 8b 02 4c 8b d2 48 8b 51 10 45 33 c9 49 8b ca 48 ff 60 08")
+    thunk=im.img.find(motif,im.text0,im.text1)
+    ensure(thunk>=im.text0 and im.img.find(motif,thunk+1,im.text1)<0,"technology dispatch")
+    z=list(im.md.disasm(motif,im.ib+thunk))
+    field("techOwner",off(z,"mov rdx, qword ptr [rcx + "))
+    field("techDispatch",thunk)
+    mark("techDispatch",motif)
+    def refs(addr):
+        needle=struct.pack("<Q",im.ib+addr)
+        p=im.img.find(needle,im.rdata0,im.rdata1)
+        while p>=0:
+            if p%8==0:yield p
+            p=im.img.find(needle,p+1,im.rdata1)
+    module=one(refs(thunk),"technology vtable")-out["BypassOnce_test"]
+    field("techTable",module)
+    yes=im.q(module+out["BypassOnce_active"])-im.ib
+    ensure(im.img[yes:yes+3]==bytes.fromhex("b0 01 c3"),"technology enabled")
+    field("standardEnabled",yes)
+    mark("standardEnabled",im.img[yes:yes+3])
+    def trigger_vts(body):
+        for at0 in refs(fn(body+"_ActualEvaluate")):
+            vt=at0-3*8
+            if im.q(vt+16)==im.ib+fn("CTrigger_Evaluate") and im.q(vt+23*8)==im.ib+fn("CTrigger_IsScopeOk"):
+                yield vt
+    leaf=one(trigger_vts("CIsCountryTypeTrigger"),"country leaf")
+    mask=im.q(leaf+14*8)-im.ib
+    ensure(im.img[mask:mask+6]==bytes.fromhex('b8 04 00 00 00 c3'),"country mask")
+    field("countryMask",mask)
+    no=im.q(leaf+19*8)-im.ib
+    ensure(im.img[no:no+3]==bytes.fromhex("32 c0 c3"),"ordinary AnyScope")
+    field("no",no)
+    for name,number in (("CNorTrigger",2),("COrTrigger",1),("CNandTrigger",1)):
+        variants=list(trigger_vts(name))
+        ensure(len(variants)==number,name+" vtables")
+        for num,vt in enumerate(variants):
+            ensure(im.q(vt+14*8)==im.ib+fn("Market_ZeroMask") and im.q(vt+19*8)==im.ib+no,name+" mask")
+            field(name+str(num),vt)
+    return out,{},{}
+
+
+def worm_lock_layout(im,fn,glob):
+    """Native lock readers, valid only on the paired natural-wormhole branch."""
+    import struct
+    out={}
+    def check(ok,msg):
+        if not ok:raise Fail("worm lock: "+msg)
+    def one(seq,msg):
+        z=list(seq)
+        check(len(z)==1,msg)
+        return z[0]
+    def field(k,v):
+        out["WormLock_"+k]=v
+        return v
+    def at(k):return fn("WormLock_"+k)
+    def body(start):
+        end=im.fend[start]
+        while end in im.fend and im.primary(end)==start:end=im.fend[end]
+        check(0<end-start<0x6000,"extent")
+        return im.img[start:end]
+    def mark(k,b):
+        h=2166136261
+        for x in b:h=((h^x)*16777619)&0xffffffff
+        field(k+"_bytes",len(b));field(k+"_fingerprint",h)
+    def lines(p):return list(im.md.disasm(body(p),im.ib+p))
+    def fmt(i):return i.mnemonic+" "+i.op_str
+    def op(z,s):return one((i for i in z if fmt(i).startswith(s)),s)
+    def off(z,s):return one(set(i.disp for i in z if fmt(i).startswith(s)),s)
+    def addr(i):return i.address+i.size-im.ib+i.disp
+    def calls(z,k):
+        return [i for i in z if i.mnemonic=="call" and i.op_str==hex(im.ib+k)]
+    slow=lines(fn("FleetSource_Slow"))
+    for z,k,n in ((slow,"Controller",1),(slow,"Source",2),(slow,"Discovered",1),
+                  (lines(fn("BypassOnce_Explore")),"Explored",1),
+                  (lines(fn("BypassOnce_Locked")),"Diplomacy",1)):
+        check(len(calls(z,at(k)))==n,k+" call count")
+    # Three leaf readers have no unwind entries. Bound every branch including
+    # early returns; the final RET is followed by INT3 alignment padding.
+    for k in ("Discovered","Explored","Controller"):
+        start=at(k)
+        p=im.img.find(b"\xc3\xcc",start,start+256)
+        check(p>=start,k+" extent")
+        b=im.img[start:p+1]
+        z=list(im.md.disasm(b,im.ib+start))
+        check(z and fmt(z[-1])=="ret " and z[-1].address==im.ib+p,k+" ret")
+        for i in z:
+            check(i.mnemonic!="call" and "r11" not in i.op_str,k+" private convention")
+            if i.mnemonic.startswith("j"):
+                check(i.op_str.startswith("0x") and start<=int(i.op_str,16)-im.ib<=p,k+" branch")
+        if k=="Controller":
+            check(addr(op(z,"mov rdx, qword ptr [rip"))==glob("TPdxRef<CCountry>::_pDatabase"),"controller database")
+            field("systemOwner",off(z,"mov r8d, dword ptr [rcx + "))
+        else:
+            check(any(i.mnemonic=="setne" and i.op_str=="al" for i in z),k+" membership")
+            op(z,"cmp qword ptr [rax], r9" if k=="Discovered" else "cmp dword ptr [rax], r8d")
+        mark(k,b)
+    source=at("Source")
+    z=list(im.md.disasm(im.img[source:source+32],im.ib+source))
+    count=1+int(op(z,"cmp ecx, ").op_str.split(", ")[1],0)
+    table=op(z,"mov ecx, dword ptr [r8 + rax*4 + ").disp
+    check(1<count<64 and addr(op(z,"lea r8, [rip"))==0 and
+          source<table<source+4096 and fmt(z[-1])=="jmp rcx","scope type switch")
+    arms=struct.unpack_from("<"+"I"*count,im.img,table)
+    def arm(t):
+        check(source<t<table,"scope case")
+        return list(im.md.disasm(im.img[t:table],im.ib+t))
+    def db(t):
+        z=arm(t)
+        return addr(z[0]) if z and fmt(z[0]).startswith("mov rax, qword ptr [rip") else None
+    worm=glob("TPdxRef<CNaturalWormhole>::_pDatabase")
+    tag=field("kind",one((i for i,t in enumerate(arms) if db(t)==worm),"wormhole tag"))
+    mega=one((i for i in slow if fmt(i).startswith("cmp eax, ") and i.op_str.split(", ")[1][0].isdigit()),"mega tag")
+    check(tag!=int(mega.op_str.split(", ")[1],0),"not mega")
+    z=arm(arms[tag])
+    field("view",off(z[:next(j for j,i in enumerate(z) if i.mnemonic=="ret")],"lea rax, [r8 + "))
+    mark("Source",im.img[source:table+4*count])
+    # The interface returns the discriminator in EAX. Bind its entire leaf
+    # and check both the live function slot and the discriminator at runtime.
+    b=bytes.fromhex("8b 41 08 c3")
+    def thunks():
+        p=im.img.find(b,im.text0,im.text1)
+        while p>=0:
+            if p%16==0:yield p
+            p=im.img.find(b,p+1,im.text1)
+    p=field("kindReader",one(thunks(),"tag getter"))
+    field("kindOffset",next(im.md.disasm(b,im.ib+p)).disp)
+    field("kindSlot",off(slow,"call qword ptr [rdx + "))
+    mark("kindReader",b)
+    # BypassOnce_no was already checked against this body by bypass_once_layout.
+    mark("no",bytes.fromhex("32 c0 c3"))
+    z=lines(fn("BypassOnce_Country"))
+    field("borders",one((i.disp for i in z if fmt(i).startswith("cmp byte ptr [rsi + ") and i.op_str.endswith(", r15b")),"borders"))
+    field("hostile",one((i.disp for i in z if fmt(i).startswith("cmp byte ptr [rsi + ") and i.op_str.endswith(", 0")),"hostile"))
+    z=lines(fn("BypassOnce_Locked"))
+    field("validView",off(z,"mov rax, qword ptr [rcx + "))
+    field("validSlot",off(z,"call qword ptr [rax + "))
+    field("flags",off(z,"mov edx, dword ptr [rax + "))
+    for k in ("Diplomacy","Find"):mark(k,body(at(k)))
+    z=lines(at("Diplomacy"))
+    field("module",off(z,"mov rcx, qword ptr [rbx + "))
+    field("enabled",off(z,"call qword ptr [rax + "))
+    field("dummyModule",addr(op(z,"mov rcx, qword ptr [rip")))
+    field("owner",one((i.disp for i in z if fmt(i).startswith("mov rcx, qword ptr [rcx + ") and
+                       i.disp!=out["WormLock_module"]),"diplomatic owner"))
+    field("manager",int(op(z,"add rcx, ").op_str.split(", ")[1],0))
+    check(fmt(z[-1])=="jmp "+hex(im.ib+at("Find")),"relation tail")
+    z=lines(at("Find"))
+    field("self",off(z,"cmp rdx, qword ptr [rcx + "))
+    field("ids",off(z,"mov r11, qword ptr [rcx + "))
+    field("count",off(z,"movsxd r9, dword ptr [rcx + "))
+    field("relations",off(z,"mov rax, qword ptr [r10 + "))
+    field("dummyRelation",addr(op(z,"mov rax, qword ptr [rip")))
+    check(not any(i.mnemonic=="call" for i in z),"relation find calls")
+    return out,{},{}
+
+
+def worm_tree_layout(im,fn):
+    """Wormhole gate: only actual AND wrappers with no tooltip output;
+    identify the two direct event-target jumps, not their translated names."""
+    import struct, re
+    out={}
+    def ensure(ok,why):
+        if not ok: raise Fail("worm_tree: "+why)
+    def one(xs,why):
+        a=list(xs)
+        ensure(len(a)==1,why)
+        return a[0]
+    def field(label,v):
+        out["WormTree_"+label]=v
+        return v
+    def code(at):
+        if at not in im.fend:
+            seq=im.disasm_fn(at,0x100)
+            end=one([i for i in seq if i.mnemonic=="ret"],"leaf extent")
+            return im.img[at:end.address-im.ib+end.size]
+        end=im.fend[at]
+        while end in im.fend and im.primary(end)==at:end=im.fend[end]
+        return im.img[at:end]
+    def mark(label,at):
+        blob=code(at);h=2166136261
+        for b in blob:h=((h^b)*16777619)&0xffffffff
+        field(label+"_bytes",len(blob));field(label+"_fingerprint",h)
+    def lines(at):return list(im.md.disasm(code(at),im.ib+at))
+    def fmt(i):return i.mnemonic+" "+i.op_str
+    def ix(z,start):return one((j for j,x in enumerate(z) if fmt(x).startswith(start)),start)
+    def off(z,start):return one({x.disp for x in z if fmt(x).startswith(start)},start)
+    def at(label):return fn("WormTree_"+label)
+    def v(p,i):return im.q(p+i*8)-im.ib
+    def vts(body,ev="CTrigger_Evaluate"):
+        ptr=struct.pack("<Q",im.ib+body)
+        for m in re.compile(re.escape(ptr)).finditer(im.img,im.rdata0,im.rdata1):
+            p=m.start()-3*8
+            if p%8==0 and v(p,2)==fn(ev) and v(p,23)==fn("CTrigger_IsScopeOk"):yield p
+    for name in ("Closed","War","Exists"):
+        field(name+"VT",one(vts(at(name)),name))
+    ands=list(vts(fn("CAndTrigger_ActualEvaluate")))
+    empty=v(out["WormTree_WarVT"],10)
+    hidden=field("HiddenVT",one((x for x in ands if v(x,9)==v(x,10)==empty),"hidden"))
+    field("InnerVT",one((x for x in ands if v(x,0)==v(hidden,0) and v(x,10)!=empty),"scripted AND"))
+    # Tooltip form has its own text helper, called by all three other wrappers.
+    callers=set()
+    for vt in ands:
+        method=v(vt,10)
+        if method in (empty,) or method not in im.fend:continue
+        for x in lines(method):
+            if x.mnemonic=="call" and x.op_str.startswith("0x"):
+                callers.add((method,int(x.op_str,16)-im.ib))
+    field("CustomVT",one((x for x in ands if sum(dest==v(x,10) for src,dest in callers)==3),"custom tooltip"))
+    # The only ActualEvaluate with a single byte load and ret occurs twice;
+    # take the concrete class that also implements its own description.
+    always=one(((p,m.start()) for m in re.compile(rb"\x0f\xb6\x81....\xc3",re.S).finditer(im.img,im.text0,im.text1)
+                for p in vts(m.start()) if v(p,9)!=empty),"always")
+    field("AlwaysVT",always[0])
+    field("Always",always[1])
+    field("truth",off(lines(always[1]),"movzx eax, byte ptr [rcx + "))
+    context=field("ContextVT",one(vts(fn("CAndTrigger_ActualEvaluate"),"CContextTrigger_Evaluate"),"context"))
+    cm=field("ContextMask",v(context,14))
+    z=lines(fn("CContextTrigger_Evaluate"))
+    target=off(z,"mov rcx, qword ptr [rcx + ")
+    ensure(target==off(lines(cm),"mov rcx, qword ptr [rcx + ") and
+           any(fmt(x)=="jne "+hex(im.ib+at("Mask"))for x in lines(cm)),"context mask")
+    field("context",target)
+    field("exists",int(fmt(lines(at("Exists"))[ix(lines(at("Exists")),"add rcx, ")]).split(', ')[1],0))
+    for label in ("Closed","War"):
+        field(label+"Arg",off(lines(at(label)),"lea rcx, [r9 + "))
+    z=lines(at("Closed"))
+    read=ix(z,"mov ecx, dword ptr [rax + ")
+    ensure(fmt(z[read-1])=="call "+hex(im.ib+fn("WormLock_Diplomacy")) and
+           fmt(z[read+1]).startswith("shr ecx, ") and fmt(z[read+2])=="test cl, 1" and
+           z[read+3].mnemonic=="je" and fmt(z[read+4])=="xor r8d, r8d","closed relation guard")
+    field("flags",z[read].disp)
+    field("closedBit",1<<int(z[read+1].op_str.split(", ")[1],0))
+    # Dispatch for FROM and ROOT. Establish FROM by its input scope slot, also
+    # set by the country-gate caller; ROOT is carried through on every return.
+    w=lines(fn("BypassOnce_Country"))
+    i=one(
+        (j for j,x in enumerate(w) if fmt(x).startswith("mov qword ptr [rbp + ") and
+         fmt(x).endswith(", rax") and fmt(w[j-1]).startswith("lea rax, [rbp + ") and
+         w[j+1].mnemonic=="mov"),"from assignment")
+    ctor=next(j for j in range(i-1,0,-1) if w[j].mnemonic=="call" and w[j].op_str.startswith("0x"))
+    first=next(j for j in range(ctor-1,0,-1) if fmt(w[j])==fmt(w[ctor]))
+    ensure(w[ctor-1].disp==w[i-1].disp and w[first-1].disp>0,"scope pair")
+    scope_from=w[i].disp-w[first-1].disp
+    z=lines(fn("CEventTarget_GetScope"))
+    ret=one(
+        (j for j,x in enumerate(z) if fmt(x).startswith("mov qword ptr [rsi + ") and
+         fmt(x).endswith(", r14") and fmt(z[j+1]).startswith("lea rcx, [r13 + ")),"scope return")
+    root=z[ret-2].disp
+    ensure(root==z[ret-1].disp and root+8==scope_from,"root and from")
+    chain=field("next",z[ret+1].disp)
+    ensure(chain==off(lines(at("Validate")),"mov rdi, qword ptr [rbx + "),"suffix check")
+    tag=field("tag",off(lines(at("Mask")),"mov edx, dword ptr [rcx + "))
+    ensure(tag==off(z[:40],"mov ecx, dword ptr [r13 + "),"dispatch tag")
+    arg_from=z[ix(z,"mov rdx, qword ptr [r14 + "+hex(scope_from)+"]")].address-im.ib
+    arg_root=z[ix(z,"mov rdx, qword ptr [r14 + "+hex(root)+"]")].address-im.ib
+    def switch(seq,reg,match):
+        for j,x in enumerate(seq):
+            if not fmt(x).startswith("sub "+reg+", ") or not fmt(seq[j+1]).startswith("cmp "+reg+", "):continue
+            idx,pc=seq[j+5:j+7]
+            if not fmt(idx).startswith("movzx eax, byte ptr [rdx + rax + ") or not fmt(pc).startswith("mov ecx, dword ptr [rdx + rax*4 + "):continue
+            base=int(x.op_str.split(", ")[1],0)
+            size=int(seq[j+1].op_str.split(", ")[1],0)+1
+            ensure(size<=4096,"jump index")
+            yield from ((base+k,where) for k in range(size)
+                        if match(base+k,where:=struct.unpack_from("<I",im.img,pc.disp+4*im.img[idx.disp+k])[0]))
+    for label,key in (("From",arg_from),("Root",arg_root)):
+        field(label,one((k for k,t in switch(z,"ecx",lambda k,t:t==key)),label))
+    mask=one((t for k,t in switch(lines(at("Mask")),"edx",lambda k,t:k==out["WormTree_From"])),"FROM support")
+    ensure(im.img[mask:mask+2]==bytes.fromhex("33 c0"),"zero FROM mask")
+    for k in ("Exists","Validate","Mask","Closed","War","Country"):mark(k,at(k))
+    for k in ("Always","ContextMask"):mark(k,out["WormTree_"+k])
+    for label,name in (("Eval","CTrigger_Evaluate"),("Scope","CTrigger_IsScopeOk"),("And","CAndTrigger_ActualEvaluate"),
+                        ("Or","COrTrigger_ActualEvaluate"),("Not","CNorTrigger_ActualEvaluate"),("Scripted","CScriptedTrigger_ActualEvaluate"),
+                        ("Type","CIsCountryTypeTrigger_ActualEvaluate"),("Context","CContextTrigger_Evaluate"),("Target","CEventTarget_GetScope")):
+        mark(label,fn(name))
+    return out,{},{}
+
+
+def worm_closed_layout(im,fn):
+    """Fingerprint the HasBorders gate, its read-only selector and the two no-reason relation checks."""
+    import struct
+    out={}
+    def one(xs,msg):
+        a=list(xs)
+        if len(a)!=1:raise Fail("worm_closed: "+msg)
+        return a[0]
+    def field(key,v):
+        out["WormClosed_"+key]=v
+        return v
+    def check(ok,msg):
+        if not ok:raise Fail("worm_closed: "+msg)
+    def at(label):return fn("WormClosed_"+label)
+    def code(p):
+        if p not in im.fend:
+            # The rule selector has early returns. Its direct-array fallback is last.
+            seq=list(im.md.disasm(im.img[p:p+48],im.ib+p))
+            check(p==fn("CGameRules_Lookup") and seq[3].mnemonic=="je","lookup")
+            plain=im.disasm_fn(int(seq[3].op_str,16)-im.ib,48)[:3]
+            check([x.mnemonic for x in plain]==["imul","add","ret"],"fallback")
+            end=plain[2].address-im.ib+plain[2].size
+        else:
+            end=im.fend[p]
+            while end in im.fend and im.primary(end)==p:end=im.fend[end]
+        check(0<end-p<0x4000,"function extent")
+        return im.img[p:end]
+    def lines(p):return list(im.md.disasm(code(p),im.ib+p))
+    def text(x):return x.mnemonic+" "+x.op_str
+    def pos(z,what):return one((j for j,i in enumerate(z) if text(i).startswith(what)),what)
+    def off(z,what):return one({x.disp for x in z if text(x).startswith(what)},what)
+    def call(target):return "call "+hex(im.ib+target)
+    def mark(key,p):
+        h=2166136261;blob=code(p)
+        for b in blob:h=((h^b)*16777619)&0xffffffff
+        field(key+"_bytes",len(blob));field(key+"_fingerprint",h)
+    z=lines(at("HasBorders"))
+    i=pos(z,call(fn("CGameRules_Lookup")))
+    j=pos(z,call(fn("CScriptedRule_Evaluate")))
+    check(text(z[i-1]).startswith("mov edx, ") and i<j and any(text(x)=="xor r8d, r8d" for x in z[i:j]),"rule arguments")
+    field("index",int(z[i-1].op_str.split(", ")[1],0))
+    z=lines(at("MayClose"))
+    j=pos(z,call(at("HasBorders")))
+    i=pos(z[:j],"shr eax, ")
+    check(text(z[i-1]).startswith("mov eax, dword ptr [rcx + ") and text(z[i+2])=="test r14b, al" and
+          z[i+3].mnemonic=="jne" and text(z[j-2])=="mov rdx, rcx","owner flag")
+    field("ownerFlags",z[i-1].disp);field("noBordersBit",1<<int(z[i].op_str.split(", ")[1],0))
+    check(sum(text(x)==call(at("Pact")) for x in z)==2 and
+          sum(text(x)==call(at("Federation")) for x in z)==2,"pact/federation readers")
+    check(off(z,"call qword ptr [rdx + ")==off(z,"call qword ptr [rax + "),"validity slots")
+    p=at("Nomad")
+    import re
+    def tables():
+        ptr=struct.pack("<Q",im.ib+p)
+        for m in re.compile(re.escape(ptr)).finditer(im.img,im.rdata0,im.rdata1):
+            vt=m.start()-3*8
+            if vt%8==0 and im.q(vt+16)==im.ib+fn("CTrigger_Evaluate") and im.q(vt+23*8)==im.ib+fn("CTrigger_IsScopeOk"):
+                yield vt
+    field("NomadVT",one(tables(),"is_nomadic vtable"))
+    field("expected",off(lines(p),"cmp dl, byte ptr [r8 + "))
+    for key in ("MayClose","HasBorders","Pact","Federation","Nomad"):mark(key,at(key))
+    mark("Lookup",fn("CGameRules_Lookup"))
+    mark("Rule",fn("CScriptedRule_Evaluate"))
+    return out,{},{}
+
+
+def star_route_layout(im,fn):
+    """Weekly interior, unit-cost variant. Reuses the audited country writer ABI."""
+    out={}
+    def check(ok,why):
+        if not ok:raise Fail("star route: "+why)
+    def one(seq,label):
+        items=list(seq)
+        check(len(items)==1,label)
+        return items[0]
+    def value(k,v):
+        out["StarRoute_"+k]=v
+        return v
+    def code(k):
+        at=fn("StarRoute_"+k)
+        end=im.fend[at]
+        while end in im.fend and im.primary(end)==at:end=im.fend[end]
+        check(0<end-at<0x6000,k+" range")
+        data=im.img[at:end]
+        h=2166136261
+        for x in data:h=((h^x)*16777619)&0xffffffff
+        value(k+"_bytes",len(data));value(k+"_hash",h)
+        return list(im.md.disasm(data,im.ib+at))
+    def fmt(i):return i.mnemonic+" "+i.op_str
+    def find(seq,prefix):
+        return one((x for x in seq if fmt(x).startswith(prefix)),prefix)
+    def direct(seq,target):
+        return find(seq,"call "+hex(im.ib+fn(target)))
+    loop=code("Loop")
+    dispatch=one((i for j,i in enumerate(loop)if fmt(i)=="call qword ptr [rax + 0x38]" and
+                  fmt(loop[j-1])=="mov rax, qword ptr [rcx]"and fmt(loop[j+1])=="test al, al"),"virtual update")
+    value("weeklyReturn",dispatch.address+dispatch.size-im.ib)
+    direct(code("Weekly"),"Decision_Outer")
+    q=code("Query");s=code("Search");e=code("Edge")
+    value("table",find(q,"lea r15, [rcx + ").disp)
+    value("lock",find(q,"lea rbx, [rcx + ").disp)
+    value("usableCount",find(q,"cmp dword ptr [rcx + ").disp)
+    value("usable",one(set(x.disp for x in e if fmt(x).startswith("lea rcx, [rbx + ") and
+                          x.disp+0x14==out["StarRoute_usableCount"]),"usable key array"))
+    for seq,dest,site in [(q,"StarRoute_Search","Miss"),(q,"CountryBypass_Emplace","Failure"),
+                          (s,"CountryBypass_Finish","Materialize")]:
+        i=direct(seq,dest)
+        check(i.size==5 and i.address==im.ib+fn("StarRoute_"+site),site)
+    direct(s,"StarRoute_Edge");direct(s,"Gate_Collect")
+    # R12 = one 32-byte node per slot, R14 = four-byte state array.
+    # R15 is restored to the original count on each pass through the heap.
+    for op in ("lea r14, [rsp + 0x40]","lea r12, [rsp + 0x40]",
+               "mov byte ptr [r14 + r8*4], 2","shl r13, 5","add r13, r12",
+               "cmp rcx, qword ptr [rbp + 0xc0]","mov rdx, r13"):
+        find(s,op)
+    check(sum("[rbp + 0xc0]"in i.op_str for i in s)==1,"goal only used at pop")
+    check(sum(fmt(i)=="add rax, 0x186a0"for i in s)==2,"fixed cost")
+    check(sum(fmt(i)=="mov r15d, dword ptr [rbp]"for i in s)>=2,"capacity restore")
+    check(sum(fmt(i)=="call "+hex(im.ib+fn("BypassIds_Contains"))for i in e)==3,"three memberships")
+    return out,{},{}
+
+
 def perf_layouts(im, funcs, globs, result, failures, tokens):
     """Layouts the stellaris-perf plugin reads or writes (D:\\stellaris-perf), each read out of the engine function
     that uses it, so that the plugin carries no offset, slot index or token id of its own:
@@ -4062,9 +4978,246 @@ def perf_layouts(im, funcs, globs, result, failures, tokens):
     group("system view (exit, strike craft buffers)", view_switch)
     group("particle batches", particles)
     group("instanced meshes", mesh_pass)
+
+    def star_pin_batch():
+        """The add/sub at the pin Draw return PC is also the counted loop's latch.
+        Prove the private ABI, stack staging copy, dispatch slots and bank update
+        from their actual users. No absolute addresses or offsets from a PC."""
+        F, G = {}, {}
+        old, glob = result["fields"], result["globals"]
+
+        def check(ok, why):
+            if not ok:
+                raise Fail("star pins: " + why)
+
+        def text(i):
+            return (i.mnemonic + " " + i.op_str).strip()
+
+        def match(seq, label, pattern):
+            # Literal instructions; # is the only wildcard, for a numeric operand.
+            want = [re.compile(re.escape(x.strip()).replace(r"\#", D)) for x in pattern.split(";")]
+            hits = [j for j in range(len(seq) - len(want) + 1)
+                    if all(rx.fullmatch(text(seq[j + k])) for k, rx in enumerate(want))]
+            check(len(hits) == 1, f"{label}: {len(hits)} matches")
+            return seq[hits[0]:hits[0] + len(want)]
+
+        def pc(i):
+            return rva(im, i)
+
+        def dest(i):
+            check(i.op_str.startswith("0x"), "not direct control flow")
+            return int(i.op_str, 16) - im.ib
+
+        def callslot(i, name):
+            check(bytes(i.bytes[:2]) == b"\xff\x15" and im.rip_target(i) == glob.get(name),
+                  "not the registered " + name)
+
+        site = fn("Galaxy_pinSite")
+        start = im.primary(im.fn_of(site))
+        check(start and im.text0 <= start < site < im.text1, "no containing function")
+        ins = im.disasm_fn(start)
+        # Pointer provenance, frame base and stack alignment at the latch.
+        pro = match(ins, "pass prologue",
+            "mov rax, rsp; mov qword ptr [rax + 0x18], r8; mov qword ptr [rax + 0x10], rdx;"
+            "push rbp; push rbx; push rsi; push r12; push r13; lea rbp, [rsp - #]; sub rsp, #;"
+            "cmp byte ptr [rip + #], 0; mov ebx, r9d; movaps xmmword ptr [rax - #], xmm8;"
+            "mov r12, r8; mov r13, rdx; mov rsi, rcx")
+        check(pc(pro[0]) == start, "pass entry")
+        stack = pro[9].operands[1].imm
+        frame = stack + pro[8].disp
+        ctx = match(ins, "pin context",
+            "mov r8, qword ptr [rsi + #]; mov rdx, qword ptr [rip + #]; mov qword ptr [rsp + #], rax;"
+            "mov rcx, qword ptr [r8 + #]; call rdx; mov r14, rax; test ebx, ebx; jne #")
+        check(im.rip_target(ctx[1]) == glob.get("View_ContextSlot") and
+              ctx[3].disp == old.get("ViewRenderer_context"), "render context source")
+        vp = match(ins, "pin view",
+            "cmp ebx, 1; jne #; cmp dword ptr [rsi + #], 0; je #;"
+            "movups xmm0, xmmword ptr [r13 + #]; movsxd rax, dword ptr [rsi + #];"
+            "movups xmmword ptr [rsp + #], xmm0; movups xmm1, xmmword ptr [r13 + #];"
+            "movups xmmword ptr [rsp + #], xmm1; movups xmm0, xmmword ptr [r13 + #];"
+            "movups xmmword ptr [rbp - #], xmm0; movups xmm1, xmmword ptr [r13 + #];"
+            "movups xmmword ptr [rbp - #], xmm1")
+        check(dest(ctx[-1]) == pc(vp[0]), "not the nonzero pass")
+        stack_vp = vp[6].disp
+        for n, j in enumerate((4, 7, 9, 11)):
+            check(vp[j].disp == old.get("Galaxy_vpOffset", -1) + n * 16 and
+                  vp[6 + 2*n].disp + (frame if n >= 2 else 0) == stack_vp + n * 16, "VP copy")
+        setup = match(ins, "zero register and pin geometry",
+            "xor r15d, r15d; lea r8, [rsi + #]; mov qword ptr [rsp + 0x28], r15; xor r9d, r9d;"
+            "mov rcx, r14; mov qword ptr [rsp + 0x20], r15; lea edx, [r15 + 1]; call qword ptr [rip + #]")
+        callslot(setup[-1], "View_SetVertexBuffersSlot")
+        loop = match(ins, "pin loop",
+            "mov eax, dword ptr [rsi + #]; test eax, eax; jle #; mov ebx, r15d; mov edi, eax;"
+            "nop dword ptr [rax]; mov rdx, qword ptr [rsi + #]; lea rcx, [rbp - #]; add rdx, rbx; call #;"
+            "mov rdx, qword ptr [rsi + #]; lea r8, [rsp + #]; mov r9d, 0xffffffff; mov rcx, r14; call qword ptr [rip + #];"
+            "mov rdx, qword ptr [rsi + #]; xor r9d, r9d; mov dword ptr [rsp + 0x28], 0xffffffff; mov rcx, r14;"
+            "mov dword ptr [rsp + 0x20], r15d; lea r8d, [r9 + 3]; call qword ptr [rip + #];"
+            "xor r8d, r8d; xor edx, edx; mov rcx, r14; call qword ptr [rip + #];"
+            "add rbx, #; sub rdi, 1; jne #")
+        check(pc(loop[26]) == site and dest(loop[28]) == pc(loop[6]) and
+              dest(loop[2]) == dest(vp[1]) == dest(vp[3]) == pc(loop[28]) + loop[28].size,
+              "loop entry/exit")
+        check(bytes(loop[26].bytes)+bytes(loop[27].bytes) == bytes.fromhex("4883c3304883ef01") and
+              loop[28].size == 2 and loop[28].bytes[0] == 0x75, "latch ABI")
+        check(not any(site <= dest(i) < pc(loop[28]) for i in ins
+                      if i.mnemonic.startswith("j") and i.op_str.startswith("0x")), "other entry to latch")
+        check(loop[0].disp == vp[2].disp and loop[0].disp - loop[6].disp ==
+              old["CPdxArray_count"] - old["CPdxArray_data"] and loop[10].disp == loop[15].disp,
+              "pin array/count or buffer")
+        check(stack % 16 == 0 and stack_vp == loop[11].disp and frame + loop[7].disp == stack_vp + 64 and
+              0x30 <= stack_vp and stack_vp + 112 <= stack, "stack constants")
+        callslot(loop[14], "Mesh_UploadSlot")
+        callslot(loop[21], "Mesh_BindSlot")
+        callslot(loop[25], "View_DrawSlot")
+        check(pc(pro[-1]) < pc(ctx[0]) < pc(vp[0]) < pc(setup[0]) < pc(loop[0]), "pass order")
+        for i in ins:
+            if pc(vp[-1]) <= pc(i) < pc(loop[0]):
+                check(not re.match(r"(push|pop|leave)\b|\w+ (rsp|rbp|r14|rsi|r15)[dwb]?,", text(i))
+                      or i == setup[0], "live register overwritten before loop")
+        helper = dest(loop[9])
+        check(site < helper < im.text1 and helper - site <= 0x200, "copy helper location")
+        cp = list(im.md.disasm(im.img[helper:helper+64], im.ib+helper, count=8))
+        match(cp, "pure 48-byte copy",
+              "movups xmm0, xmmword ptr [rdx]; mov rax, rcx; movups xmmword ptr [rcx], xmm0;"
+              "movups xmm1, xmmword ptr [rdx + 0x10]; movups xmmword ptr [rcx + 0x10], xmm1;"
+              "movups xmm0, xmmword ptr [rdx + 0x20]; movups xmmword ptr [rcx + 0x20], xmm0; ret")
+        end = pc(cp[-1]) + cp[-1].size
+        h = 2166136261
+        for byte in im.img[start:end]:
+            h = ((h ^ byte) * 16777619) & 0xffffffff
+        G["Pin_pass"] = start
+        F.update(Pin_pass_bytes=end-start, Pin_pass_fingerprint=h, Pin_array=loop[6].disp, Pin_count=loop[0].disp,
+                 Pin_cb=loop[10].disp, Pin_stride=loop[26].operands[1].imm, Pin_stackVP=stack_vp,
+                 Pin_patchBytes=pc(loop[28])-site)
+
+        # The first native upload has touched the current bank. No shortcuts
+        # across a cursor rollover or allocation. Cross-check the consumer.
+        upload = im.disasm_fn(fn("Mesh_Upload"), old["Mesh_Upload_bytes"])
+        bind = im.disasm_fn(fn("Mesh_BindConstants"), old["Mesh_BindConstants_bytes"])
+        context = im.disasm_fn(fn("Mesh_Context"), old["Mesh_Context_bytes"])
+        draw = im.disasm_fn(fn("Galaxy_draw"), old["View_DrawVertices_bytes"])
+        gate = match(upload, "upload stop",
+            "movzx eax, byte ptr [rip + #]; mov rbp, r8; mov rdi, rdx; mov r15, rcx; nop;"
+            "test al, al; jne #; test rdx, rdx; je #")
+        head = match(upload, "upload frame and bank",
+            "cmp r9d, -1; jne #; mov r9d, dword ptr [rdx + #]; mov rcx, qword ptr [rip + #]; lea r14d, [r9*4];"
+            "mov rax, qword ptr [rcx + #]; cmp qword ptr [rdx + #], rax; je #;"
+            "mov qword ptr [rdx + #], rax; mov dword ptr [rdx + #], 0; xor edx, edx; jmp #;"
+            "mov edx, dword ptr [rdx + #]; movsxd rax, dword ptr [rcx + #]; mov qword ptr [rsp + #], rbx;"
+            "lea rcx, [rax + rax*2]; mov eax, dword ptr [rdi + rcx*8 + #]; lea rsi, [rdi + rcx*8];"
+            "cmp edx, eax; jl #; mov ebx, dword ptr [rdi + #]")
+        hot = match(upload, "advance cursor",
+            "mov edx, dword ptr [rdi + #]; lea eax, [rdx + 1]; movsxd rcx, edx; mov dword ptr [rdi + #], eax;"
+            "mov rax, qword ptr [rsi + #]; mov rsi, qword ptr [rsp + #]; mov rdx, qword ptr [rax + rcx*8];"
+            "mov qword ptr [rdi + #], rdx; test rdx, rdx; je #; mov rcx, r15; call #; mov rdx, qword ptr [rdi + #]")
+        check(dest(gate[6]) == dest(gate[8]) and dest(head[1]) == pc(head[3]) and
+              dest(head[7]) == pc(head[12]) and dest(head[11]) == pc(head[13]) and
+              dest(head[19]) == pc(hot[1]) and dest(hot[11]) == fn("Mesh_Context"), "bank control flow")
+        check(head[2].disp == head[20].disp == old.get("MeshBuffer_count") and
+              head[6].disp == head[8].disp and head[9].disp == head[12].disp == hot[0].disp == hot[3].disp and
+              hot[7].disp == hot[12].disp, "buffer fields disagree")
+        check(hot[4].disp == old["CPdxArray_data"] and head[16].disp == old["CPdxArray_count"],
+              "buffer array shape")
+        stride = (1+head[15].operands[1].mem.scale)*head[17].operands[1].mem.scale
+        check(stride == 24 and hot[7].disp == 3 * stride and
+              head[2].disp == hot[7].disp + 8 and head[6].disp == head[2].disp + 8 and
+              head[9].disp == head[6].disp + 8 and head[13].disp == head[5].disp + 8, "three CB banks")
+        match(upload, "discard stage",
+            "mov r9d, 4; xor r8d, r8d; mov rcx, qword ptr [rax]; lea rax, [rsp + #];"
+            "mov qword ptr [rsp + 0x28], rax; mov dword ptr [rsp + 0x20], 0; mov r10, qword ptr [rcx + 0x70];"
+            "mov rcx, rbx; call r10; mov r8d, r14d; test eax, eax")
+        unmap = match(upload, "unmap stage",
+            "mov rdx, rbp; call #; mov rax, qword ptr [rbx]; xor r8d, r8d; mov rdx, qword ptr [rdi + #];"
+            "mov rcx, rbx; call qword ptr [rax + 0x78]")
+        consume = match(bind, "bind PS and VS",
+            "lea rdi, [rdx + #]; mov esi, r9d; mov rbp, rcx; test bl, 1; je #; call #;"
+            "mov r9, rdi; mov r8d, 1; mov edx, esi; mov rcx, rax; mov r10, qword ptr [rax]; call qword ptr [r10 + 0x80];"
+            "test bl, 2; je #; mov rcx, rbp; call #; mov r9, rdi; mov r8d, 1; mov edx, esi; mov rcx, rax;"
+            "mov r10, qword ptr [rax]; call qword ptr [r10 + 0x38]")
+        check(unmap[4].disp == consume[0].disp == hot[7].disp and
+              dest(consume[5]) == dest(consume[15]) == fn("Mesh_Context"), "physical binding")
+        ready = match(context, "ready gate",
+            "cmp byte ptr [rcx + #], 0; mov rdi, rcx; jne #; mov byte ptr [rcx + #], 1")
+        fast = match(context, "ready context",
+            "mov rax, qword ptr [rcx + #]; add rsp, 0x20; pop rdi; ret")
+        draw_call = match(draw, "draw default",
+            "test edx, edx; jg #; mov ebx, dword ptr [rcx + #]; call #; mov r8d, edi; mov edx, ebx")
+        check(ready[0].disp == ready[3].disp and dest(ready[2]) == pc(fast[0]) and
+              fast[0].disp == old.get("Galaxy_contextAt") and draw_call[2].disp == old.get("Galaxy_vertexCount") and
+              dest(draw_call[3]) == fn("Mesh_Context") and text(draw[-1]) == "jmp qword ptr [r9 + 0x68]",
+              "ready context / Draw")
+        stop, renderer = im.rip_target(gate[0]), im.rip_target(head[3])
+        check(im.rdata0 <= stop < len(im.img) and im.rdata0 <= renderer <= len(im.img)-8 and
+              renderer % 8 == 0, "renderer globals")
+        G.update(Pin_stop=stop, Pin_renderer=renderer)
+        F.update(Pin_ready=ready[0].disp, Pin_frame=head[5].disp, Pin_bucket=head[13].disp,
+                 Pin_bankStride=stride, Pin_bankData=hot[4].disp, Pin_bankCount=head[16].disp,
+                 Pin_current=hot[7].disp, Pin_stamp=head[6].disp, Pin_cursor=head[9].disp)
+        return F, {}, G
+
+    group("galaxy star pin upload", star_pin_batch)
     group("craft display", craft_display)
+    # Insert after group("craft display", craft_display), inside perf_layouts().
+    def ship_override_span():
+        F, G, code, text, insns, bad, body, places, read, data, called, named, known = code_reader("ShipOverride")
+        fields = result["fields"]
+        for key, label in (("Ship", "CShip_HasScriptedOverride"),
+                           ("Fleet", "CFleet_HasScriptedOverride"),
+                           ("Leader", "CFleet_CalcLeaderClassAbilityRequired"),
+                           ("Getter", "ShipOverride_GetDesign")):
+            body(key, fn(label))
+
+        impl, displacement = read("Ship", r"lea rdi, \[rcx \+ #\]", r"mov ebx, edx",
+                                  r"mov rax, qword ptr \[rdi\]", r"mov rcx, rdi",
+                                  r"call qword ptr \[rax \+ #\]")
+        vt = result["vtables"].get("CShipDesignImplementation")
+        if not vt or displacement % 8 or im.q(vt + displacement) != code["Getter"] + im.ib:
+            raise Fail("unexpected virtual design getter")
+        if read("Getter", r"mov r8d, dword ptr \[rcx \+ #\]") != fields.get("CShipDesignImplementation_design"):
+            raise Fail("getter does not read the design reference")
+        # No writes, calls, indirect transfers, or private input registers in this leaf.
+        if [i.mnemonic for i in insns["Getter"]] != [
+                "mov", "test", "je", "mov", "mov", "and", "cmp", "jae", "mov", "mov",
+                "add", "mov", "test", "je", "cmp", "je", "mov", "ret"]:
+            raise Fail("re-audit design getter before using it twice")
+        if any(re.match(r"mov \w+ ptr \[", s) for s in text["Getter"]):
+            raise Fail("unexpected write in design getter")
+
+        F["ShipOverride_stageIndex"] = read("Ship", r"movsxd rax, dword ptr \[rdi \+ #\]", r"test eax, eax")
+        count, stride, stages = read("Ship", r"cmp eax, dword ptr \[rdx \+ #\]", r"jge .*",
+                                      r"imul rax, rax, #", r"add rax, qword ptr \[rdx \+ #\]")
+        size, hull, hull_count = read("Ship", r"mov rax, qword ptr \[rax \+ #\]",
+                                      r"mov rcx, qword ptr \[rax \+ #\]", r"movsxd rax, dword ptr \[rax \+ #\]")
+        nc, components = read("Ship", r"mov r9d, dword ptr \[rdi \+ #\]", r"lea rcx, \[rsp .*",
+                              r"mov r8, qword ptr \[rdi \+ #\]", r"xor edx, edx")
+        acts, act_count = read("Ship", r"mov rcx, qword ptr \[r8\]", r"mov rax, qword ptr \[rcx \+ #\]",
+                                r"movsxd rcx, dword ptr \[rcx \+ #\]")
+        a = read("Ship", r"test rax, rax", r"je .*", r"cmp dword ptr \[rax \+ #\], ebx")
+        b = read("Ship", r"test rcx, rcx", r"je .*", r"cmp dword ptr \[rcx \+ #\], ebx")
+        token = read("Leader", r"mov edx, #", r"mov rcx, rsi", r"call 0x.*", r"test al, al")
+        if bad:
+            raise Fail("; ".join(bad))
+        if stages != fields.get("CShipDesign_stages") or size != fields.get("CShipGrowthStage_ship_size") or a != b:
+            raise Fail("override growth stage / action ID mismatch")
+        delta = fields["CPdxArray_count"] - fields["CPdxArray_data"]
+        if {count-stages, hull_count-hull, nc-components, act_count-acts} != {delta} or stride < size + 8:
+            raise Fail("inconsistent override arrays")
+        F.update(ShipOverride_stageStride=stride, ShipOverride_sizeActions=hull,
+                 ShipOverride_components=components, ShipOverride_templateActions=acts,
+                 ShipOverride_actionID=a, ShipOverride_leaderAction=token)
+        return F, {"ShipOverride_getDesign": displacement // 8}, G
+
+    group("read-only ship overrides", ship_override_span)
     group("turret store", turret_store)
     group("craft exhaust", craft_exhaust)
+    group("fleet source layout", lambda: fleet_source_layout(im, fn))
+    group("fleet source ai layout", lambda: fleet_source_ai_layout(im, fn))
+    group("decision prefix layout", lambda: decision_prefix_layout(im, fn))
+    group("bypass once layout", lambda: bypass_once_layout(im, fn))
+    group("worm lock layout", lambda: worm_lock_layout(im, fn, lambda key: result["globals"].get(key, globs.get(key, {}).get("rva"))))
+    group("worm tree layout", lambda: worm_tree_layout(im, fn))
+    group("worm closed layout", lambda: worm_closed_layout(im, fn))
+    group("star route layout", lambda: star_route_layout(im, fn))
     group("combat target dispatch", lambda: combat_targets_layout(im, fn))
 
     def scene_thread():
@@ -4137,6 +5290,264 @@ def perf_layouts(im, funcs, globs, result, failures, tokens):
         return F, {}, G
 
     group("scene thread", scene_thread)
+
+    def movement_ship_prefetch():
+        """The ship loop of movement, not fleet commit or the scalar fallback."""
+        def digest(a, z):
+            h = 2166136261
+            for b in im.img[a:z]:
+                h = ((h ^ b) * 16777619) & 0xffffffff
+            return h
+
+        def checked(f, expected):
+            # Do not carry the x64 liveness and list proof across a changed body.
+            if f not in im.fend:
+                raise Fail("ship movement function start")
+            z = im.fend[f]
+            while z in im.fend and im.primary(z) == f:
+                z = im.fend[z]
+            if digest(f, z) != expected:
+                raise Fail("recheck ship movement ABI")
+            return list(im.md.disasm(im.img[f:z], im.ib + f))
+
+        micro, _ = ops(fn("CGameState_MicroUpdate"), 4096, 0x4000)
+        move = one("movement before aura", [target(micro[k-1]) for k, x in enumerate(micro)
+                   if k and target(x) == fn("AuraFleet_Update")])
+        seq = checked(move, 0xa14c2091)
+        q = one("parallel ship dispatch", [k for k in range(4, len(seq)-2) if target(seq[k]) and
+                seq[k+2].op_str.startswith("byte ptr [rbp + ") and seq[k-2].op_str == "r8d, esi" and
+                seq[k-1].op_str.startswith("rcx, [rbp + ")])
+        if im.rip_target(seq[q-4]) != result["globals"].get("CGameState_ShipArray"):
+            raise Fail("ship movement source")
+        launch = target(seq[q])
+        dispatch = checked(launch, 0xe860e014)
+        if (len(find_calls_to(im, move)) != 1 or len(find_calls_to(im, launch)) != 1 or
+                sum(target(x) == fn("CPdxTask_Wait") for x in dispatch) != 1):
+            raise Fail("ship dispatch no longer uniquely reached and joined in MicroUpdate")
+        serial = one("movement fallback", [target(x) for k, x in enumerate(dispatch)
+                     if k and x.mnemonic == "call" and dispatch[k-1].op_str == "rcx, r15"])
+        ss = checked(serial, 0x3ac15adb)
+        mover = one("per ship movement", [target(x) for k, x in enumerate(ss) if k and target(x)
+                    and ss[k-1].op_str == "rcx, qword ptr [rcx + rsi]"])
+        work = one("shared movement job", [im.primary(im.fn_of(p)) for p in find_calls_to(im, mover)
+                   if im.primary(im.fn_of(p)) != serial])
+        route = checked(work, 0xa109acbf)
+        n = one("shared ship loop", [k for k, x in enumerate(route) if target(x) == mover])
+        h = one("ship pointer walk", [k for k, x in enumerate(route[:n]) if x.op_str == "rax, qword ptr [r14]"
+                and route[k+2].op_str == "rcx, qword ptr [rdi + rcx]"])
+        e = one("ship loop tail", [k for k in range(n+1, len(route)-1)
+                if route[k].mnemonic == "jne" and route[k-1].op_str == "ebx, esi"])
+        a, b, c, z = (rva(im, route[k]) for k in (0, h, e-2, e+1))
+        if (digest(b, z) != 0x65f6f5c9 or route[h+1].disp != result["fields"].get("CPdxArray_data")
+                or rva(im, route[h+2])-b != 7 or z-c < 5):
+            raise Fail("ship movement hot path")
+        ship = checked(mover, 0xf64210db)
+        timer = one("ship movement time field", [x.disp for x in route[n:e]
+                    if x.op_str.startswith("qword ptr [rax + ") and x.mnemonic == "sub"])
+        return (dict(SimPF_Sail_bytes=z-a, SimPF_Sail_fingerprint=digest(a, z),
+                     SimPF_Sail_iface=ship[2].disp, SimPF_Sail_pos=ship[8].disp,
+                     SimPF_Sail_state=route[n+4].disp, SimPF_Sail_timer=timer), {},
+                dict(SimPF_Sail_Begin=a, SimPF_Sail_Hint=b, SimPF_Sail_End=c))
+
+    group("parallel ship movement hints", movement_ship_prefetch)
+
+    def failed_path_layout():
+        """Movement scope, fleet path templates, and their read-only cache gates.
+        Export a separate signature for each dependency: a call instruction in
+        its parent does not identify the body or even detect an updated callee.
+        """
+        fields, globals_ = result["fields"], result["globals"]
+        out = {}
+
+        def need(cond, why):
+            if not cond:
+                raise Fail("failed path: " + why)
+
+        def put(key, *values):
+            need(bool(values) and all(x is not None and x == values[0] for x in values), key)
+            out["Proof_" + key] = values[0]
+            return values[0]
+
+        def code(addr, key=None, expected=None, expose=True, leaf=False):
+            if leaf:
+                # No .pdata for these leaves. Follow forward branches past
+                # earlier returns (the lookup has a separate zero exit).
+                need(addr not in im.fend and im.text0 <= addr < im.text1, key + " leaf")
+                seq = im.disasm_fn(addr, 0x200)
+                need(seq and seq[-1].mnemonic == "ret", key + " return")
+                end = rva(im, seq[-1]) + seq[-1].size
+                labels = {hex(i.address) for i in seq}
+                need(im.img[end] == 0xcc and all(i.mnemonic != "call" and
+                     (not i.mnemonic.startswith("j") or i.op_str in labels) for i in seq),
+                     key + " leaf extent")
+            else:
+                need(addr in im.fend and im.primary(addr) == addr, str(key) + " entry")
+                end = im.fend[addr]
+                while end in im.fend and im.primary(end) == addr:
+                    end = im.fend[end]
+            need(0 < end - addr < 0x8000, str(key) + " body")
+            if expected is not None:
+                h = 2166136261
+                for b in im.img[addr:end]:
+                    h = ((h ^ b) * 16777619) & 0xffffffff
+                need(h == expected, str(key) + " changed; recheck the proof and all skipped writes")
+                if key:
+                    if expose:
+                        put(key, addr)
+                    put(key + "_bytes", end - addr)
+                    put(key + "_fingerprint", h)
+            return list(im.md.disasm(im.img[addr:end], im.ib + addr))
+
+        def txt(i):
+            return i.mnemonic + " " + i.op_str
+
+        def pos(seq, pattern):
+            return one(pattern, [j for j, i in enumerate(seq) if re.fullmatch(pattern, txt(i))])
+
+        def off(seq, pattern):
+            return one(pattern, [i.disp for i in seq if re.fullmatch(pattern, txt(i))])
+
+        def calls(seq):
+            return [target(i) for i in seq if i.mnemonic == "call" and target(i) is not None]
+
+        def site(seq, label, callee):
+            j = one(label, [k for k, i in enumerate(seq) if target(i) == fn(callee)])
+            need(seq[j].bytes[0] == 0xe8 and seq[j].size == 5 and rva(im, seq[j]) == fn("Proof_" + label),
+                 label + " call site")
+            return j
+
+        # Only prove the enclosing movement scope. No changes to item ordering.
+        outer = code(fn("Proof_Outer"), expected=0xa14c2091)
+        dispatch = code(fn("Proof_Dispatch"), "Dispatch", 0x6331268b, False)
+        worker = code(fn("Proof_Worker"), "Worker", 0xc46b4745, False)
+        j = site(outer, "dispatch", "Proof_Dispatch")
+        need(calls(dispatch).count(fn("CPdxTask_Wait")) == 1 and
+             all(calls(seq).count(fn("Proof_Manager")) == 1 for seq in (worker, dispatch)), "joined worker")
+        safety = globals_.get("g_nThreadSafetyState")
+        gate = one("safety", [k for k, i in enumerate(outer[:j]) if im.rip_target(i) == safety
+                    and txt(i).endswith("], 0x800")])
+        put("safetyValue", outer[gate].operands[-1].imm)
+        need(safety and im.rip_target(outer[j+11]) == safety and
+             im.rip_target(outer[gate+4]) == globals_.get("CRandom_Forbidden") == im.rip_target(outer[j+12]),
+             "movement permissions")
+
+        # Parameter flags are not the flags in the kernel's temporary fleet data.
+        find = code(fn("FleetBypass_FindPath"), "Find", 0x6a35c996, False)
+        hyper = code(fn("FleetBypass_Hyperlane"), "Hyper", 0xc2349ee4)
+        need(fields.get("FleetSource_Kernel_fingerprint") and fields.get("BypassOnce_Cached_fingerprint"),
+             "missing fleet kernel or bypass cache guard")
+        search = code(fn("FleetBypass_Search"), expected=fields["FleetSource_Kernel_fingerprint"])
+        edge = code(fn("FleetBypass_ValidateEdge"), "Edge", 0xcf4da9db, False)
+        system = code(fn("FleetSource_CheckSystem"), "System", 0xf2015380, False)
+        site(code(fn("CFleetPath_Create")), "find", "FleetBypass_FindPath")
+        j = site(search, "edge", "FleetBypass_ValidateEdge")
+        need([txt(i) for i in search[j-3:j]] == ["mov r8d, r12d", "mov rdx, rsi", "mov rcx, r13"]
+             and txt(search[j+1]) == "sub eax, 1" and txt(search[j+3]) == "cmp eax, 1", "edge ABI")
+        need(calls(find).count(fn("FleetBypass_Hyperlane")) == 1 and
+             calls(hyper).count(fn("FleetBypass_Search")) == 1, "search template selection")
+        put("findFlags", off(find, r"mov eax, dword ptr \[rdi \+ \w+\]"))
+        refs = [i.disp for i in hyper if txt(i).startswith("mov r9d, dword ptr [rdx + ")]
+        need(len(refs) == 3 and refs[0] == out["Proof_findFlags"], "country arguments")
+        put("findCountry", refs[1], refs[2], refs[0] - 4)
+
+        # Edge ordinal and lane reference, including invalid bypass fallback.
+        n = pos(search, r"mov ebx, dword ptr \[rcx \+ rax \+ \w+\]")
+        need(txt(search[n-1]).startswith("mov rax, qword ptr [rax + ") and
+             txt(search[n-3]) == "cmp r12d, ebx", "lane selection")
+        put("laneData", search[n-1].disp)
+        put("laneTo", search[n].disp)
+        put("laneCount", search[n-4].disp, off(edge, r"mov esi, dword ptr \[rbx \+ \w+\]"),
+            off(search, r"mov edi, dword ptr \[rcx \+ \w+\]"))
+        k = pos(search[j:], r"add rcx, 0x\w+") + j
+        need(txt(search[k-2]) == "inc r12d" and txt(search[k+1]).endswith("], rcx"), "lane stride")
+        put("laneStride", search[k].operands[1].imm)
+        put("sysBypassCount", off(edge, r"movsxd rax, dword ptr \[rbx \+ \w+\]"),
+            off(search, r"cmp dword ptr \[rcx \+ \w+\], 0"))
+        nulls = [im.rip_target(i) for i in edge if txt(i).startswith("mov rdi, qword ptr [rip")]
+        need(len(nulls) == 3 and nulls[0] > im.text1, "null bypass")
+        put("nullBypass", *nulls, one("null reference", [im.rip_target(i) for i in search[n:j]
+            if txt(i).startswith("mov rax, qword ptr [rip") and im.rip_target(i) == nulls[0]]))
+        checks = [k for k, i in enumerate(edge) if target(i) == fn("FleetSource_CheckSystem")]
+        need(len(checks) == 2 and all([txt(i) for i in edge[k-2:k]] == ["mov rdx, rbp", "mov rcx, r12"]
+             and txt(edge[k-3]).startswith("mov r8, qword ptr [rsp + ") for k in checks)
+             and edge[checks[0]-3].disp == edge[checks[1]-3].disp, "lane and bypass share system check")
+
+        lane = code(fn("FleetSource_CanUseLane"), "Lane", 0x988321c0)
+        friendly = code(fn("FleetSource_Friendly"), "Friendly", 0x1135b2d1)
+        access = code(fn("FleetSource_AccessCached"), "Access", 0xfa7e9be5)
+        hostile = code(fn("FleetSource_HostileCached"), "Hostile", 0xfce472e0)
+        cost = code(fn("FleetSource_Cost"), "Cost", 0x4c35fd29)
+        need(calls(system) == [fn("FleetSource_Friendly"), fn("FleetSource_AccessCached")] and
+             system[-1].mnemonic == "jmp" and fn("FleetSource_CanUseLane") in calls(edge) and
+             fn("FleetSource_HostileCached") in calls(cost), "system gate calls")
+        tail = code(target(system[-1]), "Tail", 0xa742cf9e)
+        a, b = calls(lane), calls(tail)
+        need(len(a) == 6 and len(b) == 5 and a[0] == a[1] and a[2] == a[3] == b[-2]
+             and a[-1] == fn("FleetSource_CachedRelation"), "shared system cache lookups")
+        g1 = code(a[0], "Gate1", 0x50ce7dca)
+        g2 = code(a[2], "Gate2", 0x2c748044)
+        g3 = code(b[-1], "Gate3", 0xf27d8043)
+        need(a[2] in calls(g1), "nested gate")
+        put("blockerCount", off(lane, r"movsxd r14, dword ptr \[r15 \+ \w+\]"))
+        put("blockerData", off(lane, r"mov rax, qword ptr \[r15 \+ \w+\]"))
+        put("module", off(lane, r"mov rsi, qword ptr \[rbp \+ \w+\]"))
+        put("moduleSlot", off(lane, r"call qword ptr \[rax \+ \w+\]"))
+        put("countryValid", off(friendly, r"mov rax, qword ptr \[rdx \+ \w+\]"),
+            off(friendly, r"lea rcx, \[rdx \+ \w+\]"), fields.get("Decision_country_valid"))
+        need(friendly[pos(friendly, r"lea rcx, \[rdx \+ \w+\]")+2].disp == fields.get("WormLock_validSlot")
+             and off(friendly, r"cmp eax, dword ptr \[rbx \+ \w+\]") == fields.get("FleetSource_relationCount")
+             and off(friendly, r"mov rax, qword ptr \[rbx \+ \w+\]") == fields.get("FleetSource_relationData"),
+             "country validity and relation")
+        bypass = code(fn("FleetSource_BypassAccess"), expected=fields["BypassOnce_Cached_fingerprint"])
+        put("bypassData", off(bypass, r"mov rax, qword ptr \[rdi \+ \w+\]"))
+        data = put("systemData", off(access, r"mov rax, qword ptr \[rdi \+ \w+\]"))
+        for seq in (g1, g2, g3, access, hostile):
+            need(any(i.disp == data and txt(i).startswith("mov rax, qword ptr [") for i in seq) and
+                 any(i.disp == fields.get("FleetSource_systemCount") and i.mnemonic == "cmp" for i in seq)
+                 and any("rcx*2]" in i.op_str for i in seq), "system cache width and bounds")
+        diff = fields.get("CPdxArray_count", 0) - fields.get("CPdxArray_data", 0)
+        need(fields.get("FleetSource_bypassCount") - out["Proof_bypassData"] ==
+             fields.get("FleetSource_systemCount") - data == out["Proof_laneCount"] - out["Proof_laneData"] ==
+             out["Proof_blockerCount"] - out["Proof_blockerData"] == diff, "array layouts")
+
+        # Hostile-data paths: two independent bits and two routes to the
+        # same fleet loop. Do not infer them from the public path flags.
+        enemy = code(fn("FleetSource_Hostile"), "enemy", 0x11613f64)
+        need(b[:2] == [fn("FleetSource_Hostile")]*2, "hostile gates")
+        shifts = [k for k, i in enumerate(tail) if txt(i).startswith("shr eax, ")]
+        need(len(shifts) == 2 and all(txt(tail[k+1]) == "test al, 1" for k in shifts), "hostile flags")
+        put("hostileFlag", 1 << tail[shifts[0]].operands[1].imm)
+        put("extraFleet", 1 << tail[shifts[1]].operands[1].imm)
+        shared = one("hostile loop", [target(i) for k, i in enumerate(enemy[:-1]) if i.mnemonic == "call"
+                     and txt(enemy[k+1]).startswith("lea rcx, [rax + ")])
+        own = one("own fleet check", [target(i) for k, i in enumerate(enemy[:-1]) if i.mnemonic == "call"
+                  and enemy[k+1].mnemonic == "jmp"])
+        fleets = code(shared, "checkFleets", 0x024e9309)
+        need(calls(code(own, "own", 0xec74d3bb)) == [shared], "fleet loop target")
+
+        # A cloaked fleet can query detection. Both the initial per-system
+        # probe and the detection fast path must read the same intel table.
+        detect = one("fleet detection", [target(i) for k, i in enumerate(fleets[:-1])
+                     if k and i.mnemonic == "call" and txt(fleets[k-1]) == "mov rcx, rbp"
+                     and txt(fleets[k+1]) == "cmp eax, r14d"])
+        probe = code(detect, "Detect", 0x601b6d6d)
+        chain = calls(probe)
+        need(len(chain) == 2 and chain[0] == calls(fleets)[0]
+             and calls(fleets).count(chain[0]) == 1, "shared intel lookup")
+        lookup = code(chain[0], "IntelLookup", 0x26c9527a, leaf=True)
+        need(sum(i.mnemonic == "ret" for i in lookup) == 2, "intel lookup exits")
+        # The date reads are in chained unwind ranges after the first
+        # .pdata fragment; require both calls on both date objects.
+        intel = code(chain[1], "Intel", 0xd2c41a19)
+        dates = calls(intel)
+        need(len(dates) == 4 and dates[0] != dates[1] and dates[:2] == dates[2:]
+             and all(rva(im, i) >= im.fend[chain[1]] for i in intel if i.mnemonic == "call"),
+             "intel date comparisons")
+        code(dates[0], "DateA", 0x38e0ea09, leaf=True)
+        code(dates[1], "DateB", 0xabbb6030, leaf=True)
+        return out, {}, {}
+
+    group("failed fleet path guards", failed_path_layout)
 
     def shared_rule_tables():
         # Two independent country and system rule wrappers both obtain their rule
@@ -4212,6 +5623,1213 @@ def perf_layouts(im, funcs, globs, result, failures, tokens):
     group("daily sensor storm check", lambda: sensor_storm_layout(im, fn, result, globs))
 
     group("market eligibility in a candidate scan", lambda: market_rule_layout(im, fn, result))
+
+    def auto_default_layout():
+        """Follow the serial owner's Add, the untouched RNG and the synchronous task path.
+        Only the worker-only calculation hands an unregistered object to the original thread.
+        No dispatch table is exposed unless its ticket ABI agrees in BOTH native loops."""
+        fields, slots, globals_, vt = {}, {}, {}, {}
+        prefix = "AutoDefault_"
+
+        def require(ok, msg):
+            if not ok:
+                raise Fail("default ship design: " + msg)
+
+        def put(name, value):
+            fields[prefix+name] = value
+            return value
+
+        def body(f):
+            # Do not stop on the first return: both the lexical lookup and
+            # the ticket executor have hot/cold chunks with shared unwind info.
+            end = im.fend.get(f, f)
+            while end in im.fend and im.primary(end) == f:
+                end = im.fend[end]
+            require(f < end <= f+0x8000, "extent " + hex(f))
+            return list(im.md.disasm(im.img[f:end], im.ib+f))
+
+        def field(ins, regex):
+            return first("design " + regex, "^" + regex.replace("#", D) + "$",
+                         [i.mnemonic+" "+i.op_str for i in ins])
+
+        def rip(ins, starts, nth=None):
+            found = [im.rip_target(i) for i in ins if (i.mnemonic+" "+i.op_str).startswith(starts)]
+            if nth is not None:
+                require(len(found) > nth, "missing " + starts)
+                return found[nth]
+            return one(starts, found)
+
+        def callees(ins):
+            return [target(i) for i in ins if i.mnemonic=="call" and target(i) is not None]
+
+        def edge(ins, index, count):
+            c = callees(ins)
+            require(len(c) == count, "changed call graph")
+            return body(c[index])
+
+        def stamp(tag, a, b):
+            require(0 < b-a < 0x8000, tag)
+            v = 2166136261
+            for byte in im.img[a:b]:
+                v = (v ^ byte) * 16777619 & 0xffffffff
+            put(tag+"_bytes", b-a)
+            put(tag+"_hash", v)
+
+        def bounds(name, short=0):
+            a = fn(name)
+            if short:
+                return a, a+short
+            ins = body(a)
+            return a, rva(im, ins[-1])+ins[-1].size
+
+        def window(tag, name, lo, hi):
+            put(tag+"_start", lo-fn(name))
+            stamp(tag,lo,hi)
+
+        def site(tag, target_name, pre, post):
+            a = fn(prefix+tag)
+            i = next(im.md.disasm(im.img[a:a+15], im.ib+a), None)
+            require(i and i.mnemonic=="call" and i.size==5 and target(i)==fn(target_name), tag+" target")
+            left, right = around(a,len(pre),len(post))
+            require(left==pre and right==post, tag+" ABI")
+            return i.size
+
+        put("imageSize", im.pe.OPTIONAL_HEADER.SizeOfImage)
+        put("callBytes",site("Daily", "Auto_Defaults",
+            ["xor r8d, r8d","lea edx, [r8 + 1]","mov rcx, rdi"], []))
+        site("Add", "Auto_Add", ["mov byte ptr [rsp + 0x28], r14b", "mov qword ptr [rsp + 0x20], rsi",
+            "mov r9d, r12d", "mov rdx, rbp", "mov rcx, r15"], [])
+        site("Create", "Auto_Create", ["mov qword ptr [rsp + 0x28], rdi", "mov r9d, r13d", "mov rdx, r14",
+            "mov dword ptr [rsp + 0x20], eax", "mov rcx, r15"], ["mov rsi, rax"])
+        site("Populate", "Auto_Populate", ["mov rdx, rsi","mov rcx, r15"], [])
+        site("Commit","Auto_Commit", ["mov rcx, r15"], [])
+        for k, after in [("Seed","mov dword ptr [rsp + 0x30], ebx"), ("RoleSeed","mov r8, qword ptr [r15 + 0x38c8]"),
+                         ("SectionSeed","mov r8d, eax"), ("SlotSeed","mov rdx, rsi")]:
+            site(k,"Auto_Random",[],[after])
+
+        # The last draw's return is discarded, not forwarded to Populate in R8D.
+        add = body(fn("Auto_Add"))
+        order = ["Auto_Random","Auto_Create","Auto_Random",prefix+"PickRole","CString_Assign",prefix+"Clear",
+                 prefix+"Roll","Auto_Random",prefix+"Roll","Auto_Sections","Auto_Random","Auto_Populate"]
+        require(callees(add)[:12]==[fn(n) for n in order] and callees(add)[-1]==fn("Auto_Commit"),"Add call order")
+        rng = body(fn("Auto_Random"))
+        for which, exp in [("mov r8d, dword ptr [rip","CRandom_counter"),("mov ecx, dword ptr [rip","CRandom_seed")]:
+            require(rip(rng,which)==result["globals"][exp],exp)
+        stores=[im.rip_target(i) for i in rng if i.mnemonic=="mov" and i.op_str.endswith("], r8d") and "rip" in i.op_str]
+        tests=[im.rip_target(i) for i in rng if i.mnemonic=="cmp" and i.op_str.startswith("byte ptr [rip")]
+        require(stores==[result["globals"][k] for k in ("CRandom_counter","CSystem_RandomCount")] and
+                tests[-3:]==[result["globals"][k] for k in ("CRandom_Forbidden","CRandom_LogEnabled","CRandom_HistoryEnabled")], "RNG globals")
+        start = [j for j,x in enumerate(rng) if x.mnemonic=="imul" and x.op_str.startswith("eax, r8d, ")]
+        require(len(start)==1,"random mixing")
+        mix=rng[start[0]:start[0]+18]
+        require(" ".join(i.mnemonic for i in mix)=="imul inc mov mov sub mov shr xor add mov shl xor imul mov shr xor imul mov", "mix order")
+        for j,i in enumerate((mix[0],mix[8],mix[12],mix[16])):
+            put("mix"+str(j), i.operands[-1].imm & 0xffffffff)
+        put("mixShift",one("shift",[field(rng,s) for s in ("shr edx, #","shl eax, #","shr eax, #","shr ebx, #")]))
+        put("mixMask",(1<<field(rng,"btr ebx, #"))-1)
+
+        create=body(fn("Auto_Create"))
+        owner=body(fn(prefix+"ByOwner"))
+        put("hullData",field(owner,r"mov r13, qword ptr \[rbp \+ #\]"))
+        put("hullCount",field(owner,r"movsxd rdi, dword ptr \[rbp \+ #\]"))
+        put("templateMask",1<<field(add,"shr rcx, #"))
+        null=rip(create,"mov rsi, qword ptr [rip")
+        require(null==rip(owner,"mov r14, qword ptr [rip") and null==rip(create,"mov rax, qword ptr [rip",1),
+                "failure sentinel")
+        globals_[prefix+"nullDesign"]=null
+        put("ownerDBList",field(create,r"mov rcx, qword ptr \[rax \+ #\]"))
+        put("ownerDBCount",field(create,r"movsxd rax, dword ptr \[rax \+ #\]"))
+        put("designFlags",field(create,r"mov eax, dword ptr \[rsi \+ #\]"))
+        put("buildKey",field(create,r"add r14, #"))
+        put("stageCount",field(add,r"movsxd rax, dword ptr \[rsi \+ #\]"))
+        put("stageStride",field(add,"imul rbp, rax, #"))
+        put("clearSections",field(add,r"lea rcx, \[rbx \+ #\]"))
+        put("role",field(add,r"lea rcx, \[rsi \+ #\]"))
+        put("pref",field(add,r"mov rbx, qword ptr \[r15 \+ #\]"))
+        put("personality",field(add,r"mov r8, qword ptr \[r15 \+ #\]"))
+        put("strLength",field(add,r"cmp qword ptr \[rax \+ #\], rdi"))
+        put("strCapacity",field(add,r"cmp qword ptr \[rax \+ #\], 0x10"))
+        put("small",field(add,r"cmp qword ptr \[rax \+ 0x28\], #"))
+        put("stdLength",fields[prefix+"strLength"]-result["fields"]["CString_text"])
+        put("stdCapacity",fields[prefix+"strCapacity"]-result["fields"]["CString_text"])
+
+        # Constructors install distinct primary and validity tables. Both
+        # stateless validity leaves are outside .pdata.
+        ctor=body(fn(prefix+"Ctor"))
+        nil=body(fn(prefix+"NullCtor"))
+        actual=rip(ctor,"lea rax, [rip",0)
+        sub=rip(ctor,"lea rax, [rip",1)
+        bad=rip(nil,"lea rax, [rip",1)
+        put("secondary",field(add,r"mov rdx, qword ptr \[rax \+ #\]"))
+        valid=field(add,r"call qword ptr \[rdx \+ #\]")
+        require(im.q(actual)-im.ib==fn(prefix+"Delete") and im.q(sub+valid)-im.ib==fn(prefix+"True")
+                and im.q(bad+valid)-im.ib==fn(prefix+"False"),"design vtables")
+        vt.update(AutoDefault_design=actual, AutoDefault_validity=sub, AutoDefault_nullValidity=bad)
+        slots[prefix+"Valid"]=valid//8
+        slots[prefix+"DeleteSlot"]=0
+        require(im.img[fn(prefix+"True"):fn(prefix+"True")+3]==bytes.fromhex("b0 01 c3") and
+                im.img[fn(prefix+"False"):fn(prefix+"False")+3] in (bytes.fromhex("32 c0 c3"),bytes.fromhex("30 c0 c3")),
+                "validity leaves")
+        deleting=[j for j,i in enumerate(add) if i.mnemonic=="call" and i.op_str=="qword ptr [rax]"]
+        require(len(deleting)==1, "rejected design cleanup")
+        put("freeStorage", field(add[deleting[0]-2:deleting[0]],"mov edx, #"))
+        copy=edge(create,4,21)
+        loads=[x.disp for x in copy if x.mnemonic=="lea" and x.op_str.startswith("rdx, [rsi + ")]
+        require(len(loads)>=4,"design copy")
+        put("longName",loads[0])
+        put("buildTrigger",loads[1])
+        put("upgrades",loads[3])
+        tgt=next((j for j,x in enumerate(ctor) if x.mnemonic=="mov" and x.op_str.startswith("rax, qword ptr [rip")),None)
+        require(tgt is not None and all(x.op_str.startswith("qword ptr [rbx + ") for x in ctor[tgt+1:tgt+3]),"null target")
+        globals_[prefix+"nullTarget"]=im.rip_target(ctor[tgt])
+        put("target",ctor[tgt+1].disp)
+        put("targetExtra",ctor[tgt+2].disp)
+
+        # Copy constructor of CPersistentName::SVariable. Its raw text is
+        # not the inferred serializer position of the nested class.
+        variables=edge(edge(copy,0,14),1,4)
+        put("varSize",field(variables,"add rbx, #"))
+        put("varKey",field(variables,r"lea rdx, \[rbp \+ #\]"))
+        put("varName",field(variables,r"cmp qword ptr \[rbp \+ #\], 0"))
+        stage=edge(edge(copy,12,14),1,9)
+        # Match the actual load/store pairs, not an assumed packing of the
+        # fixed-point and optional fields. The variables map starts empty.
+        pairs=[x.disp for x,y in zip(stage,stage[1:])
+               if x.mnemonic in ("mov","movzx") and x.op_str.startswith(("rax, qword ptr [rdi + ","eax, byte ptr [rdi + "))
+               and y.mnemonic=="mov" and y.op_str.startswith(("qword ptr [rbx + ","byte ptr [rbx + ")) and x.disp==y.disp]
+        require(len(pairs)==4, "stage value and flags")
+        for key,off in zip(("baseValue","optional","optionalValue","restricted"),pairs):
+            put(key,off)
+        put("variables",one("stage variable table", [x.disp for x,y in zip(stage,stage[1:]) if
+            x.mnemonic=="mov" and x.op_str.startswith("qword ptr [rbx + ") and x.op_str.endswith("], r12") and
+            y.mnemonic=="mov" and y.op_str.startswith("byte ptr [rbx + ") and y.op_str.endswith("], 0")]))
+        put("restrictionCount",field(stage,r"mov r9d, dword ptr \[rdi \+ #\]"))
+        put("restrictionTable",field(stage,r"mov r8, qword ptr \[rdi \+ #\]"))
+        put("stageFlags",field(stage,r"mov dword ptr \[rbx \+ #\], r12d"))
+        require(fields[prefix+"stageStride"]==fields[prefix+"stageFlags"]+8,"last stage member")
+
+        econ=body(fn("CShipGrowthStage_UpdateResources"))
+        headers=[x.disp for x in econ if x.mnemonic=="mov" and x.op_str.startswith("dword ptr [rcx + ") and x.op_str.endswith("], 0")]
+        put("economy",field(econ,"add rcx, #"))
+        put("economyCount",field(edge(stage,2,6),"cmp rdx, #"))
+        require(len(headers)==fields[prefix+"economyCount"]==4,"resource array count")
+        put("economyStride",one("economy row", [b-a for a,b in zip(headers,headers[1:])]))
+        require(headers[0]==fields[prefix+"economy"]+result["fields"]["CPdxArray_count"], "resource counts")
+        row=edge(econ,0,4)
+        offsets=[x.disp for x in row if x.mnemonic=="lea" and re.match(r"(r8|rdx), \[(rdx|rsi) \+ ",x.op_str)]
+        require(len(offsets)==4,"resource template heads")
+        put("economicBase",offsets[0])
+        put("economicStep",one("resource stride", [b-a for a,b in zip(offsets,offsets[1:])]))
+        put("categoryIndex",field(row,r"mov r11d, dword ptr \[rax \+ #\]"))
+        increments=[x.operands[-1].imm for x in row if x.mnemonic=="add" and x.op_str.startswith("rax, ")]
+        require(len(increments)>=2 and 0<increments[0]<increments[1], "economic list offsets")
+        put("economicEntry",increments[1])
+        put("economicSource",increments[0])
+        put("economicFactor",field(row,r"add qword ptr \[rax \+ rcx\*8 \+ #\], rbx"))
+        # The section carries a CString and the DWORD following it after its
+        # vptr. CShipDesignSection::slot in the serializer names the text.
+        put("sectionTag",result["fields"]["CString_size"]+struct.calcsize("<Q"))
+
+        # Lookup only: no call to the mutating AddDynamicToken. Both
+        # fallback arms must select the very same static string.
+        tokens=body(fn("Auto_Candidates"))
+        for kind,src in (("pref","rcx"),("personality","rax")):
+            require(field(tokens,"mov "+src+r", qword ptr \[r13 \+ #\]")==fields[prefix+kind],kind)
+        pr=[i.operands[1].imm for i in tokens if i.mnemonic=="add" and i.op_str.startswith("rcx, 0x")][:4]
+        require(len(pr)==4 and pr[0]==pr[2],"preference choices")
+        put("prefNormal",pr[0])
+        put("prefBase",pr[1])
+        put("prefPlatform",pr[3])
+        lengths=[i.disp for i in tokens[:70] if i.mnemonic=="cmp" and i.op_str.startswith("qword ptr [rcx + ")]
+        require(set(lengths)=={k+fields[prefix+"strLength"] for k in pr}, "preference key lengths")
+        put("personaKey",field(tokens,r"lea rcx, \[rax \+ #\]"))
+        globals_[prefix+"fallbackKey"]=rip(tokens[:70],"lea rcx, [rip")
+        lex=body(fn(prefix+"LexerCtor"))
+        lexer=result["globals"]["CStaticLexer_Instance"]
+        store=[im.rip_target(i) for i,x in zip(lex,lex[1:]) if i.mnemonic=="lea" and
+               x.mnemonic=="mov" and im.rip_target(x)==lexer and x.op_str.endswith("], rax")]
+        vt[prefix+"lexTable"]=one("lexer vtable",store)
+        flags=[im.rip_target(i)-lexer for i in lex if i.mnemonic=="mov" and
+               i.op_str.startswith("byte ptr [rip") and i.op_str.endswith("], 1")]
+        require(len(flags)==2,"dictionary flags")
+        put("caseSensitive",flags[0])
+        put("lexerReady",flags[1])
+        dyn=body(fn(prefix+"Dynamic"))
+        put("dynamicCount",field(dyn,r"mov r14d, dword ptr \[r15 \+ #\]"))
+        put("staticCount",field(dyn,r"mov ecx, dword ptr \[r15 \+ #\]"))
+        for sym,expr in [("Lookup",r"call qword ptr \[rax \+ #\]"),("Insert",r"mov rsi, qword ptr \[rcx \+ #\]")]:
+            a=field(dyn,expr)
+            require(im.q(vt[prefix+"lexTable"]+a)-im.ib==fn(prefix+sym),sym)
+            slots[prefix+sym+"Slot"]=a//8
+        tree=body(fn(prefix+"Lookup"))
+        put("root",field(tree,r"cmp qword ptr \[rcx \+ #\], 0"))
+        put("letter",field(tree,r"movsx ecx, byte ptr \[rbx \+ #\]"))
+        tail=body(fn(prefix+"Tail"))
+        put("less",field(tail,"mov eax, #"))
+        put("greater",field(tail,"mov esi, #"))
+        put("equal",field(tail,r"lea eax, \[rcx \+ #\]"))
+        globals_[prefix+"locale"]=rip(body(fn(prefix+"Lower")),"cmp dword ptr [rip")
+        def mark(lst,expr):
+            return one(expr, [rva(im,i) for i in lst if re.match(expr,i.mnemonic+" "+i.op_str)])
+        word=body(fn("CStaticLexer_Get"))
+        window("Candidates","Auto_Candidates",mark(tokens,r"movzx r10d, byte ptr \[rax \+ "),
+               one("preference lookup",[rva(im,i)+i.size for i in tokens if target(i)==fn(prefix+"Dynamic")]))
+        window("Lex","CStaticLexer_Get",mark(word,r"cmp dword ptr \[rip .*eax$"),bounds("CStaticLexer_Get")[1])
+        window("Entry",prefix+"Dynamic",one("lex access",[rva(im,i) for i in dyn if target(i)==fn("CStaticLexer_Get")]),
+               mark(dyn,r"mov dword ptr \[rsp \+ 0x20\], esi"))
+        # The untyped work list has two distinct loops and a cooperative
+        # handle join. The task may call a ticket only via its third slot.
+        dispatch=body(fn(prefix+"Dispatch"))
+        schedule=body(fn(prefix+"Schedule"))
+        host=body(fn(prefix+"ListOwner"))
+        work=body(fn(prefix+"Ticket"))
+        require(callees(dispatch)[2:]==[fn(prefix+"Queue"),fn(prefix+"Assist"),fn(prefix+"Try"),
+            fn("CPdxTask_Wait"),fn(prefix+"Release"),fn(prefix+"Release")],"task join sequence")
+        require(callees(schedule)[1:3]+callees(schedule)[4:6]==[fn(prefix+"BuildTaskA"),fn(prefix+"BuildTaskB")]*2, "ticket implementations")
+        ctor_pf=body(fn("CPdxParallelForDescriptor_Ctor"))
+        put("priority",field(host,r"mov qword ptr \[rsp \+ 0x38\], #"))
+        put("job",field(host,r"mov dword ptr \[rsp \+ 0x4c\], #"))
+        put("descriptorJob",field(dispatch,r"cmp dword ptr \[rcx \+ #\], 4"))
+        put("descriptorPriority",field(ctor_pf,r"mov dword ptr \[r11 \+ #\], ecx"))
+        put("descriptorFirst",field(ctor_pf,r"mov dword ptr \[r11 \+ #\], edx"))
+        put("descriptorEnd",field(ctor_pf,r"mov dword ptr \[r11 \+ #\], r8d"))
+        put("descriptorSize",fields[prefix+"descriptorJob"]+4)
+        require(fields[prefix+"descriptorEnd"]+4==result["fields"]["CPdxParallelForDescriptor_tasks"] and
+                fields[prefix+"descriptorJob"]-4==result["fields"]["CPdxParallelForDescriptor_chunk"],"descriptor offsets")
+        globals_[prefix+"enabled"]=rip(schedule,"cmp byte ptr [rip")
+        require(rip(host,"mov r8, qword ptr [rip")==result["fields"]["CombatTargets_scheduler"] and
+                field(host,r"mov ecx, dword ptr \[r8 \+ #\]")==result["fields"]["CombatTargets_workers"],"scheduler")
+        put("items",field(work,r"mov rcx, qword ptr \[rax \+ #\]"))
+        put("enabledField",field(work,r"cmp byte ptr \[rcx \+ #\], 0"))
+        cb=field(work,r"call qword ptr \[rax \+ #\]")
+        require(cb==16 and any(i.mnemonic=="call" and i.op_str==f"qword ptr [rax + {cb:#x}]" and
+                prev.mnemonic=="mov" and prev.op_str=="rax, qword ptr [rcx]" for prev,i in zip(dispatch,dispatch[1:])) and
+                fields[prefix+"enabledField"]==field(dispatch,r"cmp byte ptr \[rcx \+ #\], 0") and
+                "lock xadd dword ptr [rsi], ebx" in [i.mnemonic+" "+i.op_str for i in work],"ticket guard")
+        slots[prefix+"Execute"]=cb//8
+        tables=[im.rip_target(i) for k in ("BuildTaskA","BuildTaskB") for i in body(fn(prefix+k))
+                if i.mnemonic=="lea" and "[rip" in i.op_str]
+        ticket=one("list ticket vptr",tables)
+        require(len(tables)==5 and im.q(ticket+cb)-im.ib==fn(prefix+"Ticket"),"list ticket")
+        vt[prefix+"taskTable"]=ticket
+
+        for tag in ("ListOwner","Dispatch","Queue","Schedule","BuildTaskA","BuildTaskB",
+                    "Ticket","Assist","Try","Release","Drop","Ctor","Delete","Destroy","Clear",
+                    "PickRole","Roll","Lookup","Tail","Lower","True","False"):
+            stamp(tag, *bounds(prefix+tag, 3 if tag in ("True","False") else 0))
+        stamp("Assign", *bounds("CString_Assign"))
+        for key in ("Auto_Add","Auto_Create",prefix+"Roll","Auto_Sections","Auto_Populate"):
+            a,b=bounds(key)
+            # MinHook overwrites exactly the five-byte jump even for split instructions.
+            stamp("tail"+key.split("_")[-1],a+fields[prefix+"callBytes"],b)
+        # Country creation. The module walk has an indirect call, not a
+        # five-byte E8. The tech module overrides this slot with a tail thunk.
+        dargs=["xor r8d, r8d","lea edx, [r8 + 1]"]
+        site("BirthGive", "Auto_Defaults", dargs+["mov rcx, rdi"], [])
+        site("BirthTech", "Auto_Defaults", ["mov rcx, qword ptr [rbx + 0x10]"]+dargs,
+             ["mov rcx, qword ptr [rbx + 0x10]"])
+        site("BirthFinal", "Auto_Defaults", dargs+["mov rcx, r13"], ["mov rcx, r13"])
+        site("BirthModules", "Birth_InitModules", ["mov rcx, r13"], [])
+        site("BirthTechEvent", "Birth_ResearchEvent", ["mov rdx, rdi","mov rcx, rbx"], ["test al, al"])
+        require(fn(prefix+"BirthModules") < fn(prefix+"BirthFinal") and
+                fn(prefix+"BirthTechEvent") < fn(prefix+"BirthTech"), "creation order")
+        module = fn(prefix+"BirthTechInit")
+        call = next(im.md.disasm(im.img[module:module+15], im.ib+module),None)
+        require(call and call.mnemonic=="call" and call.op_str.startswith("qword ptr [rax + ") and
+                call.size==6 and call.disp%8==0, "module dispatch")
+        thunk = fn("Birth_TechModuleThunk")
+        require(any(im.q(t+call.disp)==im.ib+thunk for t in im.lea_index()
+                    if im.rdata0<=t<im.rdata1-call.disp-8) and
+                target(body(thunk)[-1])==fn("Birth_TechModuleInit"), "technology vtable and tail jump")
+        slots[prefix+"BirthTechInitSlot"]=call.disp//8
+        put("BirthTechInitBytes",call.size)
+
+        # The empty personality is a constructed object, not a null pointer.
+        # The default constructor, failed load and singleton must all agree.
+        null = body(fn("Birth_NullPersonality"))
+        personality = body(fn("Birth_PersonalityCtor"))
+        pointer = rip(null,"mov rbx, qword ptr [rip")
+        for ref,reg in [("Birth_CountryCtor","rax"),("Birth_CountryLoad","rbx")]:
+            code=body(fn(ref))
+            loads=[im.rip_target(i) for i,j in zip(code,code[1:]) if i.mnemonic=="mov" and
+                   i.op_str.startswith(reg+", qword ptr [rip") and j.mnemonic=="mov" and
+                   j.op_str==f"qword ptr [r14 + {fields[prefix+'personality']:#x}], {reg}"]
+            require(loads==[pointer],ref+" fallback")
+        ready=rip(null,"mov byte ptr [rip")
+        require(ready==rip(null,"cmp byte ptr [rip") and
+                any(i.mnemonic=="mov" and i.op_str.endswith("], 1") and im.rip_target(i)==ready for i in null),
+                "personality initialized flag")
+        require(rip(null,"lea r8, [rip")==rip(null,"lea r9, [rip")==globals_[prefix+"fallbackKey"] and
+                field(null,"mov edx, #")==0xffffffff, "empty personality construction")
+        primary=one("personality vtable",[im.rip_target(i) for i,j in zip(null,null[1:])
+                    if i.mnemonic=="lea" and i.op_str.startswith("rax, [rip") and
+                    j.mnemonic=="mov" and j.op_str=="qword ptr [rbx], rax"])
+        default=one("default weapon type",[im.rip_target(i) for i,j in zip(personality,personality[1:])
+                    if i.mnemonic=="lea" and i.op_str.startswith("rdx, [rip") and
+                    j.mnemonic=="call" and target(j)==fn("CString_Assign")])
+        require(im.cstr(default)=="weapon_type_kinetic" and
+                any(i.mnemonic=="lea" and i.op_str.startswith("rcx, [rdi + ") and
+                    i.disp==fields[prefix+"personaKey"] and im.rip_target(personality[k+8])==default
+                    for k,i in enumerate(personality[:-8])), "personality weapon preference")
+        require(field(personality,r"movups xmmword ptr \[rdi \+ #\], xmm0")==result["fields"]["CGameDatabaseObject_key"],
+                "personality object key")
+        put("BirthPersonalityId",field(personality,r"mov dword ptr \[rdi \+ #\], ebp"))
+        vt[prefix+"BirthPersonality"]=primary
+        globals_.update(AutoDefault_BirthNullPersonality=pointer, AutoDefault_BirthPersonalityReady=ready,
+                        AutoDefault_BirthDefaultWeapon=default)
+
+        result["vtables"].update(vt)
+        return fields,slots,globals_
+
+    group("default-design generation and join", auto_default_layout)
+    def opinion78_layout():
+        F, G, code, text, bodies, bad, body, places, read, data, called, named, known = code_reader("Opinion78")
+        fields, slots = result["fields"], result["slots"]
+        def check(cond, why):
+            if not cond:
+                raise Fail("opinion: " + why)
+        def at(s):
+            return fn("Opinion78_" + s)
+        for key in ("Scan", "Priority", "Relation", "Clause", "ScopeValid",
+                    "GetCountry", "Personality", "Ethic", "Nomad"):
+            body(key, at(key))
+        body("Outer", fn("CCountry_CalcOurOpinionOfOther"))
+        body("Loop", fn("CCountry_CalcOurOpinionOfOtherNoScopeCopy"))
+        body("Type", fn("CIsCountryTypeTrigger_ActualEvaluate"))
+
+        # Direct sites are relative calls. The two virtual calls are three bytes on 4.6.2.
+        sizes = []
+        for key, parent, target_name in (
+                ("Cache","Priority","CCountry_CalcOurOpinionOfOther"),
+                ("Direct","Priority","CCountry_CalcOurOpinionOfOther"),
+                ("ClauseCall","Loop","Opinion78_Clause"),
+                ("ScanCall","Relation",None), ("Run","Clause",None)):
+            hit = [i for i in bodies[parent] if rva(im, i) == at(key)]
+            check(len(hit)==1 and hit[0].mnemonic=="call", key+" site")
+            i = hit[0]
+            if target_name:
+                check(target(i)==fn(target_name) and i.bytes[0]==0xe8 and
+                      i.size==fields.get("Micro_callLength"), key+" direct call")
+            else:
+                check(i.op_str=="qword ptr [rax + 8]", key+" virtual call")
+                sizes.append(i.size)
+        F["Opinion78_virtualLength"] = one("virtual call bytes", sizes)
+        # Confirm: R15 starts at zero, addresses definition pointers in original order,
+        # advances by one pointer on both outcomes, and AL alone chooses the value path.
+        F["Opinion78_definitions"] = read("Loop", r"mov rax, qword ptr \[rcx \+ #\]",
+            r"mov r13, qword ptr \[r15 \+ rax\]", r"mov rdx, r12", r"mov rcx, r13",
+            r"call 0x.*", r"test al, al", r"je 0x.*", r"mov r8, r12")
+        F["Opinion78_count"] = read("Loop", r"mov eax, dword ptr \[rcx \+ #\]", r"test eax, eax",
+            r"jle 0x.*", r"xor r15d, r15d", r"mov qword ptr \[rbp .*\], rax")
+        delta = fields["CPdxArray_count"] - fields["CPdxArray_data"]
+        check(F["Opinion78_count"] - F["Opinion78_definitions"] == delta, "definition array")
+        places("Loop",r"add r15, 8",r"sub qword ptr \[rbp .*\], 1",r"mov rcx, qword ptr \[rsp .*\]",r"jne 0x.*")
+        F["Opinion78_trigger"] = read("Clause", r"mov rcx, qword ptr \[rsi \+ #\]",
+            r"mov rax, qword ptr \[rcx\]", r"mov rdx, r14", r"call qword ptr \[rax \+ 8\]")
+        check(data("Clause", r"cmp byte ptr \[rip .*\], dil")==result["globals"].get("g_ScriptProfiler"),
+              "script profiler")
+        # Reuse the exported country ID, trigger fields and vslots. Verify every read shape.
+        F["Opinion78_countryTag"] = read("GetCountry", r"cmp qword ptr \[rcx \+ 8\], #")
+        check(read("GetCountry",r"mov rdx, qword ptr \[rcx \+ #\]",r"test rdx, rdx")==fields["CEventScope_local"],"local scope")
+        check(read("GetCountry",r"mov eax, dword ptr \[rcx \+ #\]",r"mov dword ptr \[rsp .*\], eax")==fields["CEventScope_id"],"scope ID")
+        check(read("GetCountry",r"cmp dword ptr \[rax \+ #\], edx")==fields["CCountry_id"],"full country ID")
+        check(fields["CEventScope_type"]==8 and F["Opinion78_countryTag"]==4,"country scope switch")
+        check(read("Type",r"cmp qword ptr \[rax \+ #\], rcx")==fields["Market_country_type"],"country type")
+        check(read("Personality",r"cmp qword ptr \[rax \+ #\], rcx")==fields["AutoDefault_personality"],"personality")
+        flags, shift = read("Nomad", r"mov edx, dword ptr \[rax \+ #\]", r"shr edx, #",
+                            r"and dl, 1", r"cmp dl, byte ptr \[r8 .*\]")
+        F["Opinion78_flags"] = flags
+        F["Opinion78_nomadMask"] = 1 << shift
+        count, heads = read("Ethic",r"movsxd rdx, dword ptr \[rax \+ #\]",r"test edx, edx",
+                            r"jle 0x.*",r"mov rax, qword ptr \[rax \+ #\]",r"mov r8, rdx")
+        check(count-heads==delta,"ethics array")
+        F["Opinion78_ethics"],F["Opinion78_ethicCount"] = heads,count
+        for label in ("Type","Personality","Nomad","Ethic","ScopeValid"):
+            check(any(target(i)==code["GetCountry"] for i in bodies[label]),label+" country accessor")
+        for label in ("Type","Personality"):
+            check(read(label,r"mov rcx, qword ptr \[r8 \+ #\]")==fields["Market_predicate_definition"],label+" definition operand")
+        check(read("Ethic",r"mov r9, qword ptr \[rcx \+ #\]",r"mov rcx, rdx",r"call 0x.*",
+                   r"xor ecx, ecx")==fields["Market_predicate_definition"],"ethic operand")
+        F["Opinion78_nomadExpected"] = read("Nomad",r"cmp dl, byte ptr \[r8 \+ #\]")
+        check(not bad, "; ".join(bad))
+
+        # Slot 7 of the constructed event scope resolves a country, then tail-calls
+        # the valid/NullObject method of its secondary interface. Never admit the latter.
+        F["Opinion78_scopeVtable"] = one("scope vptr",[
+            im.rip_target(bodies["Outer"][k]) for k,_ in
+            places("Outer",r"lea rax, \[rip .*\]",r"mov qword ptr \[rsp \+ 0x20\], rax")])
+        sub = read("ScopeValid",r"lea rcx, \[rax \+ #\]",r"mov rax, qword ptr \[rax \+ 0x18\]",
+                   r"add rsp, .*",r"jmp qword ptr \[rax \+ 8\]")
+        check(im.q(F["Opinion78_scopeVtable"]+8*slots["CEventScope_IsValid"])==im.ib+code["ScopeValid"],"scope vtable")
+        F["Opinion78_validSub"] = sub
+        def refs(f):
+            needle=struct.pack("<Q",im.ib+f)
+            p=im.img.find(needle,im.rdata0,im.rdata1)
+            while p>=0:
+                if p%8==0: yield p
+                p=im.img.find(needle,p+1,im.rdata1)
+        true=fn("AutoDefault_True")
+        check(im.img[true:true+3]==bytes.fromhex("b0 01 c3"),"live validity not pure")
+        F["Opinion78_countryVtable"]=one("live country interface",[
+            p-16 for p in refs(at("CountryMember")) if im.q(p-8)==im.ib+true])
+        F["Opinion78_validSlotBytes"]=8
+        for label in ("Type","Personality","Ethic","Nomad"):
+            bodyOffset=8*slots["CTrigger_ActualEvaluate"]
+            tables=[p-bodyOffset for p in refs(code[label]) if
+                    im.q(p-bodyOffset+8*slots["CTrigger_Evaluate"])==im.ib+fn("CTrigger_Evaluate") and
+                    im.q(p-bodyOffset+8*slots["CTrigger_IsScopeOk"])==im.ib+fn("CTrigger_IsScopeOk")]
+            v=one(label+" trigger class",tables)
+            if label=="Type":
+                check(v==fields["Market_CIsCountryTypeTrigger_vtable"],"type trigger")
+            else:
+                F["Opinion78_"+label+"Vtable"]=v
+        thunk=im.q(fields["CAndTrigger_vtable"]+8)-im.ib
+        check(im.img[thunk:thunk+7]==bytes.fromhex("48 8b 01 48 ff 60 10"),"trigger forwarding thunk")
+        F["Opinion78_runSlotBytes"]=8
+        F["Opinion78_runThunk"]=thunk
+        body("Thunk",thunk)
+        check(F["Opinion78_Thunk_bytes"]==7 and slots["CTrigger_Evaluate"]==2 and
+              im.q(fields["CAndTrigger_vtable"]+8*slots["CTrigger_Evaluate"])==im.ib+fn("CTrigger_Evaluate"),
+              "opinion AND forwarding target")
+        check(not bad, "; ".join(bad))
+        return F,{},G
+
+    group("per-strategy pure opinion prefixes", opinion78_layout)
+
+
+
+
+    def name_id_guard():
+        # The three save helpers can update an existing target without inserting.
+        # Check those AND the separate read/insert and scope-copy paths.
+        fields, globals_ = {}, {}
+        def check(ok, reason):
+            if not ok:
+                raise Fail("name IDs: " + reason)
+
+        def extract(key, rx):
+            return one(key, [num(m.group(1)) for s in lines[key] if (m := re.fullmatch(rx, s))])
+
+        lines, code = {}, {}
+        for key in ("Create", "Variable", "VariableCopy", "VarGet", "VarHas", "VarClear", "VarRead",
+                    "Global", "Local", "Tooltip", "Insert", "Range",
+                    "TargetGet", "TargetClear", "ScopeGet", "ScopeTipGet"):
+            name = "NameId_" + key
+            start = fn(name)
+            end = im.fend[start]
+            while end in im.fend and im.primary(end) == start:
+                end = im.fend[end]
+            check(16 <= end - start < 0x4000, name)
+            h = 2166136261
+            for v in im.img[start:end]:
+                h = ((h ^ v) * 16777619) & 0xffffffff
+            fields[name + "_bytes"] = end - start
+            fields[name + "_fingerprint"] = h
+            code[key] = list(im.md.disasm(im.img[start:end], im.ib + start))
+            lines[key] = [(i.mnemonic + " " + i.op_str).strip() for i in code[key]]
+
+        def rip(rx, key="Create"):
+            return one(key + ": " + rx,
+                       [im.rip_target(i) for i, s in zip(code[key], lines[key]) if re.match(rx, s)])
+
+        globals_["NameId_Used"] = rip(r"movzx eax, word ptr \[rip ")
+        globals_["NameId_Strings"] = rip(r"lea rcx, \[rip ")
+        count = rip(r"mov edx, dword ptr \[rip ")
+        check(count - globals_["NameId_Strings"] == 0x14, "reverse array length")
+        fields["NameId_length"] = extract("Create", r"mov r9, qword ptr \[rdx \+ " + D + r"\]")
+        fields["NameId_capacity"] = extract("Create", r"mov r8, qword ptr \[rdx \+ " + D + r"\]")
+        fields["NameId_small"] = extract("Create", r"cmp r8, " + D)
+        check(fields["NameId_length"] == 0x20 and fields["NameId_capacity"] == 0x28 and
+              fields["NameId_small"] == 16 and "mov ecx, 0xffff" in lines["Create"], "CString and invalid id")
+
+        flag = r"mov byte ptr \[rdx \+ " + D + r"\], [01]"
+        fields["NameId_inserted"] = extract("Variable", flag)
+        check(fields["NameId_inserted"] == extract("VariableCopy", flag) == 8, "map result.second")
+        for key in ("Variable", "VariableCopy"):
+            check("mov qword ptr [rdx], r11" in lines[key] and "movzx eax, word ptr [r9]" in lines[key],
+                  "result.first and input key")
+        # CVariables::ReadMember preserves the incoming reader, parses its value
+        # into a stack local, then takes a NUL-terminated key from that reader.
+        # This is an observer only: the original reader must consume the record.
+        reader = lines["VarRead"]
+        key = extract("VarRead", r"mov rdx, qword ptr \[rbx \+ " + D + r"\]")
+        access = reader.index(f"mov rdx, qword ptr [rbx + {key:#x}]")
+        length = reader.index("cmp byte ptr [rdx + r8], 0")
+        check(reader.index("mov rbx, rdx") < access < length and reader[access - 1].startswith("call ") and
+              all(not re.match(r"(?:call |[a-z]+ [re]dx,)", op) for op in reader[access + 1:length]),
+              "reader key load and NUL scan")
+        check(rip(r"movzx eax, word ptr \[rip ", "VarRead") == globals_["NameId_Used"] and
+              sum(target(i) == fn("NameId_Variable") for i in code["VarRead"] if i.mnemonic == "call") == 1,
+              "reader uses the same name table and variable insertion")
+        fields["NameId_readKey"] = key
+        check("mov qword ptr [rdx], 0" in lines["VarGet"] and "mov qword ptr [rdx], rcx" in lines["VarGet"]
+              and "setne al" in lines["VarHas"], "variable default and result ABI")
+        fields["NameId_target"] = extract("Insert", r"movzx eax, word ptr \[r8 \+ " + D + r"\]")
+        fields["NameId_stride"] = extract("Range", r"imul rsi, rbx, " + D)
+        check(fields["NameId_target"] + 2 == fields["NameId_stride"] == 0x2e, "last word of target")
+        check(all("cmp word ptr [rcx + 0x2c], bx" in lines[key] for key in ("Local","Tooltip")) and
+              "cmp word ptr [r10 + 0x2c], r9w" in lines["Global"], "three update branches")
+        # Each miss returns the pointer loaded from a common singleton slot,
+        # not the slot's address (mov, not lea).
+        misses = [rip(r"mov rax, qword ptr \[rip ", key)
+                  for key in ("TargetGet", "ScopeGet", "ScopeTipGet")]
+        globals_["NameId_NullTarget"] = one("null event target pointer", misses)
+        return fields, {}, globals_
+
+    group("name ID guard", name_id_guard)
+
+
+    # For anchors.py inside perf_layouts, before main(). Independent of the guard.
+    def name_startup():
+        fields = {}
+        edges = []
+        for tag in ("InitBase", "InitGame"):
+            key = "NameId_" + tag
+            f = fn(key)
+            site = one(key + " call", find_calls_to(im, f))
+            edges.append((im.primary(im.fn_of(site)), site))
+            end = im.fend[f]
+            while end in im.fend and im.primary(end) == f:
+                end = im.fend[end]
+            if not 16 <= end - f < 0x4000:
+                raise Fail(key + " span")
+            h = 2166136261
+            for v in im.img[f:end]:
+                h = ((h ^ v) * 16777619) & 0xffffffff
+            fields[key + "_bytes"] = end - f
+            fields[key + "_fingerprint"] = h
+        if edges[0][0] != edges[1][0] or edges[0][1] >= edges[1][1]:
+            raise Fail("InitBase / InitGame order or owner")
+        return fields, {}, {}
+
+    group("name startup", name_startup)
+
+    # anchors.py: insert inside perf_layouts, before main(). Only final
+    # variable vtables qualify, never an intervening base ctor's table.
+    def variable_classes():
+        fields, tables, globals_ = {}, {}, {}
+        names = (
+            "set_variable change_variable add_variable subtract_variable multiply_variable divide_variable "
+            "modulo_variable round_variable_to_closest round_variable floor_variable ceiling_variable clear_variable "
+            "export_modifier_to_variable export_modifier_duration_to_variable export_resource_income_to_variable "
+            "export_resource_produce_to_variable export_resource_stockpile_to_variable export_resource_maximum_to_variable "
+            "export_trigger_value_to_variable get_galaxy_setup_value set_variable_to_random_value"
+        ).split()
+        triggers = ["check_variable", "is_variable_set"]
+        overrides = {"get_galaxy_setup_value": "Galaxy", "export_modifier_to_variable": "Modifier",
+                     "export_trigger_value_to_variable": "TriggerValue"}
+
+        def check(ok, why):
+            if not ok:
+                raise Fail("variable classes: " + why)
+
+        def span(label, start, size=None):
+            if size is None:
+                check(start in im.fend, label + " start")
+                end = im.fend[start]
+                while end in im.fend and im.primary(end) == start:
+                    end = im.fend[end]
+                size = end - start
+            check(5 <= size <= 0x4000, label + " length")
+            h = 2166136261
+            for v in im.img[start:start+size]:
+                h = ((h ^ v) * 16777619) & 0xffffffff
+            fields["NameClass_" + label + "_bytes"] = size
+            fields["NameClass_" + label + "_fingerprint"] = h
+
+        parse = fn("NameClass_Parse")
+        span("Parse", parse)
+        span("String", fn("CString_Assign"))
+        free = fn("CRT_operator_delete")
+        check(im.img[free] == 0xe9, "string release thunk")
+        span("Free", free, 5)
+        text = im.img[im.text0:im.text1]
+        data = im.img[im.rdata0:im.rdata1]
+        assignments, validations = {}, {}
+        for kind, assign_slot, post_slot, ass_count, post_count in (("Effect", 3, 20, 89, 82), ("Trigger", 4, 12, 36, 35)):
+            assign = assignments[kind] = fn("NameClass_Assign" + kind)
+            post = validations[kind] = fn("NameClass_Validate" + kind)
+            for tag, address, count in (("Assign", assign, ass_count), ("Validate", post, post_count)):
+                span(tag + kind, address)
+                check(data.count(struct.pack("<Q", im.ib + address)) == count, tag + kind + " slots")
+                check(not im.lea_index().get(address), tag + kind + " direct address")
+            fields["NameClass_" + kind + "AssignOffset"] = assign_slot * 8
+            fields["NameClass_" + kind + "PostOffset"] = post_slot * 8
+            ins, lines = ops(assign, 210)
+            calls = [target(i) for i in ins]
+            check(calls.count(parse) == 1 and calls.count(fn("CString_Assign")) == 2 and calls.count(free) == 2,
+                  kind + " assign calls")
+            key = first(kind, r"mov word ptr \[rcx \+ " + D + r"\], ax", lines)
+            base = first(kind, r"lea rdx, \[r15 \+ " + D + r"\]", lines)
+            obj = first(kind, r"lea r8, \[r15 \+ " + D + r"\]", lines)
+            ctx = first(kind, r"lea r14, \[rcx \+ " + D + r"\]", lines)
+            token = first(kind, r"mov rdi, qword ptr \[rdx \+ " + D + r"\]", lines)
+            _, tests = ops(post, 40)
+            check(first(kind, r"movzx eax, word ptr \[rcx \+ " + D + r"\]", tests) == key
+                  and first(kind, r"cmp qword ptr \[rcx \+ " + D + r"\], 0", tests) == base + 0x20
+                  and base - key == 8 and obj - base == 0x30 and token == 0x10, kind + " layout")
+            fields["NameClass_TokenText"] = token
+            for field, value in (("Key", key), ("Base", base), ("Target", obj), ("Context", ctx)):
+                fields["NameClass_" + kind + field] = value
+
+        # Reject direct tail jumps, including a this-adjusting thunk. E9 rel32
+        # can be unaligned; the shared bodies have no direct callers at all.
+        bodies = set(assignments.values()) | set(validations.values())
+        for m in re.finditer(rb"[\xe8\xe9]", text):
+            p = m.start()
+            if p + 5 <= len(text):
+                check(im.text0+p+5+struct.unpack_from("<i", text, p+1)[0] not in bodies, "direct E8/E9")
+
+        for name in names + triggers:
+            kind = "Trigger" if name in triggers else "Effect"
+            needle = b"\n" + name.encode("ascii") + b" = "
+            candidates = set()
+            for hit in re.finditer(re.escape(needle), data):
+                doc = im.rdata0 + data.rfind(b"\0", 0, hit.start()) + 1
+                for ref in im.lea_index().get(doc, []):
+                    reg = im.primary(im.fn_of(ref))
+                    for i in im.disasm_fn(reg, 0x150):
+                        if not ref < i.address-im.ib <= ref+48 or i.mnemonic != "lea":
+                            continue
+                        entry = im.rip_target(i)
+                        if not entry or not im.rdata0 <= entry < im.rdata1 - 16:
+                            continue
+                        factory = slot_fn(im, entry, 1)
+                        if factory not in im.fend:
+                            continue
+                        body, lines = ops(factory, 64)
+                        for j, load in enumerate(body):
+                            if load.mnemonic != "lea" or j+1 >= len(body):
+                                continue
+                            table = im.rip_target(load)
+                            if not table or not im.rdata0 <= table < im.rdata1 - 0xf8:
+                                continue
+                            if slot_fn(im, table, fields["NameClass_" + kind + "AssignOffset"] // 8) != assignments[kind]:
+                                continue
+                            # Primary vptr installed at [object], not the [object+8] auxiliary table.
+                            if not re.fullmatch(r"mov qword ptr \[(rbx|rdi)\], rax", lines[j+1]):
+                                continue
+                            if not any(lines[k] == "xor edx, edx" and lines[k+1].startswith("mov r8d, 0x")
+                                       and lines[k+3].startswith("call 0x") for k in range(j-3)):
+                                continue
+                            run = slot_fn(im, table, 3 if kind == "Trigger" else 11)
+                            if run not in im.fend:
+                                continue
+                            key = fields["NameClass_" + kind + "Key"]
+                            if any(re.match(r"movzx \w+, word ptr \[\w+ \+ " + hex(key) + r"\]$", s)
+                                   for s in ops(run, 350, 0x1000)[1]):
+                                candidates.add(table)
+            table = one("variable class " + name, candidates)
+            post = slot_fn(im, table, fields["NameClass_" + kind + "PostOffset"] // 8)
+            if name in overrides:
+                check(post not in bodies, name + " custom validation")
+                globals_["NameClass_Post" + overrides[name]] = post
+            else:
+                check(post == validations[kind], name + " common validation")
+            tables["NameClass_" + name] = table
+        check(len(set(tables.values())) == 23 and len(set(globals_.values())) == 3, "distinct classes and overrides")
+        result["vtables"].update(tables)
+        return fields, {}, globals_
+
+    group("variable classes", variable_classes)
+
+# Inside anchors.py perf_layouts, after other groups.
+    def variable_map():
+        fields, code, text = {}, {}, {}
+
+        def check(ok, reason):
+            if not ok:
+                raise Fail("CVariables: " + reason)
+
+        def get(key, rx):
+            return one(key + ": " + rx, [num(m.group(1)) for line in text[key]
+                                          if (m := re.fullmatch(rx, line))])
+
+        def calls(key):
+            return [target(i) for i in code[key] if i.mnemonic == "call" and target(i)]
+
+        for key in ("Read", "Write", "Get", "Has", "Set", "Clear", "Print", "EraseMatching",
+                    "Copy", "Grow", "Empty", "Parse", "WriteFixed", "NewLine", "Format", "Contains",
+                    "NameId_Variable"):
+            name = key if key.startswith("NameId_") else "VMap_" + key
+            start = fn(name)
+            end = im.fend[start]
+            while end in im.fend and im.primary(end) == start:
+                end = im.fend[end]
+            check(0 < end - start < 0x4000, name)
+            code[key] = list(im.md.disasm(im.img[start:end], im.ib + start))
+            text[key] = [(i.mnemonic + " " + i.op_str).strip() for i in code[key]]
+            if key in ("Read", "Write", "Get", "Has", "Set", "Clear", "Print", "EraseMatching", "Copy"):
+                h = 2166136261
+                for b in im.img[start:end]:
+                    h = ((h ^ b) * 16777619) & 0xffffffff
+                fields[name + "_bytes"] = end - start
+                fields[name + "_fingerprint"] = h
+
+        # Derive each offset from a consumer of that field. Confirm that a
+        # 32-bit key fits between the old key and the unmodified scalar value.
+        m = get("Set", r"add rcx, " + D)
+        data = get("Grow", r"mov rbp, qword ptr \[rsi \+ " + D + r"\]")
+        count = get("Copy", r"mov edi, dword ptr \[rdx \+ " + D + r"\]")
+        mask = get("Grow", r"mov dword ptr \[rsi \+ " + D + r"\], eax")
+        limit = get("Grow", r"mov byte ptr \[rsi \+ " + D + r"\], al")
+        load = get("Copy", r"divss xmm2, dword ptr \[rcx \+ " + D + r"\]")
+        stride = get("Copy", r"add rbx, " + D)
+        dist = get("Copy", r"cmp byte ptr \[rbx \+ " + D + r"\], 0")
+        key = get("Get", r"cmp r8w, word ptr \[rax \+ " + D + r"\]")
+        value = get("Get", r"mov rcx, qword ptr \[rax \+ " + D + r"\]")
+        check((m, data, count, mask, limit, load) == (8, 8, 16, 20, 24, 28), "map fields")
+        check(m + data == get("Get", r"mov rdi, qword ptr \[rcx \+ " + D + r"\]") and
+              m + count == get("Write", r"movsxd rcx, dword ptr \[rcx \+ " + D + r"\]") and
+              m + mask == get("Get", r"movsxd rbx, dword ptr \[rcx \+ " + D + r"\]") and
+              m + limit == get("Get", r"movzx eax, byte ptr \[r11 \+ " + D + r"\]"), "map base")
+        check((stride, dist, key, value) == (24, 4, 8, 16) and "mov r8d, dword ptr [rbx]" in text["Copy"]
+              and "mov dword ptr [r11], r14d" in text["NameId_Variable"]
+              and "mov word ptr [r11 + 8], ax" in text["NameId_Variable"]
+              and "mov qword ptr [r11 + 0x10], rcx" in text["NameId_Variable"], "bucket layout")
+        extra = get("Grow", r"add dl, " + D)
+        max_power = get("Grow", r"cmp eax, " + D) + 1
+        check((extra, max_power) == (2, 30) and "lea eax, [rdx - 1]" in text["Grow"]
+              and "mov byte ptr [rcx + 4], 0xff" in text["Grow"], "growth")
+        fields.update(VMap_map=m, VMap_data=data, VMap_count=count, VMap_mask=mask,
+                      VMap_limit=limit, VMap_load=load, VMap_stride=stride, VMap_hash=0,
+                      VMap_dist=dist, VMap_key=key, VMap_value=value, VMap_extra=extra,
+                      VMap_maxPower=max_power)
+        fields["VMap_readerName"] = get("Read", r"mov rdx, qword ptr \[rbx \+ " + D + r"\]")
+        fields["VMap_readerToken"] = get("Read", r"mov rdx, qword ptr \[rdx \+ " + D + r"\]")
+        fields["VMap_matchText"] = get("EraseMatching", r"lea rsi, \[rcx \+ " + D + r"\]")
+        check("cmp dword ptr [rbp + 7], 1" in text["Print"] and
+              "mov dword ptr [rcx], r12d" in text["Format"], "CString default allocator tag")
+        fields["VMap_stringTag"] = 0
+        rip = [im.rip_target(i) for i in code["Print"] if i.mnemonic == "lea" and
+               i.op_str.startswith("rdx, [rip ")]
+        check(len(rip) == 3 and im.img[rip[0]:rip[0] + 2] == b" \0" and
+              im.img[rip[-1]:rip[-1] + 3] == b": \0", "print punctuation")
+        check(calls("Read")[0] == fn("VMap_Parse") and calls("Set") == [fn("NameId_Variable")]
+              and calls("Read")[-2] == fn("NameId_Variable")
+              and calls("Copy")[-2:] == [fn("VMap_Grow"), fn("NameId_VariableCopy")], "map consumers")
+        check(calls("Write")[-3] == fn("VMap_WriteFixed") and
+              calls("WriteFixed")[0] == fn("CWriter_WriteIndent") and
+              calls("Print")[1] == fn("CString_Append") and
+              calls("Print")[-1] == fn("CRT_operator_delete") and
+              calls("NewLine") == [fn("CString_Append")], "writer / formatter")
+        check("imul r9, r11, 0x186a0" in text["Parse"] and "mov qword ptr [rsi], rax" in text["Parse"]
+              and "imul rax, rbp, 0x186a0" in text["Format"] and
+              "mov rdi, qword ptr [rsp + 0x60]" in text["Contains"], "fixed point and matching")
+        check(calls("Grow")[1] == fn("VMap_Empty") and
+              calls("Write")[2] == fn("VMap_Alloc") and calls("Write")[-1] == fn("VMap_Free") and
+              calls("Format")[-2] == fn("CRT_operator_delete"), "allocator calls")
+        for label, expected in (("Alloc", calls("Format")[3]), ("Free", fn("CRT_operator_delete"))):
+            pc = fn("VMap_" + label)
+            op = next(im.md.disasm(im.img[pc:pc + 5], im.ib + pc))
+            check(op.mnemonic == "jmp" and target(op) == expected, label + " array thunk")
+        return fields, {}, {}
+
+    group("CVariables table", variable_map)
+
+    # Inside perf_layouts, after name_id_guard and variable_classes.
+    # No file outside the SDK is required. Only final variable vtables are used.
+    def name_width_tables():
+        fields = {}
+        prefix = "NameWidth_"
+        def require(ok, why):
+            if not ok:
+                raise Fail("variable width: " + why)
+
+        def named(s):
+            return fn(prefix + s)
+
+        def hash_bytes(raw):
+            h = 2166136261
+            for byte in raw:
+                h = ((h ^ byte) * 16777619) & 0xffffffff
+            return h
+
+        def pc(i):
+            return i.address - im.ib
+
+        def direct(i):
+            return target(i) if i.mnemonic == "call" and i.bytes[0] == 0xe8 and i.size == 5 else None
+
+        def body(f):
+            require(f in im.fend, "missing function extent")
+            end = im.fend[f]
+            while end in im.fend and im.primary(end) == f:
+                end = im.fend[end]
+            require(16 <= end-f < 0x4000, "bad extent")
+            raw = im.img[f:end]
+            ins = list(im.md.disasm(raw, im.ib+f))
+            require(ins and pc(ins[-1])+ins[-1].size == end, "partial disassembly")
+            return ins, (f, len(raw), hash_bytes(raw))
+
+        def indexes(ins, callee):
+            return [k for k, i in enumerate(ins) if direct(i) == callee]
+
+        def home(ins, k, base, disp):
+            sp = 0
+            bp = None
+            for i in ins[:k]:
+                if i.mnemonic == "push":
+                    sp -= 8
+                elif i.mnemonic == "pop":
+                    sp += 8
+                elif i.mnemonic in ("add", "sub") and i.op_str.startswith("rsp, "):
+                    sp += (1 if i.mnemonic == "add" else -1) * i.operands[1].imm
+                elif i.mnemonic == "lea" and i.op_str.startswith("rbp, [rsp"):
+                    bp = sp + i.disp
+                elif i.mnemonic == "mov" and i.op_str == "rbp, rsp":
+                    bp = sp
+            off = {"rsp": sp, "rbp": bp}.get(base)
+            require(off is not None and off + disp in (8, 16, 24), "not an argument home slot")
+            # Ignore the original home itself: some slots are reused earlier or
+            # later, but a separate field beginning at +1..+3 is not allowed.
+            require(not any(("[" + base + " + ") in j.op_str and disp < j.disp < disp+4
+                            for j in ins), "adjacent stack field")
+
+        widths, reverse, dynamic, mixed, bodies, hooks = [], [], [], [], [], []
+        patches = []
+        def widen(i):
+            old = bytes(i.bytes)
+            if i.mnemonic == "movzx":
+                prefix_len = int(0x40 <= old[0] <= 0x47)
+                require(old[prefix_len:prefix_len+2] == b"\x0f\xb7", "expected movzx r32,r/m16")
+                new = old[:prefix_len] + b"\x8b" + old[prefix_len+2:]
+            else:
+                require(i.mnemonic == "mov" and old[:2] == b"\x66\x89", "expected mov r/m16,r16")
+                new = old[1:]
+            check = list(im.md.disasm(new + b"\x90", i.address))
+            require(3 <= len(old) <= 8 and len(check) == 2 and check[0].mnemonic == "mov"
+                    and check[1].mnemonic == "nop" and all(op.size == 4 for op in check[0].operands)
+                    and not any(word in i.op_str for word in ("[rip", "[eip")), "unexpected wide instruction")
+            # Emit the shorter MOV and a single shared pad byte. Avoid putting an
+            # unsigned high bit in a generated std::ptrdiff_t on 8-byte sites.
+            require(not old[-1] & 0x80 or len(old) < 8, "signed encoding overflow")
+            widths.append((pc(i), len(old), int.from_bytes(old, "little"), int.from_bytes(new, "little")))
+            patches.append((pc(i), pc(i) + len(old)))
+
+        flags = result["globals"]["NameId_Strings"]
+        errors = []
+        def lookback(ins, k):
+            block = ins[k:k+7]
+            require([v.mnemonic for v in block] == ["cmp", "jge", "lea", "shl", "add", "jmp", "lea"],
+                    "reverse shape")
+            a, branch, scale, shift, add, jump, miss = block
+            start, end = pc(a), pc(miss) + miss.size
+            source = a.op_str.split(",")[0]
+            dest = scale.op_str.split(",")[0]
+            src = {"eax": 0, "ecx": 1, "esi": 6}
+            dst = {"rcx": 1, "rdx": 2, "rbx": 3}
+            require(source in src and dest in dst and src[source] != dst[dest], "reverse registers")
+            x = "r" + source[1:]
+            require(end-start == 32 and branch.operands[0].imm == miss.address and jump.operands[0].imm == im.ib+end
+                    and a.op_str.startswith(source + ", dword ptr [rip ")
+                    and scale.op_str == f"{dest}, [{x} + {x}*2]" and shift.op_str == dest + ", 4"
+                    and add.op_str.startswith(dest + ", qword ptr [rip ") and im.rip_target(add) == flags+8
+                    and miss.op_str.startswith(dest + ", [rip ") and im.rip_target(miss) == flags+0x18,
+                    "reverse array, stride, branch or miss")
+            errors.append(im.rip_target(miss))
+            reverse.append((start, end-start, hash_bytes(im.img[start:end]), src[source], dst[dest]))
+            patches.append((start, end))
+
+        methods = {}
+        vts = {s[len("NameClass_"):]: v for s, v in result["vtables"].items() if s.startswith("NameClass_")}
+        require(len(vts) == 23, "final variable class set")
+        for name, vt in vts.items():
+            trigger = name in ("check_variable", "is_variable_set")
+            kind = "Trigger" if trigger else "Effect"
+            key = result["fields"]["NameClass_" + kind + "Key"]
+            require(result["fields"]["NameClass_" + kind + "Base"] - key == 8, "static key padding")
+            slots = [3 if trigger else 11]
+            if name != "set_variable_to_random_value":  # shared empty description
+                slots.append(9 if trigger else 7)
+            if name in ("round_variable", "floor_variable", "ceiling_variable"):
+                slots.append(31)
+            if name == "check_variable":
+                slots.append(11)
+            for s in slots:
+                f = slot_fn(im, vt, s)
+                require(methods.setdefault(f, key) == key, "shared across incompatible key layouts")
+        value = named("ValueGet")
+        methods[value] = None
+        require(len(methods) == 44, "variable execution/description members")
+        create, get, find = named("CreateDynamic"), fn("GetDynamicFlag"), named("GetFlag")
+        for f in (create, find, get):
+            ins, stamp = body(f)
+            hooks.append(stamp)
+            if f == find:
+                length = one("string view length offset", [i.operands[1].imm for i in ins if
+                             i.mnemonic == "psrldq" and i.op_str.startswith("xmm0, ")])
+                require(length == 8 and any(i.op_str == "rdx, xmm1" for i in ins)
+                        and any(i.op_str == "r8d, xmm0" for i in ins), "string view input")
+                fields[prefix+"viewLen"] = length
+            else:
+                mode, dest = ("Create", fn("NameId_Create")) if f == create else ("Get", find)
+                idx = one(mode + " dynamic nested call", indexes(ins, dest))
+                require(ins[idx+1].mnemonic == "movzx" and ins[idx+1].op_str == "ecx, word ptr [rax]",
+                        mode + " dynamic nested return")
+                fields[prefix + "Dyn" + mode + "Return"] = pc(ins[idx+1])
+        reads = named("ContainerRead")
+        writes = named("ContainerWrite")
+        users = {reads: set(), writes: set()}
+        counters = collections.Counter()
+        branches = []
+        def remember(f):
+            ins, stamp = body(f)
+            bodies.append(stamp)
+            for i in ins:
+                if i.mnemonic.startswith("j") and i.op_str.startswith("0x"):
+                    branches.append((pc(i), int(i.op_str, 16) - im.ib))
+            return ins
+
+        for f, key in methods.items():
+            ins = remember(f)
+            if f == value:
+                a = one("embedded key", [i.disp for i in ins if i.mnemonic == "lea"
+                                        and i.op_str.startswith("rax, [rcx + ") and i.disp + 8 in
+                                        {j.disp for j in ins if j.mnemonic == "lea" and j.op_str.startswith("r9, [rcx + ")}])
+                fields[prefix + "ValueKey"] = key = a
+            count = len(widths)
+            for k, i in enumerate(ins):
+                if direct(i) in users:
+                    users[direct(i)].add(pc(i))
+                if direct(i) in (create, get):
+                    prev, load = ins[k-1], ins[k+1]
+                    require(prev.mnemonic == "lea" and prev.op_str.startswith(("rcx, [rsp + ", "rcx, [rbp + "))
+                            and load.mnemonic == "movzx" and load.operands[1].size == 2, "dynamic output")
+                    home(ins, k, prev.reg_name(prev.operands[1].mem.base), prev.disp)
+                    expected = "[rax]" if f == value else prev.op_str.split(", ")[1]
+                    require(load.op_str.endswith("word ptr " + expected), "dynamic result reload")
+                    dynamic.append((pc(load), int(direct(i) == create)))
+                if im.rip_target(i) == flags+0x14:
+                    lookback(ins, k)
+                require(not (key < i.disp < key+8 and re.search(r"\[(?!rsp|rbp)\w+ \+ ", i.op_str)),
+                        "adjacent static key field")
+                if i.mnemonic == "nop" or not any(o.size == 2 for o in i.operands):
+                    continue
+                require(i.mnemonic == "movzx" and i.operands[1].size == 2, "additional 16-bit data use")
+                operand = i.op_str.split(", ")[1]
+                if operand.startswith("word ptr ["):
+                    if operand == "word ptr [rax]" or operand.startswith(("word ptr [rsp", "word ptr [rbp")):
+                        require(direct(ins[k-1]) in (create, get), "unclassified home load")
+                        counters["home"] += 1
+                    else:
+                        require(i.disp == key and re.fullmatch(r"word ptr \[r(?:di|si|bx) \+ \w+\]", operand),
+                                "not a variable vtable key")
+                        counters["static"] += 1
+                else:
+                    require(operand in ("si", "bx", "r9w"), "unclassified key transfer")
+                    counters["transfer"] += 1
+                widen(i)
+            require(len(widths) > count, "method without a variable key")
+        require(counters == {"home": 26, "static": 42, "transfer": 74}
+                and len(reverse) == 25 and len(dynamic) == 26 and sum(x[1] for x in dynamic) == 22,
+                "variable coverage")
+
+        # The two scope-variable selectors each use the key for a name prefix
+        # test. The unrelated later movzx from the prefix literal stays narrow.
+        for f, n in ((reads, 6), (writes, 18)):
+            require(len(users[f]) == n and users[f] == set(find_calls_to(im, f))
+                    and not im.lea_index().get(f) and not im.img[im.rdata0:im.rdata1].count(struct.pack("<Q", im.ib+f)),
+                    "scope helper has non-variable use")
+            ins = remember(f)
+            k = one("scope key input", [j for j,i in enumerate(ins) if i.mnemonic == "movzx" and i.op_str == "eax, dx"])
+            require(im.rip_target(ins[k+1]) == flags+0x14, "scope prefix test")
+            widen(ins[k])
+            lookback(ins, k+1)
+
+        # The copy effect first handles *flags* using a 16-bit local. Only
+        # widen the second use of the home slot, copying the variable bucket.
+        ins = remember(named("Copy"))
+        k = one("copy variable insert", indexes(ins, fn("NameId_Variable")))
+        fields[prefix+"CopyReturn"] = pc(ins[k+1])
+        j = one("copy key", [q for q,i in enumerate(ins[:k]) if i.mnemonic == "movzx"
+                             and i.op_str == "edx, word ptr [rbx + 8]"])
+        store = ins[j+1]
+        require(store.mnemonic == "mov" and store.op_str.startswith("word ptr [rsp + ") and store.op_str.endswith("], dx")
+                and ins[k-3].mnemonic == "lea" and ins[k-3].op_str == f"r9, [rsp + {store.disp:#x}]"
+                and ins[j-2].op_str == "rax, qword ptr [rbx + 0x10]", "copy key/value pair")
+        home(ins, j, "rsp", store.disp)
+        widen(ins[j])
+        widen(store)
+
+        ins = remember(named("ValueRead"))
+        k = one("embedded variable create", indexes(ins, fn("NameId_Create")))
+        fields[prefix+"ReadReturn"] = pc(ins[k+1])
+        j = one("embedded name check", [j for j,i in enumerate(ins) if im.rip_target(i) == flags+0x14])
+        key = fields[prefix+"ValueKey"]
+        require(ins[k-1].mnemonic == "lea" and ins[k-1].op_str.startswith("rcx, [rbp + ")
+                and ins[k+1].op_str == "ecx, word ptr [rax]" and ins[k+2].op_str == f"word ptr [rdi + {key:#x}], cx"
+                and ins[j-1].op_str == f"eax, word ptr [rdi + {key:#x}]" and j == k+6, "embedded key path")
+        home(ins, k, "rbp", ins[k-1].disp)
+        for v in (ins[k+1], ins[k+2], ins[j-1]):
+            widen(v)
+        lookback(ins, j)
+
+        # Identify the mixed text substitutions and the independent name-based
+        # variable lookups by the complete straight-line consumer sequence. None
+        # of the mixed paths may widen the original flag ID used on a miss.
+        lookup = []
+        get_var, has_var, clear_var = (fn("NameId_Var" + t) for t in ("Get", "Has", "Clear"))
+        for call in find_calls_to(im, find):
+            x = list(im.md.disasm(im.img[call:call+0x48], im.ib+call))
+            if len(x) < 10 or direct(x[0]) != find:
+                continue
+            h = 4 if (x[1].mnemonic == "mov" and x[1].op_str.startswith("rbx, qword ptr [rbx + ")) else 3
+            if direct(x[h]) == has_var and direct(x[h+6]) == get_var:
+                require(x[h-2].mnemonic == "movzx" and x[h-2].op_str.startswith("edx, word ptr [rsp + ")
+                        and x[h-1].mnemonic == x[h+5].mnemonic == "lea"
+                        and x[h-1].op_str == x[h+5].op_str and x[h-1].op_str.startswith("rcx, [rbx + ")
+                        and x[h+1].mnemonic == "test" and x[h+1].op_str == "al, al"
+                        and x[h+2].mnemonic == "je" and x[h+3].mnemonic == "movzx" and x[h+3].op_str == "r8d, dx"
+                        and x[h+4].mnemonic == "lea" and x[h+4].disp == x[h-2].disp, "mixed variable/flag ABI")
+                original = remember(im.primary(im.fn_of(call)))
+                scan = [i.op_str for i in original if i.mnemonic == "cmp" and pc(i) > pc(x[h+6]) and "dx" in i.op_str]
+                require(scan[:3] == ["dx, ax", "word ptr [rax], dx", "word ptr [rcx], dx"],
+                        "mixed flag fallback")
+                mixed.append((pc(x[1]), pc(x[h+1]), pc(x[h+7])))
+                continue
+            load = x[1]
+            if load.mnemonic != "movzx" or not load.op_str.endswith(f"word ptr [rsp + {load.disp:#x}]"):
+                continue
+            if load.op_str.startswith("r8d, ") and direct(x[4]) == get_var:
+                require(x[2].op_str.startswith("rdx, ") and x[3].op_str.startswith("rcx, "),
+                        "variable read sequence")
+            elif load.op_str.startswith("edx, ") and x[5].mnemonic == "jmp" and target(x[5]) in (has_var, clear_var):
+                require([(i.mnemonic, i.op_str) for i in x[2:5]] ==
+                        [("mov", "rcx, rbx"), ("add", "rsp, 0x30"), ("pop", "rbx")], "tail must retain EDX")
+            else:
+                continue
+            original = remember(im.primary(im.fn_of(call)))
+            j = one("GetFlagIndex call", [j for j,i in enumerate(original) if pc(i) == call])
+            require(any(i.mnemonic == "lea" and i.op_str == f"rcx, [rsp + {load.disp:#x}]"
+                        for i in original[max(0,j-12):j]), "lookup output pointer")
+            home(original, j, "rsp", load.disp)
+            lookup.append((pc(load),))
+            widen(load)
+
+        # No control flow into the middle of any replaced instruction/sequence.
+        patches.sort()
+        require(all(a[1] <= b[0] for a,b in zip(patches, patches[1:])), "overlapping instructions")
+        for start, end in patches:
+            require(not any(start < dst < end and not start <= src < end for src,dst in branches),
+                    "interior branch target")
+        require(len({v[0] for v in bodies}) == len(bodies), "duplicate owner")
+        fields[prefix+"Pad"] = 0x90
+        for label, rows, count, columns in (
+                ("Width", widths, 154, "Rva Size Before Mov"), ("Reverse", reverse, 28, "Rva Size Hash Src Dst"),
+                ("Dynamic", dynamic, 26, "Ret Create"), ("Mixed", mixed, 25, "Lookup Has Get"),
+                ("Lookup", lookup, 5, "Ret"), ("Body", bodies, 78, "Rva Size Hash"),
+                ("Hook", hooks, 3, "Rva Size Hash")):
+            require(len(rows) == count and len({r[0] for r in rows}) == count, label + " coverage")
+            fields[prefix + label + "Count"] = count
+            for n,row in enumerate(rows if label == "Hook" else sorted(rows)):
+                fields.update({f"{prefix}{label}{n:03d}_{k}": v for k,v in zip(columns.split(), row)})
+        return fields, {}, {prefix+"ErrorString": one("error CString", errors)}
+
+    group("variable key widths and return sites", name_width_tables)
+
+    # Insert inside perf_layouts. Parsing and consuming IDs are separate.
+    def name_value_layout():
+        prefix = "NameValue_"
+        fields = {prefix + "Pad": 0x90}
+        bodies, widths, classes, children, xfers = [], [], [], [], []
+        def check(ok, reason):
+            if not ok:
+                raise Fail("variable value ID: " + reason)
+
+        def pc(i):
+            return i.address - im.ib
+
+        def convert(i, expected):
+            raw = bytes(i.bytes)
+            if raw.startswith(b"\x66\x89"):
+                mov = raw[1:]
+            else:
+                check(raw.startswith(b"\x0f\xb7"), "expected movzx")
+                mov = b"\x8b" + raw[2:]
+            new = list(im.md.disasm(mov + b"\x90", i.address))
+            check(len(new) == 2 and new[0].mnemonic == "mov" and new[0].op_str == expected
+                  and new[1].mnemonic == "nop" and new[0].size + 1 == i.size
+                  and all(op.size == 4 for op in new[0].operands), expected)
+            widths.append((pc(i), i.size, int.from_bytes(raw, "little"), int.from_bytes(mov, "little")))
+
+        move = fn(prefix + "Move")
+        for tag in ("Init", "Copy", "Range", "Move"):
+            start = fn(prefix + tag)
+            check(start in im.fend, tag + " entry")
+            end = im.fend[start]
+            while end in im.fend and im.primary(end) == start:
+                end = im.fend[end]
+            check(16 < end - start < 0x400, tag + " extent")
+            raw = im.img[start:end]
+            h = 2166136261
+            for v in raw:
+                h = ((h ^ v) * 16777619) & 0xffffffff
+            bodies.append((start, len(raw), h))
+            ins = list(im.md.disasm(raw, im.ib + start))
+            check(ins and pc(ins[-1]) + ins[-1].size == end, tag + " decoding")
+            lines = [(i.mnemonic + " " + i.op_str).strip() for i in ins]
+            words = [j for j,s in enumerate(lines) if re.search(r"\bword ptr \[", s) and not s.startswith("nop ")]
+            calls = [i for i in ins if i.mnemonic == "call" and target(i) is not None]
+            if tag == "Move":
+                check(len(words) == 2 and words[1] == words[0]+1 and len(calls) == 4
+                      and target(calls[0]) == target(calls[2]) and target(calls[1]) == target(calls[3]),
+                      "paired 16-bit ownership transfer")
+                convert(ins[words[0]], "eax, dword ptr [rdi + 0x1c0]")
+                convert(ins[words[1]], "dword ptr [rbx + 0x1c0], eax")
+            else:
+                check(len(words) == 1 and len(calls) == (2 if tag == "Init" else 3)
+                      and target(calls[0]) == target(calls[1]), tag + " two CEventTarget initializers")
+                children.append(target(calls[0]))
+                classes.append(one(tag + " base vtable", [im.rip_target(i) for i in ins
+                                   if pc(i) < pc(calls[0]) and i.mnemonic == "lea" and "[rip " in i.op_str]))
+                if tag != "Init":
+                    check(target(calls[2]) == move, tag + " transfer")
+                    xfers.append(pc(calls[2]))
+                k = words[0]
+                if tag == "Range":
+                    # RBX advances over consecutive values, biased by +0x1f0.
+                    # EDI is reloaded on the back edge as well as before the loop.
+                    markers = [j for j,s in enumerate(lines) if s == "mov edi, 0xffff"]
+                    check(len(markers) == 2 and markers[0] < k < markers[1] and
+                          lines[markers[1]+1].startswith("jne ") and
+                          ins[markers[1]+1].operands[0].imm == ins[markers[0]+2].address and
+                          lines[markers[0]+2] == "mov qword ptr [rbx - 0x1f0], r13" and
+                          not any(re.match(r"\w+ (?:rdi|edi|di|dil),", s) for s in lines[markers[0]+1:k]),
+                          "full EDI sentinel on both paths")
+                    check(ins[k].disp + 0x1f0 == 0x1c0 and ins[k+1].disp - ins[k].disp == 8, "range key gap")
+                    convert(ins[k], "dword ptr [rbx - 0x30], edi")
+                else:
+                    check(lines[k-1] == "mov eax, 0xffff" and ins[k+1].disp - ins[k].disp == 8,
+                          tag + " full EAX sentinel and key gap")
+                    reg = "rbx" if tag == "Init" else "rdi"
+                    convert(ins[k], "dword ptr [" + reg + " + 0x1c0], eax")
+            for i in ins:
+                if i.mnemonic.startswith("j") and i.op_str.startswith("0x"):
+                    dst = i.operands[0].imm - im.ib
+                    check(not any(p < dst < p+n for p,n,_,_ in widths), "branch into replacement")
+        one("CEventTarget constructor", children)
+        base_vft = one("CVariableValue base vtable", classes)
+        refs = {im.primary(im.fn_of(p)) for p in im.lea_index().get(base_vft, [])}
+        ctors = {fn(prefix+k) for k in ("Init", "Copy", "Range")}
+        check(ctors <= refs and len(refs) == 4, "constructor or destructor set changed")
+        other = one("base destructor", refs-ctors)
+        check("lea rcx, [rbx + 0x1f8]" in ops(other, 130)[1] and
+              "cmp dword ptr [rbx + 0x1c8], 1" in ops(other, 130)[1], "base cleanup")
+        callers = set(find_calls_to(im, move))
+        extra = callers - set(xfers)
+        check(len(callers) == 4 and len(extra) == 2, "ownership transfer calls")
+        swap = one("move pair owner", [im.primary(im.fn_of(p)) for p in extra])
+        check(calls_of(im, swap).count(move) == 2 and fn(prefix + "Copy") in calls_of(im, swap),
+              "swap uses same transfer twice")
+        check(len(widths) == len(set(r[0] for r in widths)) == 5 and len(bodies) == 4, "coverage")
+        for tag, rows, columns in (("Width", widths, "Rva Size Before Mov"), ("Body", bodies, "Rva Size Hash")):
+            fields[prefix + tag + "Count"] = len(rows)
+            for j, row in enumerate(sorted(rows)):
+                fields.update({f"{prefix}{tag}{j:03d}_{col}": val for col,val in zip(columns.split(), row)})
+        return fields, {}, {}
+
+    group("variable value constructors and ownership transfer", name_value_layout)
 
 
 def main():

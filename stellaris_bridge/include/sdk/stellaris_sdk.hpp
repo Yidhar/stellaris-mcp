@@ -24,6 +24,14 @@ struct CmdSpec {
 // live=ok: the database's objects were type-checked in a running game.
 namespace glob {
     inline constexpr uintptr_t AuraFleet_HostilityOverride = 0x2A431A0;  // AuraFleet_HostilityOverride  score=anchor live=anchor
+    inline constexpr uintptr_t AutoDefault_BirthDefaultWeapon = 0x25BE0B8;  // AutoDefault_BirthDefaultWeapon  score=anchor live=anchor
+    inline constexpr uintptr_t AutoDefault_BirthNullPersonality = 0x3358DD0;  // AutoDefault_BirthNullPersonality  score=anchor live=anchor
+    inline constexpr uintptr_t AutoDefault_BirthPersonalityReady = 0x3358DD8;  // AutoDefault_BirthPersonalityReady  score=anchor live=anchor
+    inline constexpr uintptr_t AutoDefault_enabled = 0x2A42708;  // AutoDefault_enabled  score=anchor live=anchor
+    inline constexpr uintptr_t AutoDefault_fallbackKey = 0x2ADBBF8;  // AutoDefault_fallbackKey  score=anchor live=anchor
+    inline constexpr uintptr_t AutoDefault_locale = 0x334FB1C;  // AutoDefault_locale  score=anchor live=anchor
+    inline constexpr uintptr_t AutoDefault_nullDesign = 0x3359B08;  // AutoDefault_nullDesign  score=anchor live=anchor
+    inline constexpr uintptr_t AutoDefault_nullTarget = 0x33584B8;  // AutoDefault_nullTarget  score=anchor live=anchor
     inline constexpr uintptr_t AutoWeight_profiler = 0x339B42B;  // AutoWeight_profiler  score=anchor live=anchor
     inline constexpr uintptr_t CConsole_pInstance = 0x339B3E0;  // CConsole::_pInstance  score=anchor live=anchor
     inline constexpr uintptr_t CEmpireDesignDatabase_pInstance = 0x3357808;  // CEmpireDesignDatabase::_pInstance  score=anchor live=anchor
@@ -113,6 +121,13 @@ namespace glob {
     inline constexpr uintptr_t ModifierIdLookup_RemappedMiss = 0xE49B00;  // ModifierIdLookup_RemappedMiss  score=anchor live=anchor
     inline constexpr uintptr_t ModifierIdLookup_RemappedNext = 0xE49AFA;  // ModifierIdLookup_RemappedNext  score=anchor live=anchor
     inline constexpr uintptr_t NDefines_DEEPSPACE_CITADEL_INNER_RADIUS_PERCENTAGE = 0x33980B0;  // NDefines::DEEPSPACE_CITADEL_INNER_RADIUS_PERCENTAGE  score=anchor live=anchor
+    inline constexpr uintptr_t NameClass_PostGalaxy = 0x18F7CB0;  // NameClass_PostGalaxy  score=anchor live=anchor
+    inline constexpr uintptr_t NameClass_PostModifier = 0x18F6820;  // NameClass_PostModifier  score=anchor live=anchor
+    inline constexpr uintptr_t NameClass_PostTriggerValue = 0x18F7350;  // NameClass_PostTriggerValue  score=anchor live=anchor
+    inline constexpr uintptr_t NameId_NullTarget = 0x3358C30;  // NameId_NullTarget  score=anchor live=anchor
+    inline constexpr uintptr_t NameId_Strings = 0x2AD97B0;  // NameId_Strings  score=anchor live=anchor
+    inline constexpr uintptr_t NameId_Used = 0x33671D8;  // NameId_Used  score=anchor live=anchor
+    inline constexpr uintptr_t NameWidth_ErrorString = 0x2AD97C8;  // NameWidth_ErrorString  score=anchor live=anchor
     inline constexpr uintptr_t Participant_ids = 0x24E8370;  // Participant_ids  score=anchor live=anchor
     inline constexpr uintptr_t Participant_others = 0x2537EF0;  // Participant_others  score=anchor live=anchor
     inline constexpr uintptr_t Participant_targets = 0x2537F10;  // Participant_targets  score=anchor live=anchor
@@ -134,6 +149,9 @@ namespace glob {
     inline constexpr uintptr_t Particle_SubEntityUpdate_FirstEnd = 0x10C21E7;  // Particle_SubEntityUpdate_FirstEnd  score=anchor live=anchor
     inline constexpr uintptr_t Particle_SubEntityUpdate_Second = 0x10C26CF;  // Particle_SubEntityUpdate_Second  score=anchor live=anchor
     inline constexpr uintptr_t Particle_TailFlushReturn = 0x1C4B8EA;  // Particle_TailFlushReturn  score=anchor live=anchor
+    inline constexpr uintptr_t Pin_pass = 0x1256E80;  // Pin_pass  score=anchor live=anchor
+    inline constexpr uintptr_t Pin_renderer = 0x34712F0;  // Pin_renderer  score=anchor live=anchor
+    inline constexpr uintptr_t Pin_stop = 0x336724E;  // Pin_stop  score=anchor live=anchor
     inline constexpr uintptr_t Scene_PlaceFind = 0x10CB630;  // Scene_PlaceFind  score=anchor live=anchor
     inline constexpr uintptr_t Scene_PlaceOf = 0x10CAB00;  // Scene_PlaceOf  score=anchor live=anchor
     inline constexpr uintptr_t Scene_ShipUpdate = 0x10AFE00;  // Scene_ShipUpdate  score=anchor live=anchor
@@ -154,6 +172,9 @@ namespace glob {
     inline constexpr uintptr_t SimPF_Post_End = 0x2F06F7;  // SimPF_Post_End  score=anchor live=anchor
     inline constexpr uintptr_t SimPF_Post_FleetRefs = 0x2A35828;  // SimPF_Post_FleetRefs  score=anchor live=anchor
     inline constexpr uintptr_t SimPF_Post_Hint = 0x2F01F5;  // SimPF_Post_Hint  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Sail_Begin = 0xF649F0;  // SimPF_Sail_Begin  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Sail_End = 0xF64B35;  // SimPF_Sail_End  score=anchor live=anchor
+    inline constexpr uintptr_t SimPF_Sail_Hint = 0xF64AA9;  // SimPF_Sail_Hint  score=anchor live=anchor
     inline constexpr uintptr_t SimPF_Ship_Begin = 0x2F00CC;  // SimPF_Ship_Begin  score=anchor live=anchor
     inline constexpr uintptr_t SimPF_Ship_End = 0x2F01B7;  // SimPF_Ship_End  score=anchor live=anchor
     inline constexpr uintptr_t SimPF_Ship_Hint = 0x2F00E0;  // SimPF_Ship_Hint  score=anchor live=anchor
@@ -593,6 +614,149 @@ namespace rt {
     inline constexpr std::ptrdiff_t AutoBuild_predicate = 0x8F8;
     inline constexpr std::ptrdiff_t AutoBuild_prerequisite = 0x2D0;
     inline constexpr std::ptrdiff_t AutoBuild_technology = 0x230;
+    inline constexpr std::ptrdiff_t AutoDefault_Assign_bytes = 0xED;
+    inline constexpr std::ptrdiff_t AutoDefault_Assign_hash = 0x752B8C0E;
+    inline constexpr std::ptrdiff_t AutoDefault_Assist_bytes = 0x9D;
+    inline constexpr std::ptrdiff_t AutoDefault_Assist_hash = 0x727744CF;
+    inline constexpr std::ptrdiff_t AutoDefault_BirthPersonalityId = 0x8;
+    inline constexpr std::ptrdiff_t AutoDefault_BirthTechInitBytes = 0x6;
+    inline constexpr std::ptrdiff_t AutoDefault_BuildTaskA_bytes = 0x2CC;
+    inline constexpr std::ptrdiff_t AutoDefault_BuildTaskA_hash = 0x33C012F8;
+    inline constexpr std::ptrdiff_t AutoDefault_BuildTaskB_bytes = 0x258;
+    inline constexpr std::ptrdiff_t AutoDefault_BuildTaskB_hash = 0xF842E91E;
+    inline constexpr std::ptrdiff_t AutoDefault_Candidates_bytes = 0xC5;
+    inline constexpr std::ptrdiff_t AutoDefault_Candidates_hash = 0x9CB8739D;
+    inline constexpr std::ptrdiff_t AutoDefault_Candidates_start = 0x47;
+    inline constexpr std::ptrdiff_t AutoDefault_Clear_bytes = 0x68;
+    inline constexpr std::ptrdiff_t AutoDefault_Clear_hash = 0xC2F95000;
+    inline constexpr std::ptrdiff_t AutoDefault_Ctor_bytes = 0x216;
+    inline constexpr std::ptrdiff_t AutoDefault_Ctor_hash = 0x3B555DD8;
+    inline constexpr std::ptrdiff_t AutoDefault_Delete_bytes = 0x34;
+    inline constexpr std::ptrdiff_t AutoDefault_Delete_hash = 0xED1E37FC;
+    inline constexpr std::ptrdiff_t AutoDefault_Destroy_bytes = 0x201;
+    inline constexpr std::ptrdiff_t AutoDefault_Destroy_hash = 0x79F21410;
+    inline constexpr std::ptrdiff_t AutoDefault_Dispatch_bytes = 0x1BF;
+    inline constexpr std::ptrdiff_t AutoDefault_Dispatch_hash = 0x88384FA0;
+    inline constexpr std::ptrdiff_t AutoDefault_Drop_bytes = 0x65;
+    inline constexpr std::ptrdiff_t AutoDefault_Drop_hash = 0xE52D3CC6;
+    inline constexpr std::ptrdiff_t AutoDefault_Entry_bytes = 0xFE;
+    inline constexpr std::ptrdiff_t AutoDefault_Entry_hash = 0xFDD7D05D;
+    inline constexpr std::ptrdiff_t AutoDefault_Entry_start = 0x27;
+    inline constexpr std::ptrdiff_t AutoDefault_False_bytes = 0x3;
+    inline constexpr std::ptrdiff_t AutoDefault_False_hash = 0xCEE55724;
+    inline constexpr std::ptrdiff_t AutoDefault_Lex_bytes = 0x53;
+    inline constexpr std::ptrdiff_t AutoDefault_Lex_hash = 0x100062DE;
+    inline constexpr std::ptrdiff_t AutoDefault_Lex_start = 0x18;
+    inline constexpr std::ptrdiff_t AutoDefault_ListOwner_bytes = 0x1E7;
+    inline constexpr std::ptrdiff_t AutoDefault_ListOwner_hash = 0xCDC8DADC;
+    inline constexpr std::ptrdiff_t AutoDefault_Lookup_bytes = 0x79;
+    inline constexpr std::ptrdiff_t AutoDefault_Lookup_hash = 0x43974995;
+    inline constexpr std::ptrdiff_t AutoDefault_Lower_bytes = 0x2A;
+    inline constexpr std::ptrdiff_t AutoDefault_Lower_hash = 0xB2B7D81C;
+    inline constexpr std::ptrdiff_t AutoDefault_PickRole_bytes = 0x1EC;
+    inline constexpr std::ptrdiff_t AutoDefault_PickRole_hash = 0x8F5113CF;
+    inline constexpr std::ptrdiff_t AutoDefault_Queue_bytes = 0x1B8;
+    inline constexpr std::ptrdiff_t AutoDefault_Queue_hash = 0xCE1EBE0D;
+    inline constexpr std::ptrdiff_t AutoDefault_Release_bytes = 0x55;
+    inline constexpr std::ptrdiff_t AutoDefault_Release_hash = 0x4B6CA07C;
+    inline constexpr std::ptrdiff_t AutoDefault_Roll_bytes = 0xABB;
+    inline constexpr std::ptrdiff_t AutoDefault_Roll_hash = 0xD1EC113E;
+    inline constexpr std::ptrdiff_t AutoDefault_Schedule_bytes = 0x27C;
+    inline constexpr std::ptrdiff_t AutoDefault_Schedule_hash = 0x25D63B04;
+    inline constexpr std::ptrdiff_t AutoDefault_Tail_bytes = 0x7C;
+    inline constexpr std::ptrdiff_t AutoDefault_Tail_hash = 0x95097CDD;
+    inline constexpr std::ptrdiff_t AutoDefault_Ticket_bytes = 0x86;
+    inline constexpr std::ptrdiff_t AutoDefault_Ticket_hash = 0x841AE5E9;
+    inline constexpr std::ptrdiff_t AutoDefault_True_bytes = 0x3;
+    inline constexpr std::ptrdiff_t AutoDefault_True_hash = 0xBB96D90B;
+    inline constexpr std::ptrdiff_t AutoDefault_Try_bytes = 0x58;
+    inline constexpr std::ptrdiff_t AutoDefault_Try_hash = 0xC7ADED29;
+    inline constexpr std::ptrdiff_t AutoDefault_baseValue = 0x68;
+    inline constexpr std::ptrdiff_t AutoDefault_buildKey = 0x20;
+    inline constexpr std::ptrdiff_t AutoDefault_buildTrigger = 0x1F8;
+    inline constexpr std::ptrdiff_t AutoDefault_callBytes = 0x5;
+    inline constexpr std::ptrdiff_t AutoDefault_caseSensitive = 0x10;
+    inline constexpr std::ptrdiff_t AutoDefault_categoryIndex = 0x8;
+    inline constexpr std::ptrdiff_t AutoDefault_clearSections = 0x10;
+    inline constexpr std::ptrdiff_t AutoDefault_descriptorEnd = 0x10;
+    inline constexpr std::ptrdiff_t AutoDefault_descriptorFirst = 0xC;
+    inline constexpr std::ptrdiff_t AutoDefault_descriptorJob = 0x1C;
+    inline constexpr std::ptrdiff_t AutoDefault_descriptorPriority = 0x8;
+    inline constexpr std::ptrdiff_t AutoDefault_descriptorSize = 0x20;
+    inline constexpr std::ptrdiff_t AutoDefault_designFlags = 0x30;
+    inline constexpr std::ptrdiff_t AutoDefault_dynamicCount = 0x64;
+    inline constexpr std::ptrdiff_t AutoDefault_economicBase = 0x8;
+    inline constexpr std::ptrdiff_t AutoDefault_economicEntry = 0x18;
+    inline constexpr std::ptrdiff_t AutoDefault_economicFactor = 0x10;
+    inline constexpr std::ptrdiff_t AutoDefault_economicSource = 0x8;
+    inline constexpr std::ptrdiff_t AutoDefault_economicStep = 0x48;
+    inline constexpr std::ptrdiff_t AutoDefault_economy = 0xA8;
+    inline constexpr std::ptrdiff_t AutoDefault_economyCount = 0x4;
+    inline constexpr std::ptrdiff_t AutoDefault_economyStride = 0x18;
+    inline constexpr std::ptrdiff_t AutoDefault_enabledField = 0x8C;
+    inline constexpr std::ptrdiff_t AutoDefault_equal = 0x20;
+    inline constexpr std::ptrdiff_t AutoDefault_freeStorage = 0x1;
+    inline constexpr std::ptrdiff_t AutoDefault_greater = 0x18;
+    inline constexpr std::ptrdiff_t AutoDefault_hullCount = 0x64;
+    inline constexpr std::ptrdiff_t AutoDefault_hullData = 0x58;
+    inline constexpr std::ptrdiff_t AutoDefault_imageSize = 0x3A68000;
+    inline constexpr std::ptrdiff_t AutoDefault_items = 0x8;
+    inline constexpr std::ptrdiff_t AutoDefault_job = 0x1;
+    inline constexpr std::ptrdiff_t AutoDefault_less = 0x10;
+    inline constexpr std::ptrdiff_t AutoDefault_letter = 0x8;
+    inline constexpr std::ptrdiff_t AutoDefault_lexerReady = 0x48;
+    inline constexpr std::ptrdiff_t AutoDefault_longName = 0x90;
+    inline constexpr std::ptrdiff_t AutoDefault_mix0 = 0x4AD685B3;
+    inline constexpr std::ptrdiff_t AutoDefault_mix1 = 0x68E31DA4;
+    inline constexpr std::ptrdiff_t AutoDefault_mix2 = 0x1B56C4E9;
+    inline constexpr std::ptrdiff_t AutoDefault_mix3 = 0x92D68CA2;
+    inline constexpr std::ptrdiff_t AutoDefault_mixMask = 0x7FFFFFFF;
+    inline constexpr std::ptrdiff_t AutoDefault_mixShift = 0x8;
+    inline constexpr std::ptrdiff_t AutoDefault_optional = 0x70;
+    inline constexpr std::ptrdiff_t AutoDefault_optionalValue = 0x78;
+    inline constexpr std::ptrdiff_t AutoDefault_ownerDBCount = 0x2C;
+    inline constexpr std::ptrdiff_t AutoDefault_ownerDBList = 0x20;
+    inline constexpr std::ptrdiff_t AutoDefault_personaKey = 0x288;
+    inline constexpr std::ptrdiff_t AutoDefault_personality = 0x38C8;
+    inline constexpr std::ptrdiff_t AutoDefault_pref = 0x38D0;
+    inline constexpr std::ptrdiff_t AutoDefault_prefBase = 0x78;
+    inline constexpr std::ptrdiff_t AutoDefault_prefNormal = 0x18;
+    inline constexpr std::ptrdiff_t AutoDefault_prefPlatform = 0x48;
+    inline constexpr std::ptrdiff_t AutoDefault_priority = 0x1;
+    inline constexpr std::ptrdiff_t AutoDefault_restricted = 0x80;
+    inline constexpr std::ptrdiff_t AutoDefault_restrictionCount = 0x9C;
+    inline constexpr std::ptrdiff_t AutoDefault_restrictionTable = 0x90;
+    inline constexpr std::ptrdiff_t AutoDefault_role = 0x130;
+    inline constexpr std::ptrdiff_t AutoDefault_root = 0x8;
+    inline constexpr std::ptrdiff_t AutoDefault_secondary = 0x8;
+    inline constexpr std::ptrdiff_t AutoDefault_sectionTag = 0x38;
+    inline constexpr std::ptrdiff_t AutoDefault_small = 0x10;
+    inline constexpr std::ptrdiff_t AutoDefault_stageCount = 0x2C;
+    inline constexpr std::ptrdiff_t AutoDefault_stageFlags = 0x108;
+    inline constexpr std::ptrdiff_t AutoDefault_stageStride = 0x110;
+    inline constexpr std::ptrdiff_t AutoDefault_staticCount = 0x84;
+    inline constexpr std::ptrdiff_t AutoDefault_stdCapacity = 0x18;
+    inline constexpr std::ptrdiff_t AutoDefault_stdLength = 0x10;
+    inline constexpr std::ptrdiff_t AutoDefault_strCapacity = 0x28;
+    inline constexpr std::ptrdiff_t AutoDefault_strLength = 0x20;
+    inline constexpr std::ptrdiff_t AutoDefault_tailAdd_bytes = 0x21D;
+    inline constexpr std::ptrdiff_t AutoDefault_tailAdd_hash = 0x8E419495;
+    inline constexpr std::ptrdiff_t AutoDefault_tailCreate_bytes = 0x39E;
+    inline constexpr std::ptrdiff_t AutoDefault_tailCreate_hash = 0x55E10523;
+    inline constexpr std::ptrdiff_t AutoDefault_tailPopulate_bytes = 0x131;
+    inline constexpr std::ptrdiff_t AutoDefault_tailPopulate_hash = 0x83202EAF;
+    inline constexpr std::ptrdiff_t AutoDefault_tailRoll_bytes = 0xAB6;
+    inline constexpr std::ptrdiff_t AutoDefault_tailRoll_hash = 0xF67AFDC9;
+    inline constexpr std::ptrdiff_t AutoDefault_tailSections_bytes = 0x501;
+    inline constexpr std::ptrdiff_t AutoDefault_tailSections_hash = 0x84C4A2BC;
+    inline constexpr std::ptrdiff_t AutoDefault_target = 0x120;
+    inline constexpr std::ptrdiff_t AutoDefault_targetExtra = 0x128;
+    inline constexpr std::ptrdiff_t AutoDefault_templateMask = 0x4000;
+    inline constexpr std::ptrdiff_t AutoDefault_upgrades = 0x160;
+    inline constexpr std::ptrdiff_t AutoDefault_varKey = 0x18;
+    inline constexpr std::ptrdiff_t AutoDefault_varName = 0x38;
+    inline constexpr std::ptrdiff_t AutoDefault_varSize = 0x40;
+    inline constexpr std::ptrdiff_t AutoDefault_variables = 0x58;
     inline constexpr std::ptrdiff_t AutoLevel_count = 0x1AE4;
     inline constexpr std::ptrdiff_t AutoLevel_index = 0x1AD8;
     inline constexpr std::ptrdiff_t AutoLevel_stride = 0x28;
@@ -652,6 +816,54 @@ namespace rt {
     inline constexpr std::ptrdiff_t BorderValidateEdge_size = 0x177;
     inline constexpr std::ptrdiff_t BypassIds_count = 0x14;
     inline constexpr std::ptrdiff_t BypassIds_data = 0x8;
+    inline constexpr std::ptrdiff_t BypassOnce_CNandTrigger0 = 0x275D3A0;
+    inline constexpr std::ptrdiff_t BypassOnce_CNorTrigger0 = 0x275D580;
+    inline constexpr std::ptrdiff_t BypassOnce_CNorTrigger1 = 0x275D670;
+    inline constexpr std::ptrdiff_t BypassOnce_COrTrigger0 = 0x275D760;
+    inline constexpr std::ptrdiff_t BypassOnce_Cached_bytes = 0x65;
+    inline constexpr std::ptrdiff_t BypassOnce_Cached_fingerprint = 0xFCEE7B5;
+    inline constexpr std::ptrdiff_t BypassOnce_Country_bytes = 0x5E8;
+    inline constexpr std::ptrdiff_t BypassOnce_Country_fingerprint = 0x1F3856C5;
+    inline constexpr std::ptrdiff_t BypassOnce_Country_root = 0x160;
+    inline constexpr std::ptrdiff_t BypassOnce_Explore_bytes = 0x456;
+    inline constexpr std::ptrdiff_t BypassOnce_Explore_fingerprint = 0xBE9A1B54;
+    inline constexpr std::ptrdiff_t BypassOnce_Lock_bytes = 0x11D;
+    inline constexpr std::ptrdiff_t BypassOnce_Lock_fingerprint = 0xA50EB394;
+    inline constexpr std::ptrdiff_t BypassOnce_Locked_bytes = 0x79;
+    inline constexpr std::ptrdiff_t BypassOnce_Locked_fingerprint = 0xC5ECC6DC;
+    inline constexpr std::ptrdiff_t BypassOnce_Potential_bytes = 0x32B;
+    inline constexpr std::ptrdiff_t BypassOnce_Potential_fingerprint = 0xBA2F086E;
+    inline constexpr std::ptrdiff_t BypassOnce_Potential_root = 0x238;
+    inline constexpr std::ptrdiff_t BypassOnce_Tech_bytes = 0x5F;
+    inline constexpr std::ptrdiff_t BypassOnce_Tech_fingerprint = 0xE741AD82;
+    inline constexpr std::ptrdiff_t BypassOnce_active = 0x88;
+    inline constexpr std::ptrdiff_t BypassOnce_countryMask = 0x41F390;
+    inline constexpr std::ptrdiff_t BypassOnce_hostileRet = 0x49D53B;
+    inline constexpr std::ptrdiff_t BypassOnce_mega = 0x6;
+    inline constexpr std::ptrdiff_t BypassOnce_megaView = 0x38;
+    inline constexpr std::ptrdiff_t BypassOnce_no = 0x16E4B0;
+    inline constexpr std::ptrdiff_t BypassOnce_otherRet = 0x6F1E9B;
+    inline constexpr std::ptrdiff_t BypassOnce_prereqs = 0x80;
+    inline constexpr std::ptrdiff_t BypassOnce_requireExplore = 0x667;
+    inline constexpr std::ptrdiff_t BypassOnce_scopeKindSlot = 0x28;
+    inline constexpr std::ptrdiff_t BypassOnce_sizeDeltaCountry = 0x8C;
+    inline constexpr std::ptrdiff_t BypassOnce_sizeDeltaPotential = 0x8C;
+    inline constexpr std::ptrdiff_t BypassOnce_sourceID = 0x64;
+    inline constexpr std::ptrdiff_t BypassOnce_sourceKind = 0x60;
+    inline constexpr std::ptrdiff_t BypassOnce_sourceReturn = 0xF89946;
+    inline constexpr std::ptrdiff_t BypassOnce_standardEnabled = 0x1C9600;
+    inline constexpr std::ptrdiff_t BypassOnce_standardEnabled_bytes = 0x3;
+    inline constexpr std::ptrdiff_t BypassOnce_standardEnabled_fingerprint = 0xBB96D90B;
+    inline constexpr std::ptrdiff_t BypassOnce_system = 0x78;
+    inline constexpr std::ptrdiff_t BypassOnce_systemRet = 0x49D2E3;
+    inline constexpr std::ptrdiff_t BypassOnce_targetReturn = 0xF89956;
+    inline constexpr std::ptrdiff_t BypassOnce_techDispatch = 0x8D6E60;
+    inline constexpr std::ptrdiff_t BypassOnce_techDispatch_bytes = 0x14;
+    inline constexpr std::ptrdiff_t BypassOnce_techDispatch_fingerprint = 0xACA79ED9;
+    inline constexpr std::ptrdiff_t BypassOnce_techOwner = 0x10;
+    inline constexpr std::ptrdiff_t BypassOnce_techTable = 0x2590418;
+    inline constexpr std::ptrdiff_t BypassOnce_technology = 0x2F58;
+    inline constexpr std::ptrdiff_t BypassOnce_test = 0x98;
     inline constexpr std::ptrdiff_t BypassPredicate_checksum = 0x2557F4E4;
     inline constexpr std::ptrdiff_t BypassPredicate_prefix = 0x9;
     inline constexpr std::ptrdiff_t BypassPredicate_size = 0x4C;
@@ -963,6 +1175,53 @@ namespace rt {
     inline constexpr std::ptrdiff_t Craft_step = 0x2710;
     inline constexpr std::ptrdiff_t Craft_timer = 0x28;
     inline constexpr std::ptrdiff_t Craft_unit = 0x186A0;
+    inline constexpr std::ptrdiff_t Decision_Allowed_bytes = 0x203;
+    inline constexpr std::ptrdiff_t Decision_Allowed_fnv = 0x2C9152FC;
+    inline constexpr std::ptrdiff_t Decision_Carrier_bytes = 0xA7;
+    inline constexpr std::ptrdiff_t Decision_Carrier_fnv = 0x505427BD;
+    inline constexpr std::ptrdiff_t Decision_Effective_bytes = 0xA4;
+    inline constexpr std::ptrdiff_t Decision_Effective_fnv = 0x29357669;
+    inline constexpr std::ptrdiff_t Decision_Outer_bytes = 0x455;
+    inline constexpr std::ptrdiff_t Decision_Outer_fnv = 0x2664598D;
+    inline constexpr std::ptrdiff_t Decision_OwnerGetter_bytes = 0xC;
+    inline constexpr std::ptrdiff_t Decision_OwnerGetter_fnv = 0xD3AA9E38;
+    inline constexpr std::ptrdiff_t Decision_PlanetValid_bytes = 0x9;
+    inline constexpr std::ptrdiff_t Decision_PlanetValid_fnv = 0x63E1D9C5;
+    inline constexpr std::ptrdiff_t Decision_Potential_bytes = 0x3EB;
+    inline constexpr std::ptrdiff_t Decision_Potential_fnv = 0x39C84232;
+    inline constexpr std::ptrdiff_t Decision_SystemGetter_bytes = 0x3E;
+    inline constexpr std::ptrdiff_t Decision_SystemGetter_fnv = 0x246F1818;
+    inline constexpr std::ptrdiff_t Decision_Target_bytes = 0x907;
+    inline constexpr std::ptrdiff_t Decision_Target_fnv = 0xD83948EB;
+    inline constexpr std::ptrdiff_t Decision_ai = 0x8;
+    inline constexpr std::ptrdiff_t Decision_call_disp = 0x1;
+    inline constexpr std::ptrdiff_t Decision_call_opcode = 0xE8;
+    inline constexpr std::ptrdiff_t Decision_call_size = 0x5;
+    inline constexpr std::ptrdiff_t Decision_country_slot = 0x8;
+    inline constexpr std::ptrdiff_t Decision_country_valid = 0x18;
+    inline constexpr std::ptrdiff_t Decision_countrydb = 0x335A1E8;
+    inline constexpr std::ptrdiff_t Decision_cursor = 0x32C;
+    inline constexpr std::ptrdiff_t Decision_disabled = 0x71;
+    inline constexpr std::ptrdiff_t Decision_false_leaf = 0xC3C032;
+    inline constexpr std::ptrdiff_t Decision_member = 0x20;
+    inline constexpr std::ptrdiff_t Decision_null = 0x3358118;
+    inline constexpr std::ptrdiff_t Decision_owner = 0xD0;
+    inline constexpr std::ptrdiff_t Decision_owner_ai = 0x8;
+    inline constexpr std::ptrdiff_t Decision_owner_slot = 0x58;
+    inline constexpr std::ptrdiff_t Decision_pick = 0x20;
+    inline constexpr std::ptrdiff_t Decision_planetdb = 0x335A360;
+    inline constexpr std::ptrdiff_t Decision_require = 0xC90;
+    inline constexpr std::ptrdiff_t Decision_scope_rng = 0x68;
+    inline constexpr std::ptrdiff_t Decision_score = 0x18;
+    inline constexpr std::ptrdiff_t Decision_system = 0x50;
+    inline constexpr std::ptrdiff_t Decision_system_owner = 0x1598;
+    inline constexpr std::ptrdiff_t Decision_system_slot = 0x80;
+    inline constexpr std::ptrdiff_t Decision_systemdb = 0x335A398;
+    inline constexpr std::ptrdiff_t Decision_targetRef = 0x28;
+    inline constexpr std::ptrdiff_t Decision_true_leaf = 0xC301B0;
+    inline constexpr std::ptrdiff_t Decision_type = 0x2;
+    inline constexpr std::ptrdiff_t Decision_valid_slot = 0x20;
+    inline constexpr std::ptrdiff_t Decision_vtable = 0x25D0DE8;
     inline constexpr std::ptrdiff_t FlameAge_life = 0x24;
     inline constexpr std::ptrdiff_t FlameAge_size = 0x5C;
     inline constexpr std::ptrdiff_t FlameEntity_list = 0xC0;
@@ -1013,6 +1272,84 @@ namespace rt {
     inline constexpr std::ptrdiff_t Flame_StepSome_fingerprint = 0x9FA5851A;
     inline constexpr std::ptrdiff_t Flame_Step_bytes = 0xE98;
     inline constexpr std::ptrdiff_t Flame_Step_fingerprint = 0x22268DFE;
+    inline constexpr std::ptrdiff_t FleetSource_AccessRaw_bytes = 0xB1;
+    inline constexpr std::ptrdiff_t FleetSource_AccessRaw_fingerprint = 0xF95F9A75;
+    inline constexpr std::ptrdiff_t FleetSource_Assign_bytes = 0xD70;
+    inline constexpr std::ptrdiff_t FleetSource_Assign_fingerprint = 0xBD4B1069;
+    inline constexpr std::ptrdiff_t FleetSource_AuraHostile_bytes = 0x51E;
+    inline constexpr std::ptrdiff_t FleetSource_AuraHostile_fingerprint = 0x4D2141F0;
+    inline constexpr std::ptrdiff_t FleetSource_CachedRelation_bytes = 0x6B;
+    inline constexpr std::ptrdiff_t FleetSource_CachedRelation_fingerprint = 0x68482662;
+    inline constexpr std::ptrdiff_t FleetSource_Calc_bytes = 0x7CD;
+    inline constexpr std::ptrdiff_t FleetSource_Calc_fingerprint = 0x7A10CD21;
+    inline constexpr std::ptrdiff_t FleetSource_Finish_bytes = 0xA5;
+    inline constexpr std::ptrdiff_t FleetSource_Finish_fingerprint = 0x103B6A7E;
+    inline constexpr std::ptrdiff_t FleetSource_Hostile_bytes = 0xFB;
+    inline constexpr std::ptrdiff_t FleetSource_Hostile_fingerprint = 0x11613F64;
+    inline constexpr std::ptrdiff_t FleetSource_Kernel_bytes = 0xAB1;
+    inline constexpr std::ptrdiff_t FleetSource_Kernel_fingerprint = 0x2A50730D;
+    inline constexpr std::ptrdiff_t FleetSource_Lookup_bytes = 0x124;
+    inline constexpr std::ptrdiff_t FleetSource_Lookup_fingerprint = 0xAAE90A71;
+    inline constexpr std::ptrdiff_t FleetSource_Minister_bytes = 0x714;
+    inline constexpr std::ptrdiff_t FleetSource_Minister_fingerprint = 0x286B4E81;
+    inline constexpr std::ptrdiff_t FleetSource_Slow_bytes = 0x178;
+    inline constexpr std::ptrdiff_t FleetSource_Slow_fingerprint = 0x69029B79;
+    inline constexpr std::ptrdiff_t FleetSource_accessRet = 0xF8A3E7;
+    inline constexpr std::ptrdiff_t FleetSource_aiID = 0x3A0;
+    inline constexpr std::ptrdiff_t FleetSource_aiQueue = 0x55C;
+    inline constexpr std::ptrdiff_t FleetSource_aiRng = 0x32C;
+    inline constexpr std::ptrdiff_t FleetSource_aiSeed = 0x330;
+    inline constexpr std::ptrdiff_t FleetSource_assignRet = 0xD21F1D;
+    inline constexpr std::ptrdiff_t FleetSource_bypassCount = 0x1DC;
+    inline constexpr std::ptrdiff_t FleetSource_cacheData = 0x8;
+    inline constexpr std::ptrdiff_t FleetSource_cacheEntries = 0x14;
+    inline constexpr std::ptrdiff_t FleetSource_cacheHits = 0x1C;
+    inline constexpr std::ptrdiff_t FleetSource_cacheQueries = 0x18;
+    inline constexpr std::ptrdiff_t FleetSource_calcRet = 0xD1D491;
+    inline constexpr std::ptrdiff_t FleetSource_callDisp = 0x1;
+    inline constexpr std::ptrdiff_t FleetSource_callOpcode = 0xE8;
+    inline constexpr std::ptrdiff_t FleetSource_callSize = 0x5;
+    inline constexpr std::ptrdiff_t FleetSource_dataCloak = 0x18;
+    inline constexpr std::ptrdiff_t FleetSource_dataCountry = 0x8;
+    inline constexpr std::ptrdiff_t FleetSource_dataFlags = 0x1C;
+    inline constexpr std::ptrdiff_t FleetSource_dummyCountry = 0x3358118;
+    inline constexpr std::ptrdiff_t FleetSource_dummyFleet = 0x3358130;
+    inline constexpr std::ptrdiff_t FleetSource_exhaustCheckDelta = 0x98F;
+    inline constexpr std::ptrdiff_t FleetSource_exhaustCount = 0x30;
+    inline constexpr std::ptrdiff_t FleetSource_exhaustDelta = 0x9A1;
+    inline constexpr std::ptrdiff_t FleetSource_exhaustNodes = 0x48;
+    inline constexpr std::ptrdiff_t FleetSource_exhaustResult = 0xC0;
+    inline constexpr std::ptrdiff_t FleetSource_failureMagnitude = 0x186A0;
+    inline constexpr std::ptrdiff_t FleetSource_heapCount = 0x14;
+    inline constexpr std::ptrdiff_t FleetSource_hostilityOverride = 0x2A431A0;
+    inline constexpr std::ptrdiff_t FleetSource_itemFrom = 0x2C;
+    inline constexpr std::ptrdiff_t FleetSource_itemKey = 0x28;
+    inline constexpr std::ptrdiff_t FleetSource_itemMode = 0x34;
+    inline constexpr std::ptrdiff_t FleetSource_itemSize = 0x38;
+    inline constexpr std::ptrdiff_t FleetSource_itemTo = 0x30;
+    inline constexpr std::ptrdiff_t FleetSource_kernelRet = 0xB71452;
+    inline constexpr std::ptrdiff_t FleetSource_lane = 0x8;
+    inline constexpr std::ptrdiff_t FleetSource_lookupMode = 0x2;
+    inline constexpr std::ptrdiff_t FleetSource_lookupRet = 0xD1C3C9;
+    inline constexpr std::ptrdiff_t FleetSource_maxSystem = 0x24;
+    inline constexpr std::ptrdiff_t FleetSource_origin = 0x10;
+    inline constexpr std::ptrdiff_t FleetSource_ownerFlags = 0x8;
+    inline constexpr std::ptrdiff_t FleetSource_pathCount = 0x18;
+    inline constexpr std::ptrdiff_t FleetSource_pathHead = 0x8;
+    inline constexpr std::ptrdiff_t FleetSource_pathKeep = 0x1C;
+    inline constexpr std::ptrdiff_t FleetSource_pathTail = 0x10;
+    inline constexpr std::ptrdiff_t FleetSource_probe = 0x24;
+    inline constexpr std::ptrdiff_t FleetSource_relationCount = 0x224;
+    inline constexpr std::ptrdiff_t FleetSource_relationData = 0x218;
+    inline constexpr std::ptrdiff_t FleetSource_relationRet = 0xF81AC6;
+    inline constexpr std::ptrdiff_t FleetSource_skipHostile = 0x4;
+    inline constexpr std::ptrdiff_t FleetSource_stackFleet = 0x38;
+    inline constexpr std::ptrdiff_t FleetSource_stepFlag = 0x18;
+    inline constexpr std::ptrdiff_t FleetSource_stepID = 0x0;
+    inline constexpr std::ptrdiff_t FleetSource_stepMethod = 0x4;
+    inline constexpr std::ptrdiff_t FleetSource_stepNext = 0x10;
+    inline constexpr std::ptrdiff_t FleetSource_stepPrev = 0x8;
+    inline constexpr std::ptrdiff_t FleetSource_systemCount = 0x20C;
     inline constexpr std::ptrdiff_t FlightAsset_reach = 0x1A0;
     inline constexpr std::ptrdiff_t FlightAsset_scale = 0x190;
     inline constexpr std::ptrdiff_t FlightAsset_shading = 0x1B0;
@@ -1444,6 +1781,1301 @@ namespace rt {
     inline constexpr std::ptrdiff_t ModifierIdLookup_PairedValue_fingerprint = 0x8D7543D2;
     inline constexpr std::ptrdiff_t ModifierIdLookup_stride = 0x10;
     inline constexpr std::ptrdiff_t ModifierIdLookup_values = 0x38;
+    inline constexpr std::ptrdiff_t NameClass_AssignEffect_bytes = 0x297;
+    inline constexpr std::ptrdiff_t NameClass_AssignEffect_fingerprint = 0x67C2D8EA;
+    inline constexpr std::ptrdiff_t NameClass_AssignTrigger_bytes = 0x297;
+    inline constexpr std::ptrdiff_t NameClass_AssignTrigger_fingerprint = 0x8A267EBE;
+    inline constexpr std::ptrdiff_t NameClass_EffectAssignOffset = 0x18;
+    inline constexpr std::ptrdiff_t NameClass_EffectBase = 0xC8;
+    inline constexpr std::ptrdiff_t NameClass_EffectContext = 0x28;
+    inline constexpr std::ptrdiff_t NameClass_EffectKey = 0xC0;
+    inline constexpr std::ptrdiff_t NameClass_EffectPostOffset = 0xA0;
+    inline constexpr std::ptrdiff_t NameClass_EffectTarget = 0xF8;
+    inline constexpr std::ptrdiff_t NameClass_Free_bytes = 0x5;
+    inline constexpr std::ptrdiff_t NameClass_Free_fingerprint = 0x35695ED8;
+    inline constexpr std::ptrdiff_t NameClass_Parse_bytes = 0x979;
+    inline constexpr std::ptrdiff_t NameClass_Parse_fingerprint = 0x3313C610;
+    inline constexpr std::ptrdiff_t NameClass_String_bytes = 0xED;
+    inline constexpr std::ptrdiff_t NameClass_String_fingerprint = 0x752B8C0E;
+    inline constexpr std::ptrdiff_t NameClass_TokenText = 0x10;
+    inline constexpr std::ptrdiff_t NameClass_TriggerAssignOffset = 0x20;
+    inline constexpr std::ptrdiff_t NameClass_TriggerBase = 0x228;
+    inline constexpr std::ptrdiff_t NameClass_TriggerContext = 0x40;
+    inline constexpr std::ptrdiff_t NameClass_TriggerKey = 0x220;
+    inline constexpr std::ptrdiff_t NameClass_TriggerPostOffset = 0x60;
+    inline constexpr std::ptrdiff_t NameClass_TriggerTarget = 0x258;
+    inline constexpr std::ptrdiff_t NameClass_ValidateEffect_bytes = 0x53;
+    inline constexpr std::ptrdiff_t NameClass_ValidateEffect_fingerprint = 0xECD52C8B;
+    inline constexpr std::ptrdiff_t NameClass_ValidateTrigger_bytes = 0x53;
+    inline constexpr std::ptrdiff_t NameClass_ValidateTrigger_fingerprint = 0xBB535ED5;
+    inline constexpr std::ptrdiff_t NameId_Create_bytes = 0x1D2;
+    inline constexpr std::ptrdiff_t NameId_Create_fingerprint = 0xD49FB122;
+    inline constexpr std::ptrdiff_t NameId_Global_bytes = 0x12BA;
+    inline constexpr std::ptrdiff_t NameId_Global_fingerprint = 0x100B8958;
+    inline constexpr std::ptrdiff_t NameId_InitBase_bytes = 0xA6E;
+    inline constexpr std::ptrdiff_t NameId_InitBase_fingerprint = 0x4B7F6431;
+    inline constexpr std::ptrdiff_t NameId_InitGame_bytes = 0xEC9;
+    inline constexpr std::ptrdiff_t NameId_InitGame_fingerprint = 0x65CAFDE2;
+    inline constexpr std::ptrdiff_t NameId_Insert_bytes = 0x1E0;
+    inline constexpr std::ptrdiff_t NameId_Insert_fingerprint = 0x4730E24E;
+    inline constexpr std::ptrdiff_t NameId_Local_bytes = 0xC8;
+    inline constexpr std::ptrdiff_t NameId_Local_fingerprint = 0xE1A73DE1;
+    inline constexpr std::ptrdiff_t NameId_Range_bytes = 0x162;
+    inline constexpr std::ptrdiff_t NameId_Range_fingerprint = 0x8A7C8A3A;
+    inline constexpr std::ptrdiff_t NameId_ScopeGet_bytes = 0x52;
+    inline constexpr std::ptrdiff_t NameId_ScopeGet_fingerprint = 0xE21B7D8;
+    inline constexpr std::ptrdiff_t NameId_ScopeTipGet_bytes = 0x52;
+    inline constexpr std::ptrdiff_t NameId_ScopeTipGet_fingerprint = 0xC1549688;
+    inline constexpr std::ptrdiff_t NameId_TargetClear_bytes = 0x279;
+    inline constexpr std::ptrdiff_t NameId_TargetClear_fingerprint = 0xFD66A07D;
+    inline constexpr std::ptrdiff_t NameId_TargetGet_bytes = 0xAA;
+    inline constexpr std::ptrdiff_t NameId_TargetGet_fingerprint = 0xC873FEA0;
+    inline constexpr std::ptrdiff_t NameId_Tooltip_bytes = 0xC9;
+    inline constexpr std::ptrdiff_t NameId_Tooltip_fingerprint = 0xE3B89EEC;
+    inline constexpr std::ptrdiff_t NameId_VarClear_bytes = 0xCD;
+    inline constexpr std::ptrdiff_t NameId_VarClear_fingerprint = 0x923A5C72;
+    inline constexpr std::ptrdiff_t NameId_VarGet_bytes = 0xA6;
+    inline constexpr std::ptrdiff_t NameId_VarGet_fingerprint = 0x41B9BD33;
+    inline constexpr std::ptrdiff_t NameId_VarHas_bytes = 0x82;
+    inline constexpr std::ptrdiff_t NameId_VarHas_fingerprint = 0x31D14642;
+    inline constexpr std::ptrdiff_t NameId_VarRead_bytes = 0x26F;
+    inline constexpr std::ptrdiff_t NameId_VarRead_fingerprint = 0xF97DC594;
+    inline constexpr std::ptrdiff_t NameId_VariableCopy_bytes = 0x272;
+    inline constexpr std::ptrdiff_t NameId_VariableCopy_fingerprint = 0x1EEFFE81;
+    inline constexpr std::ptrdiff_t NameId_Variable_bytes = 0x28B;
+    inline constexpr std::ptrdiff_t NameId_Variable_fingerprint = 0x781DE47;
+    inline constexpr std::ptrdiff_t NameId_capacity = 0x28;
+    inline constexpr std::ptrdiff_t NameId_inserted = 0x8;
+    inline constexpr std::ptrdiff_t NameId_length = 0x20;
+    inline constexpr std::ptrdiff_t NameId_readKey = 0x48;
+    inline constexpr std::ptrdiff_t NameId_small = 0x10;
+    inline constexpr std::ptrdiff_t NameId_stride = 0x2E;
+    inline constexpr std::ptrdiff_t NameId_target = 0x2C;
+    inline constexpr std::ptrdiff_t NameValue_Body000_Hash = 0x394F6C25;
+    inline constexpr std::ptrdiff_t NameValue_Body000_Rva = 0x2D9990;
+    inline constexpr std::ptrdiff_t NameValue_Body000_Size = 0xEB;
+    inline constexpr std::ptrdiff_t NameValue_Body001_Hash = 0x60695F04;
+    inline constexpr std::ptrdiff_t NameValue_Body001_Rva = 0x2D9A80;
+    inline constexpr std::ptrdiff_t NameValue_Body001_Size = 0x12A;
+    inline constexpr std::ptrdiff_t NameValue_Body002_Hash = 0xC3834C74;
+    inline constexpr std::ptrdiff_t NameValue_Body002_Rva = 0x3E26D0;
+    inline constexpr std::ptrdiff_t NameValue_Body002_Size = 0xC0;
+    inline constexpr std::ptrdiff_t NameValue_Body003_Hash = 0x5C1A0CBF;
+    inline constexpr std::ptrdiff_t NameValue_Body003_Rva = 0x3E5210;
+    inline constexpr std::ptrdiff_t NameValue_Body003_Size = 0xA7;
+    inline constexpr std::ptrdiff_t NameValue_BodyCount = 0x4;
+    inline constexpr std::ptrdiff_t NameValue_Pad = 0x90;
+    inline constexpr std::ptrdiff_t NameValue_Width000_Before = 0x1C0878966;
+    inline constexpr std::ptrdiff_t NameValue_Width000_Mov = 0x1C08789;
+    inline constexpr std::ptrdiff_t NameValue_Width000_Rva = 0x2D99D7;
+    inline constexpr std::ptrdiff_t NameValue_Width000_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameValue_Width001_Before = 0xD07B8966;
+    inline constexpr std::ptrdiff_t NameValue_Width001_Mov = 0xD07B89;
+    inline constexpr std::ptrdiff_t NameValue_Width001_Rva = 0x2D9AF2;
+    inline constexpr std::ptrdiff_t NameValue_Width001_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameValue_Width002_Before = 0x1C0838966;
+    inline constexpr std::ptrdiff_t NameValue_Width002_Mov = 0x1C08389;
+    inline constexpr std::ptrdiff_t NameValue_Width002_Rva = 0x3E2715;
+    inline constexpr std::ptrdiff_t NameValue_Width002_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameValue_Width003_Before = 0x1C087B70F;
+    inline constexpr std::ptrdiff_t NameValue_Width003_Mov = 0x1C0878B;
+    inline constexpr std::ptrdiff_t NameValue_Width003_Rva = 0x3E5274;
+    inline constexpr std::ptrdiff_t NameValue_Width003_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameValue_Width004_Before = 0x1C0838966;
+    inline constexpr std::ptrdiff_t NameValue_Width004_Mov = 0x1C08389;
+    inline constexpr std::ptrdiff_t NameValue_Width004_Rva = 0x3E527B;
+    inline constexpr std::ptrdiff_t NameValue_Width004_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameValue_WidthCount = 0x5;
+    inline constexpr std::ptrdiff_t NameWidth_Body000_Hash = 0x242AFD14;
+    inline constexpr std::ptrdiff_t NameWidth_Body000_Rva = 0x3E2930;
+    inline constexpr std::ptrdiff_t NameWidth_Body000_Size = 0x35C;
+    inline constexpr std::ptrdiff_t NameWidth_Body001_Hash = 0x7D6E1B0A;
+    inline constexpr std::ptrdiff_t NameWidth_Body001_Rva = 0x3E4FE0;
+    inline constexpr std::ptrdiff_t NameWidth_Body001_Size = 0x225;
+    inline constexpr std::ptrdiff_t NameWidth_Body002_Hash = 0x344791D6;
+    inline constexpr std::ptrdiff_t NameWidth_Body002_Rva = 0x67ED40;
+    inline constexpr std::ptrdiff_t NameWidth_Body002_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body003_Hash = 0x33139A14;
+    inline constexpr std::ptrdiff_t NameWidth_Body003_Rva = 0x67EEC0;
+    inline constexpr std::ptrdiff_t NameWidth_Body003_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body004_Hash = 0x73BA26CC;
+    inline constexpr std::ptrdiff_t NameWidth_Body004_Rva = 0x67F040;
+    inline constexpr std::ptrdiff_t NameWidth_Body004_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body005_Hash = 0x7CE53B30;
+    inline constexpr std::ptrdiff_t NameWidth_Body005_Rva = 0x67F1C0;
+    inline constexpr std::ptrdiff_t NameWidth_Body005_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body006_Hash = 0x9E362676;
+    inline constexpr std::ptrdiff_t NameWidth_Body006_Rva = 0x67F340;
+    inline constexpr std::ptrdiff_t NameWidth_Body006_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body007_Hash = 0x1FE8B282;
+    inline constexpr std::ptrdiff_t NameWidth_Body007_Rva = 0x67F4C0;
+    inline constexpr std::ptrdiff_t NameWidth_Body007_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body008_Hash = 0x8C4C81EA;
+    inline constexpr std::ptrdiff_t NameWidth_Body008_Rva = 0x67F640;
+    inline constexpr std::ptrdiff_t NameWidth_Body008_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body009_Hash = 0xD2F39D7A;
+    inline constexpr std::ptrdiff_t NameWidth_Body009_Rva = 0x67F7C0;
+    inline constexpr std::ptrdiff_t NameWidth_Body009_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body010_Hash = 0x565F30AC;
+    inline constexpr std::ptrdiff_t NameWidth_Body010_Rva = 0x67F940;
+    inline constexpr std::ptrdiff_t NameWidth_Body010_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body011_Hash = 0xD0A704DB;
+    inline constexpr std::ptrdiff_t NameWidth_Body011_Rva = 0x67FAC0;
+    inline constexpr std::ptrdiff_t NameWidth_Body011_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body012_Hash = 0x150180EF;
+    inline constexpr std::ptrdiff_t NameWidth_Body012_Rva = 0x67FC40;
+    inline constexpr std::ptrdiff_t NameWidth_Body012_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body013_Hash = 0xD411395;
+    inline constexpr std::ptrdiff_t NameWidth_Body013_Rva = 0x67FDC0;
+    inline constexpr std::ptrdiff_t NameWidth_Body013_Size = 0x17D;
+    inline constexpr std::ptrdiff_t NameWidth_Body014_Hash = 0x1672E766;
+    inline constexpr std::ptrdiff_t NameWidth_Body014_Rva = 0x67FF40;
+    inline constexpr std::ptrdiff_t NameWidth_Body014_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body015_Hash = 0x8AC3A107;
+    inline constexpr std::ptrdiff_t NameWidth_Body015_Rva = 0x6800C0;
+    inline constexpr std::ptrdiff_t NameWidth_Body015_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body016_Hash = 0x37FE6D4;
+    inline constexpr std::ptrdiff_t NameWidth_Body016_Rva = 0x680240;
+    inline constexpr std::ptrdiff_t NameWidth_Body016_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body017_Hash = 0xBC7E36;
+    inline constexpr std::ptrdiff_t NameWidth_Body017_Rva = 0x6803C0;
+    inline constexpr std::ptrdiff_t NameWidth_Body017_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body018_Hash = 0xCB1C6996;
+    inline constexpr std::ptrdiff_t NameWidth_Body018_Rva = 0x680540;
+    inline constexpr std::ptrdiff_t NameWidth_Body018_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body019_Hash = 0xAB67F4E7;
+    inline constexpr std::ptrdiff_t NameWidth_Body019_Rva = 0x6806C0;
+    inline constexpr std::ptrdiff_t NameWidth_Body019_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body020_Hash = 0xABC2375E;
+    inline constexpr std::ptrdiff_t NameWidth_Body020_Rva = 0x680840;
+    inline constexpr std::ptrdiff_t NameWidth_Body020_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body021_Hash = 0xB485AC2E;
+    inline constexpr std::ptrdiff_t NameWidth_Body021_Rva = 0x6809C0;
+    inline constexpr std::ptrdiff_t NameWidth_Body021_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body022_Hash = 0x4BBE4825;
+    inline constexpr std::ptrdiff_t NameWidth_Body022_Rva = 0x680B40;
+    inline constexpr std::ptrdiff_t NameWidth_Body022_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body023_Hash = 0xDDB094FF;
+    inline constexpr std::ptrdiff_t NameWidth_Body023_Rva = 0x680CC0;
+    inline constexpr std::ptrdiff_t NameWidth_Body023_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body024_Hash = 0x8555B10C;
+    inline constexpr std::ptrdiff_t NameWidth_Body024_Rva = 0x680E40;
+    inline constexpr std::ptrdiff_t NameWidth_Body024_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body025_Hash = 0xF35441C4;
+    inline constexpr std::ptrdiff_t NameWidth_Body025_Rva = 0x680FC0;
+    inline constexpr std::ptrdiff_t NameWidth_Body025_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body026_Hash = 0x5EFB4B38;
+    inline constexpr std::ptrdiff_t NameWidth_Body026_Rva = 0x681140;
+    inline constexpr std::ptrdiff_t NameWidth_Body026_Size = 0x17B;
+    inline constexpr std::ptrdiff_t NameWidth_Body027_Hash = 0x42E7F2C;
+    inline constexpr std::ptrdiff_t NameWidth_Body027_Rva = 0x713F60;
+    inline constexpr std::ptrdiff_t NameWidth_Body027_Size = 0x105;
+    inline constexpr std::ptrdiff_t NameWidth_Body028_Hash = 0xA8D94163;
+    inline constexpr std::ptrdiff_t NameWidth_Body028_Rva = 0x892630;
+    inline constexpr std::ptrdiff_t NameWidth_Body028_Size = 0x69;
+    inline constexpr std::ptrdiff_t NameWidth_Body029_Hash = 0x85F731D6;
+    inline constexpr std::ptrdiff_t NameWidth_Body029_Rva = 0x8926A0;
+    inline constexpr std::ptrdiff_t NameWidth_Body029_Size = 0x54;
+    inline constexpr std::ptrdiff_t NameWidth_Body030_Hash = 0xB438569;
+    inline constexpr std::ptrdiff_t NameWidth_Body030_Rva = 0xB06C90;
+    inline constexpr std::ptrdiff_t NameWidth_Body030_Size = 0xEA;
+    inline constexpr std::ptrdiff_t NameWidth_Body031_Hash = 0x3D2BB37C;
+    inline constexpr std::ptrdiff_t NameWidth_Body031_Rva = 0xB06D80;
+    inline constexpr std::ptrdiff_t NameWidth_Body031_Size = 0x107;
+    inline constexpr std::ptrdiff_t NameWidth_Body032_Hash = 0x88AD355E;
+    inline constexpr std::ptrdiff_t NameWidth_Body032_Rva = 0xB655D0;
+    inline constexpr std::ptrdiff_t NameWidth_Body032_Size = 0x99;
+    inline constexpr std::ptrdiff_t NameWidth_Body033_Hash = 0x3DD4D875;
+    inline constexpr std::ptrdiff_t NameWidth_Body033_Rva = 0xCC0880;
+    inline constexpr std::ptrdiff_t NameWidth_Body033_Size = 0x155;
+    inline constexpr std::ptrdiff_t NameWidth_Body034_Hash = 0x48AE43FF;
+    inline constexpr std::ptrdiff_t NameWidth_Body034_Rva = 0x18F34A0;
+    inline constexpr std::ptrdiff_t NameWidth_Body034_Size = 0x13C;
+    inline constexpr std::ptrdiff_t NameWidth_Body035_Hash = 0x104CD251;
+    inline constexpr std::ptrdiff_t NameWidth_Body035_Rva = 0x18F35E0;
+    inline constexpr std::ptrdiff_t NameWidth_Body035_Size = 0x27D;
+    inline constexpr std::ptrdiff_t NameWidth_Body036_Hash = 0xAFBC51E0;
+    inline constexpr std::ptrdiff_t NameWidth_Body036_Rva = 0x18F3860;
+    inline constexpr std::ptrdiff_t NameWidth_Body036_Size = 0xE9;
+    inline constexpr std::ptrdiff_t NameWidth_Body037_Hash = 0xAD500717;
+    inline constexpr std::ptrdiff_t NameWidth_Body037_Rva = 0x18F3950;
+    inline constexpr std::ptrdiff_t NameWidth_Body037_Size = 0x307;
+    inline constexpr std::ptrdiff_t NameWidth_Body038_Hash = 0x4E2833F0;
+    inline constexpr std::ptrdiff_t NameWidth_Body038_Rva = 0x18F3C60;
+    inline constexpr std::ptrdiff_t NameWidth_Body038_Size = 0x2BF;
+    inline constexpr std::ptrdiff_t NameWidth_Body039_Hash = 0x6035AB7E;
+    inline constexpr std::ptrdiff_t NameWidth_Body039_Rva = 0x18F3F20;
+    inline constexpr std::ptrdiff_t NameWidth_Body039_Size = 0xE9;
+    inline constexpr std::ptrdiff_t NameWidth_Body040_Hash = 0x44124123;
+    inline constexpr std::ptrdiff_t NameWidth_Body040_Rva = 0x18F4010;
+    inline constexpr std::ptrdiff_t NameWidth_Body040_Size = 0x2BF;
+    inline constexpr std::ptrdiff_t NameWidth_Body041_Hash = 0xC5D75DBC;
+    inline constexpr std::ptrdiff_t NameWidth_Body041_Rva = 0x18F42D0;
+    inline constexpr std::ptrdiff_t NameWidth_Body041_Size = 0x2AB;
+    inline constexpr std::ptrdiff_t NameWidth_Body042_Hash = 0x5863A45F;
+    inline constexpr std::ptrdiff_t NameWidth_Body042_Rva = 0x18F4580;
+    inline constexpr std::ptrdiff_t NameWidth_Body042_Size = 0x2BF;
+    inline constexpr std::ptrdiff_t NameWidth_Body043_Hash = 0x636C5E5C;
+    inline constexpr std::ptrdiff_t NameWidth_Body043_Rva = 0x18F4840;
+    inline constexpr std::ptrdiff_t NameWidth_Body043_Size = 0x346;
+    inline constexpr std::ptrdiff_t NameWidth_Body044_Hash = 0xC4D6B0BC;
+    inline constexpr std::ptrdiff_t NameWidth_Body044_Rva = 0x18F4B90;
+    inline constexpr std::ptrdiff_t NameWidth_Body044_Size = 0x2CD;
+    inline constexpr std::ptrdiff_t NameWidth_Body045_Hash = 0xC62B27C1;
+    inline constexpr std::ptrdiff_t NameWidth_Body045_Rva = 0x18F4E60;
+    inline constexpr std::ptrdiff_t NameWidth_Body045_Size = 0x24D;
+    inline constexpr std::ptrdiff_t NameWidth_Body046_Hash = 0x4519BAC;
+    inline constexpr std::ptrdiff_t NameWidth_Body046_Rva = 0x18F50B0;
+    inline constexpr std::ptrdiff_t NameWidth_Body046_Size = 0x2DC;
+    inline constexpr std::ptrdiff_t NameWidth_Body047_Hash = 0x54F27705;
+    inline constexpr std::ptrdiff_t NameWidth_Body047_Rva = 0x18F5390;
+    inline constexpr std::ptrdiff_t NameWidth_Body047_Size = 0x258;
+    inline constexpr std::ptrdiff_t NameWidth_Body048_Hash = 0x6E6F4EFC;
+    inline constexpr std::ptrdiff_t NameWidth_Body048_Rva = 0x18F55F0;
+    inline constexpr std::ptrdiff_t NameWidth_Body048_Size = 0x2CD;
+    inline constexpr std::ptrdiff_t NameWidth_Body049_Hash = 0xCEA18D67;
+    inline constexpr std::ptrdiff_t NameWidth_Body049_Rva = 0x18F58C0;
+    inline constexpr std::ptrdiff_t NameWidth_Body049_Size = 0x1DD;
+    inline constexpr std::ptrdiff_t NameWidth_Body050_Hash = 0x5C124318;
+    inline constexpr std::ptrdiff_t NameWidth_Body050_Rva = 0x18F5AA0;
+    inline constexpr std::ptrdiff_t NameWidth_Body050_Size = 0x61;
+    inline constexpr std::ptrdiff_t NameWidth_Body051_Hash = 0x8F5192FC;
+    inline constexpr std::ptrdiff_t NameWidth_Body051_Rva = 0x18F5B10;
+    inline constexpr std::ptrdiff_t NameWidth_Body051_Size = 0x2A7;
+    inline constexpr std::ptrdiff_t NameWidth_Body052_Hash = 0x980D4C51;
+    inline constexpr std::ptrdiff_t NameWidth_Body052_Rva = 0x18F5DC0;
+    inline constexpr std::ptrdiff_t NameWidth_Body052_Size = 0x64;
+    inline constexpr std::ptrdiff_t NameWidth_Body053_Hash = 0xC80AFD52;
+    inline constexpr std::ptrdiff_t NameWidth_Body053_Rva = 0x18F5E30;
+    inline constexpr std::ptrdiff_t NameWidth_Body053_Size = 0x68;
+    inline constexpr std::ptrdiff_t NameWidth_Body054_Hash = 0x8261F6A;
+    inline constexpr std::ptrdiff_t NameWidth_Body054_Rva = 0x18F5EA0;
+    inline constexpr std::ptrdiff_t NameWidth_Body054_Size = 0xB6;
+    inline constexpr std::ptrdiff_t NameWidth_Body055_Hash = 0x87D1F8F6;
+    inline constexpr std::ptrdiff_t NameWidth_Body055_Rva = 0x18F5F60;
+    inline constexpr std::ptrdiff_t NameWidth_Body055_Size = 0x348;
+    inline constexpr std::ptrdiff_t NameWidth_Body056_Hash = 0x21A374BE;
+    inline constexpr std::ptrdiff_t NameWidth_Body056_Rva = 0x18F6880;
+    inline constexpr std::ptrdiff_t NameWidth_Body056_Size = 0xDC;
+    inline constexpr std::ptrdiff_t NameWidth_Body057_Hash = 0x694AE399;
+    inline constexpr std::ptrdiff_t NameWidth_Body057_Rva = 0x18F6970;
+    inline constexpr std::ptrdiff_t NameWidth_Body057_Size = 0x3ED;
+    inline constexpr std::ptrdiff_t NameWidth_Body058_Hash = 0xB6320000;
+    inline constexpr std::ptrdiff_t NameWidth_Body058_Rva = 0x18F6DA0;
+    inline constexpr std::ptrdiff_t NameWidth_Body058_Size = 0x11B;
+    inline constexpr std::ptrdiff_t NameWidth_Body059_Hash = 0x8E57533E;
+    inline constexpr std::ptrdiff_t NameWidth_Body059_Rva = 0x18F6ED0;
+    inline constexpr std::ptrdiff_t NameWidth_Body059_Size = 0x2E4;
+    inline constexpr std::ptrdiff_t NameWidth_Body060_Hash = 0x4E542C60;
+    inline constexpr std::ptrdiff_t NameWidth_Body060_Rva = 0x18F74B0;
+    inline constexpr std::ptrdiff_t NameWidth_Body060_Size = 0x1CA;
+    inline constexpr std::ptrdiff_t NameWidth_Body061_Hash = 0x78150239;
+    inline constexpr std::ptrdiff_t NameWidth_Body061_Rva = 0x18F7680;
+    inline constexpr std::ptrdiff_t NameWidth_Body061_Size = 0x43C;
+    inline constexpr std::ptrdiff_t NameWidth_Body062_Hash = 0x924DB996;
+    inline constexpr std::ptrdiff_t NameWidth_Body062_Rva = 0x18F7D70;
+    inline constexpr std::ptrdiff_t NameWidth_Body062_Size = 0x2AE;
+    inline constexpr std::ptrdiff_t NameWidth_Body063_Hash = 0x4FD68529;
+    inline constexpr std::ptrdiff_t NameWidth_Body063_Rva = 0x18F80D0;
+    inline constexpr std::ptrdiff_t NameWidth_Body063_Size = 0x215;
+    inline constexpr std::ptrdiff_t NameWidth_Body064_Hash = 0x25AF1224;
+    inline constexpr std::ptrdiff_t NameWidth_Body064_Rva = 0x18F82F0;
+    inline constexpr std::ptrdiff_t NameWidth_Body064_Size = 0x294;
+    inline constexpr std::ptrdiff_t NameWidth_Body065_Hash = 0x6C8542EC;
+    inline constexpr std::ptrdiff_t NameWidth_Body065_Rva = 0x19131F0;
+    inline constexpr std::ptrdiff_t NameWidth_Body065_Size = 0x289;
+    inline constexpr std::ptrdiff_t NameWidth_Body066_Hash = 0x185152A7;
+    inline constexpr std::ptrdiff_t NameWidth_Body066_Rva = 0x1913480;
+    inline constexpr std::ptrdiff_t NameWidth_Body066_Size = 0xC0;
+    inline constexpr std::ptrdiff_t NameWidth_Body067_Hash = 0xC1F5B3A;
+    inline constexpr std::ptrdiff_t NameWidth_Body067_Rva = 0x1913580;
+    inline constexpr std::ptrdiff_t NameWidth_Body067_Size = 0x2BD;
+    inline constexpr std::ptrdiff_t NameWidth_Body068_Hash = 0x950090C6;
+    inline constexpr std::ptrdiff_t NameWidth_Body068_Rva = 0x1913840;
+    inline constexpr std::ptrdiff_t NameWidth_Body068_Size = 0xF2;
+    inline constexpr std::ptrdiff_t NameWidth_Body069_Hash = 0xEA7035B3;
+    inline constexpr std::ptrdiff_t NameWidth_Body069_Rva = 0x1913940;
+    inline constexpr std::ptrdiff_t NameWidth_Body069_Size = 0x2A9;
+    inline constexpr std::ptrdiff_t NameWidth_Body070_Hash = 0x68DA7813;
+    inline constexpr std::ptrdiff_t NameWidth_Body070_Rva = 0x1913BF0;
+    inline constexpr std::ptrdiff_t NameWidth_Body070_Size = 0xDE;
+    inline constexpr std::ptrdiff_t NameWidth_Body071_Hash = 0xB46853B;
+    inline constexpr std::ptrdiff_t NameWidth_Body071_Rva = 0x1913CD0;
+    inline constexpr std::ptrdiff_t NameWidth_Body071_Size = 0x2A9;
+    inline constexpr std::ptrdiff_t NameWidth_Body072_Hash = 0x9030F106;
+    inline constexpr std::ptrdiff_t NameWidth_Body072_Rva = 0x1913F80;
+    inline constexpr std::ptrdiff_t NameWidth_Body072_Size = 0xDE;
+    inline constexpr std::ptrdiff_t NameWidth_Body073_Hash = 0x2B8F253D;
+    inline constexpr std::ptrdiff_t NameWidth_Body073_Rva = 0x1B232B0;
+    inline constexpr std::ptrdiff_t NameWidth_Body073_Size = 0xEA;
+    inline constexpr std::ptrdiff_t NameWidth_Body074_Hash = 0x35A1E2AC;
+    inline constexpr std::ptrdiff_t NameWidth_Body074_Rva = 0x1B233A0;
+    inline constexpr std::ptrdiff_t NameWidth_Body074_Size = 0x257;
+    inline constexpr std::ptrdiff_t NameWidth_Body075_Hash = 0x33923483;
+    inline constexpr std::ptrdiff_t NameWidth_Body075_Rva = 0x1B23600;
+    inline constexpr std::ptrdiff_t NameWidth_Body075_Size = 0xF1;
+    inline constexpr std::ptrdiff_t NameWidth_Body076_Hash = 0x50B7772E;
+    inline constexpr std::ptrdiff_t NameWidth_Body076_Rva = 0x1B24000;
+    inline constexpr std::ptrdiff_t NameWidth_Body076_Size = 0xAC;
+    inline constexpr std::ptrdiff_t NameWidth_Body077_Hash = 0xBE3DD1C;
+    inline constexpr std::ptrdiff_t NameWidth_Body077_Rva = 0x1B240B0;
+    inline constexpr std::ptrdiff_t NameWidth_Body077_Size = 0x4B0;
+    inline constexpr std::ptrdiff_t NameWidth_BodyCount = 0x4E;
+    inline constexpr std::ptrdiff_t NameWidth_CopyReturn = 0x18F84B4;
+    inline constexpr std::ptrdiff_t NameWidth_DynCreateReturn = 0xB069FA;
+    inline constexpr std::ptrdiff_t NameWidth_DynGetReturn = 0xB06B86;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic000_Create = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic000_Ret = 0x3E5040;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic001_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic001_Ret = 0x18F3503;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic002_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic002_Ret = 0x18F359A;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic003_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic003_Ret = 0x18F38C1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic004_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic004_Ret = 0x18F39C4;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic005_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic005_Ret = 0x18F3F81;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic006_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic006_Ret = 0x18F4334;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic007_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic007_Ret = 0x18F48A6;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic008_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic008_Ret = 0x18F4EC6;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic009_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic009_Ret = 0x18F53F6;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic010_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic010_Ret = 0x18F591E;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic011_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic011_Ret = 0x18F5B84;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic012_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic012_Ret = 0x18F5EFE;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic013_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic013_Ret = 0x18F6912;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic014_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic014_Ret = 0x18F6E5D;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic015_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic015_Ret = 0x18F7630;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic016_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic016_Ret = 0x18F7DD3;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic017_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic017_Ret = 0x18F7FDC;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic018_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic018_Ret = 0x18F812F;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic019_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic019_Ret = 0x19134F9;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic020_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic020_Ret = 0x19138E3;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic021_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic021_Ret = 0x1913C84;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic022_Create = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic022_Ret = 0x1914014;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic023_Create = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic023_Ret = 0x1B23316;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic024_Create = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic024_Ret = 0x1B23666;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic025_Create = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Dynamic025_Ret = 0x1B24063;
+    inline constexpr std::ptrdiff_t NameWidth_DynamicCount = 0x1A;
+    inline constexpr std::ptrdiff_t NameWidth_Hook000_Hash = 0xCA8B1378;
+    inline constexpr std::ptrdiff_t NameWidth_Hook000_Rva = 0xB069A0;
+    inline constexpr std::ptrdiff_t NameWidth_Hook000_Size = 0x151;
+    inline constexpr std::ptrdiff_t NameWidth_Hook001_Hash = 0x4A30E20C;
+    inline constexpr std::ptrdiff_t NameWidth_Hook001_Rva = 0x1C407C0;
+    inline constexpr std::ptrdiff_t NameWidth_Hook001_Size = 0xFB;
+    inline constexpr std::ptrdiff_t NameWidth_Hook002_Hash = 0x2068ABA;
+    inline constexpr std::ptrdiff_t NameWidth_Hook002_Rva = 0xB06B00;
+    inline constexpr std::ptrdiff_t NameWidth_Hook002_Size = 0x18B;
+    inline constexpr std::ptrdiff_t NameWidth_HookCount = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Lookup000_Ret = 0x713FEE;
+    inline constexpr std::ptrdiff_t NameWidth_Lookup001_Ret = 0x89267A;
+    inline constexpr std::ptrdiff_t NameWidth_Lookup002_Ret = 0x8926E2;
+    inline constexpr std::ptrdiff_t NameWidth_Lookup003_Ret = 0xB65657;
+    inline constexpr std::ptrdiff_t NameWidth_Lookup004_Ret = 0xCC08FD;
+    inline constexpr std::ptrdiff_t NameWidth_LookupCount = 0x5;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed000_Get = 0x67EDBD;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed000_Has = 0x67EDA1;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed000_Lookup = 0x67ED8D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed001_Get = 0x67EF3D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed001_Has = 0x67EF21;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed001_Lookup = 0x67EF0D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed002_Get = 0x67F0BD;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed002_Has = 0x67F0A1;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed002_Lookup = 0x67F08D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed003_Get = 0x67F23D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed003_Has = 0x67F221;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed003_Lookup = 0x67F20D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed004_Get = 0x67F3BD;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed004_Has = 0x67F3A1;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed004_Lookup = 0x67F38D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed005_Get = 0x67F53D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed005_Has = 0x67F521;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed005_Lookup = 0x67F50D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed006_Get = 0x67F6BD;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed006_Has = 0x67F6A1;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed006_Lookup = 0x67F68D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed007_Get = 0x67F83D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed007_Has = 0x67F821;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed007_Lookup = 0x67F80D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed008_Get = 0x67F9BD;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed008_Has = 0x67F9A1;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed008_Lookup = 0x67F98D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed009_Get = 0x67FB3D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed009_Has = 0x67FB21;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed009_Lookup = 0x67FB0D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed010_Get = 0x67FCBD;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed010_Has = 0x67FCA1;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed010_Lookup = 0x67FC8D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed011_Get = 0x67FE44;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed011_Has = 0x67FE28;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed011_Lookup = 0x67FE0D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed012_Get = 0x67FFBD;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed012_Has = 0x67FFA1;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed012_Lookup = 0x67FF8D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed013_Get = 0x68013D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed013_Has = 0x680121;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed013_Lookup = 0x68010D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed014_Get = 0x6802BD;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed014_Has = 0x6802A1;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed014_Lookup = 0x68028D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed015_Get = 0x68043D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed015_Has = 0x680421;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed015_Lookup = 0x68040D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed016_Get = 0x6805BD;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed016_Has = 0x6805A1;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed016_Lookup = 0x68058D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed017_Get = 0x68073D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed017_Has = 0x680721;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed017_Lookup = 0x68070D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed018_Get = 0x6808BD;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed018_Has = 0x6808A1;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed018_Lookup = 0x68088D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed019_Get = 0x680A3D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed019_Has = 0x680A21;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed019_Lookup = 0x680A0D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed020_Get = 0x680BBD;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed020_Has = 0x680BA1;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed020_Lookup = 0x680B8D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed021_Get = 0x680D3D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed021_Has = 0x680D21;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed021_Lookup = 0x680D0D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed022_Get = 0x680EBD;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed022_Has = 0x680EA1;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed022_Lookup = 0x680E8D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed023_Get = 0x68103D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed023_Has = 0x681021;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed023_Lookup = 0x68100D;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed024_Get = 0x6811BD;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed024_Has = 0x6811A1;
+    inline constexpr std::ptrdiff_t NameWidth_Mixed024_Lookup = 0x68118D;
+    inline constexpr std::ptrdiff_t NameWidth_MixedCount = 0x19;
+    inline constexpr std::ptrdiff_t NameWidth_Pad = 0x90;
+    inline constexpr std::ptrdiff_t NameWidth_ReadReturn = 0x3E2BE4;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse000_Dst = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse000_Hash = 0x288DA9E2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse000_Rva = 0x3E2BFF;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse000_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse000_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse001_Dst = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse001_Hash = 0xF36E1432;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse001_Rva = 0x3E50D6;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse001_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse001_Src = 0x6;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse002_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse002_Hash = 0xC95DB517;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse002_Rva = 0xB06CA5;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse002_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse002_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse003_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse003_Hash = 0x983930FB;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse003_Rva = 0xB06D95;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse003_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse003_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse004_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse004_Hash = 0x58494C3C;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse004_Rva = 0x18F365E;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse004_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse004_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse005_Dst = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse005_Hash = 0x4C7572FD;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse005_Rva = 0x18F3A2A;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse005_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse005_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse006_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse006_Hash = 0x555B861A;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse006_Rva = 0x18F3CD1;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse006_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse006_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse007_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse007_Hash = 0x1B9B10FF;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse007_Rva = 0x18F4081;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse007_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse007_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse008_Dst = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse008_Hash = 0x964C6993;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse008_Rva = 0x18F43E0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse008_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse008_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse009_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse009_Hash = 0xE6197585;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse009_Rva = 0x18F45F1;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse009_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse009_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse010_Dst = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse010_Hash = 0x437DAF9D;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse010_Rva = 0x18F4951;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse010_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse010_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse011_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse011_Hash = 0x76CB46A3;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse011_Rva = 0x18F4C01;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse011_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse011_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse012_Dst = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse012_Hash = 0x1740A07B;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse012_Rva = 0x18F4F71;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse012_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse012_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse013_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse013_Hash = 0x38BEC0B6;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse013_Rva = 0x18F5121;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse013_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse013_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse014_Dst = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse014_Hash = 0xFCD83E00;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse014_Rva = 0x18F54A1;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse014_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse014_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse015_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse015_Hash = 0xABA4A105;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse015_Rva = 0x18F5661;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse015_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse015_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse016_Dst = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse016_Hash = 0x3305318F;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse016_Rva = 0x18F59CA;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse016_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse016_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse017_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse017_Hash = 0x85F1623;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse017_Rva = 0x18F5BD4;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse017_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse017_Src = 0x1;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse018_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse018_Hash = 0x14FAAE21;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse018_Rva = 0x18F5FD3;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse018_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse018_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse019_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse019_Hash = 0xB86E9CB8;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse019_Rva = 0x18F6A56;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse019_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse019_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse020_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse020_Hash = 0x295DCB7A;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse020_Rva = 0x18F6FAD;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse020_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse020_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse021_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse021_Hash = 0x52345FB0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse021_Rva = 0x18F77D4;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse021_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse021_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse022_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse022_Hash = 0x6A44B53B;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse022_Rva = 0x1913279;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse022_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse022_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse023_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse023_Hash = 0xD938E9E8;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse023_Rva = 0x1913634;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse023_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse023_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse024_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse024_Hash = 0xF994B4DE;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse024_Rva = 0x19139E6;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse024_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse024_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse025_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse025_Hash = 0x19FC2EFD;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse025_Rva = 0x1913D76;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse025_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse025_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse026_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse026_Hash = 0xB4C92588;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse026_Rva = 0x1B2344A;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse026_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse026_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse027_Dst = 0x2;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse027_Hash = 0x48149C78;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse027_Rva = 0x1B24121;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse027_Size = 0x20;
+    inline constexpr std::ptrdiff_t NameWidth_Reverse027_Src = 0x0;
+    inline constexpr std::ptrdiff_t NameWidth_ReverseCount = 0x1C;
+    inline constexpr std::ptrdiff_t NameWidth_ValueKey = 0x1C0;
+    inline constexpr std::ptrdiff_t NameWidth_Width000_Before = 0x8B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width000_Mov = 0x88B;
+    inline constexpr std::ptrdiff_t NameWidth_Width000_Rva = 0x3E2BE4;
+    inline constexpr std::ptrdiff_t NameWidth_Width000_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width001_Before = 0x1C08F8966;
+    inline constexpr std::ptrdiff_t NameWidth_Width001_Mov = 0x1C08F89;
+    inline constexpr std::ptrdiff_t NameWidth_Width001_Rva = 0x3E2BE7;
+    inline constexpr std::ptrdiff_t NameWidth_Width001_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width002_Before = 0x1C087B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width002_Mov = 0x1C0878B;
+    inline constexpr std::ptrdiff_t NameWidth_Width002_Rva = 0x3E2BF8;
+    inline constexpr std::ptrdiff_t NameWidth_Width002_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width003_Before = 0x30B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width003_Mov = 0x308B;
+    inline constexpr std::ptrdiff_t NameWidth_Width003_Rva = 0x3E5040;
+    inline constexpr std::ptrdiff_t NameWidth_Width003_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width004_Before = 0xD6B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width004_Mov = 0xD68B;
+    inline constexpr std::ptrdiff_t NameWidth_Width004_Rva = 0x3E5043;
+    inline constexpr std::ptrdiff_t NameWidth_Width004_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width005_Before = 0xD6B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width005_Mov = 0xD68B;
+    inline constexpr std::ptrdiff_t NameWidth_Width005_Rva = 0x3E505A;
+    inline constexpr std::ptrdiff_t NameWidth_Width005_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width006_Before = 0xC6B70F44;
+    inline constexpr std::ptrdiff_t NameWidth_Width006_Mov = 0xC68B44;
+    inline constexpr std::ptrdiff_t NameWidth_Width006_Rva = 0x3E514E;
+    inline constexpr std::ptrdiff_t NameWidth_Width006_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width007_Before = 0x702444B70F44;
+    inline constexpr std::ptrdiff_t NameWidth_Width007_Mov = 0x7024448B44;
+    inline constexpr std::ptrdiff_t NameWidth_Width007_Rva = 0x713FEE;
+    inline constexpr std::ptrdiff_t NameWidth_Width007_Size = 0x6;
+    inline constexpr std::ptrdiff_t NameWidth_Width008_Before = 0x482444B70F44;
+    inline constexpr std::ptrdiff_t NameWidth_Width008_Mov = 0x4824448B44;
+    inline constexpr std::ptrdiff_t NameWidth_Width008_Rva = 0x89267A;
+    inline constexpr std::ptrdiff_t NameWidth_Width008_Size = 0x6;
+    inline constexpr std::ptrdiff_t NameWidth_Width009_Before = 0x482454B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width009_Mov = 0x4824548B;
+    inline constexpr std::ptrdiff_t NameWidth_Width009_Rva = 0x8926E2;
+    inline constexpr std::ptrdiff_t NameWidth_Width009_Size = 0x5;
+    inline constexpr std::ptrdiff_t NameWidth_Width010_Before = 0xC2B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width010_Mov = 0xC28B;
+    inline constexpr std::ptrdiff_t NameWidth_Width010_Rva = 0xB06CA2;
+    inline constexpr std::ptrdiff_t NameWidth_Width010_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width011_Before = 0xC2B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width011_Mov = 0xC28B;
+    inline constexpr std::ptrdiff_t NameWidth_Width011_Rva = 0xB06D92;
+    inline constexpr std::ptrdiff_t NameWidth_Width011_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width012_Before = 0x402454B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width012_Mov = 0x4024548B;
+    inline constexpr std::ptrdiff_t NameWidth_Width012_Rva = 0xB65657;
+    inline constexpr std::ptrdiff_t NameWidth_Width012_Size = 0x5;
+    inline constexpr std::ptrdiff_t NameWidth_Width013_Before = 0x402444B70F44;
+    inline constexpr std::ptrdiff_t NameWidth_Width013_Mov = 0x4024448B44;
+    inline constexpr std::ptrdiff_t NameWidth_Width013_Rva = 0xCC08FD;
+    inline constexpr std::ptrdiff_t NameWidth_Width013_Size = 0x6;
+    inline constexpr std::ptrdiff_t NameWidth_Width014_Before = 0x350249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width014_Mov = 0x350249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width014_Rva = 0x18F3503;
+    inline constexpr std::ptrdiff_t NameWidth_Width014_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width015_Before = 0xC09EB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width015_Mov = 0xC09E8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width015_Rva = 0x18F350D;
+    inline constexpr std::ptrdiff_t NameWidth_Width015_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width016_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width016_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width016_Rva = 0x18F351C;
+    inline constexpr std::ptrdiff_t NameWidth_Width016_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width017_Before = 0x350249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width017_Mov = 0x350249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width017_Rva = 0x18F359A;
+    inline constexpr std::ptrdiff_t NameWidth_Width017_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width018_Before = 0xC09EB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width018_Mov = 0xC09E8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width018_Rva = 0x18F35A4;
+    inline constexpr std::ptrdiff_t NameWidth_Width018_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width019_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width019_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width019_Rva = 0x18F35B6;
+    inline constexpr std::ptrdiff_t NameWidth_Width019_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width020_Before = 0xC086B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width020_Mov = 0xC0868B;
+    inline constexpr std::ptrdiff_t NameWidth_Width020_Rva = 0x18F3657;
+    inline constexpr std::ptrdiff_t NameWidth_Width020_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width021_Before = 0x1C0249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width021_Mov = 0x1C0249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width021_Rva = 0x18F38C1;
+    inline constexpr std::ptrdiff_t NameWidth_Width021_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width022_Before = 0xC09EB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width022_Mov = 0xC09E8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width022_Rva = 0x18F38CB;
+    inline constexpr std::ptrdiff_t NameWidth_Width022_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width023_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width023_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width023_Rva = 0x18F38DA;
+    inline constexpr std::ptrdiff_t NameWidth_Width023_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width024_Before = 0xC3B70F44;
+    inline constexpr std::ptrdiff_t NameWidth_Width024_Mov = 0xC38B44;
+    inline constexpr std::ptrdiff_t NameWidth_Width024_Rva = 0x18F38ED;
+    inline constexpr std::ptrdiff_t NameWidth_Width024_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width025_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width025_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width025_Rva = 0x18F3926;
+    inline constexpr std::ptrdiff_t NameWidth_Width025_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width026_Before = 0x1709DB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width026_Mov = 0x1709D8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width026_Rva = 0x18F39C4;
+    inline constexpr std::ptrdiff_t NameWidth_Width026_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width027_Before = 0xC09FB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width027_Mov = 0xC09F8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width027_Rva = 0x18F39CD;
+    inline constexpr std::ptrdiff_t NameWidth_Width027_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width028_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width028_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width028_Rva = 0x18F39DC;
+    inline constexpr std::ptrdiff_t NameWidth_Width028_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width029_Before = 0xC3B70F44;
+    inline constexpr std::ptrdiff_t NameWidth_Width029_Mov = 0xC38B44;
+    inline constexpr std::ptrdiff_t NameWidth_Width029_Rva = 0x18F39F0;
+    inline constexpr std::ptrdiff_t NameWidth_Width029_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width030_Before = 0xC3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width030_Mov = 0xC38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width030_Rva = 0x18F3A27;
+    inline constexpr std::ptrdiff_t NameWidth_Width030_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width031_Before = 0xC086B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width031_Mov = 0xC0868B;
+    inline constexpr std::ptrdiff_t NameWidth_Width031_Rva = 0x18F3CCA;
+    inline constexpr std::ptrdiff_t NameWidth_Width031_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width032_Before = 0x1C0249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width032_Mov = 0x1C0249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width032_Rva = 0x18F3F81;
+    inline constexpr std::ptrdiff_t NameWidth_Width032_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width033_Before = 0xC09EB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width033_Mov = 0xC09E8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width033_Rva = 0x18F3F8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width033_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width034_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width034_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width034_Rva = 0x18F3F9A;
+    inline constexpr std::ptrdiff_t NameWidth_Width034_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width035_Before = 0xC3B70F44;
+    inline constexpr std::ptrdiff_t NameWidth_Width035_Mov = 0xC38B44;
+    inline constexpr std::ptrdiff_t NameWidth_Width035_Rva = 0x18F3FAD;
+    inline constexpr std::ptrdiff_t NameWidth_Width035_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width036_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width036_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width036_Rva = 0x18F3FE6;
+    inline constexpr std::ptrdiff_t NameWidth_Width036_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width037_Before = 0xC086B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width037_Mov = 0xC0868B;
+    inline constexpr std::ptrdiff_t NameWidth_Width037_Rva = 0x18F407A;
+    inline constexpr std::ptrdiff_t NameWidth_Width037_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width038_Before = 0x230249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width038_Mov = 0x230249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width038_Rva = 0x18F4334;
+    inline constexpr std::ptrdiff_t NameWidth_Width038_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width039_Before = 0xC09EB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width039_Mov = 0xC09E8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width039_Rva = 0x18F433E;
+    inline constexpr std::ptrdiff_t NameWidth_Width039_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width040_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width040_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width040_Rva = 0x18F434D;
+    inline constexpr std::ptrdiff_t NameWidth_Width040_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width041_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width041_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width041_Rva = 0x18F4364;
+    inline constexpr std::ptrdiff_t NameWidth_Width041_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width042_Before = 0xC3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width042_Mov = 0xC38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width042_Rva = 0x18F43DD;
+    inline constexpr std::ptrdiff_t NameWidth_Width042_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width043_Before = 0xC3B70F44;
+    inline constexpr std::ptrdiff_t NameWidth_Width043_Mov = 0xC38B44;
+    inline constexpr std::ptrdiff_t NameWidth_Width043_Rva = 0x18F4482;
+    inline constexpr std::ptrdiff_t NameWidth_Width043_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width044_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width044_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width044_Rva = 0x18F4558;
+    inline constexpr std::ptrdiff_t NameWidth_Width044_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width045_Before = 0xC086B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width045_Mov = 0xC0868B;
+    inline constexpr std::ptrdiff_t NameWidth_Width045_Rva = 0x18F45EA;
+    inline constexpr std::ptrdiff_t NameWidth_Width045_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width046_Before = 0x1309DB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width046_Mov = 0x1309D8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width046_Rva = 0x18F48A6;
+    inline constexpr std::ptrdiff_t NameWidth_Width046_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width047_Before = 0xC09FB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width047_Mov = 0xC09F8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width047_Rva = 0x18F48AF;
+    inline constexpr std::ptrdiff_t NameWidth_Width047_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width048_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width048_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width048_Rva = 0x18F48BE;
+    inline constexpr std::ptrdiff_t NameWidth_Width048_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width049_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width049_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width049_Rva = 0x18F48D5;
+    inline constexpr std::ptrdiff_t NameWidth_Width049_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width050_Before = 0xC3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width050_Mov = 0xC38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width050_Rva = 0x18F494E;
+    inline constexpr std::ptrdiff_t NameWidth_Width050_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width051_Before = 0xC3B70F44;
+    inline constexpr std::ptrdiff_t NameWidth_Width051_Mov = 0xC38B44;
+    inline constexpr std::ptrdiff_t NameWidth_Width051_Rva = 0x18F4A0F;
+    inline constexpr std::ptrdiff_t NameWidth_Width051_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width052_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width052_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width052_Rva = 0x18F4A37;
+    inline constexpr std::ptrdiff_t NameWidth_Width052_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width053_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width053_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width053_Rva = 0x18F4A72;
+    inline constexpr std::ptrdiff_t NameWidth_Width053_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width054_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width054_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width054_Rva = 0x18F4AC5;
+    inline constexpr std::ptrdiff_t NameWidth_Width054_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width055_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width055_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width055_Rva = 0x18F4B26;
+    inline constexpr std::ptrdiff_t NameWidth_Width055_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width056_Before = 0xC087B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width056_Mov = 0xC0878B;
+    inline constexpr std::ptrdiff_t NameWidth_Width056_Rva = 0x18F4BFA;
+    inline constexpr std::ptrdiff_t NameWidth_Width056_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width057_Before = 0x1309DB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width057_Mov = 0x1309D8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width057_Rva = 0x18F4EC6;
+    inline constexpr std::ptrdiff_t NameWidth_Width057_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width058_Before = 0xC09FB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width058_Mov = 0xC09F8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width058_Rva = 0x18F4ECF;
+    inline constexpr std::ptrdiff_t NameWidth_Width058_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width059_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width059_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width059_Rva = 0x18F4EDE;
+    inline constexpr std::ptrdiff_t NameWidth_Width059_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width060_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width060_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width060_Rva = 0x18F4EF5;
+    inline constexpr std::ptrdiff_t NameWidth_Width060_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width061_Before = 0xC3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width061_Mov = 0xC38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width061_Rva = 0x18F4F6E;
+    inline constexpr std::ptrdiff_t NameWidth_Width061_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width062_Before = 0xC3B70F44;
+    inline constexpr std::ptrdiff_t NameWidth_Width062_Mov = 0xC38B44;
+    inline constexpr std::ptrdiff_t NameWidth_Width062_Rva = 0x18F502B;
+    inline constexpr std::ptrdiff_t NameWidth_Width062_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width063_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width063_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width063_Rva = 0x18F504D;
+    inline constexpr std::ptrdiff_t NameWidth_Width063_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width064_Before = 0xC087B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width064_Mov = 0xC0878B;
+    inline constexpr std::ptrdiff_t NameWidth_Width064_Rva = 0x18F511A;
+    inline constexpr std::ptrdiff_t NameWidth_Width064_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width065_Before = 0x1309DB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width065_Mov = 0x1309D8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width065_Rva = 0x18F53F6;
+    inline constexpr std::ptrdiff_t NameWidth_Width065_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width066_Before = 0xC09FB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width066_Mov = 0xC09F8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width066_Rva = 0x18F53FF;
+    inline constexpr std::ptrdiff_t NameWidth_Width066_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width067_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width067_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width067_Rva = 0x18F540E;
+    inline constexpr std::ptrdiff_t NameWidth_Width067_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width068_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width068_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width068_Rva = 0x18F5425;
+    inline constexpr std::ptrdiff_t NameWidth_Width068_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width069_Before = 0xC3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width069_Mov = 0xC38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width069_Rva = 0x18F549E;
+    inline constexpr std::ptrdiff_t NameWidth_Width069_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width070_Before = 0xC3B70F44;
+    inline constexpr std::ptrdiff_t NameWidth_Width070_Mov = 0xC38B44;
+    inline constexpr std::ptrdiff_t NameWidth_Width070_Rva = 0x18F555B;
+    inline constexpr std::ptrdiff_t NameWidth_Width070_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width071_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width071_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width071_Rva = 0x18F5588;
+    inline constexpr std::ptrdiff_t NameWidth_Width071_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width072_Before = 0xC087B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width072_Mov = 0xC0878B;
+    inline constexpr std::ptrdiff_t NameWidth_Width072_Rva = 0x18F565A;
+    inline constexpr std::ptrdiff_t NameWidth_Width072_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width073_Before = 0x230249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width073_Mov = 0x230249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width073_Rva = 0x18F591E;
+    inline constexpr std::ptrdiff_t NameWidth_Width073_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width074_Before = 0xC09FB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width074_Mov = 0xC09F8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width074_Rva = 0x18F5928;
+    inline constexpr std::ptrdiff_t NameWidth_Width074_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width075_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width075_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width075_Rva = 0x18F5937;
+    inline constexpr std::ptrdiff_t NameWidth_Width075_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width076_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width076_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width076_Rva = 0x18F594E;
+    inline constexpr std::ptrdiff_t NameWidth_Width076_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width077_Before = 0xC3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width077_Mov = 0xC38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width077_Rva = 0x18F59C7;
+    inline constexpr std::ptrdiff_t NameWidth_Width077_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width078_Before = 0xCBB70F44;
+    inline constexpr std::ptrdiff_t NameWidth_Width078_Mov = 0xCB8B44;
+    inline constexpr std::ptrdiff_t NameWidth_Width078_Rva = 0x18F5A64;
+    inline constexpr std::ptrdiff_t NameWidth_Width078_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width079_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width079_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width079_Rva = 0x18F5A7F;
+    inline constexpr std::ptrdiff_t NameWidth_Width079_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width080_Before = 0xC1B70F45;
+    inline constexpr std::ptrdiff_t NameWidth_Width080_Mov = 0xC18B45;
+    inline constexpr std::ptrdiff_t NameWidth_Width080_Rva = 0x18F5AAC;
+    inline constexpr std::ptrdiff_t NameWidth_Width080_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width081_Before = 0x1709DB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width081_Mov = 0x1709D8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width081_Rva = 0x18F5B84;
+    inline constexpr std::ptrdiff_t NameWidth_Width081_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width082_Before = 0xC09EB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width082_Mov = 0xC09E8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width082_Rva = 0x18F5B8D;
+    inline constexpr std::ptrdiff_t NameWidth_Width082_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width083_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width083_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width083_Rva = 0x18F5B9C;
+    inline constexpr std::ptrdiff_t NameWidth_Width083_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width084_Before = 0xCBB70F44;
+    inline constexpr std::ptrdiff_t NameWidth_Width084_Mov = 0xCB8B44;
+    inline constexpr std::ptrdiff_t NameWidth_Width084_Rva = 0x18F5BBA;
+    inline constexpr std::ptrdiff_t NameWidth_Width084_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width085_Before = 0xCBB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width085_Mov = 0xCB8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width085_Rva = 0x18F5BD1;
+    inline constexpr std::ptrdiff_t NameWidth_Width085_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width086_Before = 0xC1B70F45;
+    inline constexpr std::ptrdiff_t NameWidth_Width086_Mov = 0xC18B45;
+    inline constexpr std::ptrdiff_t NameWidth_Width086_Rva = 0x18F5DCC;
+    inline constexpr std::ptrdiff_t NameWidth_Width086_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width087_Before = 0xC1B70F45;
+    inline constexpr std::ptrdiff_t NameWidth_Width087_Mov = 0xC18B45;
+    inline constexpr std::ptrdiff_t NameWidth_Width087_Rva = 0x18F5E3C;
+    inline constexpr std::ptrdiff_t NameWidth_Width087_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width088_Before = 0x1B0249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width088_Mov = 0x1B0249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width088_Rva = 0x18F5EFE;
+    inline constexpr std::ptrdiff_t NameWidth_Width088_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width089_Before = 0xC09BB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width089_Mov = 0xC09B8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width089_Rva = 0x18F5F08;
+    inline constexpr std::ptrdiff_t NameWidth_Width089_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width090_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width090_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width090_Rva = 0x18F5F17;
+    inline constexpr std::ptrdiff_t NameWidth_Width090_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width091_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width091_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width091_Rva = 0x18F5F2A;
+    inline constexpr std::ptrdiff_t NameWidth_Width091_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width092_Before = 0xC087B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width092_Mov = 0xC0878B;
+    inline constexpr std::ptrdiff_t NameWidth_Width092_Rva = 0x18F5FCC;
+    inline constexpr std::ptrdiff_t NameWidth_Width092_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width093_Before = 0x1E0249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width093_Mov = 0x1E0249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width093_Rva = 0x18F6912;
+    inline constexpr std::ptrdiff_t NameWidth_Width093_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width094_Before = 0xC09BB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width094_Mov = 0xC09B8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width094_Rva = 0x18F691C;
+    inline constexpr std::ptrdiff_t NameWidth_Width094_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width095_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width095_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width095_Rva = 0x18F692B;
+    inline constexpr std::ptrdiff_t NameWidth_Width095_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width096_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width096_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width096_Rva = 0x18F693E;
+    inline constexpr std::ptrdiff_t NameWidth_Width096_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width097_Before = 0xC086B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width097_Mov = 0xC0868B;
+    inline constexpr std::ptrdiff_t NameWidth_Width097_Rva = 0x18F6A4F;
+    inline constexpr std::ptrdiff_t NameWidth_Width097_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width098_Before = 0x1D0249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width098_Mov = 0x1D0249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width098_Rva = 0x18F6E5D;
+    inline constexpr std::ptrdiff_t NameWidth_Width098_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width099_Before = 0xC09BB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width099_Mov = 0xC09B8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width099_Rva = 0x18F6E7B;
+    inline constexpr std::ptrdiff_t NameWidth_Width099_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width100_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width100_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width100_Rva = 0x18F6E8A;
+    inline constexpr std::ptrdiff_t NameWidth_Width100_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width101_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width101_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width101_Rva = 0x18F6E9D;
+    inline constexpr std::ptrdiff_t NameWidth_Width101_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width102_Before = 0xC086B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width102_Mov = 0xC0868B;
+    inline constexpr std::ptrdiff_t NameWidth_Width102_Rva = 0x18F6FA6;
+    inline constexpr std::ptrdiff_t NameWidth_Width102_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width103_Before = 0x200249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width103_Mov = 0x200249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width103_Rva = 0x18F7630;
+    inline constexpr std::ptrdiff_t NameWidth_Width103_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width104_Before = 0xC09BB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width104_Mov = 0xC09B8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width104_Rva = 0x18F763A;
+    inline constexpr std::ptrdiff_t NameWidth_Width104_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width105_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width105_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width105_Rva = 0x18F7649;
+    inline constexpr std::ptrdiff_t NameWidth_Width105_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width106_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width106_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width106_Rva = 0x18F765C;
+    inline constexpr std::ptrdiff_t NameWidth_Width106_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width107_Before = 0xC087B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width107_Mov = 0xC0878B;
+    inline constexpr std::ptrdiff_t NameWidth_Width107_Rva = 0x18F77CD;
+    inline constexpr std::ptrdiff_t NameWidth_Width107_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width108_Before = 0x360249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width108_Mov = 0x360249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width108_Rva = 0x18F7DD3;
+    inline constexpr std::ptrdiff_t NameWidth_Width108_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width109_Before = 0xC09FB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width109_Mov = 0xC09F8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width109_Rva = 0x18F7DDD;
+    inline constexpr std::ptrdiff_t NameWidth_Width109_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width110_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width110_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width110_Rva = 0x18F7DEC;
+    inline constexpr std::ptrdiff_t NameWidth_Width110_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width111_Before = 0x360249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width111_Mov = 0x360249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width111_Rva = 0x18F7FDC;
+    inline constexpr std::ptrdiff_t NameWidth_Width111_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width112_Before = 0xC09FB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width112_Mov = 0xC09F8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width112_Rva = 0x18F7FE6;
+    inline constexpr std::ptrdiff_t NameWidth_Width112_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width113_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width113_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width113_Rva = 0x18F7FF8;
+    inline constexpr std::ptrdiff_t NameWidth_Width113_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width114_Before = 0x1D024B4B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width114_Mov = 0x1D024B48B;
+    inline constexpr std::ptrdiff_t NameWidth_Width114_Rva = 0x18F812F;
+    inline constexpr std::ptrdiff_t NameWidth_Width114_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width115_Before = 0xC0B3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width115_Mov = 0xC0B38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width115_Rva = 0x18F8139;
+    inline constexpr std::ptrdiff_t NameWidth_Width115_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width116_Before = 0xD6B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width116_Mov = 0xD68B;
+    inline constexpr std::ptrdiff_t NameWidth_Width116_Rva = 0x18F8148;
+    inline constexpr std::ptrdiff_t NameWidth_Width116_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width117_Before = 0xD6B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width117_Mov = 0xD68B;
+    inline constexpr std::ptrdiff_t NameWidth_Width117_Rva = 0x18F82C3;
+    inline constexpr std::ptrdiff_t NameWidth_Width117_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width118_Before = 0x853B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width118_Mov = 0x8538B;
+    inline constexpr std::ptrdiff_t NameWidth_Width118_Rva = 0x18F846C;
+    inline constexpr std::ptrdiff_t NameWidth_Width118_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width119_Before = 0x1F024948966;
+    inline constexpr std::ptrdiff_t NameWidth_Width119_Mov = 0x1F0249489;
+    inline constexpr std::ptrdiff_t NameWidth_Width119_Rva = 0x18F8470;
+    inline constexpr std::ptrdiff_t NameWidth_Width119_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width120_Before = 0xC086B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width120_Mov = 0xC0868B;
+    inline constexpr std::ptrdiff_t NameWidth_Width120_Rva = 0x1913272;
+    inline constexpr std::ptrdiff_t NameWidth_Width120_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width121_Before = 0x1C0249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width121_Mov = 0x1C0249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width121_Rva = 0x19134F9;
+    inline constexpr std::ptrdiff_t NameWidth_Width121_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width122_Before = 0xC09BB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width122_Mov = 0xC09B8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width122_Rva = 0x1913503;
+    inline constexpr std::ptrdiff_t NameWidth_Width122_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width123_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width123_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width123_Rva = 0x1913512;
+    inline constexpr std::ptrdiff_t NameWidth_Width123_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width124_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width124_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width124_Rva = 0x191352A;
+    inline constexpr std::ptrdiff_t NameWidth_Width124_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width125_Before = 0xC087B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width125_Mov = 0xC0878B;
+    inline constexpr std::ptrdiff_t NameWidth_Width125_Rva = 0x191362D;
+    inline constexpr std::ptrdiff_t NameWidth_Width125_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width126_Before = 0x1C0249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width126_Mov = 0x1C0249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width126_Rva = 0x19138E3;
+    inline constexpr std::ptrdiff_t NameWidth_Width126_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width127_Before = 0xC09BB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width127_Mov = 0xC09B8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width127_Rva = 0x19138ED;
+    inline constexpr std::ptrdiff_t NameWidth_Width127_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width128_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width128_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width128_Rva = 0x19138FC;
+    inline constexpr std::ptrdiff_t NameWidth_Width128_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width129_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width129_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width129_Rva = 0x1913914;
+    inline constexpr std::ptrdiff_t NameWidth_Width129_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width130_Before = 0xC087B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width130_Mov = 0xC0878B;
+    inline constexpr std::ptrdiff_t NameWidth_Width130_Rva = 0x19139DF;
+    inline constexpr std::ptrdiff_t NameWidth_Width130_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width131_Before = 0x1C0249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width131_Mov = 0x1C0249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width131_Rva = 0x1913C84;
+    inline constexpr std::ptrdiff_t NameWidth_Width131_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width132_Before = 0xC09BB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width132_Mov = 0xC09B8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width132_Rva = 0x1913C8E;
+    inline constexpr std::ptrdiff_t NameWidth_Width132_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width133_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width133_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width133_Rva = 0x1913C9D;
+    inline constexpr std::ptrdiff_t NameWidth_Width133_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width134_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width134_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width134_Rva = 0x1913CB0;
+    inline constexpr std::ptrdiff_t NameWidth_Width134_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width135_Before = 0xC087B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width135_Mov = 0xC0878B;
+    inline constexpr std::ptrdiff_t NameWidth_Width135_Rva = 0x1913D6F;
+    inline constexpr std::ptrdiff_t NameWidth_Width135_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width136_Before = 0x1C0249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width136_Mov = 0x1C0249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width136_Rva = 0x1914014;
+    inline constexpr std::ptrdiff_t NameWidth_Width136_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width137_Before = 0xC09BB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width137_Mov = 0xC09B8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width137_Rva = 0x191401E;
+    inline constexpr std::ptrdiff_t NameWidth_Width137_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width138_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width138_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width138_Rva = 0x191402D;
+    inline constexpr std::ptrdiff_t NameWidth_Width138_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width139_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width139_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width139_Rva = 0x1914040;
+    inline constexpr std::ptrdiff_t NameWidth_Width139_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width140_Before = 0x1C0249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width140_Mov = 0x1C0249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width140_Rva = 0x1B23316;
+    inline constexpr std::ptrdiff_t NameWidth_Width140_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width141_Before = 0x2209EB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width141_Mov = 0x2209E8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width141_Rva = 0x1B23320;
+    inline constexpr std::ptrdiff_t NameWidth_Width141_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width142_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width142_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width142_Rva = 0x1B2332F;
+    inline constexpr std::ptrdiff_t NameWidth_Width142_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width143_Before = 0xC3B70F44;
+    inline constexpr std::ptrdiff_t NameWidth_Width143_Mov = 0xC38B44;
+    inline constexpr std::ptrdiff_t NameWidth_Width143_Rva = 0x1B2335C;
+    inline constexpr std::ptrdiff_t NameWidth_Width143_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width144_Before = 0x22086B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width144_Mov = 0x220868B;
+    inline constexpr std::ptrdiff_t NameWidth_Width144_Rva = 0x1B23443;
+    inline constexpr std::ptrdiff_t NameWidth_Width144_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width145_Before = 0x1D0249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width145_Mov = 0x1D0249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width145_Rva = 0x1B23666;
+    inline constexpr std::ptrdiff_t NameWidth_Width145_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width146_Before = 0x2209FB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width146_Mov = 0x2209F8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width146_Rva = 0x1B23670;
+    inline constexpr std::ptrdiff_t NameWidth_Width146_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width147_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width147_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width147_Rva = 0x1B2367F;
+    inline constexpr std::ptrdiff_t NameWidth_Width147_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width148_Before = 0xC3B70F44;
+    inline constexpr std::ptrdiff_t NameWidth_Width148_Mov = 0xC38B44;
+    inline constexpr std::ptrdiff_t NameWidth_Width148_Rva = 0x1B2368F;
+    inline constexpr std::ptrdiff_t NameWidth_Width148_Size = 0x4;
+    inline constexpr std::ptrdiff_t NameWidth_Width149_Before = 0x1B0249CB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width149_Mov = 0x1B0249C8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width149_Rva = 0x1B24063;
+    inline constexpr std::ptrdiff_t NameWidth_Width149_Size = 0x8;
+    inline constexpr std::ptrdiff_t NameWidth_Width150_Before = 0x2209BB70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width150_Mov = 0x2209B8B;
+    inline constexpr std::ptrdiff_t NameWidth_Width150_Rva = 0x1B2406D;
+    inline constexpr std::ptrdiff_t NameWidth_Width150_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_Width151_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width151_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width151_Rva = 0x1B2407C;
+    inline constexpr std::ptrdiff_t NameWidth_Width151_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width152_Before = 0xD3B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width152_Mov = 0xD38B;
+    inline constexpr std::ptrdiff_t NameWidth_Width152_Rva = 0x1B2408C;
+    inline constexpr std::ptrdiff_t NameWidth_Width152_Size = 0x3;
+    inline constexpr std::ptrdiff_t NameWidth_Width153_Before = 0x22083B70F;
+    inline constexpr std::ptrdiff_t NameWidth_Width153_Mov = 0x220838B;
+    inline constexpr std::ptrdiff_t NameWidth_Width153_Rva = 0x1B2411A;
+    inline constexpr std::ptrdiff_t NameWidth_Width153_Size = 0x7;
+    inline constexpr std::ptrdiff_t NameWidth_WidthCount = 0x9A;
+    inline constexpr std::ptrdiff_t NameWidth_viewLen = 0x8;
+    inline constexpr std::ptrdiff_t Opinion78_Clause_bytes = 0x197;
+    inline constexpr std::ptrdiff_t Opinion78_Clause_fingerprint = 0x4730C30E;
+    inline constexpr std::ptrdiff_t Opinion78_EthicVtable = 0x275D850;
+    inline constexpr std::ptrdiff_t Opinion78_Ethic_bytes = 0x188;
+    inline constexpr std::ptrdiff_t Opinion78_Ethic_fingerprint = 0xE7395E80;
+    inline constexpr std::ptrdiff_t Opinion78_GetCountry_bytes = 0x70;
+    inline constexpr std::ptrdiff_t Opinion78_GetCountry_fingerprint = 0x42446F06;
+    inline constexpr std::ptrdiff_t Opinion78_Loop_bytes = 0x253E;
+    inline constexpr std::ptrdiff_t Opinion78_Loop_fingerprint = 0xB79C41C9;
+    inline constexpr std::ptrdiff_t Opinion78_NomadVtable = 0x273D6E8;
+    inline constexpr std::ptrdiff_t Opinion78_Nomad_bytes = 0x2A;
+    inline constexpr std::ptrdiff_t Opinion78_Nomad_fingerprint = 0xEE8B24BF;
+    inline constexpr std::ptrdiff_t Opinion78_Outer_bytes = 0x521;
+    inline constexpr std::ptrdiff_t Opinion78_Outer_fingerprint = 0x4D49CE23;
+    inline constexpr std::ptrdiff_t Opinion78_PersonalityVtable = 0x275DB20;
+    inline constexpr std::ptrdiff_t Opinion78_Personality_bytes = 0x22;
+    inline constexpr std::ptrdiff_t Opinion78_Personality_fingerprint = 0xD2F9ED49;
+    inline constexpr std::ptrdiff_t Opinion78_Priority_bytes = 0xBB4;
+    inline constexpr std::ptrdiff_t Opinion78_Priority_fingerprint = 0xF09763EF;
+    inline constexpr std::ptrdiff_t Opinion78_Relation_bytes = 0xA02;
+    inline constexpr std::ptrdiff_t Opinion78_Relation_fingerprint = 0x9536D49B;
+    inline constexpr std::ptrdiff_t Opinion78_Scan_bytes = 0xDDC;
+    inline constexpr std::ptrdiff_t Opinion78_Scan_fingerprint = 0xDDCE9698;
+    inline constexpr std::ptrdiff_t Opinion78_ScopeValid_bytes = 0x56C;
+    inline constexpr std::ptrdiff_t Opinion78_ScopeValid_fingerprint = 0x8C4DAC99;
+    inline constexpr std::ptrdiff_t Opinion78_Thunk_bytes = 0x7;
+    inline constexpr std::ptrdiff_t Opinion78_Thunk_fingerprint = 0x253ADBEE;
+    inline constexpr std::ptrdiff_t Opinion78_Type_bytes = 0x22;
+    inline constexpr std::ptrdiff_t Opinion78_Type_fingerprint = 0xF4BBADFE;
+    inline constexpr std::ptrdiff_t Opinion78_count = 0x2FC;
+    inline constexpr std::ptrdiff_t Opinion78_countryTag = 0x4;
+    inline constexpr std::ptrdiff_t Opinion78_countryVtable = 0x258C168;
+    inline constexpr std::ptrdiff_t Opinion78_definitions = 0x2F0;
+    inline constexpr std::ptrdiff_t Opinion78_ethicCount = 0x1A3C;
+    inline constexpr std::ptrdiff_t Opinion78_ethics = 0x1A30;
+    inline constexpr std::ptrdiff_t Opinion78_flags = 0x2F30;
+    inline constexpr std::ptrdiff_t Opinion78_nomadExpected = 0x220;
+    inline constexpr std::ptrdiff_t Opinion78_nomadMask = 0x800;
+    inline constexpr std::ptrdiff_t Opinion78_runSlotBytes = 0x8;
+    inline constexpr std::ptrdiff_t Opinion78_runThunk = 0x1D9240;
+    inline constexpr std::ptrdiff_t Opinion78_scopeVtable = 0x255DDB8;
+    inline constexpr std::ptrdiff_t Opinion78_trigger = 0xE0;
+    inline constexpr std::ptrdiff_t Opinion78_validSlotBytes = 0x8;
+    inline constexpr std::ptrdiff_t Opinion78_validSub = 0x18;
+    inline constexpr std::ptrdiff_t Opinion78_virtualLength = 0x3;
     inline constexpr std::ptrdiff_t Participant_array = 0x18;
     inline constexpr std::ptrdiff_t Participant_count = 0x10;
     inline constexpr std::ptrdiff_t Participant_hashBasis = 0x811C9DC5;
@@ -1511,6 +3143,105 @@ namespace rt {
     inline constexpr std::ptrdiff_t Particle_layerBytes = 0x20000;
     inline constexpr std::ptrdiff_t Particle_matrices = 0x32;
     inline constexpr std::ptrdiff_t Particle_matrixSize = 0x40;
+    inline constexpr std::ptrdiff_t Pin_array = 0x31A8;
+    inline constexpr std::ptrdiff_t Pin_bankCount = 0x14;
+    inline constexpr std::ptrdiff_t Pin_bankData = 0x8;
+    inline constexpr std::ptrdiff_t Pin_bankStride = 0x18;
+    inline constexpr std::ptrdiff_t Pin_bucket = 0x20;
+    inline constexpr std::ptrdiff_t Pin_cb = 0x31C0;
+    inline constexpr std::ptrdiff_t Pin_count = 0x31B4;
+    inline constexpr std::ptrdiff_t Pin_current = 0x48;
+    inline constexpr std::ptrdiff_t Pin_cursor = 0x60;
+    inline constexpr std::ptrdiff_t Pin_frame = 0x18;
+    inline constexpr std::ptrdiff_t Pin_pass_bytes = 0x97A;
+    inline constexpr std::ptrdiff_t Pin_pass_fingerprint = 0xBCCA3455;
+    inline constexpr std::ptrdiff_t Pin_patchBytes = 0x8;
+    inline constexpr std::ptrdiff_t Pin_ready = 0x298;
+    inline constexpr std::ptrdiff_t Pin_stackVP = 0x68;
+    inline constexpr std::ptrdiff_t Pin_stamp = 0x58;
+    inline constexpr std::ptrdiff_t Pin_stride = 0x30;
+    inline constexpr std::ptrdiff_t Proof_Access = 0x824440;
+    inline constexpr std::ptrdiff_t Proof_Access_bytes = 0x95;
+    inline constexpr std::ptrdiff_t Proof_Access_fingerprint = 0xFA7E9BE5;
+    inline constexpr std::ptrdiff_t Proof_Cost = 0xF8A220;
+    inline constexpr std::ptrdiff_t Proof_Cost_bytes = 0x141;
+    inline constexpr std::ptrdiff_t Proof_Cost_fingerprint = 0x4C35FD29;
+    inline constexpr std::ptrdiff_t Proof_DateA = 0xA68870;
+    inline constexpr std::ptrdiff_t Proof_DateA_bytes = 0x76;
+    inline constexpr std::ptrdiff_t Proof_DateA_fingerprint = 0x38E0EA09;
+    inline constexpr std::ptrdiff_t Proof_DateB = 0xA688F0;
+    inline constexpr std::ptrdiff_t Proof_DateB_bytes = 0x6D;
+    inline constexpr std::ptrdiff_t Proof_DateB_fingerprint = 0xABBB6030;
+    inline constexpr std::ptrdiff_t Proof_Detect = 0x82D4B0;
+    inline constexpr std::ptrdiff_t Proof_Detect_bytes = 0x167;
+    inline constexpr std::ptrdiff_t Proof_Detect_fingerprint = 0x601B6D6D;
+    inline constexpr std::ptrdiff_t Proof_Dispatch_bytes = 0x1B9;
+    inline constexpr std::ptrdiff_t Proof_Dispatch_fingerprint = 0x6331268B;
+    inline constexpr std::ptrdiff_t Proof_Edge_bytes = 0x1BC;
+    inline constexpr std::ptrdiff_t Proof_Edge_fingerprint = 0xCF4DA9DB;
+    inline constexpr std::ptrdiff_t Proof_Find_bytes = 0x15B;
+    inline constexpr std::ptrdiff_t Proof_Find_fingerprint = 0x6A35C996;
+    inline constexpr std::ptrdiff_t Proof_Friendly = 0x824640;
+    inline constexpr std::ptrdiff_t Proof_Friendly_bytes = 0x89;
+    inline constexpr std::ptrdiff_t Proof_Friendly_fingerprint = 0x1135B2D1;
+    inline constexpr std::ptrdiff_t Proof_Gate1 = 0x824380;
+    inline constexpr std::ptrdiff_t Proof_Gate1_bytes = 0xB7;
+    inline constexpr std::ptrdiff_t Proof_Gate1_fingerprint = 0x50CE7DCA;
+    inline constexpr std::ptrdiff_t Proof_Gate2 = 0x824300;
+    inline constexpr std::ptrdiff_t Proof_Gate2_bytes = 0x7B;
+    inline constexpr std::ptrdiff_t Proof_Gate2_fingerprint = 0x2C748044;
+    inline constexpr std::ptrdiff_t Proof_Gate3 = 0x824200;
+    inline constexpr std::ptrdiff_t Proof_Gate3_bytes = 0x69;
+    inline constexpr std::ptrdiff_t Proof_Gate3_fingerprint = 0xF27D8043;
+    inline constexpr std::ptrdiff_t Proof_Hostile = 0x824270;
+    inline constexpr std::ptrdiff_t Proof_Hostile_bytes = 0x8A;
+    inline constexpr std::ptrdiff_t Proof_Hostile_fingerprint = 0xFCE472E0;
+    inline constexpr std::ptrdiff_t Proof_Hyper = 0xB71350;
+    inline constexpr std::ptrdiff_t Proof_Hyper_bytes = 0x17E;
+    inline constexpr std::ptrdiff_t Proof_Hyper_fingerprint = 0xC2349EE4;
+    inline constexpr std::ptrdiff_t Proof_Intel = 0x81FDA0;
+    inline constexpr std::ptrdiff_t Proof_IntelLookup = 0xC01E70;
+    inline constexpr std::ptrdiff_t Proof_IntelLookup_bytes = 0xA1;
+    inline constexpr std::ptrdiff_t Proof_IntelLookup_fingerprint = 0x26C9527A;
+    inline constexpr std::ptrdiff_t Proof_Intel_bytes = 0xBF;
+    inline constexpr std::ptrdiff_t Proof_Intel_fingerprint = 0xD2C41A19;
+    inline constexpr std::ptrdiff_t Proof_Lane = 0xF81960;
+    inline constexpr std::ptrdiff_t Proof_Lane_bytes = 0x1A1;
+    inline constexpr std::ptrdiff_t Proof_Lane_fingerprint = 0x988321C0;
+    inline constexpr std::ptrdiff_t Proof_System_bytes = 0xAA;
+    inline constexpr std::ptrdiff_t Proof_System_fingerprint = 0xF2015380;
+    inline constexpr std::ptrdiff_t Proof_Tail = 0xF89F20;
+    inline constexpr std::ptrdiff_t Proof_Tail_bytes = 0xB5;
+    inline constexpr std::ptrdiff_t Proof_Tail_fingerprint = 0xA742CF9E;
+    inline constexpr std::ptrdiff_t Proof_Worker_bytes = 0x1FB;
+    inline constexpr std::ptrdiff_t Proof_Worker_fingerprint = 0xC46B4745;
+    inline constexpr std::ptrdiff_t Proof_blockerCount = 0x12EC;
+    inline constexpr std::ptrdiff_t Proof_blockerData = 0x12E0;
+    inline constexpr std::ptrdiff_t Proof_bypassData = 0x1D0;
+    inline constexpr std::ptrdiff_t Proof_checkFleets = 0x975A50;
+    inline constexpr std::ptrdiff_t Proof_checkFleets_bytes = 0x26B;
+    inline constexpr std::ptrdiff_t Proof_checkFleets_fingerprint = 0x24E9309;
+    inline constexpr std::ptrdiff_t Proof_countryValid = 0x18;
+    inline constexpr std::ptrdiff_t Proof_enemy = 0x978880;
+    inline constexpr std::ptrdiff_t Proof_enemy_bytes = 0xFB;
+    inline constexpr std::ptrdiff_t Proof_enemy_fingerprint = 0x11613F64;
+    inline constexpr std::ptrdiff_t Proof_extraFleet = 0x40;
+    inline constexpr std::ptrdiff_t Proof_findCountry = 0x10;
+    inline constexpr std::ptrdiff_t Proof_findFlags = 0x14;
+    inline constexpr std::ptrdiff_t Proof_hostileFlag = 0x2;
+    inline constexpr std::ptrdiff_t Proof_laneCount = 0x65C;
+    inline constexpr std::ptrdiff_t Proof_laneData = 0x650;
+    inline constexpr std::ptrdiff_t Proof_laneStride = 0x20;
+    inline constexpr std::ptrdiff_t Proof_laneTo = 0x8;
+    inline constexpr std::ptrdiff_t Proof_module = 0x1FA8;
+    inline constexpr std::ptrdiff_t Proof_moduleSlot = 0x88;
+    inline constexpr std::ptrdiff_t Proof_nullBypass = 0x3359050;
+    inline constexpr std::ptrdiff_t Proof_own = 0x975670;
+    inline constexpr std::ptrdiff_t Proof_own_bytes = 0x33;
+    inline constexpr std::ptrdiff_t Proof_own_fingerprint = 0xEC74D3BB;
+    inline constexpr std::ptrdiff_t Proof_safetyValue = 0x800;
+    inline constexpr std::ptrdiff_t Proof_sysBypassCount = 0x67C;
+    inline constexpr std::ptrdiff_t Proof_systemData = 0x200;
     inline constexpr std::ptrdiff_t Research_Nation_bytes = 0x5AD;
     inline constexpr std::ptrdiff_t Research_Nation_fingerprint = 0xB35B9178;
     inline constexpr std::ptrdiff_t Research_Upgrade_bytes = 0xF65;
@@ -1576,6 +3307,21 @@ namespace rt {
     inline constexpr std::ptrdiff_t Sensor_SystemCount = 0x38C;
     inline constexpr std::ptrdiff_t Sensor_Systems = 0x380;
     inline constexpr std::ptrdiff_t Sensor_UpdateHead = 0x4156415441575540;
+    inline constexpr std::ptrdiff_t ShipOverride_Fleet_bytes = 0xD1;
+    inline constexpr std::ptrdiff_t ShipOverride_Fleet_fingerprint = 0x19C7B2BF;
+    inline constexpr std::ptrdiff_t ShipOverride_Getter_bytes = 0x41;
+    inline constexpr std::ptrdiff_t ShipOverride_Getter_fingerprint = 0x91C95269;
+    inline constexpr std::ptrdiff_t ShipOverride_Leader_bytes = 0x16F;
+    inline constexpr std::ptrdiff_t ShipOverride_Leader_fingerprint = 0x8950581B;
+    inline constexpr std::ptrdiff_t ShipOverride_Ship_bytes = 0x166;
+    inline constexpr std::ptrdiff_t ShipOverride_Ship_fingerprint = 0x745688A5;
+    inline constexpr std::ptrdiff_t ShipOverride_actionID = 0xF9C;
+    inline constexpr std::ptrdiff_t ShipOverride_components = 0x500;
+    inline constexpr std::ptrdiff_t ShipOverride_leaderAction = 0x4643;
+    inline constexpr std::ptrdiff_t ShipOverride_sizeActions = 0xF88;
+    inline constexpr std::ptrdiff_t ShipOverride_stageIndex = 0x52C;
+    inline constexpr std::ptrdiff_t ShipOverride_stageStride = 0x110;
+    inline constexpr std::ptrdiff_t ShipOverride_templateActions = 0xAB0;
     inline constexpr std::ptrdiff_t SimPF_Aura_bytes = 0x179;
     inline constexpr std::ptrdiff_t SimPF_Aura_fingerprint = 0x1A7EC684;
     inline constexpr std::ptrdiff_t SimPF_Collect_bytes = 0x87;
@@ -1594,6 +3340,12 @@ namespace rt {
     inline constexpr std::ptrdiff_t SimPF_Planet_secondQueueCount = 0x6CC;
     inline constexpr std::ptrdiff_t SimPF_Post_bytes = 0x532;
     inline constexpr std::ptrdiff_t SimPF_Post_fingerprint = 0xAB4C188;
+    inline constexpr std::ptrdiff_t SimPF_Sail_bytes = 0x14F;
+    inline constexpr std::ptrdiff_t SimPF_Sail_fingerprint = 0x99435B65;
+    inline constexpr std::ptrdiff_t SimPF_Sail_iface = 0x20;
+    inline constexpr std::ptrdiff_t SimPF_Sail_pos = 0xAB0;
+    inline constexpr std::ptrdiff_t SimPF_Sail_state = 0xEB0;
+    inline constexpr std::ptrdiff_t SimPF_Sail_timer = 0x1318;
     inline constexpr std::ptrdiff_t SimPF_Ship_bytes = 0xF0;
     inline constexpr std::ptrdiff_t SimPF_Ship_craftCount = 0x7C;
     inline constexpr std::ptrdiff_t SimPF_Ship_fingerprint = 0xE21BB6D;
@@ -1628,6 +3380,21 @@ namespace rt {
     inline constexpr std::ptrdiff_t SpeciesScratch_data = 0x8;
     inline constexpr std::ptrdiff_t SpeciesScratch_header = 0x18;
     inline constexpr std::ptrdiff_t SpeciesScratch_joinBytes = 0x7;
+    inline constexpr std::ptrdiff_t StarRoute_Edge_bytes = 0x1A0;
+    inline constexpr std::ptrdiff_t StarRoute_Edge_hash = 0x3D8A3ACB;
+    inline constexpr std::ptrdiff_t StarRoute_Loop_bytes = 0x35B;
+    inline constexpr std::ptrdiff_t StarRoute_Loop_hash = 0x3B3C0689;
+    inline constexpr std::ptrdiff_t StarRoute_Query_bytes = 0x2E6;
+    inline constexpr std::ptrdiff_t StarRoute_Query_hash = 0x2657F120;
+    inline constexpr std::ptrdiff_t StarRoute_Search_bytes = 0xAA4;
+    inline constexpr std::ptrdiff_t StarRoute_Search_hash = 0xF0FC8FCF;
+    inline constexpr std::ptrdiff_t StarRoute_Weekly_bytes = 0x3E1;
+    inline constexpr std::ptrdiff_t StarRoute_Weekly_hash = 0x59E4189F;
+    inline constexpr std::ptrdiff_t StarRoute_lock = 0x39F4;
+    inline constexpr std::ptrdiff_t StarRoute_table = 0x3A20;
+    inline constexpr std::ptrdiff_t StarRoute_usable = 0x3970;
+    inline constexpr std::ptrdiff_t StarRoute_usableCount = 0x3984;
+    inline constexpr std::ptrdiff_t StarRoute_weeklyReturn = 0x1CC18FE;
     inline constexpr std::ptrdiff_t TGameDatabase_count = 0x64;
     inline constexpr std::ptrdiff_t TGameDatabase_items = 0x58;
     inline constexpr std::ptrdiff_t TPdxRefDatabase_capacity = 0x20;
@@ -1751,6 +3518,41 @@ namespace rt {
     inline constexpr std::ptrdiff_t Turret_vtSpotKey = 0x2;
     inline constexpr std::ptrdiff_t Turret_vtTargetThere = 0xE;
     inline constexpr std::ptrdiff_t Turret_vtTargetValid = 0xF;
+    inline constexpr std::ptrdiff_t VMap_Clear_bytes = 0xCD;
+    inline constexpr std::ptrdiff_t VMap_Clear_fingerprint = 0x923A5C72;
+    inline constexpr std::ptrdiff_t VMap_Copy_bytes = 0xA4;
+    inline constexpr std::ptrdiff_t VMap_Copy_fingerprint = 0x5E057FC1;
+    inline constexpr std::ptrdiff_t VMap_EraseMatching_bytes = 0x162;
+    inline constexpr std::ptrdiff_t VMap_EraseMatching_fingerprint = 0x2132B980;
+    inline constexpr std::ptrdiff_t VMap_Get_bytes = 0xA6;
+    inline constexpr std::ptrdiff_t VMap_Get_fingerprint = 0x41B9BD33;
+    inline constexpr std::ptrdiff_t VMap_Has_bytes = 0x82;
+    inline constexpr std::ptrdiff_t VMap_Has_fingerprint = 0x31D14642;
+    inline constexpr std::ptrdiff_t VMap_Print_bytes = 0x207;
+    inline constexpr std::ptrdiff_t VMap_Print_fingerprint = 0xA8D6A6D6;
+    inline constexpr std::ptrdiff_t VMap_Read_bytes = 0x26F;
+    inline constexpr std::ptrdiff_t VMap_Read_fingerprint = 0xF97DC594;
+    inline constexpr std::ptrdiff_t VMap_Set_bytes = 0x61;
+    inline constexpr std::ptrdiff_t VMap_Set_fingerprint = 0x51299643;
+    inline constexpr std::ptrdiff_t VMap_Write_bytes = 0x49A;
+    inline constexpr std::ptrdiff_t VMap_Write_fingerprint = 0x67F08E81;
+    inline constexpr std::ptrdiff_t VMap_count = 0x10;
+    inline constexpr std::ptrdiff_t VMap_data = 0x8;
+    inline constexpr std::ptrdiff_t VMap_dist = 0x4;
+    inline constexpr std::ptrdiff_t VMap_extra = 0x2;
+    inline constexpr std::ptrdiff_t VMap_hash = 0x0;
+    inline constexpr std::ptrdiff_t VMap_key = 0x8;
+    inline constexpr std::ptrdiff_t VMap_limit = 0x18;
+    inline constexpr std::ptrdiff_t VMap_load = 0x1C;
+    inline constexpr std::ptrdiff_t VMap_map = 0x8;
+    inline constexpr std::ptrdiff_t VMap_mask = 0x14;
+    inline constexpr std::ptrdiff_t VMap_matchText = 0xD0;
+    inline constexpr std::ptrdiff_t VMap_maxPower = 0x1E;
+    inline constexpr std::ptrdiff_t VMap_readerName = 0x48;
+    inline constexpr std::ptrdiff_t VMap_readerToken = 0x288;
+    inline constexpr std::ptrdiff_t VMap_stride = 0x18;
+    inline constexpr std::ptrdiff_t VMap_stringTag = 0x0;
+    inline constexpr std::ptrdiff_t VMap_value = 0x10;
     inline constexpr std::ptrdiff_t ViewBuffer_arraySize = 0x18;
     inline constexpr std::ptrdiff_t ViewBuffer_arrays = 0x3;
     inline constexpr std::ptrdiff_t ViewBuffer_count = 0x54;
@@ -1835,6 +3637,117 @@ namespace rt {
     inline constexpr std::ptrdiff_t View_TrailDraw_fingerprint = 0x3941B1A0;
     inline constexpr std::ptrdiff_t View_TrailUpdate_bytes = 0x263;
     inline constexpr std::ptrdiff_t View_TrailUpdate_fingerprint = 0xDD76D7FD;
+    inline constexpr std::ptrdiff_t WormClosed_Federation_bytes = 0x10F;
+    inline constexpr std::ptrdiff_t WormClosed_Federation_fingerprint = 0x2C934FD;
+    inline constexpr std::ptrdiff_t WormClosed_HasBorders_bytes = 0x1D8;
+    inline constexpr std::ptrdiff_t WormClosed_HasBorders_fingerprint = 0x93C4F779;
+    inline constexpr std::ptrdiff_t WormClosed_Lookup_bytes = 0xE5;
+    inline constexpr std::ptrdiff_t WormClosed_Lookup_fingerprint = 0xF6A8B9AB;
+    inline constexpr std::ptrdiff_t WormClosed_MayClose_bytes = 0x7F5;
+    inline constexpr std::ptrdiff_t WormClosed_MayClose_fingerprint = 0xDAE27EB0;
+    inline constexpr std::ptrdiff_t WormClosed_NomadVT = 0x273D6E8;
+    inline constexpr std::ptrdiff_t WormClosed_Nomad_bytes = 0x2A;
+    inline constexpr std::ptrdiff_t WormClosed_Nomad_fingerprint = 0xEE8B24BF;
+    inline constexpr std::ptrdiff_t WormClosed_Pact_bytes = 0x15F;
+    inline constexpr std::ptrdiff_t WormClosed_Pact_fingerprint = 0xEDA79837;
+    inline constexpr std::ptrdiff_t WormClosed_Rule_bytes = 0x23F;
+    inline constexpr std::ptrdiff_t WormClosed_Rule_fingerprint = 0xA6824E96;
+    inline constexpr std::ptrdiff_t WormClosed_expected = 0x220;
+    inline constexpr std::ptrdiff_t WormClosed_index = 0x16;
+    inline constexpr std::ptrdiff_t WormClosed_noBordersBit = 0x100;
+    inline constexpr std::ptrdiff_t WormClosed_ownerFlags = 0x1F88;
+    inline constexpr std::ptrdiff_t WormLock_Controller_bytes = 0x41;
+    inline constexpr std::ptrdiff_t WormLock_Controller_fingerprint = 0x33652D58;
+    inline constexpr std::ptrdiff_t WormLock_Diplomacy_bytes = 0x51;
+    inline constexpr std::ptrdiff_t WormLock_Diplomacy_fingerprint = 0x770AD82E;
+    inline constexpr std::ptrdiff_t WormLock_Discovered_bytes = 0x5F;
+    inline constexpr std::ptrdiff_t WormLock_Discovered_fingerprint = 0x77530C28;
+    inline constexpr std::ptrdiff_t WormLock_Explored_bytes = 0x6F;
+    inline constexpr std::ptrdiff_t WormLock_Explored_fingerprint = 0xDF7D0291;
+    inline constexpr std::ptrdiff_t WormLock_Find_bytes = 0x7F;
+    inline constexpr std::ptrdiff_t WormLock_Find_fingerprint = 0x8E2F0DB2;
+    inline constexpr std::ptrdiff_t WormLock_Source_bytes = 0x304;
+    inline constexpr std::ptrdiff_t WormLock_Source_fingerprint = 0x5AF45676;
+    inline constexpr std::ptrdiff_t WormLock_borders = 0x66A;
+    inline constexpr std::ptrdiff_t WormLock_count = 0x6C;
+    inline constexpr std::ptrdiff_t WormLock_dummyModule = 0x3358458;
+    inline constexpr std::ptrdiff_t WormLock_dummyRelation = 0x3358A20;
+    inline constexpr std::ptrdiff_t WormLock_enabled = 0x88;
+    inline constexpr std::ptrdiff_t WormLock_flags = 0x120;
+    inline constexpr std::ptrdiff_t WormLock_hostile = 0x66B;
+    inline constexpr std::ptrdiff_t WormLock_ids = 0x60;
+    inline constexpr std::ptrdiff_t WormLock_kind = 0x7;
+    inline constexpr std::ptrdiff_t WormLock_kindOffset = 0x8;
+    inline constexpr std::ptrdiff_t WormLock_kindReader = 0x2CCED0;
+    inline constexpr std::ptrdiff_t WormLock_kindReader_bytes = 0x4;
+    inline constexpr std::ptrdiff_t WormLock_kindReader_fingerprint = 0x7951EE88;
+    inline constexpr std::ptrdiff_t WormLock_kindSlot = 0x28;
+    inline constexpr std::ptrdiff_t WormLock_manager = 0x3040;
+    inline constexpr std::ptrdiff_t WormLock_module = 0x2F50;
+    inline constexpr std::ptrdiff_t WormLock_no_bytes = 0x3;
+    inline constexpr std::ptrdiff_t WormLock_no_fingerprint = 0xCEE55724;
+    inline constexpr std::ptrdiff_t WormLock_owner = 0x10;
+    inline constexpr std::ptrdiff_t WormLock_relations = 0x18;
+    inline constexpr std::ptrdiff_t WormLock_self = 0x8;
+    inline constexpr std::ptrdiff_t WormLock_systemOwner = 0x1598;
+    inline constexpr std::ptrdiff_t WormLock_validSlot = 0x8;
+    inline constexpr std::ptrdiff_t WormLock_validView = 0x18;
+    inline constexpr std::ptrdiff_t WormLock_view = 0x28;
+    inline constexpr std::ptrdiff_t WormTree_Always = 0x1B02A00;
+    inline constexpr std::ptrdiff_t WormTree_AlwaysVT = 0x275D490;
+    inline constexpr std::ptrdiff_t WormTree_Always_bytes = 0x8;
+    inline constexpr std::ptrdiff_t WormTree_Always_fingerprint = 0x97ACCD66;
+    inline constexpr std::ptrdiff_t WormTree_And_bytes = 0xDD;
+    inline constexpr std::ptrdiff_t WormTree_And_fingerprint = 0x6BEEB8C4;
+    inline constexpr std::ptrdiff_t WormTree_ClosedArg = 0x220;
+    inline constexpr std::ptrdiff_t WormTree_ClosedVT = 0x2764DC0;
+    inline constexpr std::ptrdiff_t WormTree_Closed_bytes = 0x9B;
+    inline constexpr std::ptrdiff_t WormTree_Closed_fingerprint = 0x56766C0C;
+    inline constexpr std::ptrdiff_t WormTree_ContextMask = 0x18581B0;
+    inline constexpr std::ptrdiff_t WormTree_ContextMask_bytes = 0x13;
+    inline constexpr std::ptrdiff_t WormTree_ContextMask_fingerprint = 0x1248A5F2;
+    inline constexpr std::ptrdiff_t WormTree_ContextVT = 0x27679F0;
+    inline constexpr std::ptrdiff_t WormTree_Context_bytes = 0x313;
+    inline constexpr std::ptrdiff_t WormTree_Context_fingerprint = 0xCA09A935;
+    inline constexpr std::ptrdiff_t WormTree_Country_bytes = 0xF8;
+    inline constexpr std::ptrdiff_t WormTree_Country_fingerprint = 0xB5390A46;
+    inline constexpr std::ptrdiff_t WormTree_CustomVT = 0x2767710;
+    inline constexpr std::ptrdiff_t WormTree_Eval_bytes = 0x1F2;
+    inline constexpr std::ptrdiff_t WormTree_Eval_fingerprint = 0xB045343F;
+    inline constexpr std::ptrdiff_t WormTree_ExistsVT = 0x2765E10;
+    inline constexpr std::ptrdiff_t WormTree_Exists_bytes = 0xCB;
+    inline constexpr std::ptrdiff_t WormTree_Exists_fingerprint = 0x45B01D88;
+    inline constexpr std::ptrdiff_t WormTree_From = 0x2C9E;
+    inline constexpr std::ptrdiff_t WormTree_HiddenVT = 0x2750850;
+    inline constexpr std::ptrdiff_t WormTree_InnerVT = 0x2534738;
+    inline constexpr std::ptrdiff_t WormTree_Mask_bytes = 0x891;
+    inline constexpr std::ptrdiff_t WormTree_Mask_fingerprint = 0xA96085FB;
+    inline constexpr std::ptrdiff_t WormTree_Not_bytes = 0x6B;
+    inline constexpr std::ptrdiff_t WormTree_Not_fingerprint = 0x45BF33E7;
+    inline constexpr std::ptrdiff_t WormTree_Or_bytes = 0x6B;
+    inline constexpr std::ptrdiff_t WormTree_Or_fingerprint = 0x131D3E73;
+    inline constexpr std::ptrdiff_t WormTree_Root = 0x2CBB;
+    inline constexpr std::ptrdiff_t WormTree_Scope_bytes = 0x24D;
+    inline constexpr std::ptrdiff_t WormTree_Scope_fingerprint = 0x77274A69;
+    inline constexpr std::ptrdiff_t WormTree_Scripted_bytes = 0x121;
+    inline constexpr std::ptrdiff_t WormTree_Scripted_fingerprint = 0x113FE8E;
+    inline constexpr std::ptrdiff_t WormTree_Target_bytes = 0x58E9;
+    inline constexpr std::ptrdiff_t WormTree_Target_fingerprint = 0x9EEC9B86;
+    inline constexpr std::ptrdiff_t WormTree_Type_bytes = 0x22;
+    inline constexpr std::ptrdiff_t WormTree_Type_fingerprint = 0xF4BBADFE;
+    inline constexpr std::ptrdiff_t WormTree_Validate_bytes = 0x147;
+    inline constexpr std::ptrdiff_t WormTree_Validate_fingerprint = 0x529BD457;
+    inline constexpr std::ptrdiff_t WormTree_WarArg = 0x80;
+    inline constexpr std::ptrdiff_t WormTree_WarVT = 0x274FDB8;
+    inline constexpr std::ptrdiff_t WormTree_War_bytes = 0x83;
+    inline constexpr std::ptrdiff_t WormTree_War_fingerprint = 0xF4CB7F00;
+    inline constexpr std::ptrdiff_t WormTree_closedBit = 0x8000;
+    inline constexpr std::ptrdiff_t WormTree_context = 0xC8;
+    inline constexpr std::ptrdiff_t WormTree_exists = 0x78;
+    inline constexpr std::ptrdiff_t WormTree_flags = 0x120;
+    inline constexpr std::ptrdiff_t WormTree_next = 0x188;
+    inline constexpr std::ptrdiff_t WormTree_tag = 0x68;
+    inline constexpr std::ptrdiff_t WormTree_truth = 0x220;
     inline constexpr std::ptrdiff_t kComponentSizeAny = 0xB;
     inline constexpr std::ptrdiff_t kComponentTypeAny = 0x4;
 }  // namespace rt
@@ -1844,6 +3757,12 @@ namespace rt {
 namespace vt {
     inline constexpr uintptr_t AutoBuild_andTable = 0x2534830;
     inline constexpr uintptr_t AutoBuild_techTable = 0x2750D10;
+    inline constexpr uintptr_t AutoDefault_BirthPersonality = 0x252DBC0;
+    inline constexpr uintptr_t AutoDefault_design = 0x25D1438;
+    inline constexpr uintptr_t AutoDefault_lexTable = 0x2785EC0;
+    inline constexpr uintptr_t AutoDefault_nullValidity = 0x2527500;
+    inline constexpr uintptr_t AutoDefault_taskTable = 0x266C3F0;
+    inline constexpr uintptr_t AutoDefault_validity = 0x25D1420;
     inline constexpr uintptr_t CAlertIconsWindow = 0x25A2D30;
     inline constexpr uintptr_t CAnomalyWindow = 0x25EAD78;
     inline constexpr uintptr_t CBuildableArmy = 0x2560D50;
@@ -1860,6 +3779,35 @@ namespace vt {
     inline constexpr uintptr_t CShipDesignImplementation = 0x25340B8;
     inline constexpr uintptr_t CStartScreenWindow = 0x26262E0;
     inline constexpr uintptr_t NSpeciesModification_SSpeciesColonyPair = 0x2523AA0;
+    inline constexpr uintptr_t NameClass_add_variable = 0x2673CF8;
+    inline constexpr uintptr_t NameClass_ceiling_variable = 0x26716C0;
+    inline constexpr uintptr_t NameClass_change_variable = 0x2673C00;
+    inline constexpr uintptr_t NameClass_check_variable = 0x274DF38;
+    inline constexpr uintptr_t NameClass_clear_variable = 0x26717C0;
+    inline constexpr uintptr_t NameClass_divide_variable = 0x26745C8;
+    inline constexpr uintptr_t NameClass_export_modifier_duration_to_variable = 0x26719E8;
+    inline constexpr uintptr_t NameClass_export_modifier_to_variable = 0x2695028;
+    inline constexpr uintptr_t NameClass_export_resource_income_to_variable = 0x26953E0;
+    inline constexpr uintptr_t NameClass_export_resource_maximum_to_variable = 0x26952B8;
+    inline constexpr uintptr_t NameClass_export_resource_produce_to_variable = 0x26954F8;
+    inline constexpr uintptr_t NameClass_export_resource_stockpile_to_variable = 0x26951A0;
+    inline constexpr uintptr_t NameClass_export_trigger_value_to_variable = 0x269F758;
+    inline constexpr uintptr_t NameClass_floor_variable = 0x26742D8;
+    inline constexpr uintptr_t NameClass_get_galaxy_setup_value = 0x2671270;
+    inline constexpr uintptr_t NameClass_is_variable_set = 0x274DE40;
+    inline constexpr uintptr_t NameClass_modulo_variable = 0x26746C0;
+    inline constexpr uintptr_t NameClass_multiply_variable = 0x26744D0;
+    inline constexpr uintptr_t NameClass_round_variable = 0x26741D8;
+    inline constexpr uintptr_t NameClass_round_variable_to_closest = 0x26740E0;
+    inline constexpr uintptr_t NameClass_set_variable = 0x2673B08;
+    inline constexpr uintptr_t NameClass_set_variable_to_random_value = 0x2671388;
+    inline constexpr uintptr_t NameClass_subtract_variable = 0x26743D8;
+    inline constexpr int AutoDefault_BirthTechInitSlot = 16;
+    inline constexpr int AutoDefault_DeleteSlot = 0;
+    inline constexpr int AutoDefault_Execute = 2;
+    inline constexpr int AutoDefault_InsertSlot = 6;
+    inline constexpr int AutoDefault_LookupSlot = 2;
+    inline constexpr int AutoDefault_Valid = 1;
     inline constexpr int AutoPrereq_check = 1;
     inline constexpr int CBuildableBase_CalcCost = 9;
     inline constexpr int CBuildableBase_CalcProgressionSpeed = 10;
@@ -1889,6 +3837,7 @@ namespace vt {
     inline constexpr int CTrigger_GetSupportedScopes = 14;
     inline constexpr int CTrigger_IsScopeOk = 23;
     inline constexpr int Craft_getModifier = 18;
+    inline constexpr int ShipOverride_getDesign = 2;
 }  // namespace vt
 
 // =============================== enums ================================
@@ -1927,6 +3876,56 @@ namespace fn {
     inline constexpr uintptr_t AutoBuild_maskAny = 0x16E390;
     // has_technology: GetSupportedScopes() const  --  uint64_t (*)(const void* trigger)
     inline constexpr uintptr_t AutoBuild_maskCountry = 0x41F390;
+    // Work-list owner assistance  --  Win64
+    inline constexpr uintptr_t AutoDefault_Assist = 0x1D02D20;
+    // Construct a list task (A)  --  Win64
+    inline constexpr uintptr_t AutoDefault_BuildTaskA = 0x17876B0;
+    // Construct a list task (B)  --  Win64
+    inline constexpr uintptr_t AutoDefault_BuildTaskB = 0x1787980;
+    // CCountry::SetDefaultShipDesignsForOwnerType  --  Win64
+    inline constexpr uintptr_t AutoDefault_ByOwner = 0x7B6EB0;
+    // Clear ship design sections  --  Win64
+    inline constexpr uintptr_t AutoDefault_Clear = 0x16B6F0;
+    // CShipDesign constructor  --  Win64
+    inline constexpr uintptr_t AutoDefault_Ctor = 0xF380C0;
+    // CShipDesign scalar deleting destructor  --  Win64
+    inline constexpr uintptr_t AutoDefault_Delete = 0xF382E0;
+    // CShipDesign destructor  --  Win64
+    inline constexpr uintptr_t AutoDefault_Destroy = 0xF38530;
+    // Synchronous CPdxParallelFor over an indexed list  --  Win64
+    inline constexpr uintptr_t AutoDefault_Dispatch = 0x1781640;
+    // Drop a task handle  --  Win64
+    inline constexpr uintptr_t AutoDefault_Drop = 0x171F70;
+    // CStaticLexer::AddDynamicToken  --  Win64
+    inline constexpr uintptr_t AutoDefault_Dynamic = 0x1D7B060;
+    // CShipDesign null validity predicate  --  Win64
+    inline constexpr uintptr_t AutoDefault_False = 0x16E4B0;
+    // CStaticLexer dictionary insert  --  Win64
+    inline constexpr uintptr_t AutoDefault_Insert = 0x1D7CB50;
+    // Parallel work-list caller  --  Win64
+    inline constexpr uintptr_t AutoDefault_ListOwner = 0x177EF50;
+    // CStaticLexer dictionary lookup  --  Win64
+    inline constexpr uintptr_t AutoDefault_Lookup = 0x1D7C8A0;
+    // Dictionary character folding  --  Win64
+    inline constexpr uintptr_t AutoDefault_Lower = 0x2209358;
+    // GetEffectiveRoleForShipSize  --  Win64
+    inline constexpr uintptr_t AutoDefault_PickRole = 0xBE6970;
+    // Work-list add tasks  --  Win64
+    inline constexpr uintptr_t AutoDefault_Queue = 0x1783530;
+    // Clear list of task handles  --  Win64
+    inline constexpr uintptr_t AutoDefault_Release = 0x16D6B0;
+    // CCountry::AddRandomSectionsToShipDesign  --  Win64
+    inline constexpr uintptr_t AutoDefault_Roll = 0x81BC90;
+    // Work-list scheduler  --  Win64
+    inline constexpr uintptr_t AutoDefault_Schedule = 0x1784AB0;
+    // CStaticLexer ternary tree: suffix  --  Win64
+    inline constexpr uintptr_t AutoDefault_Tail = 0x1D7CEB0;
+    // List task ticket consumer  --  Win64
+    inline constexpr uintptr_t AutoDefault_Ticket = 0x178B220;
+    // CShipDesign validity predicate  --  Win64
+    inline constexpr uintptr_t AutoDefault_True = 0x1C9600;
+    // Try a pending task  --  Win64
+    inline constexpr uintptr_t AutoDefault_Try = 0x171DE0;
     // CCountry::CreateAndAddDefaultShipDesign  --  Win64 integer ABI / 6 args
     inline constexpr uintptr_t Auto_Add = 0x7B6C80;
     // alternate section pass  --  Win64 integer ABI / 5 args
@@ -1967,6 +3966,18 @@ namespace fn {
     inline constexpr uintptr_t Auto_Weight = 0x7246D0;
     // CPdxArray<TPdxRef<CBypass>>::ContainsSorted (unsigned lower bound)  --  bool (*)(const void* array, const uint32_t* id)
     inline constexpr uintptr_t BypassIds_Contains = 0x6F3040;
+    // CBypassType::CanBeUsedByCountry  --  validator
+    inline constexpr uintptr_t BypassOnce_Country = 0x49D260;
+    // CBypass exploration gate  --  validator
+    inline constexpr uintptr_t BypassOnce_Explore = 0x6F0C20;
+    // CBypass::CanPassThroughLock  --  validator
+    inline constexpr uintptr_t BypassOnce_Lock = 0x6F1EC0;
+    // CBypass::CanPassThroughLock relation test  --  validator
+    inline constexpr uintptr_t BypassOnce_Locked = 0x6F1E40;
+    // CBypassType::CanPotentiallyBeUsedByCountry  --  validator
+    inline constexpr uintptr_t BypassOnce_Potential = 0x49CF30;
+    // CBypassType::HasPrereqs  --  validator
+    inline constexpr uintptr_t BypassOnce_Tech = 0x49DC90;
     // CAlertManager::Click(CGuiObject*)  --  void (*)(void* alert_window, void* banner)
     inline constexpr uintptr_t CAlertIconsWindow_Click = 0xABBA10;
     // CAndTrigger::ActualEvaluate(CEventScope&) const  --  bool (*)(const void* trigger, void* scope)
@@ -2123,12 +4134,16 @@ namespace fn {
     inline constexpr uintptr_t CFleetViewEntry_OnUpdate = 0x13A0AC0;
     // CFleet::BuildOrdersString(bool, bool) const  --  void* (*)(const void* fleet, void* out_cstring, bool, bool)
     inline constexpr uintptr_t CFleet_BuildOrdersString = 0xD931D0;
+    // CFleet::CalcLeaderClassAbilityRequired() const  --  int (*)(const void*)
+    inline constexpr uintptr_t CFleet_CalcLeaderClassAbilityRequired = 0xD948E0;
     // CFleet::CalcMilitaryPower(int) const  --  int64_t* (*)(const void* fleet, int64_t* out, int type, bool flag)
     inline constexpr uintptr_t CFleet_CalcMilitaryPower = 0xD9D8A0;
     // CFleet::DailyUpdateSerial()  --  void (*)(void* fleet)
     inline constexpr uintptr_t CFleet_DailyUpdateSerial = 0xD7F150;
     // (no counterpart: a dead step GCC removed)  --  void (*)(void* fleet)
     inline constexpr uintptr_t CFleet_DeadShipArray = 0xD85830;
+    // CFleet::HasScriptedOverride(int) const  --  bool (*)(const void*, int)
+    inline constexpr uintptr_t CFleet_HasScriptedOverride = 0xDA3840;
     // CFleet::CalcMovementPathFindSettings() const (MSVC: the bool part; settings = flag ? 3 : 2)  --  bool (*)(const void* fleet)
     inline constexpr uintptr_t CFleet_PathFindSettingsFlag = 0xDA5220;
     // CFrontEndIdler::LaunchGame()  --  void (*)(void* front_end_idler)  -- the start button: StartNewGame on the next update
@@ -2397,6 +4412,8 @@ namespace fn {
     inline constexpr uintptr_t CShipUpdateParallelFunc_operator = 0x2EEE00;
     // CShip::HasCombat() const  --  bool (*)(const void* ship)
     inline constexpr uintptr_t CShip_HasCombat = 0xDCF570;
+    // CShip::HasScriptedOverride(int) const  --  bool (*)(const void*, int)
+    inline constexpr uintptr_t CShip_HasScriptedOverride = 0xDCF3A0;
     // CShip::MicroUpdateParallel(SCombatParticipants const&, unsigned int)  --  void (*)(void* ship, uint32_t rng, const void* combat_participants)
     inline constexpr uintptr_t CShip_MicroUpdateParallel = 0xDBC9A0;
     // CSpecialProjectInstance::IsSpeciesModification() const  --  bool (*)(const void* project)
@@ -2475,6 +4492,18 @@ namespace fn {
     inline constexpr uintptr_t CountryBypass_Search = 0x841CF0;
     // CAStarHyperlaneWithBypassConfigPolicy<SCountryBypassValidator,...>::ValidateAdjacency  --  int (*)(const void*, const void*, int, void*)
     inline constexpr uintptr_t CountryBypass_ValidateEdge = 0x84DF90;
+    // CDecision::IsAllowed  --  bool (*)(void*,void*,bool,void*)
+    inline constexpr uintptr_t Decision_Allowed = 0x4E9CB0;
+    // NScriptUtil::GetCarrierFromScope  --  void* (*)(void*)
+    inline constexpr uintptr_t Decision_Carrier = 0xB04F50;
+    // CDecision effective country from carrier  --  void* (*)(void*,void*,void*)
+    inline constexpr uintptr_t Decision_Effective = 0x4E9690;
+    // CAI interior minister decision pass  --  void (*)(void*)
+    inline constexpr uintptr_t Decision_Outer = 0xCE46D0;
+    // CDecision::IsPotential  --  bool (*)(void*,void*,bool)
+    inline constexpr uintptr_t Decision_Potential = 0x4E98C0;
+    // CAI interior minister decision scan lambda; one target  --  void (*)(void* closure, uint64_t target)
+    inline constexpr uintptr_t Decision_Target = 0xCE4B30;
     // NDiplomacyUtil::CalcBorderDistanceBetween(CCountry const*, CCountry const*)  --  int (*)(void*, void*)
     inline constexpr uintptr_t Diplomacy_CalcBorderDistanceBetween = 0xBC5940;
     // DrawMovementDebugLines()  --  void (*)()
@@ -2499,6 +4528,26 @@ namespace fn {
     inline constexpr uintptr_t FleetBypass_Search = 0xF83CF0;
     // CAStarHyperlaneWithBypassConfigPolicy<SFindFleetPathValidatorFuncEvasiveContested,...>::ValidateAdjacency  --  int (*)(const void*, const void*, int, void*, void*)
     inline constexpr uintptr_t FleetBypass_ValidateEdge = 0xF897F0;
+    // CCountry::HasAccessLevel (uncached)  --  bool (*)(void*,int,void*,void*)
+    inline constexpr uintptr_t FleetSource_AccessRaw = 0x7EF700;
+    // CAIMilitaryMinister::AssignFleetsToObjectives  --  void (*)(void*,void*,void*,int64_t)
+    inline constexpr uintptr_t FleetSource_Assign = 0xD1D230;
+    // CCountry::CanUseBypassInPathfind  --  cached endpoint
+    inline constexpr uintptr_t FleetSource_BypassAccess = 0x8239B0;
+    // CCountry::IsHostileCached  --  bool (*)(void*,void*)
+    inline constexpr uintptr_t FleetSource_CachedRelation = 0x8246D0;
+    // CAIMilitaryMinister::CalcBestFleetAssignment  --  void (*)(void*,void*,void*)
+    inline constexpr uintptr_t FleetSource_Calc = 0xD1CA50;
+    // Check ownership and access for a fleet edge  --  validator
+    inline constexpr uintptr_t FleetSource_CheckSystem = 0xF8A370;
+    // CGalacticObject::HasHostiles (uncached)  --  bool (*)(void*,void*,bool,int)
+    inline constexpr uintptr_t FleetSource_Hostile = 0x978880;
+    // AI path table: find or append, then run FindPath on a miss  --  void* (*)(void*,void*,void*,void*,uint32_t,uint32_t)
+    inline constexpr uintptr_t FleetSource_Lookup = 0x6253B0;
+    // CAIMilitaryMinister weekly update  --  bool (*)(void*)
+    inline constexpr uintptr_t FleetSource_Minister = 0xD1A670;
+    // CBypass::CanUse (outside country table)  --  bool (*)(void*,void*)
+    inline constexpr uintptr_t FleetSource_Slow = 0x6F11C0;
     // particle emitter: into the lists of a camera  --  void (*)(void* self, int view, const void* camera)
     inline constexpr uintptr_t Flight_DrawFlame = 0x1C492B0;
     // mesh object: into the lists of a camera  --  void (*)(void* self, int view, const void* camera)
@@ -2649,6 +4698,84 @@ namespace fn {
     inline constexpr uintptr_t NSpeciesModification_CalcFreeTraitPoints = 0xA04E20;
     // NSpeciesModification::HasFreeSpeciesTraitPoints(CCountry const*, CSpecies const*, int*, int*)  --  bool (*)(const void* country, const void* species, int* points, int* picks)
     inline constexpr uintptr_t NSpeciesModification_HasFreeSpeciesTraitPoints = 0xA04D90;
+    // Flag effect::Assign(CToken const&, EScopeType)  --  bool (*)(void*, const void*, uint64_t)
+    inline constexpr uintptr_t NameClass_AssignEffect = 0x1871E70;
+    // CFlagTrigger::Assign(CToken const&, EScopeType)  --  bool (*)(void*, const void*, uint64_t)
+    inline constexpr uintptr_t NameClass_AssignTrigger = 0x1B10570;
+    // ReadAsDynamicFlag(CString const&, CString&, CEventTarget&, EScopeType, CString const&)  --  bool (*)(const void*, void*, void*, uint64_t, const void*)
+    inline constexpr uintptr_t NameClass_Parse = 0xB05EC0;
+    // Flag effect::PostValidate() const  --  bool (*)(const void*)
+    inline constexpr uintptr_t NameClass_ValidateEffect = 0x1872110;
+    // CFlagTrigger::PostValidate() const  --  bool (*)(const void*)
+    inline constexpr uintptr_t NameClass_ValidateTrigger = 0x1B10810;
+    // CPdxIntegerFlags::CreateFlagIndex  --  uint16_t* (*)(uint16_t*, const void*)
+    inline constexpr uintptr_t NameId_Create = 0x1C405E0;
+    // CGameState::SaveEventTargetToArray  --  void (*)(void*, uint16_t, const void*)
+    inline constexpr uintptr_t NameId_Global = 0x30BFE0;
+    // CGameApplication::InitBase  --  void (*)(void*)
+    inline constexpr uintptr_t NameId_InitBase = 0x1DC130;
+    // CGameApplication::InitGame  --  void (*)(void*)
+    inline constexpr uintptr_t NameId_InitGame = 0x1DCBA0;
+    // CPdxArray<CSavedEventTarget>::InsertAtEmplace  --  void* (*)(void*, int, const void*)
+    inline constexpr uintptr_t NameId_Insert = 0x34E3F0;
+    // CEventScope::SaveEventTarget  --  void (*)(void*, uint16_t, const void*)
+    inline constexpr uintptr_t NameId_Local = 0x42D340;
+    // CEventScope::Copy target array insert  --  void (*)(void*, int, const void*, int)
+    inline constexpr uintptr_t NameId_Range = 0x430280;
+    // CEventScope::GetSavedEventTarget  --  const void* (*)(const void*, uint16_t)
+    inline constexpr uintptr_t NameId_ScopeGet = 0x42D410;
+    // CEventScope::GetSavedEventTargetTooltip  --  const void* (*)(const void*, uint16_t)
+    inline constexpr uintptr_t NameId_ScopeTipGet = 0x42D470;
+    // CGameState::ClearSavedEventTargetFromArray  --  void (*)(void*, uint16_t)
+    inline constexpr uintptr_t NameId_TargetClear = 0x30D350;
+    // CGameState::GetSavedEventTargetFromArray  --  const void* (*)(const void*, uint16_t)
+    inline constexpr uintptr_t NameId_TargetGet = 0x30D2A0;
+    // CEventScope::SaveEventTargetTooltip  --  void (*)(void*, uint16_t, const void*)
+    inline constexpr uintptr_t NameId_Tooltip = 0x42D4D0;
+    // CVariables::ClearVariable  --  void (*)(void*, uint16_t)
+    inline constexpr uintptr_t NameId_VarClear = 0x892560;
+    // CVariables::GetVariable  --  int64_t* (*)(const void*, int64_t*, uint16_t)
+    inline constexpr uintptr_t NameId_VarGet = 0x8923B0;
+    // CVariables::HasVariable  --  bool (*)(const void*, uint16_t)
+    inline constexpr uintptr_t NameId_VarHas = 0x892460;
+    // CVariables::ReadMember(CReader&, int)  --  void (*)(void*, void*, int)
+    inline constexpr uintptr_t NameId_VarRead = 0x891CA0;
+    // CVariables map: emplace from key and fixed point  --  void* (*)(void*, void*, uint32_t, const uint16_t*, const int64_t*)
+    inline constexpr uintptr_t NameId_Variable = 0x892B80;
+    // CVariables map: emplace from source pair  --  void* (*)(void*, void*, uint32_t, const void*)
+    inline constexpr uintptr_t NameId_VariableCopy = 0x430CA0;
+    // CEventScope variable lookup (const)  --  key use only
+    inline constexpr uintptr_t NameWidth_ContainerRead = 0xB06D80;
+    // CEventScope variable lookup (mutable)  --  key use only
+    inline constexpr uintptr_t NameWidth_ContainerWrite = 0xB06C90;
+    // CCopyFlagsAndVariablesEffect variable copy  --  key use only
+    inline constexpr uintptr_t NameWidth_Copy = 0x18F82F0;
+    // CreateDynamicFlag  --  uint16_t* (*)(uint16_t*, void*, const void*, const void*, const void*)
+    inline constexpr uintptr_t NameWidth_CreateDynamic = 0xB069A0;
+    // CPdxIntegerFlags::GetFlagIndex  --  uint16_t* (*)(uint16_t*, const void* view)
+    inline constexpr uintptr_t NameWidth_GetFlag = 0x1C407C0;
+    // CVariableValue::GetVariableValue  --  key use only
+    inline constexpr uintptr_t NameWidth_ValueGet = 0x3E4FE0;
+    // CVariableValue::ReadVariable  --  key use only
+    inline constexpr uintptr_t NameWidth_ValueRead = 0x3E2930;
+    // opinion modifier: test the trigger on a country scope  --  uint8_t (*)(const void*,void*)
+    inline constexpr uintptr_t Opinion78_Clause = 0x77CE80;
+    // has_ethic ActualEvaluate  --  boolean trigger body; do not wrap private calls
+    inline constexpr uintptr_t Opinion78_Ethic = 0x1B05070;
+    // scope country getter, preserves r8/r9 privately  --  locator only, not hookable
+    inline constexpr uintptr_t Opinion78_GetCountry = 0x4275B0;
+    // is_nomadic ActualEvaluate  --  boolean leaf; keeps the trigger in r8 across GetCountry
+    inline constexpr uintptr_t Opinion78_Nomad = 0x1B71FC0;
+    // has_ai_personality ActualEvaluate  --  boolean trigger body; do not wrap private calls
+    inline constexpr uintptr_t Opinion78_Personality = 0x1B03DF0;
+    // CCountryAI::RandomizePriority(CCountry const*)  --  void (*)(void*, const void*)
+    inline constexpr uintptr_t Opinion78_Priority = 0xC8F970;
+    // CAIMilitaryMinister::CreateRelationStrategyData(bool)  --  void (*)(void*, bool)
+    inline constexpr uintptr_t Opinion78_Relation = 0xD31540;
+    // military policy, directed relation-strategy scan  --  void (*)(void*, const void*, void*)
+    inline constexpr uintptr_t Opinion78_Scan = 0xD35770;
+    // CEventScope::IsValid() const  --  bool (*)(const void*)
+    inline constexpr uintptr_t Opinion78_ScopeValid = 0x428F70;
     // main-thread frame check between two parallel-for chunk claims  --  (not called by the plugin)
     inline constexpr uintptr_t ParallelFor_AfterChunk = 0x2DB4B0;
     // particle batch: stage records  --  void (*)(const void* records, int count)
@@ -2673,6 +4800,10 @@ namespace fn {
     inline constexpr uintptr_t PdxLocalize_OneParam = 0x2D4DF0;
     // PostCommandToSession(CCommand*, bool)  --  void (*)(void* command, bool force)
     inline constexpr uintptr_t PostCommand = 0x690730;
+    // Fleet movement: joined parallel manager pass  --  Win64 (descriptor, closure, scheduler, extra)
+    inline constexpr uintptr_t Proof_Dispatch = 0xF61CC0;
+    // Fleet movement: claim and run manager blocks  --  Win64 (callable)
+    inline constexpr uintptr_t Proof_Worker = 0xF644D0;
     // CCountry::UpgradeShipComponents  --  void (*)(CCountry*)
     inline constexpr uintptr_t Research_Nation = 0x814D60;
     // CCountry::UpgradeComponents  --  bool (*)(CCountry*, CShipGrowthStage*, bool, CStarbase*)
@@ -2689,6 +4820,8 @@ namespace fn {
     inline constexpr uintptr_t SScopedFakeCountry_SetDesign = 0x6268B0;
     // CGameState::DailyUpdate sensor parallel-for wrapper  --  void (*)(void* closure, uintptr_t unused, uint32_t count, uintptr_t unused2)
     inline constexpr uintptr_t Sensor_ParallelFor = 0x349D80;
+    // CShipDesignImplementation: resolve current ship design (read-only virtual slot)  --  const void* (*)(const void*)
+    inline constexpr uintptr_t ShipOverride_GetDesign = 0x2A0370;
     // auxiliary slot component selection  --  Win64, eight integer arguments
     inline constexpr uintptr_t SlotAux_Pick = 0xE5FA30;
     // TLS species reference array: take  --  void* (*)(void*)
@@ -2701,6 +4834,16 @@ namespace fn {
     inline constexpr uintptr_t SpeciesScratch_Reserve = 0x28D7F0;
     // return array to TLS pointer stack  --  void* (*)(void*, int, void*)
     inline constexpr uintptr_t SpeciesScratch_Return = 0x298780;
+    // country jump-count bypass adjacency test  --  int (*)(void*,void*,int,void*)
+    inline constexpr uintptr_t StarRoute_Edge = 0x84E110;
+    // CAICore::WeeklyUpdate module loop  --  validator
+    inline constexpr uintptr_t StarRoute_Loop = 0x1CC1880;
+    // CCountry cached star-to-star jump lookup  --  validator
+    inline constexpr uintptr_t StarRoute_Query = 0x83CF00;
+    // CAStarAlgorithm country path distance in jumps  --  void* (*)(void*,void*,void*,void*,void**,void*,void*)
+    inline constexpr uintptr_t StarRoute_Search = 0x843270;
+    // CAIInteriorMinister::WeeklyUpdate  --  bool (*)(void*)
+    inline constexpr uintptr_t StarRoute_Weekly = 0xCC9E50;
     // section graphics: turn and fire its turrets  --  void (*)(void* section, float dt, float rotation, void* graphics)
     inline constexpr uintptr_t Turret_Aim = 0x152DB30;
     // section graphics: the entity of the section and of its turrets  --  void* (*)(void* section, int index, int view)
@@ -2719,6 +4862,40 @@ namespace fn {
     inline constexpr uintptr_t UpdateAIParallel = 0xC9A3A0;
     // parallel-for over countries: the descriptor runner which can draw while joining  --  void (*)(void* descriptor, void* closure)
     inline constexpr uintptr_t UpdateAIParallel_Run = 0xC9A6E0;
+    // CVariables map ::operator new[]  --  void* (*)(size_t)
+    inline constexpr uintptr_t VMap_Alloc = 0x21ECDE4;
+    // CVariables::ClearVariable  --  void (*)(void*, uint16_t)
+    inline constexpr uintptr_t VMap_Clear = 0x892560;
+    // CString substring search  --  size_t (*)(const char*, size_t, size_t, const char*, size_t)
+    inline constexpr uintptr_t VMap_Contains = 0x1CF2DB0;
+    // CVariables map copy  --  void (*)(void*, const void*)
+    inline constexpr uintptr_t VMap_Copy = 0x4306C0;
+    // CVariables shared empty storage  --  void* (*)()
+    inline constexpr uintptr_t VMap_Empty = 0x2CF970;
+    // Clear variables by name fragment  --  void (*)(const void*, void*)
+    inline constexpr uintptr_t VMap_EraseMatching = 0x18F6580;
+    // Fixed point to CString  --  void* (*)(void*, int64_t)
+    inline constexpr uintptr_t VMap_Format = 0x1CF0040;
+    // CVariables map ::operator delete[]  --  void (*)(void*)
+    inline constexpr uintptr_t VMap_Free = 0x21ECDDC;
+    // CVariables::GetVariable  --  int64_t* (*)(const void*, int64_t*, uint16_t)
+    inline constexpr uintptr_t VMap_Get = 0x8923B0;
+    // CVariables::HasVariable  --  bool (*)(const void*, uint16_t)
+    inline constexpr uintptr_t VMap_Has = 0x892460;
+    // Append missing newlines  --  void (*)(void*, int)
+    inline constexpr uintptr_t VMap_NewLine = 0x2D68C0;
+    // Fixed point token parse  --  int64_t* (*)(int64_t*, const char*)
+    inline constexpr uintptr_t VMap_Parse = 0x1CF1090;
+    // CVariables::PrintValues  --  void (*)(const void*, void*, bool)
+    inline constexpr uintptr_t VMap_Print = 0x892740;
+    // CVariables::ReadMember  --  void (*)(void*, void*, int)
+    inline constexpr uintptr_t VMap_Read = 0x891CA0;
+    // CVariables::SetVariable  --  void (*)(void*, uint16_t, int64_t)
+    inline constexpr uintptr_t VMap_Set = 0x8924F0;
+    // CVariables::WriteMembers  --  void (*)(const void*, void*)
+    inline constexpr uintptr_t VMap_Write = 0x891F10;
+    // CWriter::Write variable  --  void (*)(void*, const void*, int64_t)
+    inline constexpr uintptr_t VMap_WriteFixed = 0x1D71030;
     // CPdxArray<T*>::Remove (order preserving)  --  bool (*)(void* array, void* const* value)
     inline constexpr uintptr_t View_ArrayRemove = 0x496620;
     // DX11 renderer: write a vertex buffer (discards, adds a copy where one is missing)  --  void (*)(void* context, void* buffer, const void* data, int count, bool same, int)
@@ -2761,6 +4938,40 @@ namespace fn {
     inline constexpr uintptr_t View_TrailDraw = 0x11C5620;
     // CStrikeCraftTrail::Update  --  void (*)(void* trail, const float* position, float dt)
     inline constexpr uintptr_t View_TrailUpdate = 0x11C5D50;
+    // CCountry federation (including overlord)  --  validator
+    inline constexpr uintptr_t WormClosed_Federation = 0x7E97F0;
+    // CGameRules::HasBorders  --  validator
+    inline constexpr uintptr_t WormClosed_HasBorders = 0x62D210;
+    // CCountry::CanControlAccessFor  --  validator
+    inline constexpr uintptr_t WormClosed_MayClose = 0x7EFF80;
+    // is_nomadic country predicate  --  validator
+    inline constexpr uintptr_t WormClosed_Nomad = 0x1B71FC0;
+    // Agreement border policy  --  validator
+    inline constexpr uintptr_t WormClosed_Pact = 0xA674B0;
+    // CGalacticObject: resolve controlling country  --  validator
+    inline constexpr uintptr_t WormLock_Controller = 0x970D20;
+    // CCountry::GetRelation  --  validator
+    inline constexpr uintptr_t WormLock_Diplomacy = 0x7D59C0;
+    // CCountry: discovered bypass type  --  validator
+    inline constexpr uintptr_t WormLock_Discovered = 0x823510;
+    // CCountry: explored bypass ID  --  validator
+    inline constexpr uintptr_t WormLock_Explored = 0x823570;
+    // Diplomacy: find existing country relation  --  validator
+    inline constexpr uintptr_t WormLock_Find = 0xBC81B0;
+    // Bypass source: resolve tagged reference  --  validator
+    inline constexpr uintptr_t WormLock_Source = 0x92EF70;
+    // has_closed_borders = country  --  validator
+    inline constexpr uintptr_t WormTree_Closed = 0x1B5E6B0;
+    // CEventTarget country argument  --  validator
+    inline constexpr uintptr_t WormTree_Country = 0x677710;
+    // CExistsTrigger::ActualEvaluate  --  validator
+    inline constexpr uintptr_t WormTree_Exists = 0x1B38E90;
+    // CEventTarget supported scopes  --  validator
+    inline constexpr uintptr_t WormTree_Mask = 0x675010;
+    // CEventTarget validation on false exists  --  validator
+    inline constexpr uintptr_t WormTree_Validate = 0x677220;
+    // is_at_war_with = country  --  validator
+    inline constexpr uintptr_t WormTree_War = 0x1B08860;
 }  // namespace fn
 
 // ============================== call sites ============================
@@ -2775,6 +4986,36 @@ namespace site {
     inline constexpr uintptr_t AuraFleet_HostileCall = 0xEB4F72;
     // SFleetAuraUpdater Run  --  direct call
     inline constexpr uintptr_t AuraFleet_RunCall = 0xEB3AB4;
+    // AutoDefault_ByOwner -> Auto_Add  --  call Auto_Add
+    inline constexpr uintptr_t AutoDefault_Add = 0x7B72AC;
+    // CreateCountry -> Auto_Defaults  --  call Auto_Defaults
+    inline constexpr uintptr_t AutoDefault_BirthFinal = 0x1878712;
+    // GiveTechnology -> Auto_Defaults  --  call Auto_Defaults
+    inline constexpr uintptr_t AutoDefault_BirthGive = 0x186F809;
+    // CreateCountry -> Birth_InitModules  --  call Birth_InitModules
+    inline constexpr uintptr_t AutoDefault_BirthModules = 0x18786EF;
+    // TechModuleInit -> Auto_Defaults  --  call Auto_Defaults
+    inline constexpr uintptr_t AutoDefault_BirthTech = 0x900563;
+    // TechModuleInit -> Birth_ResearchEvent  --  call Birth_ResearchEvent
+    inline constexpr uintptr_t AutoDefault_BirthTechEvent = 0x900466;
+    // InitModules: module initializer  --  virtual call
+    inline constexpr uintptr_t AutoDefault_BirthTechInit = 0x817999;
+    // Auto_Add -> Auto_Commit  --  call Auto_Commit
+    inline constexpr uintptr_t AutoDefault_Commit = 0x7B6E87;
+    // Auto_Add -> Auto_Create  --  call Auto_Create
+    inline constexpr uintptr_t AutoDefault_Create = 0x7B6CD1;
+    // AutoDefault_CountryDay -> Auto_Defaults  --  call Auto_Defaults
+    inline constexpr uintptr_t AutoDefault_Daily = 0x7C2E69;
+    // Auto_Add -> Auto_Populate  --  call Auto_Populate
+    inline constexpr uintptr_t AutoDefault_Populate = 0x7B6DE4;
+    // Auto_Add -> Auto_Random  --  call Auto_Random
+    inline constexpr uintptr_t AutoDefault_RoleSeed = 0x7B6D13;
+    // Auto_Add -> Auto_Random  --  call Auto_Random
+    inline constexpr uintptr_t AutoDefault_SectionSeed = 0x7B6DAF;
+    // Auto_Add -> Auto_Random  --  call Auto_Random
+    inline constexpr uintptr_t AutoDefault_Seed = 0x7B6CB4;
+    // Auto_Add -> Auto_Random  --  call Auto_Random
+    inline constexpr uintptr_t AutoDefault_SlotSeed = 0x7B6DD9;
     // Auto_CheckTech  --  call Auto_And
     inline constexpr uintptr_t Auto_CheckTech = 0x72255A;
     // CBypassPathResultPolicy::BuildResult subpath insertion  --  call CountryBypass_Emplace
@@ -2785,6 +5026,12 @@ namespace site {
     inline constexpr uintptr_t BorderBypass_NoPath = 0x83CB9D;
     // CCountryBorderManager::CalcBorderDistance country bypass query  --  call CCountry_BypassDistance
     inline constexpr uintptr_t BorderBypass_Query = 0xBBB586;
+    // bypass fallback: Country to FleetSource_CachedRelation  --  call rel32
+    inline constexpr uintptr_t BypassOnce_hostile = 0x49D536;
+    // bypass fallback: Locked to FleetSource_CachedRelation  --  call rel32
+    inline constexpr uintptr_t BypassOnce_other = 0x6F1E96;
+    // bypass fallback: Country to FleetSource_AccessCached  --  call rel32
+    inline constexpr uintptr_t BypassOnce_system = 0x49D2DE;
     // the new pop group's node Update in CColony::AddSizeToPopGroup  --  call CModifierNodeBase_Update
     inline constexpr uintptr_t CColony_AddSizeToPopGroup_NodeUpdate = 0xED7874;
     // the source group's node Update in CColony::MoveSizeToPopGroup  --  call CModifierNodeBase_Update
@@ -2867,10 +5114,34 @@ namespace site {
     inline constexpr uintptr_t CountryBypass_SourceUsable = 0x84E0B7;
     // country can use the destination  --  call BypassIds_Contains
     inline constexpr uintptr_t CountryBypass_TargetUsable = 0x84E0D1;
+    // Target -> Allowed  --  call rel32
+    inline constexpr uintptr_t Decision_Ask = 0xCE50AD;
+    // Outer -> Target  --  call rel32
+    inline constexpr uintptr_t Decision_CarrierTarget = 0xCE47C6;
+    // Allowed -> Potential  --  call rel32
+    inline constexpr uintptr_t Decision_Check = 0x4E9CE9;
+    // Potential -> Carrier  --  call rel32
+    inline constexpr uintptr_t Decision_Get = 0x4E98F4;
+    // Outer -> Target  --  call rel32
+    inline constexpr uintptr_t Decision_Planet = 0xCE486A;
+    // Potential -> Effective  --  call rel32
+    inline constexpr uintptr_t Decision_Resolve = 0x4E991E;
     // connection check only; fleet restrictions are evaluated separately  --  call BypassIds_Contains
     inline constexpr uintptr_t FleetBypass_Connected = 0xF89931;
     // fleet A* prepends the chosen path and reads the cost  --  call FleetBypass_Finish
     inline constexpr uintptr_t FleetBypass_Materialize = 0xF8470E;
+    // Fleet path system validation -> HasAccessLevelCached  --  call rel32
+    inline constexpr uintptr_t FleetSource_access = 0xF8A3E2;
+    // FleetSource_Try -> FleetSource_Assign  --  call rel32
+    inline constexpr uintptr_t FleetSource_assign = 0xD21F18;
+    // FleetSource_Assign -> FleetSource_Calc  --  call rel32
+    inline constexpr uintptr_t FleetSource_calc = 0xD1D48C;
+    // FleetBypass_Hyperlane -> FleetBypass_Search  --  call rel32
+    inline constexpr uintptr_t FleetSource_kernel = 0xB7144D;
+    // FleetSource_Select -> FleetSource_Lookup  --  call rel32
+    inline constexpr uintptr_t FleetSource_lookup = 0xD1C3C4;
+    // CanUseHyperlanesFromSystem -> IsHostileCached  --  call rel32
+    inline constexpr uintptr_t FleetSource_relation = 0xF81AC1;
     // galaxy dustSite  --  return PC (not patchable)
     inline constexpr uintptr_t Galaxy_dustSite = 0x150F065;
     // galaxy instancedReturn  --  return PC (not patchable)
@@ -2935,8 +5206,66 @@ namespace site {
     inline constexpr uintptr_t NPlanetJobs_AssignPopsToJobs_NodeUpdate_1 = 0xC487D4;
     // the colony node refresh in UpdatePopJobs' opening loop over the colonies  --  call CModifierNodeBase_Update
     inline constexpr uintptr_t NPlanetJobs_UpdatePopJobs_ColonyNodeUpdate = 0xC37DDD;
+    // CVariables legacy key: Local  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Local = 0xF8165F;
+    // CVariables legacy key: Set00  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set00 = 0x2FF8A6;
+    // CVariables legacy key: Set01  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set01 = 0x4EE869;
+    // CVariables legacy key: Set02  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set02 = 0x4F1DE6;
+    // CVariables legacy key: Set03  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set03 = 0x600EEE;
+    // CVariables legacy key: Set04  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set04 = 0x749F21;
+    // CVariables legacy key: Set05  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set05 = 0x7EDAEF;
+    // CVariables legacy key: Set06  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set06 = 0x892728;
+    // CVariables legacy key: Set07  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set07 = 0xAF3815;
+    // CVariables legacy key: Set08  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set08 = 0xB0138D;
+    // CVariables legacy key: Set09  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set09 = 0xED5EEE;
+    // CVariables legacy key: Set10  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set10 = 0xED87F2;
+    // CVariables legacy key: Set11  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set11 = 0xEE88DE;
+    // CVariables legacy key: Set12  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set12 = 0xEE8E34;
+    // CVariables legacy key: Set13  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set13 = 0xEE9863;
+    // CVariables legacy key: Set14  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set14 = 0xF2FE78;
+    // CVariables legacy key: Set15  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set15 = 0x11059B6;
+    // CVariables legacy key: Set16  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set16 = 0x12AB1CE;
+    // CVariables legacy key: Set17  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set17 = 0x14E4A17;
+    // CVariables legacy key: Set18  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set18 = 0x195CF14;
+    // CVariables legacy key: Set19  --  return PC of checked u16 write
+    inline constexpr uintptr_t NameNarrow_Set19 = 0x1ED22C2;
+    // priority to directed opinion (Cache)  --  call rel32
+    inline constexpr uintptr_t Opinion78_Cache = 0xC8FC88;
+    // triggered definitions (not the earlier special modifier)  --  call rel32
+    inline constexpr uintptr_t Opinion78_ClauseCall = 0x7D96A1;
+    // priority to directed opinion (Direct)  --  call rel32
+    inline constexpr uintptr_t Opinion78_Direct = 0xC8FCA7;
+    // opinion clause trigger evaluation  --  virtual call
+    inline constexpr uintptr_t Opinion78_Run = 0x77CFE8;
+    // military relation strategy calls policy slot  --  virtual call
+    inline constexpr uintptr_t Opinion78_ScanCall = 0xD315E9;
     // refresh test in the main-thread chunk callback (not a wait)  --  call CInGameIdler_IsRenderNeeded
     inline constexpr uintptr_t ParallelFor_ChunkPoll = 0x2DB510;
+    // Proof_Outer -> Proof_Dispatch  --  call rel32
+    inline constexpr uintptr_t Proof_dispatch = 0xF55D66;
+    // FleetBypass_Search -> FleetBypass_ValidateEdge  --  call rel32
+    inline constexpr uintptr_t Proof_edge = 0xF842BA;
+    // CFleetPath_Create -> FleetBypass_FindPath  --  call rel32
+    inline constexpr uintptr_t Proof_find = 0xF51F87;
     // UpgradeShipComponents: apply to copy  --  call UpgradeComponents
     inline constexpr uintptr_t Research_Apply = 0x8150B3;
     // UpgradeShipComponents: check original stage  --  call UpgradeComponents
@@ -2955,6 +5284,10 @@ namespace site {
     inline constexpr uintptr_t Sensor_Serial = 0x362DCD;
     // Sensor_Task -> CCountry_UpdateFleetsInSensorRange  --  call rel32
     inline constexpr uintptr_t Sensor_Worker = 0x39F078;
+    // fleet checks one live ship for a scripted override  --  call CShip_HasScriptedOverride
+    inline constexpr uintptr_t ShipOverride_FromFleet = 0xDA38E0;
+    // leader-class requirement checks scripted override  --  call CFleet_HasScriptedOverride
+    inline constexpr uintptr_t ShipOverride_FromLeader = 0xD94A20;
     // auxiliary selection inside the alternate slot pass  --  call
     inline constexpr uintptr_t SlotAux_Call = 0x7E46C5;
     // save candidate count before the sweep  --  R13D count, RAX db, R8B branch, DL slot
@@ -2967,6 +5300,12 @@ namespace site {
     inline constexpr uintptr_t SpeciesScratch_FillCall = 0x1AA95F1;
     // reserve in species iterator  --  call
     inline constexpr uintptr_t SpeciesScratch_GrowCall = 0x1AA95C2;
+    // country jump negative cache write  --  call rel32
+    inline constexpr uintptr_t StarRoute_Failure = 0x83D17D;
+    // country jump path and cache writer  --  call rel32
+    inline constexpr uintptr_t StarRoute_Materialize = 0x843C7F;
+    // country jump query: uncached request  --  call rel32
+    inline constexpr uintptr_t StarRoute_Miss = 0x83D0B1;
     // refresh test after stealing a task or finding no work in the AI runner  --  call CInGameIdler_IsRenderNeeded
     inline constexpr uintptr_t UpdateAIParallel_Poll = 0xC9AB25;
     // the emitter's instance goes  --  call View_InstanceKill

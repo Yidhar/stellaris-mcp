@@ -4214,6 +4214,12 @@ def match_pattern(im, spec, ctx):
 
 def locate(im, spec, ctx):
     """The candidate RVAs of one rule (exactly one means located)."""
+    if "default_target" in spec:
+        return _default_target(im, ctx, spec["default_target"])
+    if "name_narrow" in spec:
+        return _name_narrow(im, spec, ctx)
+    if "name_guard" in spec:
+        return _checked_name_helper(im, spec, ctx)
     if "scripted_rule_lookup" in spec:
         return _scripted_rule_lookup(im, ctx)
     if "market_rule" in spec:
@@ -4608,6 +4614,1056 @@ for _label, _source, _target, _count, _index in (
         "linux": _source + " -> " + _target, "signature": "call rel32",
         "site": {"in": _source, "target": _target, "count": _count, "index": _index},
     }
+
+
+FUNCTIONS.update({
+    # T68: shared integer-ABI leaf, direct caller and its leader-class caller.
+    "ShipOverride_GetDesign": {
+        "linux": "CShipDesignImplementation: resolve current ship design (read-only virtual slot)",
+        "signature": "const void* (*)(const void*)",
+        "prefilter_bytes": [bytes.fromhex("44 8b 81 30 05 00 00 41 8b c0 25 ff ff ff 00")],
+        "window": 25,
+        "pattern": [(r"mov rdx, qword ptr \[rip .*", ""),
+                    (r"mov r8d, dword ptr \[rcx \+ ", ""),
+                    (r"and eax, 0xffffff$", ""),
+                    (r"cmp dword ptr \[rax \+ .*", "r8d"),
+                    (r"mov rax, qword ptr \[rip .*", "")],
+    },
+    "CShip_HasScriptedOverride": {
+        "linux": "CShip::HasScriptedOverride(int) const",
+        "signature": "bool (*)(const void*, int)",
+        "prefilter_bytes": [bytes.fromhex("8b da 48 8b 07 48 8b cf ff 50 10 48 8b d0")],
+        "window": 40,
+        "pattern": [(r"lea rdi, \[rcx \+ ", "${ent:CShip::ship_design_implementation}]"),
+                    (r"mov ebx, edx$", ""), (r"call qword ptr \[rax \+ ", ""),
+                    (r"imul rax, rax, ", ""), (r"cmp dword ptr \[rax \+ ", "ebx"),
+                    (r"mov r9d, dword ptr \[rdi \+ ", ""), (r"mov r8, qword ptr \[rdi \+ ", "")],
+    },
+    "CFleet_HasScriptedOverride": {
+        "linux": "CFleet::HasScriptedOverride(int) const",
+        "signature": "bool (*)(const void*, int)",
+        "caller_of": {"of": "CShip_HasScriptedOverride",
+                      "require": [r"mov ebp, edx", r"mov edx, ebp \| mov rcx, rbx \| call 0x.*? \| test al, al"]},
+    },
+    "CFleet_CalcLeaderClassAbilityRequired": {
+        "linux": "CFleet::CalcLeaderClassAbilityRequired() const",
+        "signature": "int (*)(const void*)",
+        "caller_of": {"of": "CFleet_HasScriptedOverride",
+                      "require": [r"mov eax, 0x80000", r"mov edx, 0x[0-9a-f]+ \| mov rcx, rsi \| call 0x.*? \| test al, al"]},
+    },
+    "ShipOverride_FromFleet": {
+        "linux": "fleet checks one live ship for a scripted override",
+        "signature": "call CShip_HasScriptedOverride",
+        "site": {"in": "CFleet_HasScriptedOverride", "target": "CShip_HasScriptedOverride", "index": 0, "count": 1},
+    },
+    "ShipOverride_FromLeader": {
+        "linux": "leader-class requirement checks scripted override",
+        "signature": "call CFleet_HasScriptedOverride",
+        "site": {"in": "CFleet_CalcLeaderClassAbilityRequired", "target": "CFleet_HasScriptedOverride", "index": 0, "count": 1},
+    },
+})
+
+# Default-design preparation. Follow the original Add's edges, then enforce
+# the complete call sequences and shared vptrs in anchors.perf_layouts().
+def _default_target(im, ctx, rule):
+    kind, owner, index, count = rule
+    f = resolve(owner, ctx)
+    if f is None:
+        raise KeyError(owner)
+    if kind == "call":
+        calls = fn_calls(im, f)
+        return [calls[index][1]] if len(calls) == count else []
+    if kind == "jump":
+        return sorted(set(fn_tail_targets(im, f))) if len(fn_tail_targets(im, f)) == count else []
+    body = fn_body(im, f)
+    if kind == "ticket":
+        # Both variants build the exact same job. Its execute function
+        # is the third slot of the only vtable referenced by both bodies.
+        other = resolve("AutoDefault_BuildTaskB", ctx)
+        if other is None:
+            raise KeyError("AutoDefault_BuildTaskB")
+        def tables(b):
+            return {im.rip_target(i) for i in b if i.mnemonic == "lea" and "[rip" in i.op_str}
+        vs = tables(body) & tables(fn_body(im, other))
+    else:
+        refs = [(im.rip_target(i), j) for i, j in zip(body, body[1:])
+                if i.mnemonic == "lea" and i.op_str.startswith("rax, [rip") and j.mnemonic == "mov"]
+        if kind == "dictionary":
+            # Only the store into the lexer singleton itself, not a subobject.
+            lexer = resolve("CStaticLexer_Get", ctx)
+            if lexer is None:
+                raise KeyError("CStaticLexer_Get")
+            keys = {im.rip_target(i) for i in fn_body(im, lexer)
+                    if i.mnemonic == "lea" and i.op_str.startswith("rax, [rip")}
+            vs = {v for v, j in refs if j.op_str.startswith("qword ptr [rip") and im.rip_target(j) in keys}
+        elif kind == "qword ptr [rcx], rax":
+            # A second store through RCX is for the stage array subobject.
+            vs = {v for (v, j), (_, after) in zip(refs, refs[1:])
+                  if j.op_str == kind and after.op_str == "qword ptr [rcx + 8], rax"}
+        else:
+            vs = {v for v, j in refs if j.op_str == kind}
+    return [im.q(v+index*8)-im.ib for v in vs if v is not None and im.rdata0 <= v < im.rdata1-8*index]
+
+
+def _default_design_rules():
+    def link(name, label, src, index, count, kind="call", emit=True):
+        FUNCTIONS["AutoDefault_"+name] = dict(linux=label, signature="Win64",
+            default_target=(kind, src, index, count), emit=emit)
+
+    FUNCTIONS["AutoDefault_CountryDay"] = dict(linux="CCountry daily design refresh", signature="Win64", emit=False,
+        caller_of={"of": "Auto_Defaults", "called_from": "CGameState_DailyUpdate", "calls": {"Auto_Defaults": 1},
+                   "require": [r"shr ecx, 0xc .*imul ecx, edx, 0x1e .*call ${Auto_Defaults} [|] and dword ptr"]})
+    FUNCTIONS["AutoDefault_ByOwner"] = dict(linux="CCountry::SetDefaultShipDesignsForOwnerType", signature="Win64",
+        callee_of={"from":"Auto_Defaults", "calls":{"Auto_Add":1, "CCountry_GetLatestShipDesign":2},
+                   "require":[r"mov r12d, r9d .*mov r9d, r12d .*call ${Auto_Add}"]})
+    link("PickRole", "GetEffectiveRoleForShipSize", "Auto_Add", 3, 14)
+    link("Clear", "Clear ship design sections", "Auto_Add", 5, 14)
+    link("Roll", "CCountry::AddRandomSectionsToShipDesign", "Auto_Add", 6, 14)
+    link("Ctor", "CShipDesign constructor", "Auto_Create", 3, 21)
+    FUNCTIONS["AutoDefault_NullCtor"] = dict(linux="CShipDesign null initializer", signature="Win64", emit=False,
+        caller_of={"of":"AutoDefault_Ctor", "calls_total":2,
+                   "require":[r"mov r8d, 0x208 .*call ${AutoDefault_Ctor} .*lea rax, .*mov qword ptr \[rbx \+ 8\], rax"]})
+    link("Delete", "CShipDesign scalar deleting destructor", "AutoDefault_Ctor", 0, 0, "qword ptr [rcx], rax")
+    link("Destroy", "CShipDesign destructor", "AutoDefault_Delete", 0, 2)
+    link("True", "CShipDesign validity predicate", "AutoDefault_Ctor", 1, 0, "qword ptr [rcx + 8], rax")
+    link("False", "CShipDesign null validity predicate", "AutoDefault_NullCtor", 1, 0, "qword ptr [rbx + 8], rax")
+    link("Dynamic", "CStaticLexer::AddDynamicToken", "Auto_Candidates", 0, 7)
+    link("LexerCtor", "CStaticLexer initialization", "CStaticLexer_Get", 1, 4, emit=False)
+    link("Lookup", "CStaticLexer dictionary lookup", "AutoDefault_LexerCtor", 2, 0, "dictionary")
+    link("Insert", "CStaticLexer dictionary insert", "AutoDefault_LexerCtor", 6, 0, "dictionary")
+    link("Tail", "CStaticLexer ternary tree: suffix", "AutoDefault_Lookup", 0, 2, "jump")
+    link("Lower", "Dictionary character folding", "AutoDefault_Lookup", 0, 1)
+    # This particular list loop does not render at join. Do not substitute
+    # another template instantiation just because the descriptor looks alike.
+    FUNCTIONS["AutoDefault_ListHost"] = dict(linux="Ordered indexed lists", signature="Win64", emit=False,
+        prefilter_bytes=[bytes.fromhex("49 8d 4d 50 4d 8d 45 38 49 8d 55 68")],
+        window=840, pattern=[(r"lea rcx, \[r13 \+ 0x50\]", ""), (r"lea r8, \[r13 \+ 0x38\]", ""),
+                             (r"lea rdx, \[r13 \+ 0x68\]", ""), (r"call 0x", "")])
+    FUNCTIONS["AutoDefault_ListOwner"] = dict(linux="Parallel work-list caller", signature="Win64",
+        prefilter_bytes=[bytes.fromhex("89 4c 24 44 f7 f9 c7 44 24 4c 01 00 00 00 8b c8 b8 56 55 55 55")],
+        filters={"called_from": "AutoDefault_ListHost"}, window=200, pattern=[(r"mov ecx, dword ptr \[r8 \+ ", ""), (r"idiv ecx$", ""),
+                             (r"lea rdx, \[rsp \+ 0x80\]", ""), (r"call qword ptr \[rax \+ 0x18\]$", "")])
+    link("Dispatch","Synchronous CPdxParallelFor over an indexed list", "AutoDefault_ListOwner", 1, 2)
+    link("Queue","Work-list add tasks", "AutoDefault_Dispatch", 2, 8)
+    link("Schedule","Work-list scheduler", "AutoDefault_Queue", 1, 5)
+    link("BuildTaskA","Construct a list task (A)", "AutoDefault_Schedule", 1, 9)
+    link("BuildTaskB","Construct a list task (B)", "AutoDefault_Schedule", 2, 9)
+    link("Ticket","List task ticket consumer", "AutoDefault_BuildTaskA", 2, 0, "ticket")
+    link("Assist","Work-list owner assistance", "AutoDefault_Dispatch", 3, 8)
+    link("Try","Try a pending task", "AutoDefault_Dispatch", 4, 8)
+    link("Release","Clear list of task handles", "AutoDefault_Dispatch", 6, 8)
+    link("Drop","Drop a task handle", "AutoDefault_Release", 0, 1)
+    for name, src, dst, ix, cnt in [
+        ("Daily","AutoDefault_CountryDay","Auto_Defaults",0,1),
+        ("Add","AutoDefault_ByOwner","Auto_Add",0,1),
+        ("Create","Auto_Add","Auto_Create",0,1),
+        ("Populate","Auto_Add","Auto_Populate",0,1),
+        ("Commit","Auto_Add","Auto_Commit",0,1),
+    ] + [(k, "Auto_Add", "Auto_Random", i, 4)
+         for i, k in enumerate(("Seed", "RoleSeed", "SectionSeed", "SlotSeed"))]:
+        FUNCTIONS["AutoDefault_"+name] = dict(linux=src+" -> "+dst, signature="call "+dst,
+            site={"in":src, "target":dst, "index":ix, "count":cnt})
+
+
+_default_design_rules()
+
+
+
+# The weekly military dispatch path. Follow callers from the existing fleet
+# kernel; unrelated selectors also call FindPath and must not qualify.
+FUNCTIONS.update({
+    "FleetSource_Lookup": {
+        "linux": "AI path table: find or append, then run FindPath on a miss",
+        "signature": "void* (*)(void*,void*,void*,void*,uint32_t,uint32_t)",
+        "caller_of": {"of": "FleetBypass_FindPath", "calls": {"FleetBypass_FindPath": 1}, "require": [
+            r"mov r11d, dword ptr \[r9 \+ \w+\] \| mov r10d, dword ptr \[r8 \+ \w+\]",
+            r"mov rcx, rsi \| call 0x\w+ \| mov rdi, rax \| cmp byte ptr \[rsp \+ \w+\], 0 \| jne",
+            r"imul rdi, rdi, \w+ \| add rdi, qword ptr \[rsi \+ \w+\].*mov r8, rdi .*mov rcx, r15 \| call ${FleetBypass_FindPath}"]}},
+    "FleetSource_Select": {
+        "linux": "CAIMilitaryMinister::SelectBestFleetsFor", "signature": "selector", "emit": False,
+        "caller_of": {"of": "FleetSource_Lookup", "calls": {"FleetSource_Lookup": 1}, "require": [
+            r"mov qword ptr \[rsp \+ \w+\], rbx \| movzx eax, bl \| xor eax, 0x811c9dc5",
+            r"cmp rsi, r9 .*mov r8, rsi \| lea rdx, \[rbp - \w+\] \| mov rcx, qword ptr \[rsp \+ \w+\] \| call ${FleetSource_Lookup}"]}},
+    "FleetSource_Calc": {
+        "linux": "CAIMilitaryMinister::CalcBestFleetAssignment", "signature": "void (*)(void*,void*,void*)",
+        "caller_of": {"of": "FleetSource_Select", "calls": {"FleetSource_Select": 2}, "require": [
+            r"mov r9b, 1 .*call ${FleetSource_Select} \| test al, al \| jne .*xor r9d, r9d .*call ${FleetSource_Select} \| add r15, \w+ \| cmp r15, rbx \| jne"]}},
+    "FleetSource_Assign": {
+        "linux": "CAIMilitaryMinister::AssignFleetsToObjectives", "signature": "void (*)(void*,void*,void*,int64_t)",
+        "caller_of": {"of": "FleetSource_Calc", "calls": {"FleetSource_Calc": 1}, "require": [
+            r"lea r8, \[rbp - \w+\] \| mov rdx, r13 \| mov rcx, rbx \| call ${FleetSource_Calc} \| mov rcx, qword ptr \[rbx \+ \w+\]"]}},
+    "FleetSource_Try": {
+        "linux": "CAIMilitaryMinister::TryAssignFleetsToTargets", "signature": "assignment caller", "emit": False,
+        "caller_of": {"of": "FleetSource_Assign", "require": [
+            r"add r9, rax \| mov r8, r12 \| mov rdx, r13 \| mov rcx, rsi \| call ${FleetSource_Assign}"]}},
+    "FleetSource_Attempt": {
+        "linux": "CAIMilitaryMinister::CreateFleetGroupsFromStratagems worker", "signature": "try caller", "emit": False,
+        "caller_of": {"of": "FleetSource_Try", "require": [
+            r"mov r8, r10 \| lea rdx, \[rbp \+ \w+\] \| mov rcx, r13 \| call ${FleetSource_Try}"]}},
+    "FleetSource_CreateGroups": {
+        "linux": "CAIMilitaryMinister::CreateFleetGroupsFromStratagems", "signature": "fleet groups caller", "emit": False,
+        "caller_of": {"of": "FleetSource_Attempt", "require": [
+            r"movzx r9d, r12b \| mov r8d, esi \| lea rdx, \[rsp \+ \w+\] \| mov rcx, r13 \| call ${FleetSource_Attempt}"]}},
+    "FleetSource_Minister": {
+        "linux": "CAIMilitaryMinister weekly update", "signature": "bool (*)(void*)",
+        "caller_of": {"of": "FleetSource_CreateGroups", "tail_call": True, "require": [
+            r"movzx r8d, r12b \| mov edx, ebx \| mov rcx, rsi \| call ${FleetSource_CreateGroups}"]}},
+    "FleetSource_CacheFind": {
+        "linux": "AI path result table lookup", "signature": "read key, count attempts and hits", "emit": False,
+        "callee_of": {"from": "FleetSource_Lookup", "calls_total": 0, "require": [
+            r"inc dword ptr \[rcx \+ \w+\] .*imul rbx, rax, \w+ .*inc dword ptr \[r11 \+ \w+\]"]}},
+    "FleetSource_BypassAccess": {
+        "linux": "CCountry::CanUseBypassInPathfind", "signature": "cached endpoint",
+        "callee_of": {"from": "FleetBypass_ValidateEdge", "tail_call": True, "require": [
+            r"mov eax, dword ptr \[rbx \+ \w+\] \| and eax, 0xffffff \| cmp eax, dword ptr \[rdi \+ \w+\] \| jb",
+            r"movzx eax, byte ptr \[rcx \+ rax\]"]}},
+    "FleetSource_Slow": {
+        "linux": "CBypass::CanUse (outside country table)", "signature": "bool (*)(void*,void*)",
+        "tail_target": {"from": "FleetSource_BypassAccess"}},
+    "FleetSource_Cost": {
+        "linux": "SFindFleetPathCostFunc::Eval", "signature": "edge cost", "emit": False,
+        "callee_of": {"from": "FleetBypass_Search", "calls_total": 2, "require": [
+            r"shr eax, 2 \| test al, 1 .*mov r8d, dword ptr \[rcx \+ \w+\] \| mov rdx, rdi .*call 0x\w+ .*test al, al",
+            r"cmovne rcx, qword ptr \[rip .*add rcx, rbx"]}},
+    "FleetSource_HostileCached": {
+        "linux": "CCountry::HasSystemHostilesCached", "signature": "cached system", "emit": False,
+        "callee_of": {"from": "FleetSource_Cost", "tail_call": True, "require": [
+            r"cmp eax, dword ptr \[rdi .*test esi, esi .*movzx eax, byte ptr \[rax \+ rcx\*2\] \| shr al, 1"]}},
+    "FleetSource_Hostile": {
+        "linux": "CGalacticObject::HasHostiles (uncached)", "signature": "bool (*)(void*,void*,bool,int)",
+        "tail_target": {"from": "FleetSource_HostileCached"}},
+})
+for _site, _caller, _callee in (
+    ("assign", "FleetSource_Try", "FleetSource_Assign"),
+    ("calc", "FleetSource_Assign", "FleetSource_Calc"),
+    ("lookup", "FleetSource_Select", "FleetSource_Lookup"),
+    ("kernel", "FleetBypass_Hyperlane", "FleetBypass_Search"),
+):
+    FUNCTIONS["FleetSource_" + _site] = {
+        "linux": _caller + " -> " + _callee, "signature": "call rel32",
+        "site": {"in": _caller, "target": _callee, "count": 1, "index": 0}}
+
+# A bypassed cache lookup is not necessarily pure. Track the path-specific
+# relation query, and the uncached access test, without hooking hostility twice.
+FUNCTIONS.update({
+    "FleetSource_CanUseLane": {
+        "linux": "CanUseHyperlanesFromSystem", "signature": "validator", "emit": False,
+        "callee_of": {"from": "FleetBypass_ValidateEdge", "require": [
+            r"cmp rdx, qword ptr \[r8 \+ \w+\] .*shr r9, \w+ .*shr eax, 5 .*shr eax, 4",
+            r"mov rdx, rbp \| mov rcx, rbx \| call 0x\w+ \| test al, al"]}},
+    "FleetSource_CachedRelation": {
+        "linux": "CCountry::IsHostileCached", "signature": "bool (*)(void*,void*)",
+        "callee_of": {"from": "FleetSource_CanUseLane", "tail_call": True, "require": [
+            r"cmp eax, dword ptr \[rbx \+ \w+\] \| jb .*jmp ${AuraFleet_Hostile}",
+            r"movzx eax, byte ptr \[rcx \+ rax\] \| shr al, 1"]}},
+    "FleetSource_CheckSystem": {
+        "linux": "Check ownership and access for a fleet edge", "signature": "validator", "emit": False,
+        "callee_of": {"from": "FleetBypass_ValidateEdge", "tail_call": True, "require": [
+            r"cmp rcx, rdx .*call 0x\w+ .*mov r8d, dword ptr \[rdi \+ \w+\] \| mov rdx, rbx .*call 0x\w+ .*mov eax, 2"]}},
+    "FleetSource_Friendly": {
+        "linux": "CCountry::IsFriendlyCached", "signature": "validator", "emit": False,
+        "callee_of": {"from": "FleetSource_CheckSystem", "calls": {"AuraFleet_Hostile": 1}, "require": [
+            r"cmp eax, dword ptr \[rbx \+ \w+\] \| jb .*movzx eax, byte ptr \[rcx \+ rax\] \| and al, 1"]}},
+    "FleetSource_AccessCached": {
+        "linux": "CCountry::HasAccessLevelCached", "signature": "validator", "emit": False,
+        "callee_of": {"from": "FleetSource_CheckSystem", "tail_call": True, "require": [
+            r"cmp eax, dword ptr \[rdi \+ \w+\] \| jb .*movzx edx, word ptr \[rax \+ rcx\*2\] .*bt edx, eax"]}},
+    "FleetSource_AccessRaw": {
+        "linux": "CCountry::HasAccessLevel (uncached)", "signature": "bool (*)(void*,int,void*,void*)",
+        "tail_target": {"from": "FleetSource_AccessCached"}},
+    "FleetSource_relation": {
+        "linux": "CanUseHyperlanesFromSystem -> IsHostileCached", "signature": "call rel32",
+        "site": {"in": "FleetSource_CanUseLane", "target": "FleetSource_CachedRelation", "count": 1, "index": 0}},
+    "FleetSource_access": {
+        "linux": "Fleet path system validation -> HasAccessLevelCached", "signature": "call rel32",
+        "site": {"in": "FleetSource_CheckSystem", "target": "FleetSource_AccessCached", "count": 1, "index": 0}},
+})
+
+
+# The immediate military command sink is also called twice by the weekly entry.
+FUNCTIONS["FleetSource_Command"] = {
+    "linux": "CCountryAI::AddCommand", "signature": "locator", "emit": False,
+    "callee_of": {"from": "FleetSource_Minister", "require": [
+        r"mov byte ptr \[rbx \+ \w+\], 1 \| mov rax, qword ptr \[rbx\] \| xor edx, edx",
+        r"lea rcx, \[rdi \+ \w+\] \| lea r8, \[rsp \+ \w+\] \| mov edx, dword ptr \[rcx \+ \w+\] \| call 0x\w+"]}}
+
+
+# AI decision scan. The caller passes a packed colony carrier, not a game-object pointer.
+FUNCTIONS.update({
+    "Decision_Target": {
+        "linux": "CAI interior minister decision scan lambda; one target",
+        "signature": "void (*)(void* closure, uint64_t target)",
+        "prefilter_bytes": [bytes.fromhex("48 8b 01 4c 8b 50 08 45 8b 8a")],
+        "prefilter": [0x4ad685b3, 0x68e31da4],
+        "window": 48, "pattern": [(r"mov rdi, rdx",""), (r"mov r13, rcx",""), (r"mov r10, qword ptr \[rax \+ 8\]",""),
+                                  (r"imul eax, r9d, ","0x4ad685b3"), (r"add r8d, ","0x68e31da4")],
+        "filters":{"min_callers":2,"max_callers":2,"require":[
+            r"mov r15, qword ptr \[rcx\] \| xor r9d, r9d \| lea rdx, .*? \| mov rcx, r15 \| call 0x[0-9a-f]+ \| test al, al",
+            r"mov qword ptr \[rax\], r15 .+?mov qword ptr \[rax\], rdi .+?add rcx, 8"]}},
+    "Decision_Outer": {
+        "linux":"CAI interior minister decision pass","signature":"void (*)(void*)",
+        "caller_of":{"of":"Decision_Target","calls":{"Decision_Target":2},"require":[
+            r"mov rdx, qword ptr \[rdx .+?lea rcx, \[rbp\] \| call .+?add rbx, 4",
+            r"mov byte ptr \[rbp .+?r12b \| mov rdx, qword ptr \[rbp .+?lea rcx, \[rbp\] \| call .+?add rbx, 4"]}},
+    "Decision_Allowed": {
+        "linux":"CDecision::IsAllowed","signature":"bool (*)(void*,void*,bool,void*)",
+        "callee_of":{"from":"Decision_Target","require":[
+            r"mov r12, r9 \| mov r15, rdx \| mov rsi, rcx \| xor r13d, r13d",
+            r"call 0x[0-9a-f]+ \| test al, al \| je .+?cmp dword ptr \[rsi .+?r13d .+?mov al, 1"]}},
+    "Decision_Potential": {
+        "linux":"CDecision::IsPotential","signature":"bool (*)(void*,void*,bool)",
+        "callee_of":{"from":"Decision_Allowed","require":[
+            r"mov r12, rdx \| mov rdi, rcx \| cmp byte ptr \[rcx .+?mov rcx, rdx \| call .+?mov r14, rax",
+            r"call qword ptr \[r8 .+?test al, al .+?mov r8, r14 \| lea rdx, .+?call 0x[0-9a-f]+",
+            r"cmp byte ptr \[rdi .+? \| je .+? \| mov rax, qword ptr \[r14\] .+?mov rcx, r14 \| call qword ptr \[rax .+?test al, al"]}},
+    "Decision_Effective": {
+        "linux":"CDecision effective country from carrier","signature":"void* (*)(void*,void*,void*)",
+        "callee_of":{"from":"Decision_Potential","require":[
+            r"mov rax, qword ptr \[r8\].*mov rcx, r8 \| mov rdi, r8 \| call qword ptr \[rax .+?call qword ptr \[rax .+?mov r8, qword ptr \[rdi\]",
+            r"call qword ptr \[r8 .+?mov rax, rbx .+?ret  \| call qword ptr \[r8 .+?mov ecx, dword ptr \[rax .+?mov dword ptr \[rbx\], ecx"]}},
+    "Decision_Carrier": {
+        "linux":"NScriptUtil::GetCarrierFromScope","signature":"void* (*)(void*)",
+        "callee_of":{"from":"Decision_Potential","require":[
+            r"cmp rax, 2 .+?cmove rax, rdx .+?cmp rax, 8 .+?cmove rcx, rdx .+?movabs rdx, .+?jmp 0x"]}}
+})
+for _name,_src,_dst,_n,_idx in (
+        ("Planet", "Outer", "Target", 2, 1), ("CarrierTarget", "Outer", "Target", 2, 0),
+        ("Ask", "Target", "Allowed", 1, 0), ("Check", "Allowed", "Potential", 1, 0),
+        ("Resolve", "Potential", "Effective", 1, 0), ("Get", "Potential", "Carrier", 1, 0)):
+    FUNCTIONS["Decision_"+_name] = {"linux":_src+" -> "+_dst, "signature":"call rel32",
+        "site":{"in":"Decision_"+_src, "target":"Decision_"+_dst, "count":_n, "index":_idx}}
+
+
+# T66b: include only after the FleetSource rules. Locators also back the body checks.
+FUNCTIONS.update({
+    "BypassOnce_Tech": {
+        "linux":"CBypassType::HasPrereqs", "signature":"validator",
+        "callee_of":{"from":"FleetSource_Slow","require":[
+            r"mov rcx, qword ptr \[rdx \+ \w+\].*call qword ptr \[rax \+ \w+\] \| test al, al",
+            r"lea rdx, \[rsi \+ \w+\] \| mov r8, rdi .* jmp qword ptr \[rax \+ \w+\]"]}},
+    "BypassOnce_Explore": {
+        "linux":"CBypass exploration gate", "signature":"validator",
+        "callee_of":{"from":"FleetSource_Slow","require":[
+            r"movzx r11d, r8b .*mov rax, qword ptr \[rcx \+ \w+\] \| cmp byte ptr \[rax \+ \w+\], sil .* test r11b, r11b",
+            r"mov rdx, rbx \| mov rcx, r8 \| call 0x\w+ \| test al, al"]}},
+    "BypassOnce_Potential": {
+        "linux":"CBypassType::CanPotentiallyBeUsedByCountry", "signature":"validator",
+        "callee_of":{"from":"FleetSource_Slow","require":[
+            r"mov r14, r9 \| mov rsi, r8 \| mov r15, rdx \| mov rdi, rcx",
+            r"cmp dword ptr \[rcx \+ \w+\], r12d \| jne .*mov al, 1",
+            r"lea rcx, \[rdi \+ \w+\] \| call qword ptr \[rax \+ \w+\] \| movzx esi, al"]}},
+    "BypassOnce_Country": {
+        "linux":"CBypassType::CanBeUsedByCountry", "signature":"validator",
+        "callee_of":{"from":"FleetSource_Slow","calls":{"FleetSource_AccessCached":1,"FleetSource_CachedRelation":1},"require":[
+            r"mov r13, r8 \| mov r14, rdx \| mov rsi, rcx",
+            r"cmp dword ptr \[rsi \+ \w+\], 0 \| jne .* movzx eax, bl",
+            r"lea rcx, \[rsi \+ \w+\] \| call qword ptr \[rax \+ \w+\] \| movzx r14d, al"]}},
+    "BypassOnce_Lock": {
+        "linux":"CBypass::CanPassThroughLock", "signature":"validator",
+        "callee_of":{"from":"FleetSource_Slow","tail_call":True,"require":[
+            r"mov edx, dword ptr \[rcx \+ \w+\].*cmp dword ptr \[rbx \+ \w+\], edx",
+            r"mov edx, dword ptr \[rdi \+ \w+\].*cmp dword ptr \[rbx \+ \w+\], edx",
+            r"mov rdx, rsi \| mov rcx, rbx .* jmp 0x\w+"]}},
+    "BypassOnce_Locked": {
+        "linux":"CBypass::CanPassThroughLock relation test","signature":"validator",
+        "tail_target":{"from":"BypassOnce_Lock"}},
+})
+for _site,_parent,_target in (
+    ("system","Country","FleetSource_AccessCached"),
+    ("hostile","Country","FleetSource_CachedRelation"),
+    ("other","Locked","FleetSource_CachedRelation")):
+    FUNCTIONS["BypassOnce_"+_site]={"linux":"bypass fallback: "+_parent+" to "+_target,
+            "signature":"call rel32","site":{"in":"BypassOnce_"+_parent,"target":_target,"count":1,"index":0}}
+
+
+# Unweighted star-to-star jump search during the weekly interior pass.
+FUNCTIONS.update({
+    "StarRoute_Weekly": {
+        "linux":"CAIInteriorMinister::WeeklyUpdate", "signature":"bool (*)(void*)",
+        "caller_of":{"of":"Decision_Outer","calls":{"Decision_Outer":1},"require":[
+            r"mov rsi, rcx .* mov r15, rax .* mov rcx, rsi \| call ${Decision_Outer} \| mov rcx, rsi"]}},
+    "StarRoute_Loop": {
+        "linux":"CAICore::WeeklyUpdate module loop", "signature":"validator",
+        "prefilter_bytes":[bytes.fromhex("ff 50 38 84 c0 0f 85")],"window":96,
+        "pattern":[(r"^movsxd r14, r15d$",""),(r"^mov rax, qword ptr \[rdi \+ ",""),
+                   (r"^mov rcx, qword ptr \[rax \+ r14\*8\]$",""),(r"^mov rax, qword ptr \[rcx\]$",""),
+                   (r"^call qword ptr \[rax \+ 0x38\]$",""),(r"^test al, al$","")]},
+    "StarRoute_Edge": {
+        "linux":"country jump-count bypass adjacency test", "signature":"int (*)(void*,void*,int,void*)",
+        "caller_of":{"of":"BypassIds_Contains", "calls":{"BypassIds_Contains":3},"require":[
+            r"mov r14, qword ptr \[rcx\].*cmp r14, rdx.*mov edi, dword ptr \[r14 \+ \w+\].*cmp ebx, edi",
+            r"call ${BypassIds_Contains} .*mov rax, qword ptr \[rsp \+ \w+\] \| mov rbx, qword ptr \[rax\].*"
+            r"call ${BypassIds_Contains}.*call ${BypassIds_Contains}"]}},
+    "StarRoute_Search": {
+        "linux":"CAStarAlgorithm country path distance in jumps",
+        "signature":"void* (*)(void*,void*,void*,void*,void**,void*,void*)",
+        "caller_of":{"of":"StarRoute_Edge","calls":{"StarRoute_Edge":1,"Gate_Collect":1,"CountryBypass_Finish":1},
+                     "require":[r"mov rcx, r13 \| call ${StarRoute_Edge} .*add rax, 0x186a0.*mov rdx, r13.*mov rcx, rbx \| call ${CountryBypass_Finish}"]}},
+    "StarRoute_Query": {
+        "linux":"CCountry cached star-to-star jump lookup", "signature":"validator",
+        "caller_of":{"of":"StarRoute_Search","calls":{"StarRoute_Search":1,"CountryBypass_Emplace":1},
+                     "require":[r"mov r10, rcx \| cmp dword ptr \[rcx \+ .+?lea rbx, \[rcx \+ .+?lea r15, \[rcx \+ .+?lock xadd"]}},
+    "StarRoute_Miss": {
+        "linux":"country jump query: uncached request","signature":"call rel32",
+        "site":{"in":"StarRoute_Query","target":"StarRoute_Search","count":1,"index":0}},
+    "StarRoute_Materialize": {
+        "linux":"country jump path and cache writer","signature":"call rel32",
+        "site":{"in":"StarRoute_Search","target":"CountryBypass_Finish","count":1,"index":0}},
+    "StarRoute_Failure": {
+        "linux":"country jump negative cache write","signature":"call rel32",
+        "site":{"in":"StarRoute_Query","target":"CountryBypass_Emplace","count":1,"index":0}},
+})
+
+
+# Permission readers used only to validate one paired natural wormhole. None
+# is a hook point: the first two use privately preserved registers.
+FUNCTIONS.update({
+    "WormLock_Discovered": {
+        "linux":"CCountry: discovered bypass type", "signature":"validator",
+        "call_in":{"from":"FleetSource_Slow","anchor":r"call ${BypassOnce_Tech}$",
+                   "occurrence":0,"pick":"last_call_before","preceded_by":r"mov rdx, r11 \| mov rcx, rsi$"}},
+    "WormLock_Explored": {
+        "linux":"CCountry: explored bypass ID", "signature":"validator",
+        "call_in":{"from":"BypassOnce_Explore","anchor":r"cmp byte ptr \[rax \+ \w+\], sil$",
+                   "pick":"first_call_after","preceded_by":r"mov rdx, rbx \| mov rcx, r8$"}},
+    "WormLock_Controller": {
+        "linux":"CGalacticObject: resolve controlling country", "signature":"validator",
+        "call_in":{"from":"FleetSource_Slow","anchor":r"call ${BypassOnce_Explore}$",
+                   "occurrence":0,"pick":"first_call_after","preceded_by":r"mov rcx, rdi$"}},
+    "WormLock_Source": {
+        "linux":"Bypass source: resolve tagged reference", "signature":"validator",
+        "call_in":{"from":"FleetSource_Slow","anchor":r"call ${BypassOnce_Explore}$",
+                   "occurrence":0,"pick":"first_call_after","preceded_by":r"mov edx, dword ptr \[rbx \+ \w+\] \| mov ecx, dword ptr \[rbx \+ \w+\]$"}},
+    "WormLock_Diplomacy": {
+        "linux":"CCountry::GetRelation", "signature":"validator",
+        "callee_of":{"from":"BypassOnce_Locked","tail_call":True,"require":[
+            r"mov rcx, qword ptr \[rcx \+ \w+\] \| mov rax, qword ptr \[rcx\] \| call qword ptr \[rax \+ \w+\]",
+            r"mov rcx, qword ptr \[rcx \+ \w+\] \| mov rdx, rdi \| add rcx, \w+ .* jmp 0x\w+"]}},
+    "WormLock_Find": {
+        "linux":"Diplomacy: find existing country relation", "signature":"validator",
+        "tail_target":{"from":"WormLock_Diplomacy"}},
+})
+
+
+# Follow the relationship call shared with the lock logic and both trigger leaves.
+# Closed borders may enter another rule: require the extra WormClosed guards
+# and the effective HasBorders tree before allowing that branch.
+FUNCTIONS.update({
+    "WormTree_Exists": dict(linux="CExistsTrigger::ActualEvaluate", signature="validator", market_rule="leaf:exists"),
+    "WormTree_Validate": dict(linux="CEventTarget validation on false exists", signature="validator",
+        callee_of={"from":"WormTree_Exists","require":[
+            r"test rsi, rsi .* mov rcx, rbx \| call 0x\w+ \| test rax, rax .* test rsi, rax",
+            r"mov rdi, qword ptr \[rbx \+ \w+\] \| test rdi, rdi"]}),
+    "WormTree_Mask": dict(linux="CEventTarget supported scopes", signature="validator",
+        callee_of={"from":"WormTree_Validate","require":[
+            r"mov r8, rcx \| mov edx, dword ptr \[rcx \+ \w+\] \| cmp edx, \w+",
+            r"movzx eax, byte ptr \[rdx \+ rax \+ \w+\] \| mov ecx, dword ptr \[rdx \+ rax\*4 \+ \w+\]"]}),
+    "WormTree_Closed": dict(linux="has_closed_borders = country", signature="validator",
+        prefilter_bytes=[b"\x49\x8b\xd2\x4d\x8d\x41", b"\xc1\xe9\x0f\xf6\xc1\x01"],window=48,
+        pattern=[(r"^lea rcx, \[r9 \+ ",""),(r"^call 0x",""),(r"^call 0x","${WormLock_Diplomacy}"),
+                 (r"^mov ecx, dword ptr \[rax \+ ",""),(r"^shr ecx, 0xf$",""),(r"^xor r8d, r8d$","")],
+        filters={"min_rdata_refs":1,"calls_total":4}),
+    "WormTree_War": dict(linux="is_at_war_with = country", signature="validator",
+        prefilter_bytes=[b"\x49\x8b\xd2\x4d\x8d\x41",b"\x0f\x95\xc0"], window=40,
+        pattern=[(r"^lea rcx, \[r9 \+ ",""),(r"^call 0x",""),(r"^call 0x","${WormLock_Diplomacy}"),
+                 (r"^cmp dword ptr \[rax \+ \w+\], 0$",""),(r"^setne al$","")],
+        filters={"min_rdata_refs":1,"calls_total":3}),
+    "WormTree_Country": dict(linux="CEventTarget country argument", signature="validator",
+        common_callee={"of":["WormTree_Closed","WormTree_War"],"calls":["CEventTarget_GetScope"]}),
+})
+
+
+# One native and one selected script path below has_closed_borders.
+# These are additional witnesses, not detours.
+FUNCTIONS.update({
+    "WormClosed_MayClose": dict(linux="CCountry::CanControlAccessFor", signature="validator",
+        callee_of={"from":"WormTree_Closed","calls":["WormLock_Diplomacy"],
+                   "require":[r"shr eax, 8 .* call 0x\w+ \| test al, al .* shr eax, 5"]}),
+    "WormClosed_HasBorders": dict(linux="CGameRules::HasBorders", signature="validator",
+        callee_of={"from":"WormClosed_MayClose","calls":{"CGameRules_Lookup":1,"CScriptedRule_Evaluate":1}}),
+    "WormClosed_Federation": dict(linux="CCountry federation (including overlord)",signature="validator",
+        callee_of={"from":"WormClosed_MayClose","calls_total":0,"require":[
+            r"call qword ptr \[rax \+ 8\] \| test al, al",
+            r"mov r8d, dword ptr \[rax \+ \w+\] \| mov eax, r8d \| and eax, 0xffffff"]}),
+    "WormClosed_Pact": dict(linux="Agreement border policy",signature="validator",
+        callee_of={"from":"WormClosed_MayClose","calls_total":0,"require":[
+            r"cmp dword ptr \[rdx \+ \w+\], 0 .* cmp eax, edi .* cmp dword ptr \[rdx \+ \w+\], ecx",
+            r"movzx eax, byte ptr \[r8 \+ \w+\]"]}),
+    "WormClosed_Nomad": dict(linux="is_nomadic country predicate",signature="validator",
+        prefilter_bytes=[b"\xc1\xea\x0b\x80\xe2\x01\x41\x3a\x90"],window=14,
+        pattern=[(r"^mov r8, rcx$",""),(r"^mov rcx, rdx$",""),(r"^call 0x",""),
+                 (r"^mov edx, dword ptr \[rax \+ ",""),(r"^shr edx, 0xb$",""),
+                 (r"^cmp dl, byte ptr \[r8 \+ ",""),(r"^sete al$","")],
+        filters={"min_rdata_refs":1,"calls_total":1})
+})
+
+
+# Use the actual consumer of each call, not an occurrence index among all
+# SetDefaultShipDesigns callers. Only the call sites are public.
+def _birth_default_sites():
+    def root(label, **rule):
+        FUNCTIONS["Birth_"+label] = dict(linux=label, signature="Win64", emit=False, **rule)
+
+    root("GiveTechnology", caller_of={
+        "of": "Auto_Defaults", "calls": {"Auto_Defaults": 1, "Research_Completed": 1},
+        "require": [r"inc ebx \| cmp ebx, 3 .*shr eax, 0xc \| test al, 1 .*"
+                    r"mov rcx, rdi \| call ${Auto_Defaults} \| and dword ptr .*0xffffefff"]})
+    root("TechModuleInit", caller_of={
+        "of": "Auto_Defaults", "calls": {"Auto_Defaults": 1},
+        "require": [r"inc r14d \| cmp r14d, 3 .*mov rcx, qword ptr \[rbx \+ \w+\] \| xor r8d, r8d .*"
+                    r"call ${Auto_Defaults} \| mov rcx, qword ptr \[rbx \+ \w+\] .*jmp ${Research_Nation}"]})
+    root("TechModuleThunk", caller_of={
+        "of": "Birth_TechModuleInit", "via_jmp": True, "min_rdata_refs": 1,
+        "require": [r"mov rdx, qword ptr \[rbx \+ \w+\] .*lea rcx, \[rdx \+ \w+\] .*"
+                    r"xor edx, edx .*pop rbx \| jmp ${Birth_TechModuleInit}"]})
+    root("ResearchEvent", default_target=("call", "Birth_TechModuleInit", 2, 10))
+    root("CreateCountry", caller_of={
+        "of": "Auto_Defaults", "calls": {"Auto_Defaults": 1}, "min_rdata_refs": 1,
+        "require": [r"mov rcx, r13 \| call 0x\w+ \| cmp byte ptr \[r15 \+ \w+\], 0 \| jne 0x\w+ \| "
+                    r"cmp byte ptr \[r15 \+ \w+\], 0 \| je 0x\w+ \| xor r8d, r8d \| lea edx, \[r8 \+ 1\] "
+                    r"\| mov rcx, r13 \| call ${Auto_Defaults} \| mov rcx, r13"]})
+    root("InitModules", callee_of={
+        "from": "Birth_CreateCountry", "calls": {"CRandomLog_Get": 1},
+        "require": [r"call qword ptr \[rax \+ \w+\] \| test al, al \| je 0x\w+ \| mov rax, qword ptr \[rdi\] "
+                    r"\| mov rcx, rdi \| call qword ptr \[rax \+ \w+\] \| add rbx, 8 \| cmp rbx, rsi"]})
+
+    # The constructor and failed deserialization must load the same null
+    # personality. Reject any disagreement with the serializer's field.
+    for name, reg, after in (("CountryCtor", "rax", r"lea rcx, \[r14 \+ \w+\] \| call "),
+                             ("CountryLoad", "rbx", r"cmp rdi, 0x10")):
+        root(name, prefilter=["${ent:CCountry::personality}"], window=2, pattern=[(r".+", "")],
+             filters={"require": [r"mov " + reg + r", qword ptr \[rip \+ \w+\] \| mov qword ptr "
+                                  r"\[r14 \+ ${ent:CCountry::personality}\], " + reg + r" \| " + after]})
+    root("PersonalityCtor", prefilter_bytes=[bytes.fromhex("41 b8 13 00 00 00 48 8d 15")],
+         window=240, pattern=[(r"mov ebp, edx$", ""), (r"mov dword ptr \[rdi \+ \w+\], ebp$", ""),
+                              (r"mov r8d, 0x13$", ""), (r"lea rdx, \[rip", ""), (r"call ${CString_Assign}$", "")])
+    root("NullPersonality", caller_of={
+        "of": "Birth_PersonalityCtor", "min_rdata_refs": 1,
+        "require": [r"mov edx, 0xffffffff \| mov rcx, rbx \| call ${Birth_PersonalityCtor} .*"
+                    r"mov qword ptr \[rbx\], rax .*mov byte ptr \[rip \+ \w+\], 1"]})
+
+    for label, parent, target, n in (
+        ("Give", "GiveTechnology", "Auto_Defaults", 1),
+        ("Tech", "TechModuleInit", "Auto_Defaults", 1),
+        ("Final", "CreateCountry", "Auto_Defaults", 1),
+        ("Modules", "CreateCountry", "Birth_InitModules", 1),
+        ("TechEvent", "TechModuleInit", "Birth_ResearchEvent", 3),
+    ):
+        FUNCTIONS["AutoDefault_Birth"+label] = dict(linux=parent+" -> "+target, signature="call "+target,
+            site={"in": "Birth_"+parent, "target": target, "index": 0, "count": n})
+    FUNCTIONS["AutoDefault_BirthTechInit"] = dict(linux="InitModules: module initializer",
+        signature="virtual call", site={"in": "Birth_InitModules", "before": 3, "after": 1,
+            "indirect": r"mov rax, qword ptr \[rdi\] \| mov rcx, rdi @ call qword ptr \[rax \+ \w+\] \| add rbx, 8"})
+
+
+_birth_default_sites()
+
+
+# T78 opinion. Add after _market_rule_entries, before main(). These are
+# locator entries: no opinion answer or game object is exported by them.
+FUNCTIONS.update({
+    "Opinion78_Priority": {
+        "linux":"CCountryAI::RandomizePriority(CCountry const*)",
+        "signature":"void (*)(void*, const void*)",
+        "strings":["Changed %u priority to %u from %d to %d"],
+        "filters":{"calls":{"CCountry_CalcOurOpinionOfOther":2}},
+    },
+    "Opinion78_Scan": {
+        "linux":"military policy, directed relation-strategy scan",
+        "signature":"void (*)(void*, const void*, void*)",
+        "caller_of":{"of":"Opinion78_Priority","calls":{"Opinion78_Priority":1},
+                     "require":[r"mov rdx, r13 \| mov rdi, qword ptr \[rbp .*?\] \| mov rcx, rdi \| call 0x",
+                                r"mov rax, qword ptr \[r15 .*?\] \| mov rcx, qword ptr \[rax \+ rcx\*8\] \| mov edx, dword ptr \[rcx "]},
+    },
+    "Opinion78_Relation": {
+        "linux":"CAIMilitaryMinister::CreateRelationStrategyData(bool)",
+        "signature":"void (*)(void*, bool)",
+        "prefilter_bytes":[bytes.fromhex("4d 8b c4 49 8b d5 ff 50 08 88 5e 50 84 db")],
+        "window":58,
+        "pattern":[(r"movzx ebx, dl$",""),(r"mov byte ptr \[rdx\], 1$",""),
+                   (r"mov r8, r12$",""),(r"mov rdx, r13$",""),
+                   (r"call qword ptr \[rax \+ 8\]$",""),(r"mov byte ptr \[rsi .*","bl")],
+    },
+    "Opinion78_Clause": {
+        "linux":"opinion modifier: test the trigger on a country scope",
+        "signature":"uint8_t (*)(const void*,void*)",
+        "callee_of":{"from":"CCountry_CalcOurOpinionOfOtherNoScopeCopy",
+                     "require":[r"mov rcx, qword ptr \[rsi .*?\] \| mov rax, qword ptr \[rcx\] \| mov rdx, r14 \| call qword ptr \[rax \+ 8\] \| movzx esi, al"]},
+    },
+    "Opinion78_ScopeValid": {
+        "linux":"CEventScope::IsValid() const",
+        "signature":"bool (*)(const void*)",
+        "call_in":{"from":"CContextTrigger_Evaluate","call_index":1},
+    },
+    "Opinion78_GetCountry": {
+        "linux":"scope country getter, preserves r8/r9 privately",
+        "signature":"locator only, not hookable",
+        "call_in":{"from":"CIsCountryTypeTrigger_ActualEvaluate","call_index":0},
+    },
+    "Opinion78_Nomad": {
+        "linux":"is_nomadic ActualEvaluate",
+        "signature":"boolean leaf; keeps the trigger in r8 across GetCountry",
+        "prefilter_bytes":[bytes.fromhex("80 e2 01 41 3a 90 20 02 00 00 0f 94 c0")],
+        "pattern":[(r"mov r8, rcx$",""), (r"mov rcx, rdx$",""), (r"call 0x",""),
+                   (r"mov edx, dword ptr \[rax ",""), (r"shr edx, 0xb$",""),
+                   (r"and dl, 1$",""), (r"cmp dl, byte ptr \[r8 ",""), (r"sete al$","")],
+        "window":12, "filters":{"calls":{"Opinion78_GetCountry":1}},
+    },
+    "Opinion78_CountryMember": {
+        "linux":"CCountry secondary interface following IsValid",
+        "signature":"locator", "emit":False,
+        "prefilter_bytes":[bytes.fromhex("55 41 54 41 55 41 56 41 57 48 8d 6c 24"),bytes.fromhex("4c 8b f9 48 83 3d")],
+        "window":24,
+        "pattern":[(r"^mov r15, rcx$",""),(r"^add rcx, -0x[0-9a-f]+$",""),(r"^call 0x",""),
+                   (r"^lea rcx, \[r15 - 0x[0-9a-f]+\]$",""),(r"^call 0x",""),(r"^mov rcx, qword ptr \[r15 \+ ",""),
+                   (r"^call qword ptr \[rax \+ ",""),(r"^test al, al$","")],
+        "filters":{"min_rdata_refs":2},
+    },
+    "Opinion78_ScanCall": {
+        "linux":"military relation strategy calls policy slot", "signature":"virtual call",
+        "site":{"in":"Opinion78_Relation","before":2,"after":2,
+                "indirect":r"mov r8, r12 \| mov rdx, r13 @ call qword ptr \[rax \+ 8\] \| mov byte ptr \[rsi .*?\], bl \| test bl, bl"},
+    },
+    "Opinion78_Run": {
+        "linux":"opinion clause trigger evaluation", "signature":"virtual call",
+        "site":{"in":"Opinion78_Clause","before":2,"after":1,
+                "indirect":r"mov rax, qword ptr \[rcx\] \| mov rdx, r14 @ call qword ptr \[rax \+ 8\] \| movzx esi, al"},
+    },
+    "Opinion78_ClauseCall": {
+        "linux":"triggered definitions (not the earlier special modifier)", "signature":"call rel32",
+        "site":{"in":"CCountry_CalcOurOpinionOfOtherNoScopeCopy","target":"Opinion78_Clause","count":2,"index":1},
+    },
+})
+for _op78key,_op78index in (("Cache",0),("Direct",1)):
+    FUNCTIONS["Opinion78_"+_op78key]=dict(linux="priority to directed opinion ("+_op78key+")",
+        signature="call rel32",site={"in":"Opinion78_Priority","target":"CCountry_CalcOurOpinionOfOther","count":2,"index":_op78index})
+for _op78key,_op78token in (("Ethic","has_ethic"),("Personality","has_ai_personality")):
+    FUNCTIONS["Opinion78_"+_op78key]=dict(linux=_op78token+" ActualEvaluate",
+        signature="boolean trigger body; do not wrap private calls",market_rule="leaf:"+_op78token)
+
+# Proof context only. Identify the joined fleet phase through its serial fallback.
+# Its manager is a locator, not an exported entry. No interior worker site.
+FUNCTIONS["FleetSource_CheckSystem"]["emit"] = True
+FUNCTIONS.update({
+    "Proof_Outer": {
+        "linux": "Fleet movement before aura", "signature": "locator", "emit": False,
+        "call_in": {"from": "CGameState_MicroUpdate", "anchor": r"^call ${AuraFleet_Update}$",
+                    "pick": "last_call_before"}},
+    "Proof_Dispatch": {
+        "linux": "Fleet movement: joined parallel manager pass",
+        "signature": "Win64 (descriptor, closure, scheduler, extra)",
+        "callee_of": {"from": "Proof_Outer", "max_callers": 1,
+                      "calls": {"CPdxTask_Wait": 1, "CRandomLog_Get": 1}, "require": [
+                          r"idiv dword ptr \[rcx \+ \w+\] .*cmp ebp, 1 \| je",
+                          r"call ${CPdxTask_Wait} \| add rdi, 8 \| cmp rdi, rsi \| jne",
+                          r"movsxd rdx, ebx \| mov rax, qword ptr \[r14\] .*inc ebx \| cmp ebx, edi \| jne"]}},
+    "Proof_Manager": {
+        "linux": "CFleetMovementManager::UpdateFleetMovementDontReadOthers", "signature": "locator", "emit": False,
+        "callee_of": {"from": "Proof_Dispatch", "min_callers": 2, "require": [
+            r"mov rbx, rcx \| mov rcx, qword ptr \[rcx \+ \w+\] \| call 0x\w+ \| test al, al",
+            r"shr eax, 9 \| test al, 1 .*shr ecx, 5 \| test cl, 1",
+            r"movsxd rsi, dword ptr \[rbx \+ \w+\] .*lea eax, \[rsi - 2\] \| cmp eax, 1"]}},
+    "Proof_Worker": {
+        "linux": "Fleet movement: claim and run manager blocks", "signature": "Win64 (callable)",
+        "caller_of": {"of": "Proof_Manager", "calls": {"Proof_Manager": 1}, "require": [
+            r"lock xadd dword ptr \[r14\], ebx \| cmp ebx, ebp \| jge",
+            r"lea eax, \[rbx \+ r12\] \| cmp eax, ebp \| mov edi, ebp \| cmovl edi, eax",
+            r"movsxd rdx, ebx \| mov dword ptr \[rax \+ \w+\], ebx .*call ${Proof_Manager} \| inc ebx",
+            r"cmp edi, ebp \| je .*mov ebx, r12d \| lock xadd dword ptr \[r14\], ebx \| cmp ebx, ebp \| jl"]}},
+    "Proof_dispatch": {
+        "linux": "Proof_Outer -> Proof_Dispatch", "signature": "call rel32",
+        "site": {"in": "Proof_Outer", "target": "Proof_Dispatch", "count": 1, "index": 0}},
+    "Proof_find": {
+        "linux": "CFleetPath_Create -> FleetBypass_FindPath", "signature": "call rel32",
+        "site": {"in": "CFleetPath_Create", "target": "FleetBypass_FindPath", "count": 1, "index": 0}},
+    "Proof_edge": {
+        "linux": "FleetBypass_Search -> FleetBypass_ValidateEdge", "signature": "call rel32",
+        "site": {"in": "FleetBypass_Search", "target": "FleetBypass_ValidateEdge", "count": 1, "index": 0}},
+})
+
+
+def _name_ids():
+    # Use the consumers, never the address order of the specializations.
+    def body(linux, sig, head, *ops):
+        return dict(linux=linux, signature=sig, prefilter_bytes=[bytes.fromhex(head)],
+                    pattern=[("^" + re.escape(op) + "$", "") for op in ops], window=160)
+    probe = ("mov rsi, r9", "movzx eax, word ptr [r9]", "cmp ax, word ptr [r11 + 8]", "add r11, 0x18")
+    save = "void (*)(void*, uint16_t, const void*)"
+    get_target = "const void* (*)(const void*, uint16_t)"
+    # Has and Clear share the complete 16-bit hash/probe, then diverge.
+    lookup = ("movsxd r11, dword ptr [rcx + 0x1c]", "mov rbx, qword ptr [rcx + 0x10]",
+              "movzx eax, dl", "xor eax, 0x811c9dc5", "mov word ptr [rsp + 0x10], dx",
+              "imul r8d, eax, 0x1000193", "movzx eax, byte ptr [rsp + 0x11]",
+              "imul eax, eax, 0x1000193", "cmp dx, word ptr [rax + 8]",
+              "add rax, 0x18", "cmp byte ptr [rax + 4], 0xff")
+    def scope(tooltip, offset):
+        return body("CEventScope::SaveEventTarget" + tooltip, save, "4d 6b c2 2e",
+                    "mov rdi, r8", "movzx ebx, dx", "mov rax, qword ptr [rcx + 0x38]",
+                    "mov rcx, qword ptr [rax + " + offset + "]", "imul r8, r10, 0x2e",
+                    "cmp word ptr [rcx + 0x2c], bx", "add rcx, 0x2e")
+    def scope_get(tooltip, data, count):
+        return body("CEventScope::GetSavedEventTarget" + tooltip, get_target, "66 39 50 2c",
+                    "mov rax, qword ptr [rcx + 0x38]", "mov rcx, qword ptr [rcx + 0x48]",
+                    "mov rax, qword ptr [rcx + " + data + "]", "movsxd rcx, dword ptr [rcx + " + count + "]",
+                    "imul r8, rcx, 0x2e", "cmp word ptr [rax + 0x2c], dx", "add rax, 0x2e")
+    return {
+        "NameId_Create": body("CPdxIntegerFlags::CreateFlagIndex", "uint16_t* (*)(uint16_t*, const void*)",
+            "0f b7 43 38", "mov r9, qword ptr [rdx + 0x20]", "mov r8, qword ptr [rdx + 0x28]",
+            "lea rdi, [rdx + 0x10]", "movzx eax, word ptr [rbx + 0x38]", "mov ecx, 0xffff"),
+        "NameId_Variable": body("CVariables map: emplace from key and fixed point",
+            "void* (*)(void*, void*, uint32_t, const uint16_t*, const int64_t*)", "66 41 3b 43 08",
+            *probe, "mov word ptr [r11 + 8], ax", "mov rax, qword ptr [rbp + 0x30]",
+            "mov qword ptr [r11 + 0x10], rcx", "mov byte ptr [rdx + 8], 1"),
+        "NameId_VariableCopy": body("CVariables map: emplace from source pair",
+            "void* (*)(void*, void*, uint32_t, const void*)", "66 41 3b 43 08",
+            *probe, "movups xmm0, xmmword ptr [r9]", "movups xmmword ptr [r11 + 8], xmm0",
+            "mov byte ptr [rdx + 8], 1"),
+        "NameId_VarGet": body("CVariables::GetVariable", "int64_t* (*)(const void*, int64_t*, uint16_t)",
+            "66 44 3b 40 08", "movsxd rbx, dword ptr [rcx + 0x1c]", "mov rdi, qword ptr [rcx + 0x10]",
+            "movzx eax, r8b", "xor eax, 0x811c9dc5", "mov word ptr [rsp + 0x18], r8w",
+            "imul r9d, eax, 0x1000193", "movzx eax, byte ptr [rsp + 0x19]",
+            "imul eax, eax, 0x1000193", "cmp r8w, word ptr [rax + 8]", "add rax, 0x18",
+            "cmp byte ptr [rax + 4], 0xff", "mov qword ptr [rdx], 0", "mov rax, rdx"),
+        "NameId_VarHas": body("CVariables::HasVariable", "bool (*)(const void*, uint16_t)",
+            "66 3b 50 08", *lookup, "setne al"),
+        "NameId_VarClear": body("CVariables::ClearVariable", "void (*)(void*, uint16_t)",
+            "66 3b 50 08", *lookup, "cmp byte ptr [rax + 0x1c], 1", "mov word ptr [rdx - 0x30], cx",
+            "mov byte ptr [rax + 4], 0", "dec dword ptr [r10 + 0x18]"),
+        "NameId_VarRead": body("CVariables::ReadMember(CReader&, int)", "void (*)(void*, void*, int)",
+            "48 8b 92 88 02 00 00 48 8d 4d 58", "mov rbx, rdx", "lea rax, [rcx + 8]", "mov rdx, qword ptr [rdx + 0x288]",
+            "cmp byte ptr [rdx + r8], 0", "movzx eax, word ptr [rbx + 0x38]", "mov ecx, 0xffff",
+            "xor eax, 0x811c9dc5", "imul r8d, eax, 0x1000193", "mov qword ptr [rax + 0x10], rcx"),
+        "NameId_Global": body("CGameState::SaveEventTargetToArray", save, "66 46 39 4c 11 2c",
+            "mov r11, r8", "movzx r9d, dx", "imul rsi, rax, 0x2e",
+            "cmp word ptr [rcx + r10 + 0x2c], r9w", "cmp word ptr [r10 + 0x2c], r9w"),
+        "NameId_TargetGet": body("CGameState::GetSavedEventTargetFromArray", get_target,
+            "66 42 39 54 10 2c", "movsxd rax, dword ptr [rcx + 0x14]", "mov r11, qword ptr [rcx + 8]",
+            "imul r9, rax, 0x2e", "cmp word ptr [rax + r10 + 0x2c], dx", "cmovb r10, rcx",
+            "cmp dx, word ptr [rcx + 0x2c]", "imul rax, rax, 0x2e", "add rax, r11"),
+        "NameId_TargetClear": body("CGameState::ClearSavedEventTargetFromArray", "void (*)(void*, uint16_t)",
+            "66 42 39 5c 09 2c", "movzx ebx, dx", "mov word ptr [rsp + 0x4c], bx",
+            "movsxd r11, dword ptr [rcx + 0x14]", "imul r10, r11, 0x2e",
+            "cmp word ptr [rcx + r9 + 0x2c], bx", "cmovb r9, rdx", "cmp bx, word ptr [r9 + 0x2c]",
+            "lea eax, [r11 - 1]", "mov dword ptr [rbp + 0x14], eax"),
+        "NameId_ScopeGet": scope_get("", "8", "0x14"),
+        "NameId_ScopeTipGet": scope_get("Tooltip", "0x20", "0x2c"),
+        "NameId_Local": scope("", "8"),
+        "NameId_Tooltip": scope("Tooltip", "0x20"),
+        "NameId_Insert": body("CPdxArray<CSavedEventTarget>::InsertAtEmplace",
+            "void* (*)(void*, int, const void*)", "4d 6b f6 2e", "mov rbx, r8", "movsxd r14, edx",
+            "imul r14, r14, 0x2e", "movzx eax, word ptr [rbx + 0x2c]", "mov word ptr [r14 + rbp + 0x2c], ax"),
+        "NameId_Range": body("CEventScope::Copy target array insert",
+            "void (*)(void*, int, const void*, int)", "48 6b f3 2e", "mov r14, rcx", "mov r12, r8",
+            "movsxd r15, r9d", "movsxd rbx, edx", "imul rsi, rbx, 0x2e", "imul r8, r15, 0x2e"),
+    }
+
+
+FUNCTIONS.update(_name_ids())
+
+
+def _checked_name_helper(im, spec, ctx):
+    """Prove the return protocol on all variable writes. The other path
+    never consumes the reference returned by InsertAtEmplace."""
+    matches = match_pattern(im, spec, ctx)
+    if len(matches) != 1:
+        return matches
+    f, key = matches[0], spec["name_guard"]
+    calls, jumps = call_index(im)
+    edges = calls.get(f, [])
+    tails = jumps.get(f, [])
+    if rdata_slots(im, f) or (len(edges), len(tails)) != {
+        "Variable": (5, 0), "VariableCopy": (2, 0), "Range": (2, 0), "Insert": (38, 1)
+    }[key]:
+        return []
+    for pc in edges:
+        parent = im.primary(im.fn_of(pc))
+        if parent == f:
+            continue  # re-insertion after growth; same parameters
+        after = list(im.md.disasm(im.img[pc+5:pc+37], im.ib+pc+5))
+        if len(after) < 2:
+            return []
+        if key == "Variable":
+            before = [i for i in fn_body(im, parent) if i.address < im.ib+pc][-5:]
+            dst = [i for i in before if i.mnemonic == "lea" and i.op_str.startswith("rdx, [")]
+            test, jump = after[:2]
+            if (len(dst) != 1 or test.mnemonic != "cmp" or not test.op_str.startswith("byte ptr [") or
+                    not test.op_str.endswith(", 0") or jump.mnemonic != "jne" or
+                    test.operands[0].mem.base != dst[0].operands[1].mem.base or test.disp != dst[0].disp + 8):
+                return []
+            # Exactly the caller's store to the old bucket must be skipped.
+            live = [i for i in after[2:] if i.address < jump.operands[0].imm]
+            if not live or not any(i.mnemonic == "mov" and i.op_str.startswith("qword ptr [rax + ") for i in live):
+                return []
+        elif key == "VariableCopy":
+            if after[0].mnemonic != "dec" or after[0].op_str != "edi":
+                return []
+        elif key == "Range":
+            if parent != resolve("CEventScope_Copy", ctx) or after[0].mnemonic != "nop":
+                return []
+        elif key == "Insert":
+            use = after[1] if after[0].mnemonic == "nop" else after[0]
+            if not (use.mnemonic == "jmp" or (use.mnemonic == "mov" and use.op_str.startswith("rbx, qword ptr [rsp"))):
+                return []
+    return matches
+
+
+for _key in ("Variable", "VariableCopy", "Range", "Insert"):
+    FUNCTIONS["NameId_" + _key]["name_guard"] = _key
+
+
+# For functions.py before main(): independent of the guard.
+FUNCTIONS.update({
+    "NameId_InitBase": {
+        "linux": "CGameApplication::InitBase", "signature": "void (*)(void*)",
+        "strings": ["gfx/cursors/normal.cur", "gfx/cursors/attack_move.ani", "maintheme"],
+        "require": [r"mov r15, rcx .*xor r13d, r13d"],
+    },
+    "NameId_InitGame": {
+        "linux": "CGameApplication::InitGame", "signature": "void (*)(void*)",
+        "strings": ["common/scripted_variables", "common/achievements.txt", "gfx/FX/blit.shader"],
+        "require": [r"mov r15, rcx .*xor r13d, r13d .*movups xmmword ptr \[rax\], xmm0"],
+    },
+})
+
+# functions.py: insert before main(). The Assign and PostValidate bodies are
+# shared with flags and event targets; these are NOT variable-only functions.
+def _variable_class_functions():
+    def body(name, sig, needle, *ops):
+        return dict(linux=name, signature=sig, prefilter_bytes=[bytes.fromhex(needle)],
+                    pattern=[("^" + re.escape(op) + "$", "") for op in ops], window=220)
+
+    def assign(kind, needle, key, context, base, target):
+        return body(kind + "::Assign(CToken const&, EScopeType)",
+                    "bool (*)(void*, const void*, uint64_t)", needle,
+                    "mov rsi, r8", "mov r15, rcx", "mov rdi, qword ptr [rdx + 0x10]",
+                    "lea r14, [rcx + " + context + "]",
+                    "lea r8, [r15 + " + target + "]", "lea rdx, [r15 + " + base + "]",
+                    "mov qword ptr [rsp + 0x20], r14", "mov r9, rsi", "test al, al",
+                    "movzx eax, word ptr [rbx + 0x38]", "mov ecx, 0xffff",
+                    "mov rcx, qword ptr [rbp + 0x40]", "mov word ptr [rcx + " + key + "], ax", "mov al, 1")
+
+    def validate(kind, needle, key, length):
+        return body(kind + "::PostValidate() const", "bool (*)(const void*)", needle,
+                    "cmp qword ptr [rcx + " + length + "], 0", "movzx eax, word ptr [rcx + " + key + "]",
+                    "lea rdx, [rax + rax*2]", "shl rdx, 4", "cmp qword ptr [rdx + 0x20], 0",
+                    "call qword ptr [rax + 0xf0]", "xor al, al", "mov al, 1")
+
+    return {
+        "NameClass_AssignEffect": assign("Flag effect", "4d 8d 87 f8 00 00 00 49 8d 97 c8 00 00 00",
+                                         "0xc0", "0x28", "0xc8", "0xf8"),
+        "NameClass_AssignTrigger": assign("CFlagTrigger", "4d 8d 87 58 02 00 00 49 8d 97 28 02 00 00",
+                                          "0x220", "0x40", "0x228", "0x258"),
+        "NameClass_ValidateEffect": validate("Flag effect", "48 83 b9 e8 00 00 00 00 75 3e 0f b7 81",
+                                              "0xc0", "0xe8"),
+        "NameClass_ValidateTrigger": validate("CFlagTrigger", "48 83 b9 48 02 00 00 00 75 3e 0f b7 81",
+                                               "0x220", "0x248"),
+        "NameClass_Parse": body("ReadAsDynamicFlag(CString const&, CString&, CEventTarget&, EScopeType, CString const&)",
+                                "bool (*)(const void*, void*, void*, uint64_t, const void*)",
+                                "4d 8b e1 4d 8b e8 4c 8b fa 48 8b f1",
+                                "mov r12, r9", "mov r13, r8", "mov r15, rdx", "mov rsi, rcx",
+                                "mov r8, qword ptr [rcx + 0x20]", "lea r14, [rcx + 0x10]",
+                                "mov edx, 0x40", "sub rbx, rdi", "cmp ebx, -1",
+                                "lea r8d, [rbx + 1]", "mov r8, r12"),
+    }
+
+
+FUNCTIONS.update(_variable_class_functions())
+
+# Insert before functions.py main(), after the 77a rules.
+def _variable_map_rules():
+    def body(label, sig, head, *ops):
+        return dict(linux=label, signature=sig, prefilter_bytes=[bytes.fromhex(head)],
+                    pattern=[("^" + re.escape(op) + "$", "") for op in ops], window=320)
+
+    def at(label, sig, parent, index, emit=True):
+        return dict(linux=label, signature=sig, call_in={"from": "VMap_" + parent,
+                                                          "call_index": index}, emit=emit)
+
+    var = "CVariables::"
+    d = "movsxd r11, dword ptr [rcx + 0x1c]"
+    eq = "cmp dx, word ptr [rax + 8]"
+    op = "48 89 5c 24 08 4c 63 59 1c 4c 8b d1 48 8b 59 10"
+    result = {
+        "Read": body(var + "ReadMember", "void (*)(void*, void*, int)", "48 8b 92 88 02 00 00",
+                     "lea rax, [rcx + 8]", "mov rdx, qword ptr [rdx + 0x288]",
+                     "mov rdx, qword ptr [rbx + 0x48]", "movzx eax, word ptr [rbx + 0x38]",
+                     "mov ecx, 0xffff", "imul r8d, eax, 0x1000193"),
+        "Write": body(var + "WriteMembers", "void (*)(const void*, void*)",
+                      "48 89 54 24 10 55 56 57 41 54 41 55 41 56 41 57 b8 90 10 00 00",
+                      "movsxd rcx, dword ptr [rcx + 0x18]", "mov rdx, qword ptr [r9 + 0x10]",
+                      "movzx eax, word ptr [rbx + 8]", "mov r8, qword ptr [rbx + 8]",
+                      "mov rdx, qword ptr [rbx]", "mov rcx, r13"),
+        "Get": body(var + "GetVariable", "int64_t* (*)(const void*, int64_t*, uint16_t)",
+                    "48 63 59 1c 4c 8b d9 48 8b 79 10 4c 8b d3",
+                    "movzx eax, r8b", "cmp r8w, word ptr [rax + 8]", "mov qword ptr [rdx], 0",
+                    "mov rcx, qword ptr [rax + 0x10]", "mov qword ptr [rdx], rcx"),
+        "Has": body(var + "HasVariable", "bool (*)(const void*, uint16_t)", op,
+                    d, eq, "cmp byte ptr [rax + 4], 0xff", "setne al"),
+        "Set": body(var + "SetVariable", "void (*)(void*, uint16_t, int64_t)",
+                    "4c 89 44 24 18 66 89 54 24 10 48 83 ec 48",
+                    "mov word ptr [rsp + 0x10], dx", "add rcx, 8",
+                    "imul r8d, eax, 0x1000193", "mov qword ptr [rax + 0x10], rcx"),
+        "Clear": body(var + "ClearVariable", "void (*)(void*, uint16_t)", op, d, eq,
+                      "cmp byte ptr [rax + 4], 0xff", "mov word ptr [rdx - 0x30], cx",
+                      "dec dword ptr [r10 + 0x18]"),
+        "Print": body(var + "PrintValues", "void (*)(const void*, void*, bool)",
+                      "45 0f b6 e8 4c 8b e2 4c 8b c9",
+                      "movzx r13d, r8b", "mov r10, qword ptr [rcx + 0x10]",
+                      "mov rdx, qword ptr [rsi + 0x10]", "movzx ecx, word ptr [rsi + 8]",
+                      "mov r8d, 2", "add rbx, 0x18"),
+        "EraseMatching": body("Clear variables by name fragment", "void (*)(const void*, void*)",
+                              "48 8b 5a 10 48 89 7c 24 50", "mov rbx, qword ptr [rdx + 0x10]",
+                              "lea rsi, [rcx + 0xd0]", "movzx eax, word ptr [rbx + 8]",
+                              "cmp eax, -1", "mov word ptr [rax - 0x30], cx",
+                              "dec dword ptr [rbp + 0x18]"),
+        "Copy": body("CVariables map copy", "void (*)(void*, const void*)",
+                     "8b 7a 10 48 8b da 48 8b f1", "mov edi, dword ptr [rdx + 0x10]",
+                     "divss xmm2, dword ptr [rcx + 0x1c]", "mov r8d, dword ptr [rbx]",
+                     "lea r9, [rbx + 8]", "dec edi", "add rbx, 0x18"),
+        "Grow": at("CVariables map allocation", "void (*)(void*, int)", "Copy", 2, False),
+        "Alloc": at("CVariables map ::operator new[]", "void* (*)(size_t)", "Grow", 0),
+        "Free": at("CVariables map ::operator delete[]", "void (*)(void*)", "Grow", 3),
+        "Empty": at("CVariables shared empty storage", "void* (*)()", "Grow", 1),
+        "Parse": at("Fixed point token parse", "int64_t* (*)(int64_t*, const char*)", "Read", 0),
+        "WriteFixed": at("CWriter::Write variable", "void (*)(void*, const void*, int64_t)",
+                         "Write", 11),
+        "NewLine": at("Append missing newlines", "void (*)(void*, int)", "Print", 0),
+        "Format": at("Fixed point to CString", "void* (*)(void*, int64_t)", "Print", 2),
+        "Contains": at("CString substring search", "size_t (*)(const char*, size_t, size_t, const char*, size_t)",
+                       "EraseMatching", 0),
+    }
+    return {"VMap_" + key: spec for key, spec in result.items()}
+
+
+FUNCTIONS.update(_variable_map_rules())
+
+# Append to functions.py before main, after NameId and NameClass rules.
+def _name_width_functions():
+    def rule(label, signature, needle, *ops):
+        pattern = [("^" + (s if s.startswith("call $") else re.escape(s)) + "$", "") for s in ops]
+        return dict(linux=label, signature=signature, prefilter_bytes=[bytes.fromhex(needle)],
+                    window=230, pattern=pattern)
+
+    def container(suffix, *ops):
+        return rule("CEventScope variable lookup (" + suffix + ")", "key use only",
+                    "0F B7 C2 3B 05", "mov rbx, rcx", "movzx eax, dx", "lea rdx, [rax + rax*2]",
+                    "shl rdx, 4", "mov qword ptr [rsp + 0x50], 6", *ops, "lea rbx, [rax + 0x30]")
+
+    return {
+        "NameWidth_CreateDynamic": rule("CreateDynamicFlag", "uint16_t* (*)(uint16_t*, void*, const void*, const void*, const void*)",
+            "B8 FF FF 00 00 66 89 01 4D 8B C8", "mov r15, r9", "mov r14, r8", "mov rsi, rdx",
+            "mov rbx, rcx", "mov eax, 0xffff", "mov word ptr [rcx], ax", "cmp qword ptr [rsp + 0x60], 0",
+            "call ${NameId_Create}", "movzx ecx, word ptr [rax]", "mov word ptr [rbx], cx"),
+        "NameWidth_GetFlag": rule("CPdxIntegerFlags::GetFlagIndex", "uint16_t* (*)(uint16_t*, const void* view)",
+            "0F B7 43 38 66 41 89 06", "movups xmm1, xmmword ptr [rdx]", "mov r14, rcx",
+            "psrldq xmm0, 8", "movq rdx, xmm1", "movd r8d, xmm0", "cmp esi, dword ptr [rbx + 0x28]",
+            "movzx eax, word ptr [rbx + 0x38]", "mov word ptr [r14], ax"),
+        "NameWidth_ValueGet": rule("CVariableValue::GetVariableValue", "key use only",
+            "48 8D 81 C0 01 00 00 EB", "cmp qword ptr [rcx + 0x1e8], 0", "lea rax, [rcx + 0x1c0]",
+            "lea r9, [rcx + 0x1c8]", "call ${GetDynamicFlag}", "movzx esi, word ptr [rax]",
+            "movzx edx, si", "call ${NameId_VarHas}", "call ${NameId_VarGet}"),
+        "NameWidth_ValueRead": rule("CVariableValue::ReadVariable", "key use only",
+            "0F B7 08 66 89 8F C0 01 00 00", "lea r8, [rdi + 0x1f8]", "lea rdx, [rdi + 0x1c8]",
+            "call ${NameClass_Parse}", "call ${NameId_Create}", "movzx ecx, word ptr [rax]",
+            "mov word ptr [rdi + 0x1c0], cx", "movzx eax, word ptr [rdi + 0x1c0]"),
+        "NameWidth_Copy": rule("CCopyFlagsAndVariablesEffect variable copy", "key use only",
+            "0F B7 53 08 66 89 94 24", "cmp byte ptr [rbx + 4], 0xff", "mov rax, qword ptr [rbx + 0x10]",
+            "movzx edx, word ptr [rbx + 8]", "movzx eax, dl", "shr edx, 8", "imul r8d, edx, 0x1000193",
+            "call ${NameId_Variable}", "mov qword ptr [rax + 0x10], rcx", "add rbx, 0x18"),
+        "NameWidth_ContainerWrite": container("mutable", "cmp rcx, rbx", "mov rcx, rbx"),
+        "NameWidth_ContainerRead": container("const", "cmp rax, rcx"),
+    }
+
+
+FUNCTIONS.update(_name_width_functions())
+
+# Insert before functions.py main. Internal anchors for the value ID edits.
+def _name_value_functions():
+    def body(label, needle, *operations):
+        return dict(linux=label, signature="variable value key only", emit=False,
+                    prefilter_bytes=[bytes.fromhex(needle)], window=110,
+                    pattern=[("^" + (s if s.startswith("call $") else re.escape(s)) + "$", "")
+                             for s in operations])
+    return {
+        "NameValue_Move": body("CVariableValue ownership transfer",
+            "0F B7 87 C0 01 00 00 66 89 83 C0 01 00 00",
+            "mov rdi, rdx", "mov rbx, rcx", "add rdx, 8", "add rcx, 8",
+            "lea rdx, [rdi + 0x1c8]", "lea rcx, [rbx + 0x1c8]",
+            "lea rdx, [rdi + 0x1f8]", "lea rcx, [rbx + 0x1f8]",
+            "lea rdx, [rdi + 0x398]", "lea rcx, [rbx + 0x398]",
+            "mov dword ptr [rbx + 0x1a8], eax", "movzx eax, word ptr [rdi + 0x1c0]",
+            "mov word ptr [rbx + 0x1c0], ax", "mov qword ptr [rdi + 0x1b0], rcx",
+            "mov qword ptr [rdi + 0x1b8], rcx"),
+        "NameValue_Init": body("CVariableValue default initialization",
+            "B8 FF FF 00 00 66 89 83 C0 01 00 00 89 BB C8 01 00 00",
+            "mov rbx, rcx", "mov qword ptr [rcx], rax", "add rcx, 8",
+            "mov dword ptr [rbx + 0x1a8], 0x7fffffff", "mov qword ptr [rbx + 0x1b8], rdi",
+            "mov eax, 0xffff", "mov word ptr [rbx + 0x1c0], ax", "mov dword ptr [rbx + 0x1c8], edi",
+            "lea rcx, [rbx + 0x1f8]", "mov dword ptr [rbx + 0x398], edi"),
+        "NameValue_Copy": body("CFixedPointVariableValue transferring constructor",
+            "B8 FF FF 00 00 66 89 87 C0 01 00 00 89 B7 C8 01 00 00",
+            "mov rdi, rcx", "mov qword ptr [rcx], rax", "add rcx, 8",
+            "mov dword ptr [rdi + 0x1a8], 0x7fffffff", "mov qword ptr [rdi + 0x1b8], rsi",
+            "mov eax, 0xffff", "mov word ptr [rdi + 0x1c0], ax", "mov dword ptr [rdi + 0x1c8], esi",
+            "lea rcx, [rdi + 0x1f8]", "mov dword ptr [rdi + 0x398], esi",
+            "mov rcx, rdi", "call $" "{NameValue_Move}", "mov qword ptr [rdi + 0x3c8], rax"),
+        "NameValue_Range": body("CFixedPointVariableValue array range transfer",
+            "4C 89 63 C8 66 89 7B D0 44 89 63 D8",
+            "lea rbx, [r9 + 0x1f0]", "mov edi, 0xffff", "mov qword ptr [rbx - 0x1f0], r13",
+            "mov qword ptr [rbx - 0x38], r12", "mov word ptr [rbx - 0x30], di",
+            "mov dword ptr [rbx - 0x28], r12d", "lea rcx, [rbx + 8]",
+            "lea rcx, [rbx - 0x1f0]", "call $" "{NameValue_Move}",
+            "mov qword ptr [rbx + 0x1d8], rax", "lea rbx, [rbx + 0x3d0]", "mov edi, 0xffff"),
+    }
+
+
+FUNCTIONS.update(_name_value_functions())
+
+
+# Verification-only exceptions. Do not whitelist a caller simply because it
+# currently happened to pass a small key. Require the original narrow producer.
+def _name_narrow(im, spec, ctx):
+    if "_name_narrow" not in ctx:
+        create = resolve("NameId_Create", ctx)
+        st = resolve("VMap_Set", ctx)
+        insert = resolve("NameId_Variable", ctx)
+        slots = {}
+        wide = 0
+        legacy = []
+        def recent(site, parent, count):
+            ins = fn_body(im, parent)
+            j = next(i for i, v in enumerate(ins) if v.address == im.ib + site)
+            return ins[max(0, j-count):j]
+        def called(i):
+            return i.mnemonic == "call" and i.op_str == hex(im.ib+create)
+        for site, parent in call_sites_to(im, st):
+            seq = recent(site, parent, 4)
+            if (len(seq) == 4 and called(seq[0]) and
+                    all(i.mnemonic in ("mov", "movzx", "lea") for i in seq[1:]) and
+                    [i.op_str for i in seq[1:] if i.op_str.startswith("edx,")] == ["edx, word ptr [rax]"]):
+                legacy.append(site+5)
+            elif any(i.mnemonic == "movzx" and i.op_str in ("edx, bx","edx, si") for i in seq):
+                wide += 1
+        if len(set(legacy)) == 20 and len(legacy) == 20 and wide == 20:
+            slots.update({f"Set{n:02}": pc for n, pc in enumerate(sorted(legacy))})
+        direct = []
+        for site, parent in call_sites_to(im, insert):
+            seq = recent(site, parent, 14)
+            if (len(seq) == 14 and called(seq[0]) and seq[1].op_str == "r8d, word ptr [rax]" and
+                    seq[2].op_str.startswith("word ptr [rbp + ") and seq[2].op_str.endswith(", r8w") and
+                    seq[-2].op_str.startswith("r9, [rbp + ") and seq[-2].disp == seq[2].disp and
+                    sum(i.mnemonic == "imul" and i.op_str.endswith(", 0x1000193") for i in seq) == 2):
+                direct.append(site+5)
+        if len(direct) == 1:
+            slots["Local"] = direct[0]
+        ctx["_name_narrow"] = slots
+    pc = ctx["_name_narrow"].get(spec["name_narrow"])
+    return [] if pc is None else [pc]
+
+
+for _name in [f"Set{n:02}" for n in range(20)] + ["Local"]:
+    FUNCTIONS["NameNarrow_" + _name] = dict(name_narrow=_name, site={},
+        linux="CVariables legacy key: " + _name, signature="return PC of checked u16 write")
 
 
 def main():
