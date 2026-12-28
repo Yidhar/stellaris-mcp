@@ -6831,6 +6831,180 @@ def perf_layouts(im, funcs, globs, result, failures, tokens):
 
     group("variable value constructors and ownership transfer", name_value_layout)
 
+    def wide_flag_layout():
+        # Source of each number: exact parent, instruction operand or
+        # checked boundary range. Ranges and hashes protect the live install.
+        fields = {}
+        def shape(label, entry, length):
+            start = fn("WideFlag_"+entry)
+            h = 2166136261
+            for byte in im.img[start:start+length]:
+                h = (h ^ byte) * 16777619 & 0xffffffff
+            fields["WideFlag_"+label+"_size"] = length
+            fields["WideFlag_"+label+"_sig"] = h
+
+        sizes = {
+            "Dlc": 477,
+            "Hash": 134,
+            "Insert": 914,
+            "Reverse": 465,
+            "Set": 226,
+            "Clear": 164,
+            "AppendKey": 292,
+            "AppendDate": 290,
+            "AppendDays": 303,
+            "PopDays": 125,
+            "SSet": 148,
+            "SClear": 119,
+            "RSet": 285,
+            "RClear": 195,
+            "RTimed": 366,
+            "STimed": 159,
+            "SDate": 296,
+            "Days": 236,
+            "Rel": 265,
+            "RelBack": 271,
+            "ReadTimed": 988,
+            "ReadDate": 637,
+            "ReadDays": 749,
+            "ReadRelation": 970,
+            "ReadRelationCond": 842,
+            "Load": 969,
+            "Write": 817,
+            "Copy": 660,
+            "Equal": 536,
+            "Has": 164,
+            "Text00": 379,
+            "Text01": 379,
+            "Text02": 379,
+            "Text03": 379,
+            "Text04": 379,
+            "Text05": 379,
+            "Text06": 379,
+            "Text07": 379,
+            "Text08": 379,
+            "Text09": 379,
+            "Text10": 379,
+            "Text11": 381,
+            "Text12": 379,
+            "Text13": 379,
+            "Text14": 379,
+            "Text15": 379,
+            "Text16": 379,
+            "Text17": 379,
+            "Text18": 379,
+            "Text19": 379,
+            "Text20": 379,
+            "Text21": 379,
+            "Text22": 379,
+            "Text23": 379,
+            "Text24": 379,
+        }
+        for key, size in sizes.items():
+            shape(key, key, size)
+        for region, size in (
+            ("DlcRowSite", 131),
+            ("LoadKeySite", 444),
+            ("LoadRowSite", 56),
+            ("WriteNameSite", 38),
+            ("WriteValueSite", 22),
+            ("CopyRowsSite", 202),
+            ("EqualRowsSite", 139),
+            ("DatePutSite", 98),
+            ("RelTestSite", 43),
+            ("BackTestSite", 43),
+            ("DaysTestSite", 120),
+            ("HasTestSite", 59),
+            ("Text00Site", 63),
+            ("Text01Site", 63),
+            ("Text02Site", 63),
+            ("Text03Site", 63),
+            ("Text04Site", 63),
+            ("Text05Site", 63),
+            ("Text06Site", 63),
+            ("Text07Site", 63),
+            ("Text08Site", 63),
+            ("Text09Site", 63),
+            ("Text10Site", 63),
+            ("Text11Site", 65),
+            ("Text12Site", 63),
+            ("Text13Site", 63),
+            ("Text14Site", 63),
+            ("Text15Site", 63),
+            ("Text16Site", 63),
+            ("Text17Site", 63),
+            ("Text18Site", 63),
+            ("Text19Site", 63),
+            ("Text20Site", 63),
+            ("Text21Site", 63),
+            ("Text22Site", 63),
+            ("Text23Site", 63),
+            ("Text24Site", 63),
+        ):
+            shape(region, region, size)
+
+        # Keep object and stack offsets tied to verified memory operands.
+        def take(label, parent, pos, width):
+            start = fn("WideFlag_"+parent)+pos
+            fields["WideFlag_"+label] = int.from_bytes(im.img[start:start+width], "little")
+            return fields["WideFlag_"+label]
+        take("DlcFlags", "Dlc", 59, 1)
+        take("TimedKey", "STimed", 110, 4)
+        take("TimedText", "STimed", 81, 4)
+        take("RelationKey", "RSet", 162, 4)
+        take("RelationText", "RTimed", 199, 4)
+        take("ReadRelKey", "Rel", 84, 4)
+        take("ReadRelText", "Rel", 48, 4)
+        take("DaysKey", "Days", 80, 4)
+        take("DaysText", "Days", 44, 4)
+        take("NameToken", "ReadDays", 56, 4)
+        take("DateToken", "ReadDate", 40, 4)
+        take("FixedOne", "Days", 152, 4)
+        take("DateArray", "Load", 895, 1)
+        take("DaysArray", "Load", 911, 1)
+        take("IDArray", "Load", 879, 1)
+        take("Dates", "Set", 146, 1)
+        take("RelFlags", "RSet", 176, 1)
+        take("SpeciesCount", "Equal", 317, 4)
+        take("ReadNameSP", "Load", 94, 1)
+        take("ReadDateBP", "Load", 899, 4)
+        take("ReadDaysSP", "Load", 916, 1)
+        take("WriteDaysBP", "Write", 191, 4)
+        take("HasDI", "Has", 103, 1)
+        take("HasSI", "Has", 110, 1)
+        take("DaysDI", "Days", 96, 1)
+        take("DaysSI", "Days", 167, 1)
+        # Common Assign is shared with variables, targets and several
+        # unrelated classes. Require the assign/execute pair and derive
+        # the unique dispatch slot from all their vtables.
+        for family, label in (("Effect","SSet"), ("Trigger","Has")):
+            execute = struct.pack("<Q", im.ib+fn("WideFlag_"+label))
+            assign = struct.pack("<Q", im.ib+fn("NameClass_Assign"+family))
+            slot = result["fields"]["NameClass_"+family+"AssignOffset"]
+            hits = []
+            for m in re.finditer(re.escape(execute), im.img):
+                if m.start() % 8: continue
+                for j in range(0, 128, 8):
+                    v = m.start()-j+slot
+                    if im.img[v:v+8] == assign:
+                        hits.append(j)
+            if len(hits) != 31: raise Fail(f"shared flag dispatch {family}")
+            fields["WideFlag_"+family+"Slot"] = one("flag dispatch "+family, hits)
+
+        # In all 25 variable-then-date paths, RBX holds the root
+        # and the first sign-extended load is the flag array length.
+        for i in range(25):
+            k = "WideFlag_Text%02d" % i
+            pc = fn(k+"Site")
+            ins = list(im.disasm_fn(fn(k), 0x200))
+            counts = [x.disp for x in ins if x.address >= im.ib+pc and x.mnemonic == "movsxd"
+                      and x.op_str.startswith("rax, dword ptr [rbx + ")]
+            fields[k+"Flags"] = one(k, counts) - result["fields"]["CPdxIntegerFlags_count"]
+        return fields, {}, {}
+
+    group("script overflow flag records", wide_flag_layout)
+
+
 
 def main():
     im = Image(EXE)

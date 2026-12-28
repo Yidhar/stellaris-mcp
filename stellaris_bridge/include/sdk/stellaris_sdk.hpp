@@ -3637,6 +3637,243 @@ namespace rt {
     inline constexpr std::ptrdiff_t View_TrailDraw_fingerprint = 0x3941B1A0;
     inline constexpr std::ptrdiff_t View_TrailUpdate_bytes = 0x263;
     inline constexpr std::ptrdiff_t View_TrailUpdate_fingerprint = 0xDD76D7FD;
+    inline constexpr std::ptrdiff_t WideFlag_AppendDate_sig = 0x940D1CF5;
+    inline constexpr std::ptrdiff_t WideFlag_AppendDate_size = 0x122;
+    inline constexpr std::ptrdiff_t WideFlag_AppendDays_sig = 0xE8B87959;
+    inline constexpr std::ptrdiff_t WideFlag_AppendDays_size = 0x12F;
+    inline constexpr std::ptrdiff_t WideFlag_AppendKey_sig = 0x318D0943;
+    inline constexpr std::ptrdiff_t WideFlag_AppendKey_size = 0x124;
+    inline constexpr std::ptrdiff_t WideFlag_BackTestSite_sig = 0x5AAF1AC;
+    inline constexpr std::ptrdiff_t WideFlag_BackTestSite_size = 0x2B;
+    inline constexpr std::ptrdiff_t WideFlag_Clear_sig = 0xA5AE229B;
+    inline constexpr std::ptrdiff_t WideFlag_Clear_size = 0xA4;
+    inline constexpr std::ptrdiff_t WideFlag_CopyRowsSite_sig = 0x7F53E41D;
+    inline constexpr std::ptrdiff_t WideFlag_CopyRowsSite_size = 0xCA;
+    inline constexpr std::ptrdiff_t WideFlag_Copy_sig = 0x25AF1224;
+    inline constexpr std::ptrdiff_t WideFlag_Copy_size = 0x294;
+    inline constexpr std::ptrdiff_t WideFlag_DateArray = 0x20;
+    inline constexpr std::ptrdiff_t WideFlag_DatePutSite_sig = 0x237D53BD;
+    inline constexpr std::ptrdiff_t WideFlag_DatePutSite_size = 0x62;
+    inline constexpr std::ptrdiff_t WideFlag_DateToken = 0xDC;
+    inline constexpr std::ptrdiff_t WideFlag_Dates = 0x28;
+    inline constexpr std::ptrdiff_t WideFlag_DaysArray = 0x38;
+    inline constexpr std::ptrdiff_t WideFlag_DaysDI = 0x50;
+    inline constexpr std::ptrdiff_t WideFlag_DaysKey = 0x450;
+    inline constexpr std::ptrdiff_t WideFlag_DaysSI = 0x48;
+    inline constexpr std::ptrdiff_t WideFlag_DaysTestSite_sig = 0x6F1AC869;
+    inline constexpr std::ptrdiff_t WideFlag_DaysTestSite_size = 0x78;
+    inline constexpr std::ptrdiff_t WideFlag_DaysText = 0x458;
+    inline constexpr std::ptrdiff_t WideFlag_Days_sig = 0x8C6EC90F;
+    inline constexpr std::ptrdiff_t WideFlag_Days_size = 0xEC;
+    inline constexpr std::ptrdiff_t WideFlag_DlcFlags = 0x20;
+    inline constexpr std::ptrdiff_t WideFlag_DlcRowSite_sig = 0x76A082FE;
+    inline constexpr std::ptrdiff_t WideFlag_DlcRowSite_size = 0x83;
+    inline constexpr std::ptrdiff_t WideFlag_Dlc_sig = 0xA917248B;
+    inline constexpr std::ptrdiff_t WideFlag_Dlc_size = 0x1DD;
+    inline constexpr std::ptrdiff_t WideFlag_EffectSlot = 0x58;
+    inline constexpr std::ptrdiff_t WideFlag_EqualRowsSite_sig = 0x1547E6A;
+    inline constexpr std::ptrdiff_t WideFlag_EqualRowsSite_size = 0x8B;
+    inline constexpr std::ptrdiff_t WideFlag_Equal_sig = 0xFD9EBEF1;
+    inline constexpr std::ptrdiff_t WideFlag_Equal_size = 0x218;
+    inline constexpr std::ptrdiff_t WideFlag_FixedOne = 0x186A0;
+    inline constexpr std::ptrdiff_t WideFlag_HasDI = 0x50;
+    inline constexpr std::ptrdiff_t WideFlag_HasSI = 0x48;
+    inline constexpr std::ptrdiff_t WideFlag_HasTestSite_sig = 0x454AF842;
+    inline constexpr std::ptrdiff_t WideFlag_HasTestSite_size = 0x3B;
+    inline constexpr std::ptrdiff_t WideFlag_Has_sig = 0xF54B11A9;
+    inline constexpr std::ptrdiff_t WideFlag_Has_size = 0xA4;
+    inline constexpr std::ptrdiff_t WideFlag_Hash_sig = 0x1E9973B1;
+    inline constexpr std::ptrdiff_t WideFlag_Hash_size = 0x86;
+    inline constexpr std::ptrdiff_t WideFlag_IDArray = 0x8;
+    inline constexpr std::ptrdiff_t WideFlag_Insert_sig = 0xEA8DE8D4;
+    inline constexpr std::ptrdiff_t WideFlag_Insert_size = 0x392;
+    inline constexpr std::ptrdiff_t WideFlag_LoadKeySite_sig = 0x7C6DB3B7;
+    inline constexpr std::ptrdiff_t WideFlag_LoadKeySite_size = 0x1BC;
+    inline constexpr std::ptrdiff_t WideFlag_LoadRowSite_sig = 0x161BC000;
+    inline constexpr std::ptrdiff_t WideFlag_LoadRowSite_size = 0x38;
+    inline constexpr std::ptrdiff_t WideFlag_Load_sig = 0x3E1256ED;
+    inline constexpr std::ptrdiff_t WideFlag_Load_size = 0x3C9;
+    inline constexpr std::ptrdiff_t WideFlag_NameToken = 0x384;
+    inline constexpr std::ptrdiff_t WideFlag_PopDays_sig = 0x9D9DBE99;
+    inline constexpr std::ptrdiff_t WideFlag_PopDays_size = 0x7D;
+    inline constexpr std::ptrdiff_t WideFlag_RClear_sig = 0x488B2E99;
+    inline constexpr std::ptrdiff_t WideFlag_RClear_size = 0xC3;
+    inline constexpr std::ptrdiff_t WideFlag_RSet_sig = 0xCA80AD72;
+    inline constexpr std::ptrdiff_t WideFlag_RSet_size = 0x11D;
+    inline constexpr std::ptrdiff_t WideFlag_RTimed_sig = 0x9FC9328D;
+    inline constexpr std::ptrdiff_t WideFlag_RTimed_size = 0x16E;
+    inline constexpr std::ptrdiff_t WideFlag_ReadDateBP = 0xE0;
+    inline constexpr std::ptrdiff_t WideFlag_ReadDate_sig = 0x7466BBE;
+    inline constexpr std::ptrdiff_t WideFlag_ReadDate_size = 0x27D;
+    inline constexpr std::ptrdiff_t WideFlag_ReadDaysSP = 0x30;
+    inline constexpr std::ptrdiff_t WideFlag_ReadDays_sig = 0xD4F945D9;
+    inline constexpr std::ptrdiff_t WideFlag_ReadDays_size = 0x2ED;
+    inline constexpr std::ptrdiff_t WideFlag_ReadNameSP = 0x38;
+    inline constexpr std::ptrdiff_t WideFlag_ReadRelKey = 0x218;
+    inline constexpr std::ptrdiff_t WideFlag_ReadRelText = 0x220;
+    inline constexpr std::ptrdiff_t WideFlag_ReadRelationCond_sig = 0x48F75EE;
+    inline constexpr std::ptrdiff_t WideFlag_ReadRelationCond_size = 0x34A;
+    inline constexpr std::ptrdiff_t WideFlag_ReadRelation_sig = 0x6DA24C9A;
+    inline constexpr std::ptrdiff_t WideFlag_ReadRelation_size = 0x3CA;
+    inline constexpr std::ptrdiff_t WideFlag_ReadTimed_sig = 0x6A9B0F0E;
+    inline constexpr std::ptrdiff_t WideFlag_ReadTimed_size = 0x3DC;
+    inline constexpr std::ptrdiff_t WideFlag_RelBack_sig = 0x19A488D5;
+    inline constexpr std::ptrdiff_t WideFlag_RelBack_size = 0x10F;
+    inline constexpr std::ptrdiff_t WideFlag_RelFlags = 0x38;
+    inline constexpr std::ptrdiff_t WideFlag_RelTestSite_sig = 0x5AAF1AC;
+    inline constexpr std::ptrdiff_t WideFlag_RelTestSite_size = 0x2B;
+    inline constexpr std::ptrdiff_t WideFlag_Rel_sig = 0x3696983D;
+    inline constexpr std::ptrdiff_t WideFlag_Rel_size = 0x109;
+    inline constexpr std::ptrdiff_t WideFlag_RelationKey = 0x260;
+    inline constexpr std::ptrdiff_t WideFlag_RelationText = 0x268;
+    inline constexpr std::ptrdiff_t WideFlag_Reverse_sig = 0xB0C7B29;
+    inline constexpr std::ptrdiff_t WideFlag_Reverse_size = 0x1D1;
+    inline constexpr std::ptrdiff_t WideFlag_SClear_sig = 0xF75D8622;
+    inline constexpr std::ptrdiff_t WideFlag_SClear_size = 0x77;
+    inline constexpr std::ptrdiff_t WideFlag_SDate_sig = 0xCF183B8C;
+    inline constexpr std::ptrdiff_t WideFlag_SDate_size = 0x128;
+    inline constexpr std::ptrdiff_t WideFlag_SSet_sig = 0x7F84B23E;
+    inline constexpr std::ptrdiff_t WideFlag_SSet_size = 0x94;
+    inline constexpr std::ptrdiff_t WideFlag_STimed_sig = 0xF5AB0311;
+    inline constexpr std::ptrdiff_t WideFlag_STimed_size = 0x9F;
+    inline constexpr std::ptrdiff_t WideFlag_Set_sig = 0x9914B59A;
+    inline constexpr std::ptrdiff_t WideFlag_Set_size = 0xE2;
+    inline constexpr std::ptrdiff_t WideFlag_SpeciesCount = 0x4DC;
+    inline constexpr std::ptrdiff_t WideFlag_Text00Flags = 0x1EC8;
+    inline constexpr std::ptrdiff_t WideFlag_Text00Site_sig = 0x7AF74EBA;
+    inline constexpr std::ptrdiff_t WideFlag_Text00Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text00_sig = 0x344791D6;
+    inline constexpr std::ptrdiff_t WideFlag_Text00_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text01Flags = 0x208;
+    inline constexpr std::ptrdiff_t WideFlag_Text01Site_sig = 0x631E504A;
+    inline constexpr std::ptrdiff_t WideFlag_Text01Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text01_sig = 0x33139A14;
+    inline constexpr std::ptrdiff_t WideFlag_Text01_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text02Flags = 0x228;
+    inline constexpr std::ptrdiff_t WideFlag_Text02Site_sig = 0x25AECDCA;
+    inline constexpr std::ptrdiff_t WideFlag_Text02Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text02_sig = 0x73BA26CC;
+    inline constexpr std::ptrdiff_t WideFlag_Text02_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text03Flags = 0x440;
+    inline constexpr std::ptrdiff_t WideFlag_Text03Site_sig = 0x621B31E6;
+    inline constexpr std::ptrdiff_t WideFlag_Text03Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text03_sig = 0x7CE53B30;
+    inline constexpr std::ptrdiff_t WideFlag_Text03_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text04Flags = 0x6B8;
+    inline constexpr std::ptrdiff_t WideFlag_Text04Site_sig = 0xB8C112EA;
+    inline constexpr std::ptrdiff_t WideFlag_Text04Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text04_sig = 0x9E362676;
+    inline constexpr std::ptrdiff_t WideFlag_Text04_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text05Flags = 0x498;
+    inline constexpr std::ptrdiff_t WideFlag_Text05Site_sig = 0x2FFB2ED6;
+    inline constexpr std::ptrdiff_t WideFlag_Text05Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text05_sig = 0x1FE8B282;
+    inline constexpr std::ptrdiff_t WideFlag_Text05_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text06Flags = 0x400;
+    inline constexpr std::ptrdiff_t WideFlag_Text06Site_sig = 0x99DD9366;
+    inline constexpr std::ptrdiff_t WideFlag_Text06Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text06_sig = 0x8C4C81EA;
+    inline constexpr std::ptrdiff_t WideFlag_Text06_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text07Flags = 0x248;
+    inline constexpr std::ptrdiff_t WideFlag_Text07Site_sig = 0x6B9CF04A;
+    inline constexpr std::ptrdiff_t WideFlag_Text07Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text07_sig = 0xD2F39D7A;
+    inline constexpr std::ptrdiff_t WideFlag_Text07_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text08Flags = 0x4C0;
+    inline constexpr std::ptrdiff_t WideFlag_Text08Site_sig = 0x7EF2CAE6;
+    inline constexpr std::ptrdiff_t WideFlag_Text08Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text08_sig = 0x565F30AC;
+    inline constexpr std::ptrdiff_t WideFlag_Text08_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text09Flags = 0x168;
+    inline constexpr std::ptrdiff_t WideFlag_Text09Site_sig = 0x6876418C;
+    inline constexpr std::ptrdiff_t WideFlag_Text09Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text09_sig = 0xD0A704DB;
+    inline constexpr std::ptrdiff_t WideFlag_Text09_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text10Flags = 0x1B0;
+    inline constexpr std::ptrdiff_t WideFlag_Text10Site_sig = 0x45BF31AC;
+    inline constexpr std::ptrdiff_t WideFlag_Text10Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text10_sig = 0x150180EF;
+    inline constexpr std::ptrdiff_t WideFlag_Text10_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text11Flags = 0x1E8;
+    inline constexpr std::ptrdiff_t WideFlag_Text11Site_sig = 0x26DACC53;
+    inline constexpr std::ptrdiff_t WideFlag_Text11Site_size = 0x41;
+    inline constexpr std::ptrdiff_t WideFlag_Text11_sig = 0xD411395;
+    inline constexpr std::ptrdiff_t WideFlag_Text11_size = 0x17D;
+    inline constexpr std::ptrdiff_t WideFlag_Text12Flags = 0x290;
+    inline constexpr std::ptrdiff_t WideFlag_Text12Site_sig = 0xC72288DA;
+    inline constexpr std::ptrdiff_t WideFlag_Text12Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text12_sig = 0x1672E766;
+    inline constexpr std::ptrdiff_t WideFlag_Text12_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text13Flags = 0x658;
+    inline constexpr std::ptrdiff_t WideFlag_Text13Site_sig = 0xE737F5AA;
+    inline constexpr std::ptrdiff_t WideFlag_Text13Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text13_sig = 0x8AC3A107;
+    inline constexpr std::ptrdiff_t WideFlag_Text13_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text14Flags = 0x1A0;
+    inline constexpr std::ptrdiff_t WideFlag_Text14Site_sig = 0xFEE9E6EC;
+    inline constexpr std::ptrdiff_t WideFlag_Text14Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text14_sig = 0x37FE6D4;
+    inline constexpr std::ptrdiff_t WideFlag_Text14_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text15Flags = 0x110;
+    inline constexpr std::ptrdiff_t WideFlag_Text15Site_sig = 0x8B01712C;
+    inline constexpr std::ptrdiff_t WideFlag_Text15Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text15_sig = 0xBC7E36;
+    inline constexpr std::ptrdiff_t WideFlag_Text15_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text16Flags = 0x128;
+    inline constexpr std::ptrdiff_t WideFlag_Text16Site_sig = 0x5B68040C;
+    inline constexpr std::ptrdiff_t WideFlag_Text16Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text16_sig = 0xCB1C6996;
+    inline constexpr std::ptrdiff_t WideFlag_Text16_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text17Flags = 0x258;
+    inline constexpr std::ptrdiff_t WideFlag_Text17Site_sig = 0xF212F74A;
+    inline constexpr std::ptrdiff_t WideFlag_Text17Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text17_sig = 0xAB67F4E7;
+    inline constexpr std::ptrdiff_t WideFlag_Text17_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text18Flags = 0xC0;
+    inline constexpr std::ptrdiff_t WideFlag_Text18Site_sig = 0xAAAFB6E;
+    inline constexpr std::ptrdiff_t WideFlag_Text18Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text18_sig = 0xABC2375E;
+    inline constexpr std::ptrdiff_t WideFlag_Text18_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text19Flags = 0x228;
+    inline constexpr std::ptrdiff_t WideFlag_Text19Site_sig = 0x25AECDCA;
+    inline constexpr std::ptrdiff_t WideFlag_Text19Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text19_sig = 0xB485AC2E;
+    inline constexpr std::ptrdiff_t WideFlag_Text19_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text20Flags = 0x1D0;
+    inline constexpr std::ptrdiff_t WideFlag_Text20Site_sig = 0x330CF8AC;
+    inline constexpr std::ptrdiff_t WideFlag_Text20Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text20_sig = 0x4BBE4825;
+    inline constexpr std::ptrdiff_t WideFlag_Text20_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text21Flags = 0x108;
+    inline constexpr std::ptrdiff_t WideFlag_Text21Site_sig = 0xEA2BCFCC;
+    inline constexpr std::ptrdiff_t WideFlag_Text21Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text21_sig = 0xDDB094FF;
+    inline constexpr std::ptrdiff_t WideFlag_Text21_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text22Flags = 0x2B8;
+    inline constexpr std::ptrdiff_t WideFlag_Text22Site_sig = 0xBFEE5A4A;
+    inline constexpr std::ptrdiff_t WideFlag_Text22Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text22_sig = 0x8555B10C;
+    inline constexpr std::ptrdiff_t WideFlag_Text22_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text23Flags = 0x4C0;
+    inline constexpr std::ptrdiff_t WideFlag_Text23Site_sig = 0x7EF2CAE6;
+    inline constexpr std::ptrdiff_t WideFlag_Text23Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text23_sig = 0xF35441C4;
+    inline constexpr std::ptrdiff_t WideFlag_Text23_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_Text24Flags = 0x410;
+    inline constexpr std::ptrdiff_t WideFlag_Text24Site_sig = 0xC8F36CA6;
+    inline constexpr std::ptrdiff_t WideFlag_Text24Site_size = 0x3F;
+    inline constexpr std::ptrdiff_t WideFlag_Text24_sig = 0x5EFB4B38;
+    inline constexpr std::ptrdiff_t WideFlag_Text24_size = 0x17B;
+    inline constexpr std::ptrdiff_t WideFlag_TimedKey = 0x494;
+    inline constexpr std::ptrdiff_t WideFlag_TimedText = 0x498;
+    inline constexpr std::ptrdiff_t WideFlag_TriggerSlot = 0x18;
+    inline constexpr std::ptrdiff_t WideFlag_WriteDaysBP = 0xC0;
+    inline constexpr std::ptrdiff_t WideFlag_WriteNameSite_sig = 0xD3CA56C3;
+    inline constexpr std::ptrdiff_t WideFlag_WriteNameSite_size = 0x26;
+    inline constexpr std::ptrdiff_t WideFlag_WriteValueSite_sig = 0xA7F4E9C7;
+    inline constexpr std::ptrdiff_t WideFlag_WriteValueSite_size = 0x16;
+    inline constexpr std::ptrdiff_t WideFlag_Write_sig = 0x72015E3D;
+    inline constexpr std::ptrdiff_t WideFlag_Write_size = 0x331;
     inline constexpr std::ptrdiff_t WormClosed_Federation_bytes = 0x10F;
     inline constexpr std::ptrdiff_t WormClosed_Federation_fingerprint = 0x2C934FD;
     inline constexpr std::ptrdiff_t WormClosed_HasBorders_bytes = 0x1D8;
@@ -4938,6 +5175,116 @@ namespace fn {
     inline constexpr uintptr_t View_TrailDraw = 0x11C5620;
     // CStrikeCraftTrail::Update  --  void (*)(void* trail, const float* position, float dt)
     inline constexpr uintptr_t View_TrailUpdate = 0x11C5D50;
+    // flag consumer AppendDate  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_AppendDate = 0x33D110;
+    // flag consumer AppendDays  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_AppendDays = 0x3591A0;
+    // flag consumer AppendKey  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_AppendKey = 0x1C408F0;
+    // flag consumer Clear  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Clear = 0x1C3FD50;
+    // flag consumer Copy  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Copy = 0x18F82F0;
+    // flag consumer Days  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Days = 0x1B113B0;
+    // flag consumer Dlc  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Dlc = 0x6C19B0;
+    // flag consumer Equal  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Equal = 0x4FE5A0;
+    // flag consumer Has  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Has = 0x1B108C0;
+    // flag consumer Hash  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Hash = 0x1D06850;
+    // flag consumer Insert  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Insert = 0x1C40B10;
+    // flag consumer Load  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Load = 0x1C3FED0;
+    // flag consumer PopDays  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_PopDays = 0x2A07F0;
+    // flag consumer RClear  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_RClear = 0x18A3F80;
+    // flag consumer RSet  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_RSet = 0x18A3A70;
+    // flag consumer RTimed  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_RTimed = 0x18AB060;
+    // flag consumer ReadDate  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_ReadDate = 0x18AAC10;
+    // flag consumer ReadDays  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_ReadDays = 0x1B11030;
+    // flag consumer ReadRelation  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_ReadRelation = 0x18A3560;
+    // flag consumer ReadRelationCond  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_ReadRelationCond = 0x1B37950;
+    // flag consumer ReadTimed  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_ReadTimed = 0x18AA360;
+    // flag consumer Rel  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Rel = 0x1B37D30;
+    // flag consumer RelBack  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_RelBack = 0x1B382A0;
+    // flag consumer Reverse  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Reverse = 0x16D0D0;
+    // flag consumer SClear  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_SClear = 0x1872550;
+    // flag consumer SDate  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_SDate = 0x18AAE90;
+    // flag consumer SSet  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_SSet = 0x18721D0;
+    // flag consumer STimed  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_STimed = 0x18AA890;
+    // flag consumer Set  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Set = 0x1C3FC60;
+    // flag consumer Text00  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text00 = 0x67ED40;
+    // flag consumer Text01  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text01 = 0x67EEC0;
+    // flag consumer Text02  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text02 = 0x67F040;
+    // flag consumer Text03  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text03 = 0x67F1C0;
+    // flag consumer Text04  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text04 = 0x67F340;
+    // flag consumer Text05  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text05 = 0x67F4C0;
+    // flag consumer Text06  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text06 = 0x67F640;
+    // flag consumer Text07  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text07 = 0x67F7C0;
+    // flag consumer Text08  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text08 = 0x67F940;
+    // flag consumer Text09  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text09 = 0x67FAC0;
+    // flag consumer Text10  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text10 = 0x67FC40;
+    // flag consumer Text11  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text11 = 0x67FDC0;
+    // flag consumer Text12  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text12 = 0x67FF40;
+    // flag consumer Text13  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text13 = 0x6800C0;
+    // flag consumer Text14  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text14 = 0x680240;
+    // flag consumer Text15  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text15 = 0x6803C0;
+    // flag consumer Text16  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text16 = 0x680540;
+    // flag consumer Text17  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text17 = 0x6806C0;
+    // flag consumer Text18  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text18 = 0x680840;
+    // flag consumer Text19  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text19 = 0x6809C0;
+    // flag consumer Text20  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text20 = 0x680B40;
+    // flag consumer Text21  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text21 = 0x680CC0;
+    // flag consumer Text22  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text22 = 0x680E40;
+    // flag consumer Text23  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text23 = 0x680FC0;
+    // flag consumer Text24  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Text24 = 0x681140;
+    // flag consumer Write  --  exact 4.6.2 body; private ABI
+    inline constexpr uintptr_t WideFlag_Write = 0x1C402A0;
     // CCountry federation (including overlord)  --  validator
     inline constexpr uintptr_t WormClosed_Federation = 0x7E97F0;
     // CGameRules::HasBorders  --  validator
@@ -5310,6 +5657,164 @@ namespace site {
     inline constexpr uintptr_t UpdateAIParallel_Poll = 0xC9AB25;
     // the emitter's instance goes  --  call View_InstanceKill
     inline constexpr uintptr_t View_ParticleDtor_Kill = 0x1C491ED;
+    // flag boundary BackTestSite  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_BackTestSite = 0x1B3836E;
+    // flag boundary CopyRowsSite  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_CopyRowsSite = 0x18F833F;
+    // flag boundary DatePutSite  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_DatePutSite = 0x18AAF22;
+    // flag boundary DaysResolve  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_DaysResolve = 0x1B113F6;
+    // flag boundary DaysTestSite  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_DaysTestSite = 0x1B1140C;
+    // flag boundary DlcRowSite  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_DlcRowSite = 0x6C1ABA;
+    // flag boundary EqualRowsMiss  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_EqualRowsMiss = 0x4FE79B;
+    // flag boundary EqualRowsSite  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_EqualRowsSite = 0x4FE6DB;
+    // flag boundary HasResolve  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_HasResolve = 0x1B10906;
+    // flag boundary HasTestSite  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_HasTestSite = 0x1B10923;
+    // flag boundary LoadKeySite  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_LoadKeySite = 0x1C3FF35;
+    // flag boundary LoadRowSite  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_LoadRowSite = 0x1C40236;
+    // flag boundary RClearResolve  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_RClearResolve = 0x18A3FF1;
+    // flag boundary RClearReturn  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_RClearReturn = 0x18A402E;
+    // flag boundary RSetResolve  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_RSetResolve = 0x18A3B08;
+    // flag boundary RSetReturn  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_RSetReturn = 0x18A3B3B;
+    // flag boundary RTimedResolve  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_RTimedResolve = 0x18AB144;
+    // flag boundary RTimedReturn  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_RTimedReturn = 0x18AB1B3;
+    // flag boundary RelBackResolve  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_RelBackResolve = 0x1B382E5;
+    // flag boundary RelResolve  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_RelResolve = 0x1B37D7A;
+    // flag boundary RelTestSite  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_RelTestSite = 0x1B37DF3;
+    // flag boundary SClearResolve  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_SClearResolve = 0x1872590;
+    // flag boundary SDateResolve  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_SDateResolve = 0x18AAECC;
+    // flag boundary SSetResolve  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_SSetResolve = 0x1872210;
+    // flag boundary SSetReturn  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_SSetReturn = 0x1872254;
+    // flag boundary STimedResolve  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_STimedResolve = 0x18AA8F6;
+    // flag boundary STimedReturn  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_STimedReturn = 0x18AA91C;
+    // flag boundary Text00Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text00Date = 0x67EE69;
+    // flag boundary Text00Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text00Site = 0x67EDDC;
+    // flag boundary Text01Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text01Date = 0x67EFE9;
+    // flag boundary Text01Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text01Site = 0x67EF5C;
+    // flag boundary Text02Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text02Date = 0x67F169;
+    // flag boundary Text02Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text02Site = 0x67F0DC;
+    // flag boundary Text03Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text03Date = 0x67F2E9;
+    // flag boundary Text03Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text03Site = 0x67F25C;
+    // flag boundary Text04Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text04Date = 0x67F469;
+    // flag boundary Text04Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text04Site = 0x67F3DC;
+    // flag boundary Text05Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text05Date = 0x67F5E9;
+    // flag boundary Text05Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text05Site = 0x67F55C;
+    // flag boundary Text06Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text06Date = 0x67F769;
+    // flag boundary Text06Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text06Site = 0x67F6DC;
+    // flag boundary Text07Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text07Date = 0x67F8E9;
+    // flag boundary Text07Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text07Site = 0x67F85C;
+    // flag boundary Text08Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text08Date = 0x67FA69;
+    // flag boundary Text08Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text08Site = 0x67F9DC;
+    // flag boundary Text09Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text09Date = 0x67FBE9;
+    // flag boundary Text09Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text09Site = 0x67FB5C;
+    // flag boundary Text10Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text10Date = 0x67FD69;
+    // flag boundary Text10Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text10Site = 0x67FCDC;
+    // flag boundary Text11Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text11Date = 0x67FEEB;
+    // flag boundary Text11Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text11Site = 0x67FE63;
+    // flag boundary Text12Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text12Date = 0x680069;
+    // flag boundary Text12Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text12Site = 0x67FFDC;
+    // flag boundary Text13Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text13Date = 0x6801E9;
+    // flag boundary Text13Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text13Site = 0x68015C;
+    // flag boundary Text14Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text14Date = 0x680369;
+    // flag boundary Text14Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text14Site = 0x6802DC;
+    // flag boundary Text15Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text15Date = 0x6804E9;
+    // flag boundary Text15Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text15Site = 0x68045C;
+    // flag boundary Text16Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text16Date = 0x680669;
+    // flag boundary Text16Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text16Site = 0x6805DC;
+    // flag boundary Text17Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text17Date = 0x6807E9;
+    // flag boundary Text17Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text17Site = 0x68075C;
+    // flag boundary Text18Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text18Date = 0x680969;
+    // flag boundary Text18Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text18Site = 0x6808DC;
+    // flag boundary Text19Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text19Date = 0x680AE9;
+    // flag boundary Text19Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text19Site = 0x680A5C;
+    // flag boundary Text20Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text20Date = 0x680C69;
+    // flag boundary Text20Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text20Site = 0x680BDC;
+    // flag boundary Text21Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text21Date = 0x680DE9;
+    // flag boundary Text21Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text21Site = 0x680D5C;
+    // flag boundary Text22Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text22Date = 0x680F69;
+    // flag boundary Text22Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text22Site = 0x680EDC;
+    // flag boundary Text23Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text23Date = 0x6810E9;
+    // flag boundary Text23Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text23Site = 0x68105C;
+    // flag boundary Text24Date  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text24Date = 0x681269;
+    // flag boundary Text24Site  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_Text24Site = 0x6811DC;
+    // flag boundary WriteNameSite  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_WriteNameSite = 0x1C402F0;
+    // flag boundary WriteValueSite  --  internal boundary, not a callable entry
+    inline constexpr uintptr_t WideFlag_WriteValueSite = 0x1C40355;
 }  // namespace site
 
 // ============================== entities ==============================

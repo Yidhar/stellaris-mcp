@@ -4216,6 +4216,8 @@ def locate(im, spec, ctx):
     """The candidate RVAs of one rule (exactly one means located)."""
     if "default_target" in spec:
         return _default_target(im, ctx, spec["default_target"])
+    if "wide_flags" in spec:
+        return _wide_flag_address(im, spec["wide_flags"], ctx)
     if "name_narrow" in spec:
         return _name_narrow(im, spec, ctx)
     if "name_guard" in spec:
@@ -5664,6 +5666,175 @@ def _name_narrow(im, spec, ctx):
 for _name in [f"Set{n:02}" for n in range(20)] + ["Local"]:
     FUNCTIONS["NameNarrow_" + _name] = dict(name_narrow=_name, site={},
         linux="CVariables legacy key: " + _name, signature="return PC of checked u16 write")
+
+
+
+# Win 4.6.2 only. These sites depend on exact register and branch liveness.
+# Locate by a unique byte string, verify the WHOLE parent (including branches
+# to split tails); changing only an offset is not enough to re-enable a port.
+_FLAG_BODIES = {
+    "Dlc": ("5641574883ec38488bd9c74108ff", 14, 477, 0xA917248B),
+    "Hash": ("40534883ec20418bd8894c243045", 0, 134, 0x1E9973B1),
+    "Insert": ("458be04c8bf28b0d966672018bc1", 42, 914, 0xEA8DE8D4),
+    "Reverse": ("5bc0f30f59055e616302f30f2cc0", 56, 465, 0x0B0C7B29),
+    "Set": ("48895c240844894c242066895424", 0, 226, 0x9914B59A),
+    "Clear": ("4863411c4533c94c8bd185c00f8e", 0, 164, 0xA5AE229B),
+    "AppendKey": ("244848897c2450f30f59054029b6", 49, 292, 0x318D0943),
+    "AppendDate": ("244848897c2450f30f5905206146", 49, 290, 0x940D1CF5),
+    "AppendDays": ("89742438f30f59058ca04402f30f", 56, 303, 0xE8B87959),
+    "PopDays": ("c1448bda4e8d0c8d00000000488d", 49, 125, 0x9D9DBE99),
+    "SSet": ("81f8000000488d4c2440e8904729", 49, 148, 0x7F84B23E),
+    "SClear": ("81f8000000488d4c2440e8104429", 49, 119, 0xF75D8622),
+    "RSet": ("20574883ec40488d6928488bd94c", 14, 285, 0xCA80AD72),
+    "RClear": ("20574883ec30488d7128488bd94c", 14, 195, 0x488B2E99),
+    "RTimed": ("405556574881eca0010000488bf2", 0, 366, 0x9FC9328D),
+    "STimed": ("6c2418565741564883ec30488b01", 7, 159, 0xF5AB0311),
+    "SDate": ("405355565741564883ec304883b9", 0, 296, 0xCF183B8C),
+    "Days": ("40534883ec304883b97804000000", 0, 236, 0x8C6EC90F),
+    "Rel": ("20574883ec304883b94002000000", 14, 265, 0x3696983D),
+    "RelBack": ("742418574883ec304883b9400200", 7, 271, 0x19A488D5),
+    "ReadTimed": ("564157488bec4883ec704d8bf948", 21, 988, 0x6A9B0F0E),
+    "ReadDate": ("564157488bec4883ec704d8bd14c", 21, 637, 0x07466BBE),
+    "ReadDays": ("564157488bec4883ec70498bf148", 21, 749, 0xD4F945D9),
+    "ReadRelation": ("300300004d8bf1488bfa4c8be941", 35, 970, 0x6DA24C9A),
+    "ReadRelationCond": ("d0fdffff4881ec30030000498bf1", 28, 842, 0x048F75EE),
+    "Load": ("0000488bfa4c8bf1488b524833c0", 28, 969, 0x3E1256ED),
+    "Write": ("ec70010000488bf2488bd9486341", 28, 817, 0x72015E3D),
+    "Copy": ("4881ecb0010000488bda4881c1c0", 21, 660, 0x25AF1224),
+    "Equal": ("4056574883ec28488bf1488bfa8b", 0, 536, 0xFD9EBEF1),
+    "Has": ("40534883ec304883b94802000000", 0, 164, 0xF54B11A9),
+    "Text00": ("20498d53b8498d4b18e8331a5c01", 63, 379, 0x344791D6),
+    "Text01": ("20498d53b8498d4b18e8b3185c01", 63, 379, 0x33139A14),
+    "Text02": ("20498d53b8498d4b18e833175c01", 63, 379, 0x73BA26CC),
+    "Text03": ("20498d53b8498d4b18e8b3155c01", 63, 379, 0x7CE53B30),
+    "Text04": ("20498d53b8498d4b18e833145c01", 63, 379, 0x9E362676),
+    "Text05": ("20498d53b8498d4b18e8b3125c01", 63, 379, 0x1FE8B282),
+    "Text06": ("20498d53b8498d4b18e833115c01", 63, 379, 0x8C4C81EA),
+    "Text07": ("20498d53b8498d4b18e8b30f5c01", 63, 379, 0xD2F39D7A),
+    "Text08": ("20498d53b8498d4b18e8330e5c01", 63, 379, 0x565F30AC),
+    "Text09": ("20498d53b8498d4b18e8b30c5c01", 63, 379, 0xD0A704DB),
+    "Text10": ("20498d53b8498d4b18e8330b5c01", 63, 379, 0x150180EF),
+    "Text11": ("ec60498bd8488bf14d85c00f84c5", 14, 381, 0x0D411395),
+    "Text12": ("20498d53b8498d4b18e833085c01", 63, 379, 0x1672E766),
+    "Text13": ("20498d53b8498d4b18e8b3065c01", 63, 379, 0x8AC3A107),
+    "Text14": ("20498d53b8498d4b18e833055c01", 63, 379, 0x037FE6D4),
+    "Text15": ("20498d53b8498d4b18e8b3035c01", 63, 379, 0x00BC7E36),
+    "Text16": ("20498d53b8498d4b18e833025c01", 63, 379, 0xCB1C6996),
+    "Text17": ("20498d53b8498d4b18e8b3005c01", 63, 379, 0xAB67F4E7),
+    "Text18": ("20498d53b8498d4b18e833ff5b01", 63, 379, 0xABC2375E),
+    "Text19": ("20498d53b8498d4b18e8b3fd5b01", 63, 379, 0xB485AC2E),
+    "Text20": ("20498d53b8498d4b18e833fc5b01", 63, 379, 0x4BBE4825),
+    "Text21": ("20498d53b8498d4b18e8b3fa5b01", 63, 379, 0xDDB094FF),
+    "Text22": ("20498d53b8498d4b18e833f95b01", 63, 379, 0x8555B10C),
+    "Text23": ("20498d53b8498d4b18e8b3f75b01", 63, 379, 0xF35441C4),
+    "Text24": ("20498d53b8498d4b18e833f65b01", 63, 379, 0x5EFB4B38),
+}
+_FLAG_SITES = {
+    "DlcRowSite": ("Dlc", 266),
+    "LoadKeySite": ("Load", 101),
+    "LoadRowSite": ("Load", 870),
+    "WriteNameSite": ("Write", 80),
+    "WriteValueSite": ("Write", 181),
+    "CopyRowsSite": ("Copy", 79),
+    "EqualRowsSite": ("Equal", 315),
+    "EqualRowsMiss": ("Equal", 507),
+    "DatePutSite": ("SDate", 146),
+    "RelTestSite": ("Rel", 195),
+    "BackTestSite": ("RelBack", 206),
+    "DaysTestSite": ("Days", 92),
+    "HasTestSite": ("Has", 99),
+    "Text00Site": ("Text00", 156),
+    "Text00Date": ("Text00", 297),
+    "Text01Site": ("Text01", 156),
+    "Text01Date": ("Text01", 297),
+    "Text02Site": ("Text02", 156),
+    "Text02Date": ("Text02", 297),
+    "Text03Site": ("Text03", 156),
+    "Text03Date": ("Text03", 297),
+    "Text04Site": ("Text04", 156),
+    "Text04Date": ("Text04", 297),
+    "Text05Site": ("Text05", 156),
+    "Text05Date": ("Text05", 297),
+    "Text06Site": ("Text06", 156),
+    "Text06Date": ("Text06", 297),
+    "Text07Site": ("Text07", 156),
+    "Text07Date": ("Text07", 297),
+    "Text08Site": ("Text08", 156),
+    "Text08Date": ("Text08", 297),
+    "Text09Site": ("Text09", 156),
+    "Text09Date": ("Text09", 297),
+    "Text10Site": ("Text10", 156),
+    "Text10Date": ("Text10", 297),
+    "Text11Site": ("Text11", 163),
+    "Text11Date": ("Text11", 299),
+    "Text12Site": ("Text12", 156),
+    "Text12Date": ("Text12", 297),
+    "Text13Site": ("Text13", 156),
+    "Text13Date": ("Text13", 297),
+    "Text14Site": ("Text14", 156),
+    "Text14Date": ("Text14", 297),
+    "Text15Site": ("Text15", 156),
+    "Text15Date": ("Text15", 297),
+    "Text16Site": ("Text16", 156),
+    "Text16Date": ("Text16", 297),
+    "Text17Site": ("Text17", 156),
+    "Text17Date": ("Text17", 297),
+    "Text18Site": ("Text18", 156),
+    "Text18Date": ("Text18", 297),
+    "Text19Site": ("Text19", 156),
+    "Text19Date": ("Text19", 297),
+    "Text20Site": ("Text20", 156),
+    "Text20Date": ("Text20", 297),
+    "Text21Site": ("Text21", 156),
+    "Text21Date": ("Text21", 297),
+    "Text22Site": ("Text22", 156),
+    "Text22Date": ("Text22", 297),
+    "Text23Site": ("Text23", 156),
+    "Text23Date": ("Text23", 297),
+    "Text24Site": ("Text24", 156),
+    "Text24Date": ("Text24", 297),
+    "SSetReturn": ("SSet", 132),
+    "STimedReturn": ("STimed", 140),
+    "RSetReturn": ("RSet", 203),
+    "RTimedReturn": ("RTimed", 339),
+    "RClearReturn": ("RClear", 174),
+    "SSetResolve": ("SSet", 64),
+    "SClearResolve": ("SClear", 64),
+    "RSetResolve": ("RSet", 152),
+    "RClearResolve": ("RClear", 113),
+    "RTimedResolve": ("RTimed", 228),
+    "STimedResolve": ("STimed", 102),
+    "SDateResolve": ("SDate", 60),
+    "DaysResolve": ("Days", 70),
+    "RelResolve": ("Rel", 74),
+    "RelBackResolve": ("RelBack", 69),
+    "HasResolve": ("Has", 70),
+}
+
+
+def _wide_flag_address(im, label, ctx):
+    if label in _FLAG_SITES:
+        owner, offset = _FLAG_SITES[label]
+        entry = resolve("WideFlag_" + owner, ctx)
+        return [entry+offset] if entry and offset < _FLAG_BODIES[owner][2] else []
+    needle, offset, size, fingerprint = _FLAG_BODIES[label]
+    needle = bytes.fromhex(needle)
+    pos = im.img.find(needle, im.text0, im.text1)
+    if pos < im.text0+offset or im.img.find(needle, pos+1, im.text1) != -1:
+        return []
+    start = pos-offset
+    h = 2166136261
+    for byte in im.img[start:start+size]:
+        h = (h ^ byte) * 16777619 & 0xffffffff
+    return [start] if h == fingerprint else []
+
+
+for _label in _FLAG_BODIES:
+    FUNCTIONS["WideFlag_" + _label] = dict(wide_flags=_label, linux="flag consumer " + _label,
+                                      signature="exact 4.6.2 body; private ABI")
+for _label in _FLAG_SITES:
+    FUNCTIONS["WideFlag_" + _label] = dict(wide_flags=_label, linux="flag boundary " + _label,
+                                      signature="internal boundary, not a callable entry", site={})
 
 
 def main():
