@@ -1601,6 +1601,8 @@ namespace rt {
     inline constexpr std::ptrdiff_t Galaxy_instancedOwnerOffset = 0x70;
     inline constexpr std::ptrdiff_t Galaxy_instancedReturn_bytes = 0xC;
     inline constexpr std::ptrdiff_t Galaxy_instancedReturn_fingerprint = 0x7A0C5FDD;
+    inline constexpr std::ptrdiff_t Galaxy_lowRestoreSite_bytes = 0xC;
+    inline constexpr std::ptrdiff_t Galaxy_lowRestoreSite_fingerprint = 0x45C20414;
     inline constexpr std::ptrdiff_t Galaxy_nebulaSite_bytes = 0xC;
     inline constexpr std::ptrdiff_t Galaxy_nebulaSite_fingerprint = 0x811D9D6D;
     inline constexpr std::ptrdiff_t Galaxy_panelIp_bytes = 0x20;
@@ -5493,6 +5495,8 @@ namespace site {
     inline constexpr uintptr_t Galaxy_dustSite = 0x150F065;
     // galaxy instancedReturn  --  return PC (not patchable)
     inline constexpr uintptr_t Galaxy_instancedReturn = 0x1EAAB05;
+    // galaxy lowRestoreSite  --  return PC (not patchable)
+    inline constexpr uintptr_t Galaxy_lowRestoreSite = 0x150F2C1;
     // galaxy nebulaSite  --  return PC (not patchable)
     inline constexpr uintptr_t Galaxy_nebulaSite = 0x150EE5E;
     // galaxy pinSite  --  return PC (not patchable)

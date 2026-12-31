@@ -3147,7 +3147,7 @@ def perf_layouts(im, funcs, globs, result, failures, tokens):
             return im.q(p) - im.ib
 
         common = one("Draw dispatch", [indirect(k) for k in
-                     ("skySite", "restoreSite", "regionSite", "pinSite", "waySite", "textSite")])
+                     ("skySite", "restoreSite", "lowRestoreSite", "regionSite", "pinSite", "waySite", "textSite")])
         inst = one("instanced dispatch", [indirect(k) for k in ("nebulaSite", "dustSite", "stormSite")])
         verify(inst == addr("instancedDispatch") and im.text0 <= common < im.text1, "draw pass target")
         ins = body(inst)

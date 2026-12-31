@@ -3414,6 +3414,7 @@ _GALAXY_RETURNS = {
     "waySite": "ff15.... 8b57. 4533c0 488bcd ff15.... @ 488b5c2460 488b6c2468 488b742470",
     "textSite": "ff15.... 8b13 448bc5 488bcf ff15.... @ 032b 4883c310 4983ee01",
     "nebulaSite": "ff15.... 448b83.... 33d2 488bcf ff15.... @ eb. 33f6 833d....00",
+    "lowRestoreSite": "ff15.... 4533c0 33d2 488bce ff15.... @ 803d....00 0f29b424.... 0f84....",
     "dustSite": "ff15.... 448b83.... 33d2 488bcf ff15.... @ 803d....00 0f84.... 4883bb....00",
     "stormSite": "ff15.... 448b43. 33d2 488bce ff15.... @ 4c8bac2400010000 488bb424f8000000",
     "instancedReturn": "4489442420 4533c0 41ff92.... @ 4883c458 415f 5f c3",
