@@ -1566,6 +1566,9 @@ namespace rt {
     inline constexpr std::ptrdiff_t Galaxy_GuiGet_fingerprint = 0x169BD0D9;
     inline constexpr std::ptrdiff_t Galaxy_GuiObject = 0xB50;
     inline constexpr std::ptrdiff_t Galaxy_GuiSlot = 0x1F8;
+    inline constexpr std::ptrdiff_t Galaxy_ambientID = 0x90;
+    inline constexpr std::ptrdiff_t Galaxy_ambientUpdate_bytes = 0x20;
+    inline constexpr std::ptrdiff_t Galaxy_ambientUpdate_fingerprint = 0x5F744E96;
     inline constexpr std::ptrdiff_t Galaxy_branchByte = 0x108;
     inline constexpr std::ptrdiff_t Galaxy_branchFn_bytes = 0x8;
     inline constexpr std::ptrdiff_t Galaxy_branchFn_fingerprint = 0x1F041361;
@@ -1573,6 +1576,9 @@ namespace rt {
     inline constexpr std::ptrdiff_t Galaxy_contextAt = 0x2A0;
     inline constexpr std::ptrdiff_t Galaxy_contextCount = 0x10;
     inline constexpr std::ptrdiff_t Galaxy_contexts = 0x8;
+    inline constexpr std::ptrdiff_t Galaxy_debrisID = 0x90;
+    inline constexpr std::ptrdiff_t Galaxy_debrisUpdate_bytes = 0x20;
+    inline constexpr std::ptrdiff_t Galaxy_debrisUpdate_fingerprint = 0xBC8740A8;
     inline constexpr std::ptrdiff_t Galaxy_deltaCapRva = 0x27A31E0;
     inline constexpr std::ptrdiff_t Galaxy_drawIndexed_bytes = 0x20;
     inline constexpr std::ptrdiff_t Galaxy_drawIndexed_fingerprint = 0xDFDE7230;
@@ -1586,6 +1592,8 @@ namespace rt {
     inline constexpr std::ptrdiff_t Galaxy_fleetID = 0x438;
     inline constexpr std::ptrdiff_t Galaxy_fleetUpdate_bytes = 0x20;
     inline constexpr std::ptrdiff_t Galaxy_fleetUpdate_fingerprint = 0xABC0818D;
+    inline constexpr std::ptrdiff_t Galaxy_frameIp_bytes = 0x20;
+    inline constexpr std::ptrdiff_t Galaxy_frameIp_fingerprint = 0x286A221C;
     inline constexpr std::ptrdiff_t Galaxy_iconLocal = 0x14;
     inline constexpr std::ptrdiff_t Galaxy_iconRoot = 0x8;
     inline constexpr std::ptrdiff_t Galaxy_iconSlot = 0x18;
@@ -1603,12 +1611,18 @@ namespace rt {
     inline constexpr std::ptrdiff_t Galaxy_instancedReturn_fingerprint = 0x7A0C5FDD;
     inline constexpr std::ptrdiff_t Galaxy_lowRestoreSite_bytes = 0xC;
     inline constexpr std::ptrdiff_t Galaxy_lowRestoreSite_fingerprint = 0x45C20414;
+    inline constexpr std::ptrdiff_t Galaxy_megaID = 0x104;
+    inline constexpr std::ptrdiff_t Galaxy_megaUpdate_bytes = 0x20;
+    inline constexpr std::ptrdiff_t Galaxy_megaUpdate_fingerprint = 0xCF243A33;
     inline constexpr std::ptrdiff_t Galaxy_nebulaSite_bytes = 0xC;
     inline constexpr std::ptrdiff_t Galaxy_nebulaSite_fingerprint = 0x811D9D6D;
     inline constexpr std::ptrdiff_t Galaxy_panelIp_bytes = 0x20;
     inline constexpr std::ptrdiff_t Galaxy_panelIp_fingerprint = 0xF9BD1245;
     inline constexpr std::ptrdiff_t Galaxy_pinSite_bytes = 0xC;
     inline constexpr std::ptrdiff_t Galaxy_pinSite_fingerprint = 0x7A4B027C;
+    inline constexpr std::ptrdiff_t Galaxy_planetID = 0x708;
+    inline constexpr std::ptrdiff_t Galaxy_planetUpdate_bytes = 0x20;
+    inline constexpr std::ptrdiff_t Galaxy_planetUpdate_fingerprint = 0xB2850868;
     inline constexpr std::ptrdiff_t Galaxy_portraitAIp_bytes = 0x20;
     inline constexpr std::ptrdiff_t Galaxy_portraitAIp_fingerprint = 0xC968471B;
     inline constexpr std::ptrdiff_t Galaxy_portraitBIp_bytes = 0x20;
@@ -1619,10 +1633,15 @@ namespace rt {
     inline constexpr std::ptrdiff_t Galaxy_present_fingerprint = 0x55421C33;
     inline constexpr std::ptrdiff_t Galaxy_primIp_bytes = 0x20;
     inline constexpr std::ptrdiff_t Galaxy_primIp_fingerprint = 0x10A16DB6;
+    inline constexpr std::ptrdiff_t Galaxy_progressIp_bytes = 0x20;
+    inline constexpr std::ptrdiff_t Galaxy_progressIp_fingerprint = 0xBA663555;
     inline constexpr std::ptrdiff_t Galaxy_regionSite_bytes = 0xC;
     inline constexpr std::ptrdiff_t Galaxy_regionSite_fingerprint = 0x63F7831E;
     inline constexpr std::ptrdiff_t Galaxy_restoreSite_bytes = 0xC;
     inline constexpr std::ptrdiff_t Galaxy_restoreSite_fingerprint = 0xCA28F68D;
+    inline constexpr std::ptrdiff_t Galaxy_riftID = 0x20C;
+    inline constexpr std::ptrdiff_t Galaxy_riftUpdate_bytes = 0x20;
+    inline constexpr std::ptrdiff_t Galaxy_riftUpdate_fingerprint = 0x4E5BFE95;
     inline constexpr std::ptrdiff_t Galaxy_rootUpdate_bytes = 0x20;
     inline constexpr std::ptrdiff_t Galaxy_rootUpdate_fingerprint = 0x91D07C79;
     inline constexpr std::ptrdiff_t Galaxy_showByte = 0xB9;
@@ -1632,6 +1651,17 @@ namespace rt {
     inline constexpr std::ptrdiff_t Galaxy_sibling = 0x78;
     inline constexpr std::ptrdiff_t Galaxy_skySite_bytes = 0xC;
     inline constexpr std::ptrdiff_t Galaxy_skySite_fingerprint = 0x36178671;
+    inline constexpr std::ptrdiff_t Galaxy_stackActive = 0x84;
+    inline constexpr std::ptrdiff_t Galaxy_stackBounds = 0x308;
+    inline constexpr std::ptrdiff_t Galaxy_stackCount = 0x0;
+    inline constexpr std::ptrdiff_t Galaxy_stackIcons = 0x8;
+    inline constexpr std::ptrdiff_t Galaxy_stackLimit = 0x20;
+    inline constexpr std::ptrdiff_t Galaxy_stackPlace_bytes = 0x20;
+    inline constexpr std::ptrdiff_t Galaxy_stackPlace_fingerprint = 0x7A4A44EA;
+    inline constexpr std::ptrdiff_t Galaxy_stackPos = 0x7C;
+    inline constexpr std::ptrdiff_t Galaxy_stackRect = 0x10;
+    inline constexpr std::ptrdiff_t Galaxy_stackStride = 0x18;
+    inline constexpr std::ptrdiff_t Galaxy_stackWeight = 0x88;
     inline constexpr std::ptrdiff_t Galaxy_starID = 0x1E0;
     inline constexpr std::ptrdiff_t Galaxy_stormID = 0x90;
     inline constexpr std::ptrdiff_t Galaxy_stormSite_bytes = 0xC;
@@ -1651,6 +1681,9 @@ namespace rt {
     inline constexpr std::ptrdiff_t Galaxy_vpOffset = 0x80;
     inline constexpr std::ptrdiff_t Galaxy_waySite_bytes = 0xC;
     inline constexpr std::ptrdiff_t Galaxy_waySite_fingerprint = 0xA0E81C29;
+    inline constexpr std::ptrdiff_t Galaxy_wormholeID = 0x100;
+    inline constexpr std::ptrdiff_t Galaxy_wormholeUpdate_bytes = 0x20;
+    inline constexpr std::ptrdiff_t Galaxy_wormholeUpdate_fingerprint = 0x3F67DF29;
     inline constexpr std::ptrdiff_t GateType_capacity = 0x40;
     inline constexpr std::ptrdiff_t GateType_inline = 0x10;
     inline constexpr std::ptrdiff_t GateType_key = 0x28;
@@ -4801,8 +4834,12 @@ namespace fn {
     inline constexpr uintptr_t Flight_TreeAdd = 0x10C0340;
     // GUI position setter exposing graphical object  --  vtable identity only
     inline constexpr uintptr_t Galaxy_GuiGet = 0x1DDDAD0;
+    // CAmbientObjectMapIcon::Update  --  vtable identity only
+    inline constexpr uintptr_t Galaxy_ambientUpdate = 0x17A7D20;
     // GUI visibility predicate  --  vtable identity only
     inline constexpr uintptr_t Galaxy_branchFn = 0xFD35A0;
+    // CDebrisMapIcon::Update  --  vtable identity only
+    inline constexpr uintptr_t Galaxy_debrisUpdate = 0x17ABA10;
     // DX11 renderer Draw  --  void (*)(void*, int, unsigned)
     inline constexpr uintptr_t Galaxy_draw = 0x1EB5870;
     // DX11 renderer DrawIndexed  --  void (*)(void*, int, unsigned, int)
@@ -4811,10 +4848,16 @@ namespace fn {
     inline constexpr uintptr_t Galaxy_drawInstanced = 0x1EB58F0;
     // fleet map icon update  --  vtable identity only
     inline constexpr uintptr_t Galaxy_fleetUpdate = 0x178C640;
+    // CFrameAnimatedSprite::Render  --  Win64 / 7 arguments
+    inline constexpr uintptr_t Galaxy_frameIp = 0x1E3A390;
     // indexed instance dispatch before renderer vcall  --  void (*)(void*, int, unsigned)
     inline constexpr uintptr_t Galaxy_instancedDispatch = 0x1EAA9D0;
+    // CMegaStructureMapIcon::Update  --  vtable identity only
+    inline constexpr uintptr_t Galaxy_megaUpdate = 0x17AC4B0;
     // graphical panel primitive  --  Win64 / 7 arguments
     inline constexpr uintptr_t Galaxy_panelIp = 0x1E38A10;
+    // CPlanetMapIcon::Update  --  vtable identity only
+    inline constexpr uintptr_t Galaxy_planetUpdate = 0x17A28C0;
     // portrait primitive A  --  Win64 / 7 arguments
     inline constexpr uintptr_t Galaxy_portraitAIp = 0x14FFFC0;
     // portrait primitive B  --  Win64 / 7 arguments
@@ -4825,16 +4868,24 @@ namespace fn {
     inline constexpr uintptr_t Galaxy_present = 0x1EB5520;
     // graphical sprite primitive  --  Win64 / 7 arguments
     inline constexpr uintptr_t Galaxy_primIp = 0x1E1EF60;
+    // CProgressbarSprite::Render  --  Win64 / 7 arguments
+    inline constexpr uintptr_t Galaxy_progressIp = 0x1E43630;
+    // CAstralRiftMapIcon::Update  --  vtable identity only
+    inline constexpr uintptr_t Galaxy_riftUpdate = 0x17A9560;
     // galactic object map icon update  --  vtable identity only
     inline constexpr uintptr_t Galaxy_rootUpdate = 0x1797B30;
     // GUI visibility predicate  --  vtable identity only
     inline constexpr uintptr_t Galaxy_showFn = 0xFD36D0;
+    // CMapIconManager final sorted stack placement  --  void (*)(void*)
+    inline constexpr uintptr_t Galaxy_stackPlace = 0x1779F80;
     // cosmic storm map icon update  --  vtable identity only
     inline constexpr uintptr_t Galaxy_stormUpdate = 0x17AAD80;
     // graphical text primitive  --  Win64 / 7 arguments
     inline constexpr uintptr_t Galaxy_textPrimIp = 0x1E528F0;
     // map camera update with clamped frame delta  --  void (*)(void*, void*, void*, void*, void*, float)
     inline constexpr uintptr_t Galaxy_updateRva = 0x1066A30;
+    // CNaturalWormholeMapIcon::Update  --  vtable identity only
+    inline constexpr uintptr_t Galaxy_wormholeUpdate = 0x17A7FD0;
     // append bypass ID range  --  void (*)(void*,int,const uint32_t*,int)
     inline constexpr uintptr_t Gate_Append = 0x21D6C0;
     // country bypass scratch-array builder  --  Win64 integer ABI / 1 args

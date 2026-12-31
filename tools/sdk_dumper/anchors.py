@@ -3174,6 +3174,56 @@ def perf_layouts(im, funcs, globs, result, failures, tokens):
         fields["eyeOffset"] = only("eye X", projector, r"subss xmm2, dword ptr \[rbx \+ \w+\]")
         ix = after(projector, 0, r"lea r8, \[rdi \+ \w+\]")
         screen = callee(projector, ix+1)
+        # Interpolate from the stack position to this projection by 1 - weight^2.
+        j = after(projector, ix+2, r"mulss xmm0, xmm0")
+        weight = member("stackWeight", projector[j-1:j], r"movss xmm0, dword ptr \[rdi \+ \w+\]")
+        verify("subss xmm6, xmm0" in words(projector[j:j+5]) and
+               any(i.disp == weight and i.mnemonic == "movss" and i.op_str.startswith("dword ptr [rdi +")
+                   for i in projector[:ix]) and weight + 4 == fields["iconVisible"], "stack blend")
+        # Final per-stack placement call: the array only exists inside
+        # UpdateIconStacks. Match it by the direct call after the world pass,
+        # its in-place sorted entry layout and its scalar X/Y writes.
+        update = after(post, 0, r"call qword ptr \[rax \+ \w+\]")
+        stack_pass = callee(post, after(post, update+1, r"call 0x[0-9a-f]+"))
+        place = body(addr("stackPlace"))
+        k = one("stack placement call", [i for i, op in enumerate(stack_pass) if target(op) == addr("stackPlace")])
+        verify(stack_pass[k-1].op_str == "rcx, r13" and stack_pass[k-1].mnemonic == "add" and
+               stack_pass[k-2].mnemonic == "imul" and stack_pass[k-2].op_str.startswith("rcx, rax, ") and
+               stack_pass[k+1].mnemonic == "cmp" and stack_pass[k+1].op_str.startswith("byte ptr [rip"),
+               "stack call site")
+        stack_size = stack_pass[k-2].operands[2].imm
+        count = member("stackCount", place, r"movsxd rax, dword ptr \[rcx\]")
+        first = member("stackIcons", place, r"lea r14, \[rcx \+ \w+\]")
+        bounds = member("stackBounds", place, r"addss xmm2, dword ptr \[rdi \+ \w+\]")
+        fields["stackStride"] = stride = one("stack record size", [i.operands[1].imm for i in place
+                                            if i.mnemonic == "add" and i.op_str.startswith("r8, 0x")])
+        fields["stackLimit"] = limit = one("stack capacity", [i.operands[1].imm for n, i in enumerate(stack_pass)
+                                            if n and i.mnemonic == "cmp" and i.op_str.startswith("eax, 0x")
+                                            and stack_pass[n-1].mnemonic == "movsxd"
+                                            and stack_pass[n-1].op_str.startswith("rax, dword ptr [")])
+        # The same bounds helper runs on insertion, creation and merging.
+        calls_here = [target(i) for i in stack_pass if i.mnemonic == "call" and target(i) is not None]
+        extent = body(one("stack bounds helper", [v for v in calls_here if calls_here.count(v) == 3]))
+        rect = member("stackRect", extent, r"movups xmm0, xmmword ptr \[rcx \+ \w+\]")
+        verify(count == 0 and 1 < limit <= 256 and first+8 == rect and stride == 8+16
+               and first + stride*limit == bounds and bounds+16 == stack_size
+               and only("single rect", extent, r"movups xmmword ptr \[rcx \+ \w+\], xmm0") == bounds
+               and only("stack width", place, r"movss xmm2, dword ptr \[rdi \+ \w+\]") == bounds+8
+               and only("stack top", place, r"movss xmm3, dword ptr \[rdi \+ \w+\]") == bounds+4
+               and only("member height", place, r"lea r8, \[rdi \+ \w+\]") +
+                   only("member icon", place, r"mov rdx, qword ptr \[r8 - \w+\]") == first,
+               "sorted stack layout")
+        position_store = r"movss dword ptr \[rdx \+ \w+\], xmm0"
+        x = after(place, 0, position_store)
+        pos = member("stackPos", place[x:x+1], position_store)
+        active = member("stackActive", place, r"mov byte ptr \[rdx \+ \w+\], 1")
+        verify(only("stack Y", place[x+1:], position_store) == pos+4
+               and active == pos+8 and weight == active+4
+               and only("single icon", place, r"mov byte ptr \[rax \+ \w+\], 0") == active
+               and only("stack flag", projector, r"movzx ecx, byte ptr \[rcx \+ \w+\]") == active
+               and only("stack X", projector, r"mulss xmm1, dword ptr \[rdi \+ \w+\]") == pos
+               and only("stack Y", projector, r"mulss xmm4, dword ptr \[rdi \+ \w+\]") == pos+4,
+               "stack output position")
         matrix = callee(screen, after(screen, 0, r"call 0x[0-9a-f]+"))
         member("vpOffset", matrix, r"lea rbx, \[rcx \+ \w+\]")
         verify([i.disp for i in matrix if i.mnemonic == "movups" and "ptr [rbx" in i.op_str][:4] ==
@@ -3197,12 +3247,16 @@ def perf_layouts(im, funcs, globs, result, failures, tokens):
                     if not m.start() % 8]
 
         def stored_vptr(p):
-            return any(im.img[q+7:q+10] in (b"\x48\x89\x03", b"\x48\x89\x01")
+            return any(im.img[q+7:q+10] in (b"\x48\x89\x03", b"\x48\x89\x01", b"\x48\x89\x07")
                        for q in im.lea_index().get(p, ()))
 
         offsets = set()
         for k, dst, typ in (("rootUpdate", "starID", "CGalacticObject"), ("fleetUpdate", "fleetID", "CFleet"),
-                            ("stormUpdate", "stormID", "CCosmicStorm")):
+                            ("stormUpdate", "stormID", "CCosmicStorm"),
+                            ("planetUpdate", "planetID", "CPlanet"), ("megaUpdate", "megaID", "CMegaStructure"),
+                            ("wormholeUpdate", "wormholeID", "CNaturalWormhole"),
+                            ("ambientUpdate", "ambientID", "CAmbientObject"), ("debrisUpdate", "debrisID", "CDebris"),
+                            ("riftUpdate", "riftID", "CAstralRift")):
             ins = body(addr(k))[:32]
             member(dst, ins, r"mov r8d, dword ptr \[rcx \+ \w+\]")
             db = one(k, [rip_target(im, i) for i in ins if i.op_str.startswith("rdx, qword ptr [rip")])
@@ -3223,6 +3277,29 @@ def perf_layouts(im, funcs, globs, result, failures, tokens):
             leaf = addr(tag+"Fn")
             verify(im.img[leaf:leaf+3] == b"\x0f\xb6\x81" and im.img[leaf+7] == 0xc3, "visibility getter")
             fields[tag+"Byte"] = struct.unpack_from("<i", im.img, leaf+3)[0]
+        # The GUI list passes the same graphical object to these two renderers
+        # as to the state queries. Both must be on the known visibility tree.
+        render_list = body(fn("CGuiGraphics_RenderGfx2dList"))
+        dispatch = [j for j, i in enumerate(render_list)
+                    if i.mnemonic == "call" and i.op_str.startswith("qword ptr [rdi + ")]
+        verify(len(dispatch) == 2 and words(render_list)[dispatch[-1]-1] == "mov rcx, rsi",
+               "graphical object dispatch")
+        draw_slot = render_list[dispatch[-1]].disp
+        for key in ("progressIp", "frameIp"):
+            v = one(key+" vtable", slots(key)) - draw_slot
+            verify(im.q(v+fields["showSlot"]) == im.ib+addr("showFn") and
+                   im.q(v+fields["branchSlot"]) == im.ib+addr("branchFn"), key+" visibility gates")
+        # The progress sprite hands a state word, colours and matrix to the
+        # type's synchronous renderer, which submits the ordinary GfxDraw.
+        bar = body(addr("progressIp"))
+        bi = after(bar, 0, r"movzx r8d, word ptr \[rdi \+ \w+\]")
+        renderer = callee(bar, after(bar, bi, r"call 0x[0-9a-f]+"))
+        verify("mov rdi, rcx" in words(bar[:bi]) and "mov r8, rbx" in words(bar[bi:]) and
+               any(i.mnemonic == "call" and i.op_str.startswith("qword ptr [rip") and
+                   im.q(rip_target(im, i)) == im.ib+common for i in renderer), "progress draw")
+        frame = words(body(addr("frameIp")))
+        verify("mov rdi, rcx" in frame and "call qword ptr [rax + 0xb8]" in frame and
+               "call qword ptr [r10 + 0xb0]" in frame, "frame animation submission")
         recurse = one("recursive UI call", [j for j, i in enumerate(tree) if target(i) == fn("CGuiGraphics_Render2dTree")])
         member("sibling", tree[recurse+1:recurse+2], r"mov rsi, qword ptr \[rbx \+ \w+\]")
         pc = addr("updateSite")
