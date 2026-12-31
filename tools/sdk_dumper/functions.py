@@ -3447,6 +3447,27 @@ for _key, _window in _GALAXY_RETURNS.items():
                                       galaxy=_window, site={})
 
 
+# The gameplay ImGui wrapper is inlined into CGameIdler::RenderImGui.
+# Reuse the render mask matcher for its four primary .pdata entries.
+_IMGUI_ENTRIES = {
+    "init": ("NImGuiWrapper::ImGuiInit", "void (*)()",
+             "4055 488bec 4881ec80000000 ff15.... 83f805 0f87.... 488d15.... 4898 8b8c82.... 4803ca ffe1"),
+    "shutdown": ("NImGuiWrapper::ImGuiShutdown", "void (*)()",
+                 "4883ec28 ff15.... 83f805 0f87.... 488d15.... 4898 8b8c82.... 4803ca ffe1 e8.... 4885c0 0f84...."),
+    "render": ("CGameIdler::RenderImGui", "void (*)(void* idler)",
+               "4056 4883ec20 488bf1 e8.... 4885c0 0f84.... 48895c2430 48897c2438 e8.... 33ff 4885c0 0f84...."),
+    "draw": ("ImGui_ImplDX11_RenderDrawData", "void (*)(void* data)",
+             "48894c2408 55 56 488dac24.... b8.... e8.... 482be0 0f57c0 488bf1 0f2f4120 0f83.... 0f2f4124 0f83...."),
+}
+for _key, (_name, _abi, _window) in _IMGUI_ENTRIES.items():
+    FUNCTIONS["ImGui_" + _key] = dict(linux=_name, signature=_abi, galaxy=_window)
+# Leaf getters have no .pdata. The corresponding data loads, common
+# context global and DX11 backend stores are verified separately by anchors.
+FUNCTIONS["ImGui_current"] = dict(linux="ImGui::GetCurrentContext", signature="void* (*)()",
+                                  call_in={"from": "ImGui_render", "call_index": 0})
+FUNCTIONS["ImGui_io"] = dict(linux="ImGui::GetIO", signature="void* (*)() only with a current context",
+                             call_in={"from": "ImGui_draw", "call_index": 2})
+
 # Scope-sensitive species iterator, not the all-species variant (no scope
 # passed to the enumerator), nor the tooltip variant (no r14b short circuit).
 FUNCTIONS.update({

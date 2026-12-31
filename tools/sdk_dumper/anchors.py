@@ -5025,6 +5025,87 @@ def perf_layouts(im, funcs, globs, result, failures, tokens):
 
     group("first serial planet list prefetch", sim_prefetch_planet)
 
+    def imgui():
+        """Follow the gameplay ImGui DX11 startup, submission and teardown.
+        The renderer's cached immediate pointer is not its recording slot."""
+        fields = {}
+
+        def check(condition, detail):
+            if not condition:
+                raise Fail("ImGui: " + detail)
+
+        def at(name):
+            return fn("ImGui_" + name)
+
+        def body(name):
+            a = at(name)
+            end = im.fend.get(a)
+            check(end is not None, name + " primary")
+            while end in im.fend and im.primary(end) == a:
+                end = im.fend[end]
+            return list(im.md.disasm(im.img[a:end], im.ib+a))
+
+        def text(i):
+            return i.mnemonic + " " + i.op_str
+
+        def field(name, ins, rule):
+            value = one(name, [i.disp for i in ins if re.fullmatch(rule, text(i))])
+            check(fields.setdefault(name, value) == value, name + " consistency")
+            return value
+
+        init, shutdown, render, draw = map(body, ("init", "shutdown", "render", "draw"))
+        current, io = at("current"), at("io")
+        check(im.img[current:current+3] == im.img[io:io+3] == b"\x48\x8b\x05" and
+              im.img[current+7] == 0xc3 and im.img[io+7:io+12] == b"\x48\x83\xc0\x08\xc3" and
+              current+struct.unpack_from("<i", im.img, current+3)[0] ==
+              io+struct.unpack_from("<i", im.img, io+3)[0], "GetIO/current context leaves")
+        check(any(target(i) == current for i in render[:6]) and
+              any(target(i) == at("draw") and i.mnemonic == "jmp" and
+                  text(render[j-1]) == "pop rsi" and text(render[j-3]) == "mov rcx, rax"
+                  for j, i in enumerate(render) if j >= 3), "render DX11 tail")
+        # Locate the specific GetIO call preceded by the two backend inputs.
+        j = one("DX11 inputs", [j for j, i in enumerate(init) if j >= 4 and target(i) == io and
+                                 init[j-4].op_str.startswith("rax, qword ptr [rip") and
+                                 init[j-1].op_str.startswith("rsi, qword ptr [rcx")])
+        fields["graphics"] = rip_target(im, init[j-4])
+        check(fields["graphics"] is not None, "graphics global")
+        field("renderer", init[j-3:j-2], r"mov rcx, qword ptr \[rax \+ \w+\]")
+        field("cached", init[j-2:j-1], r"mov r14, qword ptr \[rcx\]")
+        field("rendererDevice", init[j-1:j], r"mov rsi, qword ptr \[rcx \+ \w+\]")
+        n = one("DX11 backend name", [k for k, i in enumerate(init) if k > j and
+                i.mnemonic == "lea" and i.op_str.startswith("rax, [rip + ") and
+                im.img[rip_target(im, i):rip_target(im, i)+16] == b"imgui_impl_dx11\0"])
+        fields["dx11Name"] = rip_target(im, init[n])
+        field("name", init[n+1:n+2], r"mov qword ptr \[rdi \+ \w+\], rax")
+        field("backend", init[n+2:n+4], r"mov qword ptr \[rdi \+ \w+\], rbx")
+        field("device", init[n:], r"mov qword ptr \[rbx\], rsi")
+        field("context", init[n:], r"mov qword ptr \[rbx \+ \w+\], r14")
+        check(fields["context"] == fields["device"]+8 and any(
+              text(i) == "call qword ptr [rax + 8]" and text(init[k-2]) == "mov rcx, qword ptr [rbx]"
+              for k, i in enumerate(init) if k > n), "device ownership")
+        field("context", init[n:], r"mov rcx, qword ptr \[rbx \+ 8\]")
+        k = one("draw backend getter", [k for k,i in enumerate(draw) if target(i) == io])
+        check(any(target(i) == current for i in draw[:k]), "draw current context check")
+        field("backend", draw[k+1:k+2], r"mov r14, qword ptr \[rax \+ \w+\]")
+        field("context", draw[k:k+10], r"mov rdi, qword ptr \[r14 \+ \w+\]")
+        sx = next((i for i, ins in enumerate(shutdown) if target(ins) == io), None)
+        check(sx is not None, "shutdown backend getter")
+        field("backend", shutdown[sx+1:sx+2], r"mov rbx, qword ptr \[rax \+ \w+\]")
+        check(any(i.disp == fields["context"] and text(i).startswith("mov rcx, qword ptr [rbx + ") and
+              text(shutdown[k+4]) == "call qword ptr [rax + 0x10]" for k, i in enumerate(shutdown[:-4])),
+              "shutdown releases its cached reference")
+        for name in ("init", "shutdown", "render", "draw", "current", "io"):
+            a = at(name)
+            length = {"current": 8, "io": 12}.get(name, 32)
+            value = 2166136261
+            for byte in im.img[a:a+length]:
+                value = ((value ^ byte)*16777619) & 0xffffffff
+            fields[name+"_bytes"] = length
+            fields[name+"_fingerprint"] = value
+        return {"ImGui_"+k: v for k, v in fields.items()}, {}, {}
+
+    group("ImGui DX11 backend", imgui)
+
     group("galaxy rendering", galaxy)
     group("design generation technology leaves",auto_design)
     group("research upgrade window",research_slots)

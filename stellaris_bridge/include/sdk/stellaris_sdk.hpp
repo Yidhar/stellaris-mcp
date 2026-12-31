@@ -1694,6 +1694,27 @@ namespace rt {
     inline constexpr std::ptrdiff_t Gate_Append_fingerprint = 0x612DBB02;
     inline constexpr std::ptrdiff_t Gate_Collect_bytes = 0xDC;
     inline constexpr std::ptrdiff_t Gate_Collect_fingerprint = 0x165ACEC8;
+    inline constexpr std::ptrdiff_t ImGui_backend = 0xE8;
+    inline constexpr std::ptrdiff_t ImGui_cached = 0x0;
+    inline constexpr std::ptrdiff_t ImGui_context = 0x8;
+    inline constexpr std::ptrdiff_t ImGui_current_bytes = 0x8;
+    inline constexpr std::ptrdiff_t ImGui_current_fingerprint = 0x527A6582;
+    inline constexpr std::ptrdiff_t ImGui_device = 0x0;
+    inline constexpr std::ptrdiff_t ImGui_draw_bytes = 0x20;
+    inline constexpr std::ptrdiff_t ImGui_draw_fingerprint = 0x1906654F;
+    inline constexpr std::ptrdiff_t ImGui_dx11Name = 0x277B170;
+    inline constexpr std::ptrdiff_t ImGui_graphics = 0x339B050;
+    inline constexpr std::ptrdiff_t ImGui_init_bytes = 0x20;
+    inline constexpr std::ptrdiff_t ImGui_init_fingerprint = 0xF72F24D7;
+    inline constexpr std::ptrdiff_t ImGui_io_bytes = 0xC;
+    inline constexpr std::ptrdiff_t ImGui_io_fingerprint = 0x69BE60A4;
+    inline constexpr std::ptrdiff_t ImGui_name = 0xD8;
+    inline constexpr std::ptrdiff_t ImGui_render_bytes = 0x20;
+    inline constexpr std::ptrdiff_t ImGui_render_fingerprint = 0x81574B47;
+    inline constexpr std::ptrdiff_t ImGui_renderer = 0x10;
+    inline constexpr std::ptrdiff_t ImGui_rendererDevice = 0x70;
+    inline constexpr std::ptrdiff_t ImGui_shutdown_bytes = 0x20;
+    inline constexpr std::ptrdiff_t ImGui_shutdown_fingerprint = 0xB7847947;
     inline constexpr std::ptrdiff_t Market_CHasCivicTrigger_vtable = 0x27550F0;
     inline constexpr std::ptrdiff_t Market_CHasCrisisPerkTrigger_vtable = 0x2753D40;
     inline constexpr std::ptrdiff_t Market_CHasValidCivicTrigger_vtable = 0x27551E0;
@@ -4904,6 +4925,18 @@ namespace fn {
     inline constexpr uintptr_t GfxPresentDX11 = 0x1EB5520;
     // the GUI update (mouse deltas from the input's virtual position getter, then the window tree's update)  --  void (*)(void* gui, void* input, void*, void*)
     inline constexpr uintptr_t Gui_Update = 0x1DCF320;
+    // ImGui::GetCurrentContext  --  void* (*)()
+    inline constexpr uintptr_t ImGui_current = 0x2060090;
+    // ImGui_ImplDX11_RenderDrawData  --  void (*)(void* data)
+    inline constexpr uintptr_t ImGui_draw = 0x1CEC030;
+    // NImGuiWrapper::ImGuiInit  --  void (*)()
+    inline constexpr uintptr_t ImGui_init = 0x1CD44D0;
+    // ImGui::GetIO  --  void* (*)() only with a current context
+    inline constexpr uintptr_t ImGui_io = 0x2060960;
+    // CGameIdler::RenderImGui  --  void (*)(void* idler)
+    inline constexpr uintptr_t ImGui_render = 0x3D1240;
+    // NImGuiWrapper::ImGuiShutdown  --  void (*)()
+    inline constexpr uintptr_t ImGui_shutdown = 0x1CD4A30;
     // IsEmpireDesignValid(EEmpireDesignValidationReason, CEmpireDesign const&, CCountry const*, CString*)  --  bool (*)(uint8_t reason /*3 = game setup*/, const void* design, const void* country, void* reason_cstring)
     inline constexpr uintptr_t IsEmpireDesignValid = 0x58AC00;
     // CScriptedTrigger::GetSupportedScopes  --  market eligibility witness
