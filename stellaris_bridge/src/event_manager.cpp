@@ -199,6 +199,8 @@ constexpr std::ptrdiff_t kEventKey = 0x10 + 0x10;  // CString header, then its s
 // CPdxArray of 0x10-byte entries {CEventOption*, ..}: data +8, size +0x14
 constexpr std::ptrdiff_t kArrayData = 0x8, kArraySize = 0x14, kOptionEntry = 0x10;
 constexpr std::ptrdiff_t kEventOptionEffectOwner = 0x590;
+// 4.6.2 archaeology panel uses the event's after-effect owner and flag=false.
+constexpr std::ptrdiff_t kSiteEffectOwner = 0x5D0;
 constexpr std::ptrdiff_t kEffectInOwner = 0x60;
 
 struct EventTextCtx {
@@ -286,6 +288,10 @@ void EventManager::ReadEventData(void* win, EventInfo& info) {
         return;
     }
     info.open_event_id = open_id;
+    ReadOpenEvent(win, ope, event, info);
+}
+
+void EventManager::ReadOpenEvent(void* win, void* ope, void* event, EventInfo& info) {
     info.event_key = ExtractPdxString((void*)((uintptr_t)event + kEventKey));
 
     auto& cb = CommandBuilder::Get();
@@ -303,10 +309,10 @@ void EventManager::ReadEventData(void* win, EventInfo& info) {
         info.description = CleanPdxString(text);
     }
 
-    ReadShownOptions(win, event, info);
+    ReadShownOptions(win, event, info, ctx.scope);
 
     void* effect_owner = nullptr;
-    SafeReadPtr((const void*)((uintptr_t)event + kEventOptionEffectOwner), &effect_owner);
+    SafeReadPtr((const void*)((uintptr_t)event + (win ? kEventOptionEffectOwner : kSiteEffectOwner)), &effect_owner);
     ctx.fn = base_address_ + sdk::fn::CEventOption_GetDescForOptionAtIndex;
     ctx.options = (void*)((uintptr_t)event + sdk::rt::CEvent_options);
     ctx.effect = effect_owner ? (void*)((uintptr_t)effect_owner + kEffectInOwner) : nullptr;
@@ -314,7 +320,8 @@ void EventManager::ReadEventData(void* win, EventInfo& info) {
         text.clear();
         ctx.index = opt.index;
         if (cb.CallForText(&CallOptionEffects, &ctx, &text)) {
-            opt.effects = CleanPdxString(text);
+            // Preserve native formatting in the archaeology log. Clean it only for JSON.
+            opt.effects = win ? CleanPdxString(text) : text;
         }
     }
 }
@@ -323,11 +330,11 @@ void EventManager::ReadEventData(void* win, EventInfo& info) {
 // else every potential one), with their text and whether they can be chosen. Works for every event
 // window type (standard, leader story ...), unlike the window's own button list. The index is the
 // option's place in the event, what the button carries and PostEventOptionSelection takes.
-void EventManager::ReadShownOptions(void* win, void* event, EventInfo& info) {
+void EventManager::ReadShownOptions(void* win, void* event, EventInfo& info, const void* site_scope) {
     auto& cb = CommandBuilder::Get();
-    const void* scope = (const void*)((uintptr_t)win + sdk::rt::CEventWindow_scope);
+    const void* scope = win ? (const void*)((uintptr_t)win + sdk::rt::CEventWindow_scope) : site_scope;
     uint8_t flag = 0;
-    SafeReadU8((const void*)((uintptr_t)win + sdk::rt::CEventWindow_option_flag), &flag);
+    if (win) SafeReadU8((const void*)((uintptr_t)win + sdk::rt::CEventWindow_option_flag), &flag);
     const uintptr_t options = (uintptr_t)event + sdk::rt::CEvent_options;
     void* data = nullptr;
     uint32_t count = 0;
@@ -374,6 +381,142 @@ void EventManager::ReadShownOptions(void* win, void* event, EventInfo& info) {
         out.push_back(o);
     }
     if (!out.empty()) info.options = std::move(out);
+}
+
+// Site choices live outside CEventWindow. Keep a separate id range keyed by the
+// open player event, not the site: the same site can offer successive chapters.
+constexpr uint32_t kSiteTag = 0xE0000000u, kSiteMask = 0xF0000000u;
+constexpr uint32_t kNoId = 0xFFFFFFFFu;
+
+struct SiteChoice {
+    uint32_t site, id;
+    void *ope, *handle, *event;
+};
+
+// CArchaeologicalSite::events is a compact array of inline SSiteEventData,
+// not a CPdxArray of pointers. Never expose other players' or historical choices.
+template<class F>
+static void EachSiteChoice(uintptr_t base, F visit) {
+    namespace se = sdk::ent::SSiteEventData;
+    namespace op = sdk::ent::COpenPlayerEvent;
+    if (!CommandBuilder::Get().SdkMatchesExe()) return;
+    auto ptr = [](uintptr_t a) {
+        void* p = nullptr;
+        return SafeReadPtr((void*)a, &p) ? (uintptr_t)p : uintptr_t{0};
+    };
+    auto u32 = [](uintptr_t a) {
+        uint32_t n = kNoId;
+        return SafeReadU32((void*)a, &n) ? n : kNoId;
+    };
+    auto gs = ptr(base + sdk::glob::g_CurrentGameState);
+    if (!gs) return;
+    auto count = u32(gs + kGsOpenEventCount);
+    if (!count || count > 512) return;
+    auto player = (uintptr_t)GameState::Get().GetPlayerCountry();
+    if (!player) return;
+    auto owner = u32(player + sdk::rt::CCountry_id);
+    auto db = ptr(base + sdk::db::CArchaeologicalSite);
+    if (!db || owner == kNoId) return;
+    auto slots = ptr(db + 0x18);
+    auto cap = u32(db + 0x20);
+    if (!slots || cap > 1000000) return;
+    for (uint32_t i = 0; i < cap; ++i) {
+        auto site = ptr(slots + i * 16 + 8);
+        if (!site) continue;
+        auto sid = u32(site + sdk::rt::CArchaeologicalSite_id);
+        if (sid == kNoId || (sid & 0xffffff) != i) continue;
+        auto arr = site + sdk::ent::CArchaeologicalSite::events;
+        auto data = ptr(arr);
+        auto n = u32(arr + 12);
+        if (!data || n > 1024) continue;
+        for (uint32_t j = 0; j < n; ++j) {
+            auto row = data + j * (se::player_event + sizeof(uint32_t));
+            uint8_t expired = 1;
+            if (u32(row + se::owner) != owner || !SafeReadU8((void*)(row + se::expired), &expired) || expired) continue;
+            auto id = u32(row + se::player_event);
+            if (id & kSiteMask) continue;
+            auto ope = (uintptr_t)FindOpenPlayerEvent(base, id);
+            if (!ope || u32(ope + op::country) != owner) continue;
+            auto handle = ptr(ope + op::event);
+            if (!handle || handle != ptr(row + se::event_id)) continue;
+            auto event = ptr(handle);
+            if (event) visit(SiteChoice{sid, id, (void*)ope, (void*)handle, (void*)event});
+        }
+    }
+}
+
+void EventManager::AppendSiteEvents(std::vector<EventInfo>& events, bool compact) {
+    EachSiteChoice(base_address_, [&](const SiteChoice& c) {
+        EventInfo info;
+        info.window_id = kSiteTag | c.id;
+        info.open_event_id = c.id;
+        info.site_id = c.site;
+        if (!compact) ReadOpenEvent(nullptr, c.ope, c.event, info);
+        else info.event_key = ExtractPdxString((void*)((uintptr_t)c.event + kEventKey));
+        events.push_back(std::move(info));
+    });
+}
+
+struct SiteCommandContext {
+    uintptr_t base;
+    void *scope, *source;
+    uint32_t machine = kNoId;
+};
+
+static void PrepareSiteCommand(void* arg, void*) {
+    auto& x = *(SiteCommandContext*)arg;
+    auto gs = *(void**)(x.base + sdk::glob::g_CurrentGameState);
+    auto human = ((void* (*)(void*))(x.base + sdk::fn::CGameState_AccessLocalHuman))(gs);
+    if (!human) return;
+    x.machine = *(uint32_t*)((uintptr_t)human + sdk::ent::CHuman::machine);
+    ((void (*)(void*, const void*))(x.base + sdk::fn::CEventScope_Copy))(x.scope, x.source);
+}
+
+nlohmann::json EventManager::ResolveSiteEvent(uint32_t window_id, int option_index) {
+    namespace expire = sdk::cmd::set_site_event_expired_command;
+    namespace select = sdk::cmd::select_event_option;
+    auto fail = [](const std::string& why) {
+        return nlohmann::json{ {"error", { {"code", -32015}, {"message", why} }} };
+    };
+    SiteChoice c{};
+    EachSiteChoice(base_address_, [&](const SiteChoice& item) {
+        if ((kSiteTag | item.id) == window_id) c = item;
+    });
+    if (!c.ope) return fail("Archaeological choice is no longer pending for this player");
+    EventInfo info;
+    ReadOpenEvent(nullptr, c.ope, c.event, info);
+    auto it = std::find_if(info.options.begin(), info.options.end(), [&](const EventOptionInfo& o) {
+        return o.index == option_index && o.is_valid;
+    });
+    if (it == info.options.end()) return fail("Unknown, hidden or disabled archaeological option");
+
+    // Match the site panel: archive the response, then select the player event
+    // (which applies scripted effects and after blocks). Preflight BOTH first.
+    auto& cb = CommandBuilder::Get();
+    auto answer = cb.Create(select::kSpec);
+    auto archive = cb.Create(expire::kSpec);
+    if (!answer || !archive) return fail(answer.error() + archive.error());
+    SiteCommandContext ctx{base_address_, (void*)((uintptr_t)answer.get() + select::scope),
+        (void*)((uintptr_t)c.ope + sdk::ent::COpenPlayerEvent::scope)};
+    if (!cb.CallGuarded(&PrepareSiteCommand, &ctx)) {
+        answer.Abandon("Could not copy event scope");
+        return fail("Could not copy event scope");
+    }
+    uint32_t key = kNoId;
+    if (ctx.machine == kNoId || !SafeReadU32((void*)((uintptr_t)c.event + 8), &key) || key == kNoId)
+        return fail("Missing local player or event key");
+    answer.Set<uint32_t>(select::event, key).Set<int>(select::option, option_index)
+        .Set<uint32_t>(select::id, c.id).Set<uint32_t>(select::human, ctx.machine);
+    archive.Set<uint32_t>(expire::archaeological_site, c.site).Set<void*>(expire::event, c.handle)
+        .SetString(expire::event_effects, it->effects);
+    if (!archive || !answer) return fail(archive.error() + answer.error());
+    std::string reason;
+    if (!answer.IsValid(&reason)) return fail("Selection rejected: " + reason);
+    if (!archive.IsValid(&reason)) return fail("Site update rejected: " + reason);
+    if (!archive.Post()) return fail(archive.error());
+    if (!answer.Post()) return fail("Site update posted but selection failed: " + answer.error());
+    return {{"success", true}, {"site_id", c.site}, {"resolved_window_id", window_id},
+            {"selected_option", option_index}, {"message", "Site response posted"}};
 }
 
 // A CInGameIdler window view (start screen / anomaly / first contact) when it is the class the SDK
@@ -589,6 +732,8 @@ std::vector<EventInfo> EventManager::GetActiveEvents() {
         }
     }
 
+    AppendSiteEvents(events, false);
+
     // 4. Check Standard Modal Event Windows at [idler + 0x170]
     void** windows = nullptr;
     uint32_t count = 0;
@@ -688,6 +833,10 @@ nlohmann::json EventManager::GetPendingJson() {
         if (ShownView(idler, views[k].first, views[k].second)) out.push_back({ {"window_id", ids[k]}, {"kind", kinds[k]} });
     }
 
+    std::vector<EventInfo> sites;
+    AppendSiteEvents(sites, true);
+    for (const auto& e : sites) out.push_back({{"kind", "archaeology"}, {"window_id", e.window_id},
+        {"site_id", e.site_id}, {"event_key", e.event_key}});
     void** windows = nullptr;
     uint32_t count = 0;
     if (!SafeReadPtr((const void*)((uintptr_t)idler + 0x170), (void**)&windows) ||
@@ -732,7 +881,7 @@ nlohmann::json EventManager::GetActiveEventsJson() {
                 {"text", opt.text},
                 {"is_valid", opt.is_valid}
             };
-            if (!opt.effects.empty()) o["effects"] = opt.effects;
+            if (!opt.effects.empty()) o["effects"] = ev.site_id == kNoId ? opt.effects : CleanPdxString(opt.effects);
             opt_arr.push_back(o);
         }
 
@@ -742,6 +891,10 @@ nlohmann::json EventManager::GetActiveEventsJson() {
             {"description", ev.description},
             {"options", opt_arr}
         };
+        if (ev.site_id != kNoId) {
+            e["kind"] = "archaeology";
+            e["site_id"] = ev.site_id;
+        }
         if (!ev.event_key.empty()) e["event_key"] = ev.event_key;
         arr.push_back(e);
     }
@@ -771,6 +924,7 @@ nlohmann::json EventManager::ResolveEvent(uint32_t window_id, int option_index) 
             {"message", message}
         };
     };
+    if ((window_id & kSiteMask) == kSiteTag) return ResolveSiteEvent(window_id, option_index);
     bool pseudo = window_id == START_SCREEN_EVENT_ID || window_id == ANOMALY_EVENT_ID ||
                   window_id == FIRST_CONTACT_EVENT_ID;
     if (pseudo && !CommandBuilder::Get().SdkMatchesExe()) {

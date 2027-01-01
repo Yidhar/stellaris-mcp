@@ -105,7 +105,7 @@ export function registerTools(server: McpServer, client: PipeClient) {
   // Tool 4: stellaris_get_active_events
   server.tool(
     "stellaris_get_active_events",
-    "Retrieves all currently active pending event windows: window_id, event_key (script id), title, description, and the shown options. Each option carries `effects`, the effect tooltip the game shows on hover (icons rendered as their names, requirement marks as ✓ / ✗); options without immediate effects have none. Hidden options are not listed.",
+    "Retrieves pending event windows and archaeological site choices (kind=archaeology, site_id, available without opening the alert). Use the returned window_id with stellaris_resolve_event. Fields include window_id, event_key (script id), title, description, and the shown options. Each option carries `effects`, the effect tooltip the game shows on hover (icons rendered as their names, requirement marks as ✓ / ✗); options without immediate effects have none. Hidden options are not listed.",
     {},
     async () => {
       try {

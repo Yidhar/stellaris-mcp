@@ -24,6 +24,9 @@ def run(m):
     record("list has prescripted and user designs", {"prescripted", "user"} <= kinds or kinds == {"prescripted"}, str(sorted(kinds)))
     record("each summary is compact (no traits / civics)", all("traits" not in d and "civics" not in d for d in designs))
     by_key = {d["key"]: d for d in designs}
+    record("all playability checks completed", all(isinstance(d.get("playable"), bool) for d in designs))
+    record("at least one design passes both start checks",
+           any(d.get("playable") is True and d.get("valid") is True for d in designs))
     h1, h11 = by_key.get("humans1"), by_key.get("humans1_1")
     record("humans1 is not playable, humans1_1 is (as in the file)", h1 and h11 and not h1["playable"] and h11["playable"],
            f"{h1 and h1['playable']} / {h11 and h11['playable']}")
