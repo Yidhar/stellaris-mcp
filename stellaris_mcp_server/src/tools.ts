@@ -969,7 +969,7 @@ export function registerTools(server: McpServer, client: PipeClient) {
   // Tool 17: stellaris_get_traditions
   server.tool(
     "stellaris_get_traditions",
-    "Retrieves detailed Traditions and Ascension Perks state (Layer 2 Detailed Domain Query). Includes summary (adopted_trees_count, max_trees_count: 7, unlocked_traditions_count, next_tradition_cost, can_unlock_tradition, ascension_perk_slots_available), adopted_trees (keys, localized names, unlocked_count, is_finished), unlocked_traditions (keys, localized names, tree_key, tree_name), available_trees (keys, localized names, adopt_tradition_key, adopt_tradition_name), and ascension_perks (adopted perks, total_slots: 8, available_slots).",
+    "Retrieves detailed Traditions and Ascension Perks state (Layer 2 Detailed Domain Query). Includes summary (adopted_trees_count, max_trees_count: 7, unlocked_traditions_count, next_tradition_cost, can_unlock_tradition, ascension_perk_slots_available), adopted_trees (keys, localized names, unlocked_count, is_finished), unlocked_traditions (keys, localized names, tree_key, tree_name), available_trees (keys, localized names, adopt_tradition_key, adopt_tradition_name), and ascension_perks (adopted perks, available perks when slots are open, total_slots: 8, available_slots).",
     {},
     async () => {
       try {
@@ -1023,6 +1023,40 @@ export function registerTools(server: McpServer, client: PipeClient) {
             {
               type: "text",
               text: `Error adopting tradition: ${err.message}`,
+            },
+          ],
+        };
+      }
+    }
+  );
+
+  // Tool 18b: stellaris_adopt_ascension_perk
+  server.tool(
+    "stellaris_adopt_ascension_perk",
+    "Adopts an Ascension Perk into an available Ascension Perk slot via native CCountryActivateAscensionPerkCommand (0x3876). Available perks are listed in stellaris_get_traditions (ascension_perks.available).",
+    {
+      perk_key: z
+        .string()
+        .describe("Ascension perk key to adopt (e.g. 'ap_technological_ascendancy', 'ap_one_vision', 'ap_imperial_prerogative')."),
+    },
+    async ({ perk_key }) => {
+      try {
+        const result = await client.request("adopt_ascension_perk", { perk_key });
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      } catch (err: any) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: `Error adopting ascension perk: ${err.message}`,
             },
           ],
         };

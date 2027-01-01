@@ -3,8 +3,10 @@
 #include "sdk/stellaris_sdk.hpp"
 #include "alert_manager.hpp"
 #include "command_builder.hpp"
+#include <algorithm>
 #include <cstring>
 #include <cmath>
+#include <vector>
 
 namespace bridge {
 
@@ -107,6 +109,7 @@ bool SocietyManager::Init(uintptr_t base_address) {
     LOGF("[SOCIETY] Initialized (Base: 0x%llX)", (unsigned long long)base_address_);
 
     RefreshTraditionCache();
+    RefreshAscensionPerkCache();
 
     return true;
 }
@@ -186,6 +189,51 @@ void* SocietyManager::FindTraditionPtr(const std::string& key) {
     return it != tradition_cache_.end() ? it->second : nullptr;
 }
 
+void SocietyManager::RefreshAscensionPerkCache() {
+    if (!base_address_) return;
+
+    void* ap_db = nullptr;
+    if (!SafeReadPtr((const void*)(base_address_ + sdk::glob::TGameDatabase_CAscensionPerkDatabase_pInstance), &ap_db) || !ap_db) {
+        return;
+    }
+
+    void* ap_arr = nullptr;
+    uint32_t ap_cnt = 0;
+    if (!SafeReadPtr((const void*)((uintptr_t)ap_db + sdk::rt::TGameDatabase_items), &ap_arr) || !ap_arr ||
+        !SafeReadU32((const void*)((uintptr_t)ap_db + sdk::rt::TGameDatabase_count), &ap_cnt) || ap_cnt == 0) {
+        return;
+    }
+
+    ascension_perk_cache_.clear();
+    for (uint32_t i = 0; i < ap_cnt && i < 512; ++i) {
+        void* ap_p = nullptr;
+        if (!SafeReadPtr((const void*)((uintptr_t)ap_arr + i * 8), &ap_p) || !ap_p) {
+            continue;
+        }
+
+        std::string k;
+        if (SafeReadPdxString((const void*)((uintptr_t)ap_p + 0x20), k) && !k.empty()) {
+            ascension_perk_cache_[k] = ap_p;
+        }
+    }
+
+    LOGF("[SOCIETY] Ascension perk cache loaded from CAscensionPerkDatabase: %zu perks indexed",
+        ascension_perk_cache_.size());
+}
+
+void* SocietyManager::FindAscensionPerkPtr(const std::string& key) {
+    if (ascension_perk_cache_.empty()) {
+        RefreshAscensionPerkCache();
+    }
+    auto it = ascension_perk_cache_.find(key);
+    if (it != ascension_perk_cache_.end()) {
+        return it->second;
+    }
+    RefreshAscensionPerkCache();
+    it = ascension_perk_cache_.find(key);
+    return it != ascension_perk_cache_.end() ? it->second : nullptr;
+}
+
 SocietySummary SocietyManager::GetSummary() {
     SocietySummary summary{};
     void* country = GetPlayerCountry();
@@ -243,6 +291,7 @@ nlohmann::json SocietyManager::GetTraditionsJson() {
     }
 
     RefreshTraditionCache();
+    RefreshAscensionPerkCache();
 
     // 1. Adopted Trees from +0x30A8
     nlohmann::json adopted_trees_json = nlohmann::json::array();
@@ -334,6 +383,7 @@ nlohmann::json SocietyManager::GetTraditionsJson() {
 
     // 4. Ascension Perks
     nlohmann::json perks_json = nlohmann::json::array();
+    std::unordered_map<std::string, bool> adopted_perk_keys;
     void* ap_arr = nullptr;
     uint32_t ap_cnt = 0;
     if (SafeReadPtr((const void*)((uintptr_t)country + sdk::ent::CCountry::last_picked_tradition + 0x40), &ap_arr) && ap_arr &&
@@ -345,6 +395,7 @@ nlohmann::json SocietyManager::GetTraditionsJson() {
             }
             std::string ap_k;
             SafeReadPdxString((const void*)((uintptr_t)ap_p + 0x20), ap_k);
+            if (!ap_k.empty()) adopted_perk_keys[ap_k] = true;
             perks_json.push_back({
                 {"key", ap_k},
                 {"name", LocalizeKey(ap_k)}
@@ -361,6 +412,29 @@ nlohmann::json SocietyManager::GetTraditionsJson() {
     uint32_t available_perk_slots = finished_trees_count > perks_json.size()
         ? (finished_trees_count - (uint32_t)perks_json.size()) : 0;
 
+    // Evaluate available Ascension Perks via the engine's own CCountryActivateAscensionPerkCommand::IsValid
+    nlohmann::json available_perks_json = nlohmann::json::array();
+    if (available_perk_slots > 0 && CommandBuilder::Get().SdkMatchesExe()) {
+        uint32_t country_id = GetPlayerCountryId();
+        namespace ap_cmd = sdk::cmd::activate_ascension_perk_command;
+        std::vector<std::pair<std::string, void*>> sorted_perks(
+            ascension_perk_cache_.begin(), ascension_perk_cache_.end());
+        std::sort(sorted_perks.begin(), sorted_perks.end(),
+            [](const auto& a, const auto& b) { return a.first < b.first; });
+        for (const auto& [ap_k, ap_p] : sorted_perks) {
+            if (adopted_perk_keys.find(ap_k) != adopted_perk_keys.end()) continue;
+            auto cmd = CommandBuilder::Get().Create(ap_cmd::kSpec);
+            cmd.Set<uint32_t>(ap_cmd::country, country_id)
+               .Set<void*>(ap_cmd::object, ap_p);
+            if (cmd.IsValid()) {
+                available_perks_json.push_back({
+                    {"key", ap_k},
+                    {"name", LocalizeKey(ap_k)}
+                });
+            }
+        }
+    }
+
     return {
         {"summary", {
             {"can_unlock_tradition", summary.can_unlock_tradition},
@@ -375,6 +449,7 @@ nlohmann::json SocietyManager::GetTraditionsJson() {
         {"available_trees", available_trees_json},
         {"ascension_perks", {
             {"adopted", perks_json},
+            {"available", available_perks_json},
             {"total_slots", 8},
             {"available_slots", available_perk_slots}
         }}
@@ -520,6 +595,70 @@ nlohmann::json SocietyManager::AdoptTradition(const std::string& tradition_key) 
         {"tradition_name", LocalizeKey(tradition_key)},
         {"country_id", country_id},
         {"message", "Tradition adopted successfully"}
+    };
+}
+
+nlohmann::json SocietyManager::AdoptAscensionPerk(const std::string& perk_key) {
+    if (perk_key.empty()) {
+        return {
+            {"error", {
+                {"code", -32073},
+                {"message", "perk_key must not be empty"}
+            }}
+        };
+    }
+
+    void* country = GetPlayerCountry();
+    if (!country) {
+        return {
+            {"error", {
+                {"code", -32074},
+                {"message", "Player country not found"}
+            }}
+        };
+    }
+
+    void* ap_ptr = FindAscensionPerkPtr(perk_key);
+    if (!ap_ptr) {
+        return {
+            {"error", {
+                {"code", -32075},
+                {"message", "Ascension perk definition '" + perk_key + "' not found in game engine"}
+            }}
+        };
+    }
+
+    uint32_t country_id = GetPlayerCountryId();
+
+    uint32_t tick_timestamp = 0;
+    void* date_mgr = nullptr;
+    if (SafeReadPtr((const void*)(base_address_ + sdk::glob::g_CurrentGameState), &date_mgr) && date_mgr && (uintptr_t)date_mgr >= 0x10000) {
+        SafeReadU32((const void*)((uintptr_t)date_mgr + 0xC0), &tick_timestamp);
+    }
+
+    LOGF("[SOCIETY] Posting CCountryActivateAscensionPerkCommand for perk '%s' (0x%llX), tick %u...",
+        perk_key.c_str(), (unsigned long long)ap_ptr, tick_timestamp);
+
+    namespace ap_cmd = sdk::cmd::activate_ascension_perk_command;
+    auto cmd = CommandBuilder::Get().Create(ap_cmd::kSpec);
+    cmd.Set<uint32_t>(ap_cmd::country, country_id)
+       .Set<void*>(ap_cmd::object, ap_ptr);
+    if (!cmd.Post()) {
+        return {
+            {"error", {
+                {"code", -32079},
+                {"message", AlertManager::Get().CleanPdxString(cmd.error())}
+            }}
+        };
+    }
+
+    LOGF("[SOCIETY] CCountryActivateAscensionPerkCommand successfully posted.");
+    return {
+        {"success", true},
+        {"perk_key", perk_key},
+        {"perk_name", LocalizeKey(perk_key)},
+        {"country_id", country_id},
+        {"message", "Ascension perk adopted successfully"}
     };
 }
 

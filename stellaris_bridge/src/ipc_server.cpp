@@ -414,6 +414,11 @@ nlohmann::json IPCServer::ProcessRequest(const nlohmann::json& req) {
         fut = TaskQueue::Get().Enqueue([tradition_key]() {
             return SocietyManager::Get().AdoptTradition(tradition_key);
         });
+    } else if (method == "adopt_ascension_perk") {
+        std::string perk_key = params.value("perk_key", "");
+        fut = TaskQueue::Get().Enqueue([perk_key]() {
+            return SocietyManager::Get().AdoptAscensionPerk(perk_key);
+        });
     } else if (method == "get_edicts") {
         fut = TaskQueue::Get().Enqueue([]() {
             return SocietyManager::Get().GetEdictsJson();

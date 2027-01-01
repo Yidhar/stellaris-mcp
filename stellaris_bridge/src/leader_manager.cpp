@@ -117,12 +117,13 @@ static bool SafeReadPdxString(const void* src, std::string& out) {
     return false;
 }
 
-// CLeaderLocation (16 bytes): +0 ELocationType, +4 sub-kind (9 for most; an envoy's task), +8 the
-// target's id. The types, as CLeaderLocation::GetLocationTypeLocalization names them
+// CLeaderLocation (16 bytes): +0 ELocationType, +4 sub-kind (EEnvoyAssignment::NONE =
+// std::size(EnvoyAssignment) for non-envoy slots; an envoy's task otherwise), +8 the
+// target's id, +0xC position. The types, as CLeaderLocation::GetLocationTypeLocalization names them
 constexpr std::ptrdiff_t kLocType = 0x0, kLocKind = 0x4, kLocTarget = 0x8;
 constexpr uint8_t kLocationCouncil = 9;
 constexpr uint8_t kLocationTypes = 11;
-constexpr uint32_t kLocKindDefault = 9;
+constexpr uint32_t kLocKindDefault = static_cast<uint32_t>(std::size(sdk::enums::EnvoyAssignment));
 const char* const kLocationSlot[kLocationTypes] = { "unassigned", "governor", "ship", "army", "empire",
     "galactic_community", "federation", "spy_network", "first_contact", "council", "shroud" };
 const char* const kLocationLoc[kLocationTypes] = { "", "LOCATION_TYPE_PLANET", "LOCATION_TYPE_SHIP",

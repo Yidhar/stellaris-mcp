@@ -1154,7 +1154,22 @@ nlohmann::json OutlinerManager::GetCivilianFleetsJson() {
             {"ship_class", fleets::ShipClassKey(cls)},
             {"status", fleets::OrdersText(flt)}
         };
-        auto leader = fleet_leader_map.find(fid);
+        // CLeaderLocation for ships (assignment_type == 2) stores the fleet's first ship ID,
+        // not the fleet ID. Resolve CFleet::ships[0] so newly built science ships match their scientist.
+        uint32_t leader_ship_id = fid;
+        void* ship_arr = nullptr;
+        uint32_t ship_cnt = 0;
+        if (flt && SafeReadPtr((const void*)((uintptr_t)flt + sdk::ent::CFleet::ships), &ship_arr) && ship_arr &&
+            SafeReadU32((const void*)((uintptr_t)flt + sdk::ent::CFleet::ships + 0xC), &ship_cnt) && ship_cnt > 0) {
+            uint32_t first_ship = 0xFFFFFFFF;
+            if (SafeReadU32(ship_arr, &first_ship) && first_ship != 0xFFFFFFFF) {
+                leader_ship_id = first_ship;
+            }
+        }
+        auto leader = fleet_leader_map.find(leader_ship_id);
+        if (leader == fleet_leader_map.end() && leader_ship_id != fid) {
+            leader = fleet_leader_map.find(fid);
+        }
         if (leader != fleet_leader_map.end()) {
             entry["leader_name"] = leader->second.name;
             entry["leader_level"] = leader->second.level;
