@@ -112,9 +112,9 @@ namespace {
 constexpr std::ptrdiff_t kProjectsSize = 0xC;
 constexpr std::ptrdiff_t kRefArrayData = 0x8;
 constexpr std::ptrdiff_t kRefArraySize = 0x14;
-// The special project type's key (the CSpecialProjectInstance serializer writes [type] + 0x18) and
-// the anomaly category's key (the CPlanet serializer writes [anomaly] + 0x20).
-constexpr std::ptrdiff_t kProjectTypeKey = 0x18;
+// The SDK's CSpecialProjectInstance::special_project points to a definition
+// with the same key layout as an anomaly category.
+constexpr std::ptrdiff_t kProjectTypeKey = 0x20;
 constexpr std::ptrdiff_t kAnomalyKey = 0x20;
 // CDebris compares its own id at +0x20 in TPdxRef lookups (CSpecialProjectInstance::ShouldAbort).
 constexpr uint32_t kInvalidId = 0xFFFFFFFF;
@@ -175,7 +175,9 @@ std::vector<SpecialProjectItem> SituationLogManager::ReadSpecialProjects(void* c
         void* p = nullptr;
         if (!SafeReadPtr((const void*)((uintptr_t)data + i * 8), &p) || !p) continue;
         SpecialProjectItem item{};
-        SafeReadU32((const void*)((uintptr_t)p + sp::id), &item.id);
+        if (!SafeReadU32((const void*)((uintptr_t)p + sp::id), &item.id) || item.id == kInvalidId) continue;
+        uint32_t status = 0;
+        if (SafeReadU32((const void*)((uintptr_t)p + sp::status), &status)) item.status_raw = status & 0xff;
         SafeReadI32((const void*)((uintptr_t)p + sp::days_left), &item.days_left);
         void* type = nullptr;
         // species modification projects hold the null type, whose key is empty
@@ -409,6 +411,7 @@ nlohmann::json SituationLogManager::GetSituationLogJson(bool player_only) {
     }
 
     nlohmann::json sp_arr = nlohmann::json::array();
+    const uint32_t player = GameState::Get().GetPlayerCountryId();
     for (const auto& item : state.special_projects) {
         nlohmann::json j = {
             {"id", item.id},
@@ -418,6 +421,20 @@ nlohmann::json SituationLogManager::GetSituationLogJson(bool player_only) {
         };
         if (item.days_left >= 0) j["days_left"] = item.days_left;  // -1: no deadline
         if (item.species_id != 0xFFFFFFFF) j["species_id"] = item.species_id;
+        if (item.location_id != kInvalidId) {
+            j["location_id"] = item.location_id;
+            j["location_type"] = item.location_type;
+        }
+        if (item.debris_id != kInvalidId) j["debris_id"] = item.debris_id;
+        j["status_raw"] = item.status_raw;
+        if (CommandBuilder::Get().SdkMatchesExe() && player != kInvalidId) {
+            namespace research = sdk::cmd::research_project_command;
+            auto cmd = CommandBuilder::Get().Create(research::kSpec);
+            cmd.Set<uint32_t>(research::country, player).Set<uint32_t>(research::special_project, item.id);
+            std::string reason;
+            j["can_start"] = cmd.IsValid(&reason);
+            if (!j["can_start"].get<bool>() && !reason.empty()) j["reason"] = reason;
+        }
         sp_arr.push_back(j);
     }
 
@@ -442,6 +459,28 @@ nlohmann::json SituationLogManager::GetSituationLogJson(bool player_only) {
         {"anomalies", anom_arr},
         {"player_only_filter", player_only}
     };
+}
+
+nlohmann::json SituationLogManager::StartSpecialProject(uint32_t id, const std::string& expected_key) {
+    auto fail = [](const std::string& message) {
+        return nlohmann::json{{"error", {{"code", -32147}, {"message", message}}}};
+    };
+    void* country = GetPlayerCountry();
+    const uint32_t cid = GameState::Get().GetPlayerCountryId();
+    if (!country || cid == kInvalidId) return fail("No player country");
+    if (!CommandBuilder::Get().SdkMatchesExe()) return fail("Game and SDK versions differ");
+    for (const auto& project : ReadSpecialProjects(country)) {
+        if (project.id != id) continue;
+        if (project.status_raw != 0) return fail("Project is not pending");
+        if (expected_key.empty() || project.key != expected_key)
+            return fail("Project key mismatch. Refresh stellaris_get_situation_log");
+        namespace research = sdk::cmd::research_project_command;
+        auto cmd = CommandBuilder::Get().Create(research::kSpec);
+        cmd.Set<uint32_t>(research::country, cid).Set<uint32_t>(research::special_project, id);
+        if (!cmd.Post()) return fail(cmd.error());
+        return {{"posted", true}, {"project_id", id}, {"key", project.key}, {"previous_status", project.status_raw}};
+    }
+    return fail("No such special project in the player's situation log");
 }
 
 nlohmann::json SituationLogManager::SetSituationApproach(uint32_t situation_id, const std::string& approach_key) {

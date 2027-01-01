@@ -19,6 +19,7 @@ struct SituationItem {
 };
 
 struct SpecialProjectItem {
+    uint32_t status_raw{ 0xFFFFFFFF };
     uint32_t id{ 0 };
     std::string key;
     std::string name;
@@ -71,6 +72,7 @@ public:
     std::vector<AnomalyItem> ReadAnomalies(void* country);
 
     // Layer 3: Action command execution
+    nlohmann::json StartSpecialProject(uint32_t id, const std::string& expected_key);
     nlohmann::json SetSituationApproach(uint32_t situation_id, const std::string& approach_key);
 
 private:

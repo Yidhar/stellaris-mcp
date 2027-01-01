@@ -375,6 +375,12 @@ nlohmann::json IPCServer::ProcessRequest(const nlohmann::json& req) {
         fut = TaskQueue::Get().Enqueue([fleet_id, system_id, planet_id, queue]() {
             return GalaxyManager::Get().Survey(fleet_id, system_id, planet_id, queue);
         });
+    } else if (method == "start_special_project") {
+        uint32_t id = params.value("project_id", 0xFFFFFFFFu);
+        std::string key = params.value("expected_key", "");
+        fut = TaskQueue::Get().Enqueue([id, key]() {
+            return SituationLogManager::Get().StartSpecialProject(id, key);
+        });
     } else if (method == "set_situation_approach") {
         uint32_t situation_id = params.value("situation_id", 0);
         std::string approach_key = params.value("approach_key", "");

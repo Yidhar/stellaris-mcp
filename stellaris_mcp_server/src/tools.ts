@@ -1,6 +1,48 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { PipeClient } from "./pipe_client.js";
+import { sleep } from "./game_wait.js";
+import { parse, unquote } from "./design_text.js";
+import fs from "node:fs";
+import path from "node:path";
+
+// The country command's IsValid also accepts some ship-only projects. Identify
+// the route from top-level fields only (effects may contain nested projects).
+type ProjectRoute = "country" | "fleet" | "unknown";
+function readProjectRoutes(gameDir: string): Map<string, ProjectRoute> {
+  const routes = new Map<string, ProjectRoute>();
+  if (!gameDir) return routes;
+  const directory = path.join(gameDir, "common", "special_projects");
+  let files: string[];
+  try { files = fs.readdirSync(directory); } catch { return routes; }
+  for (const file of files.filter(f => f.endsWith(".txt"))) {
+    try {
+      for (const block of parse(fs.readFileSync(path.join(directory, file), "utf8"))) {
+        if (block.key !== "special_project" || !Array.isArray(block.value)) continue;
+        const fields = new Map(block.value.map(e => [e.key, e.value]));
+        const key = fields.get("key");
+        if (typeof key !== "string") continue;
+        const ship = fields.has("requirements") || fields.has("triggered_requirement")
+          || fields.get("event_scope") === "ship_event";
+        routes.set(unquote(key), ship ? "fleet" : fields.has("tech_department") ? "country" : "unknown");
+      }
+    } catch { /* An unreadable definition must not enable a country command. */ }
+  }
+  return routes;
+}
+
+// A command accepted into the queue can still be ignored. Poll read-only
+// state on later frames, without advancing game time or posting a retry.
+async function confirmChange(posted: any, read: () => Promise<boolean>) {
+  if (posted?.error) throw new Error(posted.error.message ?? String(posted.error));
+  if (posted?.success !== true && posted?.posted !== true) throw new Error("Command was not posted");
+  const deadline = Date.now() + 2500;
+  do {
+    await sleep(80);
+    if (await read()) return { ...posted, posted: true, confirmed: true, success: true, message: "Confirmed in game state" };
+  } while (Date.now() < deadline);
+  throw new Error("Posted but not confirmed. Check game state before retrying.");
+}
 
 export function registerTools(server: McpServer, client: PipeClient) {
   // Tool 1: stellaris_get_status
@@ -507,9 +549,9 @@ export function registerTools(server: McpServer, client: PipeClient) {
 
   server.tool(
     "stellaris_collect_data",
-    "Orders a player science ship to research a located special project (native CCollectDataFleetOrderCommand): debris analysis (project_id from stellaris_get_system debris / special_projects, or stellaris_get_situation_log) or an event project that must be researched at a place. With system_id instead, every such project of the player in that system. Refused when there is none the fleet can research.",
+    "Orders an eligible player fleet to research a located special project (native CCollectDataFleetOrderCommand): debris analysis (project_id from stellaris_get_system debris / special_projects, or stellaris_get_situation_log) or an event project that must be researched at a place. With system_id instead, every such project of the player in that system. Refused when there is none the fleet can research.",
     {
-      fleet_id: z.number().int().describe("The science ship's fleet id"),
+      fleet_id: z.number().int().describe("Eligible fleet id, usually a science ship"),
       project_id: z.number().int().optional().describe("Special project id"),
       system_id: z.number().int().optional().describe("System whose located projects to research (when no project_id)"),
       queue: z.boolean().optional().default(false).describe("Append to the current orders instead of replacing them"),
@@ -727,10 +769,25 @@ export function registerTools(server: McpServer, client: PipeClient) {
       })
   );
 
+  let routes: Map<string, ProjectRoute> | undefined;
+  async function situationLog(player_only = true) {
+    const result = await client.request("get_situation_log", { player_only });
+    if (!result.special_projects?.length) return result;
+    routes ??= readProjectRoutes((await client.request("get_screen")).game_dir);
+    for (const row of result.special_projects) {
+      row.route = row.kind === "debris" ? "fleet" : routes.get(row.key) ?? "unknown";
+      row.status = row.status_raw === 1 ? "in_progress" : row.status_raw === 0 ? "pending" : "unknown";
+      row.can_start = row.route === "country" && row.status === "pending" && row.can_start === true;
+      if (row.route === "fleet") row.hint = "Use stellaris_collect_data with an eligible fleet_id and project_id";
+      if (row.route === "unknown") row.hint = "No verified country research route for this project";
+    }
+    return result;
+  }
+
   // Tool 13: stellaris_get_situation_log
   server.tool(
     "stellaris_get_situation_log",
-    "Retrieves the detailed situation log state, including active situations (stage progress, monthly change rate, current approach, owner country), the player's special projects (kind, days left, species for species modification / uplift) and the anomalies it has discovered but not researched (planet and anomaly category). Implements progressive disclosure (Layer 2) for F1 Situation Log.",
+    "Retrieves the detailed situation log state, including active situations (stage progress, monthly change rate, current approach, owner country), the player's special projects (id, key, location, status, days left, route, can_start for country research, fleet projects via stellaris_collect_data) and the anomalies it has discovered but not researched (planet and anomaly category). Implements progressive disclosure (Layer 2) for F1 Situation Log.",
     {
       player_only: z
         .boolean()
@@ -740,7 +797,7 @@ export function registerTools(server: McpServer, client: PipeClient) {
     },
     async ({ player_only }) => {
       try {
-        const result = await client.request("get_situation_log", { player_only: player_only ?? true });
+        const result = await situationLog(player_only);
         return {
           content: [
             {
@@ -759,6 +816,32 @@ export function registerTools(server: McpServer, client: PipeClient) {
             },
           ],
         };
+      }
+    }
+  );
+
+  server.tool(
+    "stellaris_start_special_project",
+    "Start a country research project listed with can_start=true by stellaris_get_situation_log. Use its exact id and key. Does not issue ship orders. Checks for a change in the project state.",
+    {
+      project_id: z.number().int().min(0).max(4294967294),
+      expected_key: z.string().min(1),
+    },
+    async ({ project_id, expected_key }) => {
+      try {
+        const before = (await situationLog()).special_projects?.find(
+          (p: any) => p.id === project_id && p.key === expected_key
+        );
+        if (!before?.can_start) throw new Error(before?.hint ?? before?.reason ?? "Project missing, changed or unavailable. Refresh stellaris_get_situation_log");
+        const posted = await client.request("start_special_project", { project_id, expected_key });
+        const result = await confirmChange(posted, async () => {
+          const log = await client.request("get_situation_log");
+          const row = log.special_projects?.find((p: any) => p.id === project_id && p.key === expected_key);
+          return posted.previous_status === 0 && row?.status_raw === 1 && row.can_start === false;
+        });
+        return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      } catch (err: any) {
+        return { isError: true, content: [{ type: "text", text: err.message }] };
       }
     }
   );
@@ -1007,7 +1090,9 @@ export function registerTools(server: McpServer, client: PipeClient) {
     },
     async ({ tradition_key }) => {
       try {
-        const result = await client.request("adopt_tradition", { tradition_key });
+        const posted = await client.request("adopt_tradition", { tradition_key });
+        const result = await confirmChange(posted, async () =>
+          (await client.request("get_traditions")).unlocked_traditions.some((t: any) => t.key === tradition_key));
         return {
           content: [
             {
